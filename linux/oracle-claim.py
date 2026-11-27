@@ -21,6 +21,7 @@ import datetime
 import json
 import os
 import subprocess
+import threading
 import sys
 
 import oci
@@ -97,10 +98,17 @@ def main():
     if datetime.date.today() > CUTOFF:
         finish(s, "stopped-cutoff", f"No free Oracle server by {CUTOFF}. Time for the paid fallback.", 0)
 
+    # 2026-11-27: one run hung 11 h (PC sleep mid-request, sockets never closed) and the scheduler skipped the
+    # 136 runs after it. A hard self-exit after 3 minutes, explicit socket timeouts and no SDK retry loop keep
+    # any single run short so the next scheduled run always happens.
+    watchdog = threading.Timer(180, lambda: os._exit(3))
+    watchdog.daemon = True
+    watchdog.start()
     cfg = oci.config.from_file(CONFIG)
     tenancy = cfg["tenancy"]
-    compute = oci.core.ComputeClient(cfg)
-    net = oci.core.VirtualNetworkClient(cfg)
+    client_opts = {"timeout": (10, 40), "retry_strategy": oci.retry.NoneRetryStrategy()}
+    compute = oci.core.ComputeClient(cfg, **client_opts)
+    net = oci.core.VirtualNetworkClient(cfg, **client_opts)
 
     try:
         live = [i for i in compute.list_instances(tenancy, display_name=NAME).data
