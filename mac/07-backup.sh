@@ -278,6 +278,15 @@ backup_sqlite prices         SHIN_PRICES              prices.db
 backup_sqlite corrections    SHIN_CORRECTIONS         corrections.db
 backup_sqlite gaps           SHIN_GAPS                gaps.db
 backup_sqlite user_catalogue SHIN_USER_CATALOGUE      user-catalogue.db
+# The US names index (app/src/us-names-index.ts): read-only at runtime, rebuilt from Open Food Facts by
+# catalogue/src/fetch_us_names.py. Backed up anyway (42 MB) so a lost file is a restore, not a 7.7 GB download.
+# Same default path the server reads when SHIN_US_NAMES_INDEX is unset; a machine that never built it skips it.
+US_NAMES_BACKUP_SRC=${SHIN_US_NAMES_INDEX:-$SCRIPT_DIR/../catalogue/data/us-names.db}
+if [ -f "$US_NAMES_BACKUP_SRC" ]; then
+  backup_sqlite us_names US_NAMES_BACKUP_SRC us-names.db
+else
+  printf 'skipped\tus_names\t%s\t-\tnot built on this machine\n' "$US_NAMES_BACKUP_SRC" >> "$MANIFEST"
+fi
 
 backup_file spend_cap   SHIN_SPEND_CAP_STORE_PATH  spend-cap.json
 backup_file range_ask   SHIN_RANGE_ASK_STORE_PATH  range-ask.json

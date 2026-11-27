@@ -479,7 +479,27 @@ async function answerable(items: { id: string; label: string; category: string }
   return new Map(results);
 }
 
-async function catalogue() {
+// /api/catalogue prices all seven shelf products through every source on each call. Measured on the Mac
+// 2026-11-27 over 577 calls: median 3.8 s, p90 19 s, max 56 s, and while it ran other requests waited behind it
+// (a 4 ms preview took 7.8 s end to end at 07:02:59Z, beside a 21.9 s catalogue call from Apple's review range).
+// The answer changes only when the recorded data does, so one result is shared for ten minutes, and callers that
+// arrive while it is being worked out share that one run instead of starting their own.
+const CATALOGUE_TTL_MS = 10 * 60 * 1000;
+let catalogueMemo: { at: number; result: Promise<Awaited<ReturnType<typeof buildCatalogue>>> } | null = null;
+
+function catalogue() {
+  const now = Date.now();
+  if (catalogueMemo && now - catalogueMemo.at < CATALOGUE_TTL_MS) return catalogueMemo.result;
+  const result = buildCatalogue();
+  catalogueMemo = { at: now, result };
+  // A failed run is not kept: the next caller tries again rather than receiving the same error for ten minutes.
+  result.catch(() => {
+    if (catalogueMemo?.result === result) catalogueMemo = null;
+  });
+  return result;
+}
+
+async function buildCatalogue() {
   const recorded = new RecordedSource();
   // The source keeps its store private, so read the same file it reads. Widening
   // the source interface to give a demo screen a product list would be the tail
