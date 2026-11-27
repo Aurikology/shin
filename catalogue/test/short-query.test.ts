@@ -74,7 +74,10 @@ test('a short word is the exact word, not a prefix that matches the catalogue', 
   const { cat, ran } = fixture();
   await cat.search({ text: 'pc', limit: 5, vectors: false });
   const match = ran[0]!.params[0] as string;
-  assert.equal(match, '"pc"');
+  // D-269 (query-words.ts): "pc" also matches President's Choice, written NEAR because the index splits the
+  // apostrophe. Still the exact word: no prefix wildcard on either side, so "pcb" is not "pc".
+  assert.equal(match, '("pc" OR NEAR("president" "choice", 1))');
+  assert.doesNotMatch(match, /\*/);
   const names = (await cat.search({ text: 'pc', limit: 60, vectors: false })).candidates.map((c) => c.rawName);
   assert.ok(!names.includes('Pcb Tester'), 'pcb is not pc');
 });

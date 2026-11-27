@@ -46,6 +46,7 @@ import { isNeverSentToAModel, isUnlicensedSource, licensedOnlySql } from './sour
 import { Speller } from './spelling.ts';
 import { shopperNames } from './display-name.ts';
 import type { SpellingStats } from './spelling.ts';
+import { ftsTerms, joinTerms, shorthand, singularName, typedTokens } from './query-words.ts';
 
 /** RRF's damping constant. 60 is the value from the original paper. */
 const RRF_K = 60;
@@ -1001,6 +1002,18 @@ function sizeInText(text: string): { value: number; unit: string; rest: string }
   return s && s.rest ? s : null;
 }
 
+/**
+ * The SQL for "this row's size agrees with `size`", the same rule as `sizeAgreesWith` below: the units of
+ * SIZE_UNIT_BASE on the same base, within 5% of the asked size. Null when the unit is not one it knows.
+ */
+function sizeSql(size: { readonly value: number; readonly unit: string }): { sql: string; params: number[] } | null {
+  const q = toBaseSize(size.value, size.unit);
+  if (!q) return null;
+  const units = Object.entries(SIZE_UNIT_BASE).filter(([, s]) => s.base === q.base);
+  const factor = `CASE lower(trim(p.size_unit)) ${units.map(([u, s]) => `WHEN '${u}' THEN ${s.factor}`).join(' ')} END`;
+  return { sql: `p.size_value * (${factor}) BETWEEN ? AND ?`, params: [q.value * 0.95, q.value * 1.05] };
+}
+
 function sizeAgreesWith(row: Row, query: SearchQuery): boolean | null {
   const r = toBaseSize(row.size_value, row.size_unit);
   if (!r) return null;
@@ -1246,11 +1259,30 @@ export class Catalogue {
   #textSearch(
     text: string,
     sources?: readonly string[],
+    size?: { readonly value: number; readonly unit: string } | null,
   ): { hits: { row: Row; bm25: number }[]; wordsMatched: 'all' | 'some' | 'n/a' } {
-    const tokens = ftsTokens(text);
+    // D-269: shorthand alternatives, possessives, the "2" of "2%", letter pairs (query-words.ts).
+    const terms = ftsTerms(text);
+    const tokens = typedTokens(terms);
     if (tokens.length === 0) return { hits: [], wordsMatched: 'n/a' };
     // See SHORT_QUERY_SCAN: every word two letters or fewer means the biggest match set in the catalogue.
     const bounded = tokens.every((t) => t.length < SHORT_TOKEN);
+    const joinFts = (_typed: readonly string[], op: 'AND' | 'OR') => joinTerms(terms, op, SHORT_TOKEN);
+
+    /*
+     * D-269: a typed size draws its own rows. The size used to reorder only the sixty rows the words ranked
+     * best, so "water 500ml" (sixty watermelon waters ahead on bm25: the prefix "water*" counts the stem three
+     * times in their names) never saw the 500 ml waters. Rows of the typed size (within the 5% `sizeAgreesWith`
+     * allows) that hold every word now lead the pool; the word passes below fill the rest, as before.
+     */
+    if (size) {
+      const sized = this.#runFts(joinFts(tokens, 'AND'), sources, text, bounded, size);
+      if (sized.length > 0) {
+        const seen = new Set(sized.map((h) => h.row.code));
+        const rest = this.#textSearch(text, sources);
+        return { hits: [...sized, ...rest.hits.filter((h) => !seen.has(h.row.code))].slice(0, RETRIEVE_N), wordsMatched: rest.wordsMatched };
+      }
+    }
 
     // One word:the strict and loose passes are the same search, so "only some
     // of the words matched" is not a thing that can happen and must not be
@@ -1295,10 +1327,18 @@ export class Catalogue {
    * moment survivors fall below RETRIEVE_N and reads as a weak arm rather than
    * a truncated one. Left alone until someone measures it properly.
    */
-  #runFts(match: string, sources?: readonly string[], text?: string, bounded = false): { row: Row; bm25: number }[] {
+  #runFts(
+    match: string,
+    sources?: readonly string[],
+    text?: string,
+    bounded = false,
+    size?: { readonly value: number; readonly unit: string } | null,
+  ): { row: Row; bm25: number }[] {
     const narrowed = sources && sources.length > 0;
+    // D-269: only rows of this size, by the same units and 5% `sizeAgreesWith` reads (`sizeSql`).
+    const sized = size ? sizeSql(size) : null;
     // Rows whose source grants no reuse licence are never read (source-rights.ts), narrowed or not.
-    const clause = ` AND ${licensedOnlySql('p.')}${narrowed ? ` AND p.source IN (${sources.map(() => '?').join(',')})` : ''}`;
+    const clause = ` AND ${licensedOnlySql('p.')}${narrowed ? ` AND p.source IN (${sources.map(() => '?').join(',')})` : ''}${sized ? ` AND ${sized.sql}` : ''}`;
     // Unit 8: THE ONE LINE THAT REVERSES THIS is the flag itself, in
     // part-number.ts (EXCLUDE_BARE_PART_NUMBERS_FROM_TEXT_SEARCH). byGtin is
     // untouched either way because it never calls #runFts.
@@ -1335,6 +1375,7 @@ export class Catalogue {
       ).all(
         match,
         ...(narrowed ? sources : []),
+        ...(sized ? sized.params : []),
         ...exclusionParams,
         bounded ? SHORT_QUERY_SCAN : RETRIEVE_N,
       ) as unknown as (Row & { score: number })[];
@@ -1532,14 +1573,16 @@ export class Catalogue {
      */
     const typedSize = query.sizeValue === undefined ? sizeInText(typed) : null;
     const pinned: SearchQuery = typedSize ? { ...query, sizeValue: typedSize.value, sizeUnit: typedSize.unit } : query;
-    const words = typedSize ? typedSize.rest : typed;
+    // D-269: "oj" is orange juice, a lone "2%" is milk (query-words.ts), rewritten before anything reads the words.
+    const words = shorthand(typedSize ? typedSize.rest : typed);
     let text = words;
-    let textResult = this.#textSearch(text, query.sources);
+    const sizeAsked = pinned.sizeValue != null && pinned.sizeUnit ? { value: pinned.sizeValue, unit: pinned.sizeUnit } : null;
+    let textResult = this.#textSearch(text, query.sources, sizeAsked);
     let correction: { correctedFrom: string; correctedTo: string } | null = null;
     if (textResult.hits.length === 0 || textResult.wordsMatched === 'some') {
       const fixed = this.#correctedText(words);
       if (fixed !== null) {
-        const retry = this.#textSearch(fixed, query.sources);
+        const retry = this.#textSearch(fixed, query.sources, sizeAsked);
         if (retry.hits.length > 0 && (textResult.hits.length === 0 || retry.wordsMatched !== 'some')) {
           text = fixed;
           textResult = retry;
@@ -1688,7 +1731,8 @@ export class Catalogue {
      * naming the thing exactly is evidence regardless of which of the row's
      * two names they happened to type.
      */
-    const asked = normalizeName(text);
+    // D-269: compared as singular words, so "apple" names a row called "Apples" exactly (query-words.ts).
+    const asked = singularName(normalizeName(text));
     /*
      * GAP 74 (review 2026-11-21, old-lists 3). "ketchup" answered a bag of Doritos Ketchup first: Open Food
      * Facts names that bag "Ketchup" in English, so it was named exactly like the ketchups, got the same lift,
@@ -1707,7 +1751,11 @@ export class Catalogue {
     const lift = new Map<string, number>();
     for (const m of pool) {
       const placed = rankingTag ? inRing(m.row, rankingTag) : false;
-      const named = normalizeName(m.row.name_en ?? m.row.name) === asked || (m.row.name_fr !== null && normalizeName(m.row.name_fr) === asked);
+      // D-269: the brand typed before the name names the row too ("kelloggs corn flakes" is Kellogg's "Corn Flakes").
+      const brand = m.row.brands ? normalizeName(m.row.brands.split(',')[0]!) : null;
+      const sameAs = (n: string | null) =>
+        n !== null && (singularName(normalizeName(n)) === asked || (brand !== null && singularName(`${brand} ${normalizeName(n)}`) === asked));
+      const named = sameAs(m.row.name_en ?? m.row.name) || sameAs(m.row.name_fr);
       const boost = (placed || named ? RING_BOOST : 1) * (named && (placed || onTheLine(m.row)) ? RING_BOOST : 1);
       if (boost !== 1) lift.set(m.row.code, boost);
     }
