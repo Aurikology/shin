@@ -71,11 +71,12 @@
  * is already a specific, real merchant with no aliasing risk.
  */
 
+import { statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { PRICES_DB_PATH } from '../../../price/src/store.ts';
 import type { CategoryId, PricePoint, ProductIdentity, SpineQuery } from '../contract.ts';
 import type { PriceSource, SourceAvailability } from './source.ts';
-import { overlap } from './source.ts';
+import { overlap, tokens } from './source.ts';
 
 /**
  * `price/src/store.ts` resolves SHIN_PRICES itself and exports the result, so
@@ -116,6 +117,63 @@ const UNKNOWN_SHOP_SELLER = 'openprices (shop unknown)';
 
 /** Minimum query-token overlap before a name match counts at all. Same floor `recorded.ts` uses. */
 const MATCH_FLOOR = 0.5;
+
+/*
+ * TEXT INDEX. A typed name is matched against every joined observation's seller name and brand. Read and
+ * normalised per query, that was about 800,000 rows and several seconds of the server's only thread per call
+ * on the Oracle server (CPU profile 2026-11-28: the camera screen's /api/catalogue priced its seven names in
+ * 28 s, and every other request waited behind it). The rows' tokens depend only on the file, so they are
+ * indexed once per file version (size and time of the file and its write-ahead log), and a query only counts
+ * the tokens it shares with each row. The answer is the row the full scan picks: the highest overlap, and the
+ * first in table order on a tie. A handle with no file behind it (`:memory:`) keeps the full scan.
+ */
+type TextIndex = { stamp: string; rowids: Float64Array; postings: Map<string, Int32Array> };
+const textIndexes = new Map<string, TextIndex>();
+
+function fileStamp(path: string): string | null {
+  const main = statSync(path, { throwIfNoEntry: false });
+  if (!main) return null;
+  const w = statSync(`${path}-wal`, { throwIfNoEntry: false });
+  // An empty log holds nothing: the first read creates one, and must not count as a change.
+  const wal = !w || w.size === 0 ? '-' : `${w.size}:${w.mtimeMs}`;
+  return `${main.size}:${main.mtimeMs}|${wal}`;
+}
+
+function buildTextIndex(db: DatabaseSync, stamp: string): TextIndex {
+  const ids: number[] = [];
+  const lists = new Map<string, number[]>();
+  const rows = db
+    .prepare('SELECT rowid AS rid, seller_name, seller_brand FROM observation WHERE code IS NOT NULL ORDER BY rowid')
+    .iterate() as Iterable<{ rid: number; seller_name: string; seller_brand: string | null }>;
+  for (const r of rows) {
+    const pos = ids.length;
+    ids.push(r.rid);
+    for (const t of new Set(tokens(`${r.seller_name} ${r.seller_brand ?? ''}`))) {
+      const list = lists.get(t);
+      if (list) list.push(pos);
+      else lists.set(t, [pos]);
+    }
+  }
+  const postings = new Map<string, Int32Array>();
+  for (const [t, list] of lists) postings.set(t, Int32Array.from(list));
+  return { stamp, rowids: Float64Array.from(ids), postings };
+}
+
+/** The index for this file's current version, built on first use and again only when the file changes. */
+function textIndexFor(db: DatabaseSync, path: string): TextIndex | null {
+  const stamp = fileStamp(path);
+  if (stamp === null) return null;
+  const have = textIndexes.get(path);
+  if (have && have.stamp === stamp) return have;
+  const built = buildTextIndex(db, stamp);
+  textIndexes.set(path, built);
+  return built;
+}
+
+/** Drops every text index (a test that rewrites a file in place within one clock tick). */
+export function clearObservedTextIndex(): void {
+  textIndexes.clear();
+}
 
 /**
  * Confidence a barcode gives when the observation itself proves it: the seller
@@ -434,21 +492,58 @@ export class ObservedSource implements PriceSource {
     };
   }
 
-  #identifyByText(db: DatabaseSync, text: string, category: CategoryId | undefined): ProductIdentity | null {
-    const rows = db
-      .prepare(`SELECT ${this.#selectList()} FROM observation WHERE code IS NOT NULL`)
-      .all() as unknown as Row[];
+  /** The joined row whose name and brand share the most of the query's tokens (see TEXT INDEX). */
+  #bestByText(db: DatabaseSync, text: string): { best: Row | null; bestScore: number } {
+    const index = this.#path === ':memory:' ? null : textIndexFor(db, this.#path);
+    if (index === null) return this.#bestByScan(db, text);
+    const q = tokens(text);
+    if (q.length === 0) return { best: null, bestScore: 0 };
+    const times = new Map<string, number>();
+    for (const t of q) times.set(t, (times.get(t) ?? 0) + 1);
+    const hits = new Uint16Array(index.rowids.length);
+    for (const [t, m] of times) {
+      const list = index.postings.get(t);
+      if (list) for (const pos of list) hits[pos] += m;
+    }
+    let bestPos = -1;
+    let bestHits = 0;
+    for (const [t] of times) {
+      const list = index.postings.get(t);
+      if (!list) continue;
+      for (const pos of list) {
+        const h = hits[pos];
+        if (h > bestHits || (h === bestHits && pos < bestPos)) {
+          bestHits = h;
+          bestPos = pos;
+        }
+      }
+    }
+    if (bestPos < 0) return { best: null, bestScore: 0 };
+    const best = db
+      .prepare(`SELECT ${this.#selectList()} FROM observation WHERE rowid = ?`)
+      .get(index.rowids[bestPos]) as unknown as Row | undefined;
+    return { best: best ?? null, bestScore: bestHits / q.length };
+  }
 
+  /** The same choice by reading every joined row: for a handle with no file behind it. */
+  #bestByScan(db: DatabaseSync, text: string): { best: Row | null; bestScore: number } {
+    const rows = db
+      .prepare(`SELECT ${this.#selectList()} FROM observation WHERE code IS NOT NULL ORDER BY rowid`)
+      .all() as unknown as Row[];
     let best: Row | null = null;
     let bestScore = 0;
     for (const r of rows) {
-      const haystack = `${r.seller_name} ${r.seller_brand ?? ''}`;
-      const score = overlap(text, haystack);
+      const score = overlap(text, `${r.seller_name} ${r.seller_brand ?? ''}`);
       if (score > bestScore) {
         bestScore = score;
         best = r;
       }
     }
+    return { best, bestScore };
+  }
+
+  #identifyByText(db: DatabaseSync, text: string, category: CategoryId | undefined): ProductIdentity | null {
+    const { best, bestScore } = this.#bestByText(db, text);
     if (best === null || bestScore < MATCH_FLOOR || best.code === null) return null;
 
     const nameJoined = best.join_method !== 'gtin';
