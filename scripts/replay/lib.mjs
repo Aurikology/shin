@@ -233,8 +233,8 @@ export function stratify(unique, n, { seed = 1, minPerRoute = 10 } = {}) {
 
 /* ------------------------------------------------------------ answers */
 
-/** Field names that are timing or clock noise in any answer. */
-const NOISE_KEY = /^(ms|took|tookMs|elapsed|elapsedMs|latencyMs|serverMs|durationMs|at|ts|time|timestamp|now)$|(At|Ms)$/;
+/** Field names that are timing or clock noise in any answer, or a per-request id (scanId is the scan's new row number). */
+const NOISE_KEY = /^(ms|took|tookMs|elapsed|elapsedMs|latencyMs|serverMs|durationMs|at|ts|time|timestamp|now|scanId)$|(At|Ms)$/;
 
 /** Remove noise fields (recursively); returns a new value. */
 export function stripNoise(value) {

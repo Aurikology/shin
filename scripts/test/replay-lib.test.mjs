@@ -108,6 +108,7 @@ const ok = (json, ms = 20) => ({ status: 200, ctype: 'application/json', json, m
 
 test('noise: timings are dropped, and a field that differs between two baseline answers is ignored', () => {
   assert.deepEqual(stripNoise({ ms: 5, a: 1, createdAt: 'x', nested: { tookMs: 3, b: 2 } }), { a: 1, nested: { b: 2 } });
+  assert.deepEqual(stripNoise({ scanId: 41, deviceId: 'd', productId: 7 }), { deviceId: 'd', productId: 7 }, 'the scan row number is noise; other ids are not');
   const base = ok({ cached: false, candidates: [{ n: 'milk' }] });
   const repeat = ok({ cached: true, candidates: [{ n: 'milk' }] });
   assert.equal(classify(base, ok({ cached: true, candidates: [{ n: 'milk' }] }), repeat).cls, 'identical');

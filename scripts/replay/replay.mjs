@@ -266,6 +266,23 @@ if (controlWithResults === 0 || controlCaught !== controlWithResults) {
   process.exit(3);
 }
 
+// 1b. equal warm-up. The baseline has just answered the control searches; the candidate has answered nothing, so its
+// first answers would pay the cold start (seen 2026-11-28: a first scan took 37 s against 0.4 s) and show as "slower".
+// The candidate gets the same searches, then both get the same few scans, so both have the same history before the
+// comparison. The candidate's cold times are reported on their own: they are what a shopper waits after a restart.
+const warmScans = requests.filter((r) => r.route === '/api/identify').slice(0, 5);
+const coldStart = { firstSearchMs: null, firstScanMs: null };
+for (const req of controlReqs) {
+  const r = await ask(cand, req);
+  coldStart.firstSearchMs ??= Math.round(r.ms);
+}
+for (const req of warmScans) {
+  await ask(base, req);
+  const r = await ask(cand, req);
+  coldStart.firstScanMs ??= Math.round(r.ms);
+}
+console.log(`  warm-up done; candidate cold start: first search ${coldStart.firstSearchMs} ms, first scan ${coldStart.firstScanMs} ms`);
+
 // 2. the real comparison
 const results = [];
 let n = 0;
@@ -306,7 +323,7 @@ const evCand = summariseEvents(readEvents(cand.eventLog));
 const faultNote = faults.length ? { fault: String(opt('fault', '')), faultedCalls: Object.entries(evCand.by).filter(([k]) => k.startsWith('fault:')).reduce((a, [, v]) => a + v, 0) } : null;
 const report = {
   mode, baseline: baselineDir, candidate: candidateDir, uniqueInLog: unique.length, compared: results.length,
-  negativeControl: { searchesWithResults: controlWithResults, caught: controlCaught }, totals, byRoute,
+  negativeControl: { searchesWithResults: controlWithResults, caught: controlCaught }, coldStart, totals, byRoute,
   outside: { baseline: evBase, candidate: evCand }, claudeLiveCalls: 0, claudeUsd: 0, fault: faultNote,
   notCovered: ['POST routes (log has no bodies)', 'request headers other than x-shin-claude', 'answers that depend on the outside world changing after recording'],
 };
@@ -315,6 +332,7 @@ const lines = [];
 lines.push(`replay report: ${results.length} unique requests; identical ${totals.identical}, changed ${totals.changed}, worse ${totals.worse}`);
 lines.push(`flaky (first look different, second look not): ${flakyCount}`);
 lines.push(`negative control: caught ${controlCaught}/${controlWithResults}`);
+lines.push(`candidate cold start (before warm-up): first search ${coldStart.firstSearchMs} ms, first scan ${coldStart.firstScanMs} ms`);
 if (faultNote) lines.push(`fault run: ${faultNote.fault}; the candidate's outside calls hit by it: ${faultNote.faultedCalls}`);
 lines.push(`outside calls, baseline: ${JSON.stringify(evBase.by)}; candidate: ${JSON.stringify(evCand.by)}; Claude live calls 0 (replay never calls out)`);
 if (evBase.misses.length || evCand.misses.length) lines.push(`MISSES (no recording; failed like a dead network): baseline ${evBase.misses.length} kinds, candidate ${evCand.misses.length} kinds`);
