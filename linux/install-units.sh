@@ -32,7 +32,7 @@ run() { if [ "$DRY" = 1 ]; then printf '[dry-run] %s\n' "$*"; else "$@"; fi; }
 id pexi >/dev/null 2>&1 || { echo "no pexi user: run linux/provision.sh first" >&2; exit 1; }
 
 echo "== units"
-for f in "$SRC"/systemd/*.service "$SRC"/systemd/*.timer; do
+for f in "$SRC"/systemd/*.service "$SRC"/systemd/*.timer "$SRC"/systemd/*.path; do
   run install -m 0644 -o root -g root "$f" "$DEST/$(basename "$f")"
 done
 run systemctl daemon-reload
@@ -60,9 +60,11 @@ fi
 echo "== enable timers"
 # pexi-deploy and pexi-deadman are NOT here: CUTOVER step 11 enables them once traffic has moved. Enabled earlier, the
 # dead-man pinged FAIL into the Mac's own Healthchecks check while the Mac was still live (2026-11-28).
-TIMERS="pexi-integrity pexi-backup pexi-offsite pexi-logrotate pexi-restoretest pexi-usage"
+TIMERS="pexi-integrity pexi-backup pexi-outbox pexi-offsite pexi-logrotate pexi-restoretest pexi-usage"
 [ "$COLLECTORS" = 1 ] && TIMERS="$TIMERS pexi-kroger pexi-hammer pexi-openprices pexi-bcldb"
 for t in $TIMERS; do run systemctl enable --now "$t.timer"; done
+# The Mac's no-password rollback: a marker in /srv/pexi-drop starts linux/rollback-trigger.sh (CUTOVER step 12).
+run systemctl enable --now pexi-rollback.path
 
 echo "== server"
 # Template blanks mean a half-filled file; refuse to start rather than run with no API key. The network salt may
