@@ -41,8 +41,9 @@ const UNIT = 'pexi-server.service';
 const PACKAGES = ['spine', 'catalogue', 'identify', 'price', 'app'];
 
 // The Mac's timeouts (mac/deploy/deployer.mjs), unchanged.
-const T = { fetch: 120e3, npmCi: 15 * 60e3, eye: 6 * 60e3, test: 8 * 60e3, typecheck: 5 * 60e3, pkgTest: 4 * 60e3, scriptTest: 12 * 60e3, restart: 30e3, localHealth: 120e3, tunnelHealth: 60e3, settle: 30e3, warmSearch: 240e3 };
-// The box has 4 cores and 8 GB: the Mac ran the whole gate side by side; here two jobs at a time.
+const T = { fetch: 120e3, npmCi: 15 * 60e3, eye: 6 * 60e3, test: 30 * 60e3, typecheck: 5 * 60e3, pkgTest: 4 * 60e3, scriptTest: 12 * 60e3, restart: 30e3, localHealth: 120e3, tunnelHealth: 60e3, settle: 30e3, warmSearch: 240e3 };
+// The Oracle box has 2 cores and 12 GB: the app suite (2,755 tests) needs about 18 min here, two jobs at a time, so
+// test allows 30 min (8 cut it off halfway on 2026-11-28). Live keeps serving while stage tests, so slow is harmless.
 const GATE_PARALLEL = Number(process.env.PEXI_GATE_PARALLEL || 2);
 
 const short = (s) => String(s ?? '').slice(0, 8);
