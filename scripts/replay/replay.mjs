@@ -117,7 +117,7 @@ async function startServer(name, dir, port, { hookMode, extraImports = [], fault
   for (const [k, v] of Object.entries(settings.flags)) if (!(k in env)) env[k] = v;
   for (const k of Object.keys(env)) if (KEY_NAMES.test(k)) delete env[k];
   if (hookMode === 'record') Object.assign(env, settings.keys);
-  else for (const k of ['ANTHROPIC_API_KEY', 'VOYAGE_API_KEY', 'BESTBUY_API_KEY', 'SOLDCOMPS_API_KEY']) env[k] = 'replay-placeholder-not-a-real-key';
+  else for (const k of Object.keys(settings.keys)) if (/^(ANTHROPIC_API_KEY|VOYAGE_API_KEY|BESTBUY_API_KEY|SOLDCOMPS_API_KEY)$/.test(k)) env[k] = 'replay-placeholder-not-a-real-key'; // only keys the live server has, so the same sources are switched on as in the record run
   const eventLog = join(outDir, `outside-${name}.jsonl`);
   env.E2E_MODE = hookMode;
   env.E2E_RECORDINGS = recordings;
