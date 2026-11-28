@@ -98,7 +98,8 @@ const settings = readSettings();
 
 /* ------------------------------------------------------------ throwaway servers */
 
-const SMALL_DBS = ['us-names.db', 'user-catalogue.db', 'corrections.db', 'gaps.db', 'people.db', 'scans.db', 'repeat-cache.db'];
+// people.db and scans.db are NOT copied: the device secrets live there (the log has none), so every device-bound request would be refused (403)
+const SMALL_DBS = ['us-names.db', 'user-catalogue.db', 'corrections.db', 'gaps.db', 'repeat-cache.db'];
 const servers = [];
 
 async function startServer(name, dir, port, { hookMode, extraImports = [], fault = '' }) {
@@ -121,7 +122,7 @@ async function startServer(name, dir, port, { hookMode, extraImports = [], fault
   env.E2E_MODE = hookMode;
   env.E2E_RECORDINGS = recordings;
   env.E2E_EVENT_LOG = eventLog;
-  if (hookMode === 'replay') env.E2E_TIME_SCALE = String(opt('time-scale', 25));
+  env.E2E_TIME_SCALE = String(opt('time-scale', 25));
   if (fault) env.E2E_FAULT = fault;
   const args = ['--import', HOOK, ...extraImports.flatMap((u) => ['--import', u]), 'server.ts'];
   const child = spawn(process.execPath, args, { cwd: join(dir, 'app'), env, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -158,6 +159,7 @@ async function ask(server, req) {
     const ms = performance.now() - t0;
     const ctype = res.headers.get('content-type') || '';
     const out = { status: res.status, ctype, ms, size: buf.length, hash: createHash('sha256').update(buf).digest('hex').slice(0, 16) };
+    if (res.status >= 400) out.snippet = buf.toString('utf8', 0, 160);
     if (/json/i.test(ctype)) { try { out.json = JSON.parse(buf.toString('utf8')); } catch { /* keep the hash */ } }
     return out;
   } catch (e) {
@@ -218,17 +220,19 @@ if (mode === 'record') {
   const rec = await startServer('record', candidateDir, basePort, { hookMode: 'record' });
   let done = 0;
   const statuses = {};
+  const errorKinds = new Map();
   await mapLimit(requests, concurrency, async (req) => {
     const r = await ask(rec, req);
     const k = r.error ? 'error' : String(r.status);
     statuses[k] = (statuses[k] ?? 0) + 1;
+    if (r.snippet) { const ek = `${req.route} ${r.status}: ${r.snippet}`; errorKinds.set(ek, (errorKinds.get(ek) ?? 0) + 1); }
     done += 1;
     if (done % 250 === 0) { console.log(`  ${done}/${requests.length} sent`); diedCheck(); }
   });
   const ev = summariseEvents(readEvents(rec.eventLog));
   let bytes = 0; let files = 0;
   for (const f of readdirSync(recordings)) { try { bytes += readFileSync(join(recordings, f)).length; files += 1; } catch { /* raced */ } }
-  const summary = { mode, requests: requests.length, statuses, outside: ev, recordingsFiles: files, recordingsMB: Number((bytes / 1e6).toFixed(2)) };
+  const summary = { mode, requests: requests.length, statuses, outside: ev, errorKinds: [...errorKinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => ({ n, k })), recordingsFiles: files, recordingsMB: Number((bytes / 1e6).toFixed(2)) };
   writeFileSync(join(outDir, 'record-summary.json'), JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary, null, 2));
   console.log(`recordings: ${files} files, ${(bytes / 1e6).toFixed(2)} MB in ${recordings}; Anthropic live calls ${ev.claudeLive}, estimated spend $${ev.claudeUsd}`);
