@@ -13,6 +13,9 @@
  *        error500 (it answers 500), timeout (it never answers; honours the caller's abort signal),
  *        slow (the real or recorded answer after E2E_SLOW_MS, default 6000), garbage (200 with junk)
  *
+ *   E2E_TIME_SCALE=<n>   replay only: run the server clock n times faster (Date.now and every setTimeout/setInterval), so
+ *                     waits built into the server (Open Food Facts is asked at most once per 5 s) do not make a replay
+ *                     take hours. Both servers get the same scale. Default 1 (off); the runner uses 25.
  *   E2E_RECORDINGS=<dir>      where answers live (one file per call)
  *   E2E_EVENT_LOG=<file>      one JSON line per outside call: host, path (never the query), outcome
  *   E2E_MAX_BYTES=<n>         record mode stops saving past this many bytes in the folder (default 300 MB)
@@ -47,6 +50,19 @@ const MAX_CLAUDE_USD = Number(process.env.E2E_MAX_CLAUDE_USD || 1.5);
 const MAX_ONE_ANSWER = 2 * 1024 * 1024;
 const SECRETS = secretValuesFrom(process.env);
 const realFetch = globalThis.fetch;
+
+/* Time dilation (replay only): one consistent faster clock for Date.now and the global timers. */
+const TIME_SCALE = MODE === 'replay' ? Math.max(1, Number(process.env.E2E_TIME_SCALE || 1)) : 1;
+if (TIME_SCALE > 1) {
+  const realNow = Date.now.bind(Date);
+  const t0 = realNow();
+  Date.now = () => t0 + (realNow() - t0) * TIME_SCALE;
+  const shrink = (ms) => (Number(ms) > 20 ? Number(ms) / TIME_SCALE : ms);
+  const realSetTimeout = globalThis.setTimeout;
+  const realSetInterval = globalThis.setInterval;
+  globalThis.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, shrink(ms), ...args);
+  globalThis.setInterval = (fn, ms, ...args) => realSetInterval(fn, shrink(ms), ...args);
+}
 
 const liveCalls = new Map();
 let claudeUsd = 0;

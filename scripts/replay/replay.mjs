@@ -121,6 +121,7 @@ async function startServer(name, dir, port, { hookMode, extraImports = [], fault
   env.E2E_MODE = hookMode;
   env.E2E_RECORDINGS = recordings;
   env.E2E_EVENT_LOG = eventLog;
+  if (hookMode === 'replay') env.E2E_TIME_SCALE = String(opt('time-scale', 25));
   if (fault) env.E2E_FAULT = fault;
   const args = ['--import', HOOK, ...extraImports.flatMap((u) => ['--import', u]), 'server.ts'];
   const child = spawn(process.execPath, args, { cwd: join(dir, 'app'), env, stdio: ['ignore', 'ignore', 'pipe'] });

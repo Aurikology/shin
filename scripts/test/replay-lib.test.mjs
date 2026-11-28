@@ -188,3 +188,21 @@ test('the hook records with redaction, replays from the recording, makes no live
     assert.ok(t.first.error && t.timeout.ms < 5000, 'a timeout fault honours the caller abort signal');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('replay time scale: a 1 s server wait takes a fraction of a second and the server clock runs faster', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'e2e-clock-'));
+  try {
+    const script = join(dir, 'clock.mjs');
+    writeFileSync(script, `
+      const r0 = performance.now(); const d0 = Date.now();
+      await new Promise((r) => setTimeout(r, 1000));
+      process.stdout.write(JSON.stringify({ realMs: performance.now() - r0, serverMs: Date.now() - d0 }));
+    `);
+    const hook = pathToFileURL(join(HERE, '..', 'replay', 'outside-hook.mjs')).href;
+    const r = spawnSync(process.execPath, ['--import', hook, script], { encoding: 'utf8', env: { ...process.env, E2E_MODE: 'replay', E2E_TIME_SCALE: '10', E2E_RECORDINGS: join(dir, 'rec'), E2E_QUIET: '1' } });
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout);
+    assert.ok(out.realMs < 500, `waited ${out.realMs} ms for a 1000 ms timer`);
+    assert.ok(out.serverMs > 700 && out.serverMs < 1600, `the server clock moved ${out.serverMs} ms across a 1000 ms wait`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
