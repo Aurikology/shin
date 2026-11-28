@@ -221,6 +221,22 @@ Optional second clock: add `https://relay.anjiawenda.com/api/health` to a free U
 
 ## 12. Rollback (any time up to day 7)
 
+**DONE 2026-11-28 04:58:33Z: the switch happened.** Nobody can type the Mac password, so the rollback needs none:
+
+- On the Mac, as worker: `~/bin/pexi-rollback --go` (or `--test`, which changes nothing; passed 11/11 on 2026-11-28 05:40Z).
+  It drops `ROLLBACK` into `/srv/pexi-drop`; `pexi-rollback.path` on the VPS starts `linux/rollback-trigger.sh` (root),
+  which stops the tunnel, takes a final backup into `/srv/pexi-outbox/final/` and writes `READY`. The Mac reads it with
+  its read-only key (`rrsync -ro /srv/pexi-outbox`), restores it (`07-restore.sh`, must print OK), swaps it in item by item
+  (old files kept aside), removes its `.mac-retired` markers (checker stays retired), moves its parked tunnel credentials
+  back and starts the server and tunnel as user agents parked in `~/shin-rollback/agents/`. Expect 5 to 10 minutes down.
+- If the VPS is dead, `--go` says so after 3 minutes and uses `~/shin-rollback/nightly/` (pulled daily 05:30 from the
+  outbox, at most a day old): writes since that night are lost, and it says so.
+- The `--go` path itself has not been run (it means real downtime). The Mac's tunnel credentials are parked in
+  `~/shin-rollback/cloudflared-parked/` on purpose: the old system daemons keep RunAtLoad, and a Mac restart must not
+  bring a second connector up next to Oracle on stale data.
+
+The original root-only procedure, for when someone is at the Mac:
+
 ```sh
 # VPS: stop answering
 sudo systemctl disable --now pexi-tunnel.service pexi-server.service
