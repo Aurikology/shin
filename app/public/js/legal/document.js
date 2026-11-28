@@ -531,13 +531,15 @@ const FR = {
 };
 
 /*
- * WHERE PEXI'S SERVER RUNS. 'mac' is what is live today. Flip to 'ovh' at the cutover to OVHcloud
- * (OVH Hosting Inc., Beauharnois, Quebec), bump LEGAL_EFFECTIVE, then run node scripts/build-legal-pages.mjs
- * and commit the regenerated pages: the app, the hosted pages and the tests all read this one constant.
+ * WHERE PEXI'S SERVER RUNS. 'mac' is what is live today. 'oracle' is the move to Oracle Cloud (us-chicago-1,
+ * Chicago, United States; linux/CUTOVER.md); 'ovh' (OVHcloud, Beauharnois, Quebec) is kept for the fallback.
+ * At the cutover: flip this, bump LEGAL_EFFECTIVE, run node app/scripts/build-legal-pages.mjs and commit the
+ * regenerated pages: the app, the hosted pages and the tests all read this one constant.
  */
 export const HOSTING = 'mac';
 
-const OVH_TEXT = {
+const HOST_TEXT = {
+ ovh: {
   en: {
     receivesId: 'Cloudflare, which carries your requests, and RevenueCat, described below, do.',
     receivesIdOvh: "Cloudflare, which carries your requests, OVHcloud, which hosts Pexi's server, and RevenueCat, described below, do.",
@@ -554,11 +556,30 @@ const OVH_TEXT = {
     whereLead: 'À l’extérieur de ta province et du Canada.',
     where: { lead: 'Où tes données sont conservées.', text: 'Le serveur et les bases de données de Pexi sont hébergés par OVHcloud à Beauharnois, au Québec; les données que Pexi conserve sont donc gardées au Québec, au Canada. Certains des autres services ci-dessus, dont Anthropic, RevenueCat, Cloudflare, Apple et Google, peuvent conserver ou traiter des données à l’extérieur du Canada, notamment aux États-Unis et dans l’Union européenne, où les lois sur la vie privée diffèrent de celles du Canada. Les tribunaux, les forces de l’ordre et les autorités gouvernementales de ces endroits peuvent avoir accès aux données qui s’y trouvent en vertu de leurs propres lois. Pexi limite ce que chacun reçoit à ce qui est indiqué plus haut.' },
   },
+ },
+ oracle: {
+  en: {
+    receivesId: 'Cloudflare, which carries your requests, and RevenueCat, described below, do.',
+    receivesIdOvh: "Cloudflare, which carries your requests, Oracle Cloud, which hosts Pexi's server, and RevenueCat, described below, do.",
+    item: { lead: 'Oracle Cloud', text: "hosts Pexi's server and its databases in its data centre in Chicago, United States, so it holds what Pexi stores, including the device identifier and the records tied to it. It provides the hosting only; Pexi decides what is kept and for how long." },
+    beforeLead: 'Cloudflare',
+    whereLead: 'Outside your province and outside Canada.',
+    where: { lead: 'Where your data is kept.', text: "Pexi's server and databases are hosted by Oracle Cloud in Chicago, United States, so the data Pexi stores is kept outside Canada. Some of the other services above, including Anthropic, RevenueCat, Cloudflare, Apple and Google, may also store or process data outside Canada, including in the United States and the European Union, where privacy law differs from Canada's. Courts, law enforcement and government authorities in those places may be able to get access to data held there under their own laws. Pexi limits what each one receives to what is listed above." },
+  },
+  fr: {
+    receivesId: 'Cloudflare, qui achemine tes demandes, et RevenueCat, décrit plus bas, le reçoivent.',
+    receivesIdOvh: 'Cloudflare, qui achemine tes demandes, Oracle Cloud, qui héberge le serveur de Pexi, et RevenueCat, décrit plus bas, le reçoivent.',
+    item: { lead: 'Oracle Cloud', text: 'héberge le serveur de Pexi et ses bases de données dans son centre de données de Chicago, aux États-Unis; il détient donc ce que Pexi conserve, y compris l’identifiant d’appareil et les données qui y sont rattachées. Il fournit l’hébergement seulement; c’est Pexi qui décide de ce qui est conservé et pour combien de temps.' },
+    beforeLead: 'Cloudflare',
+    whereLead: 'À l’extérieur de ta province et du Canada.',
+    where: { lead: 'Où tes données sont conservées.', text: 'Le serveur et les bases de données de Pexi sont hébergés par Oracle Cloud à Chicago, aux États-Unis; les données que Pexi conserve sont donc gardées à l’extérieur du Canada. Certains des autres services ci-dessus, dont Anthropic, RevenueCat, Cloudflare, Apple et Google, peuvent aussi conserver ou traiter des données à l’extérieur du Canada, notamment aux États-Unis et dans l’Union européenne, où les lois sur la vie privée diffèrent de celles du Canada. Les tribunaux, les forces de l’ordre et les autorités gouvernementales de ces endroits peuvent avoir accès aux données qui s’y trouvent en vertu de leurs propres lois. Pexi limite ce que chacun reçoit à ce qui est indiqué plus haut.' },
+  },
+ },
 };
 
-/** A copy of one language's document with the OVHcloud hosting wording. Throws if a sentence it replaces has moved. */
-function withOvhHosting(doc) {
-  const t = OVH_TEXT[doc.lang];
+/** A copy of one language's document with a host's wording ('ovh' or 'oracle'). Throws if a sentence it replaces has moved. */
+function withHosting(doc, host) {
+  const t = HOST_TEXT[host][doc.lang];
   const sharing = doc.sections.find((s) => s.id === 'sharing');
   if (!sharing) throw new Error('legal document: no sharing section');
   let hit = 0;
@@ -573,17 +594,17 @@ function withOvhHosting(doc) {
     if (b && b.lead === t.whereLead) { hit++; return t.where; }
     return b;
   });
-  if (hit !== 3) throw new Error(`legal document: OVH hosting wording matched ${hit} of 3 places in ${doc.lang}`);
+  if (hit !== 3) throw new Error(`legal document: ${host} hosting wording matched ${hit} of 3 places in ${doc.lang}`);
   return { ...doc, sections: doc.sections.map((s) => (s === sharing ? { ...s, blocks } : s)) };
 }
 
-const OVH_DOCS = {};
+const HOST_DOCS = {};
 
 /** The document in one language. Anything but 'fr' reads English. `hosting` defaults to HOSTING. */
 export function legalDocument(lang = 'en', hosting = HOSTING) {
   const doc = lang === 'fr' ? FR : EN;
-  if (hosting !== 'ovh') return doc;
-  return (OVH_DOCS[doc.lang] ||= withOvhHosting(doc));
+  if (!HOST_TEXT[hosting]) return doc;
+  return ((HOST_DOCS[hosting] ||= {})[doc.lang] ||= withHosting(doc, hosting));
 }
 
 /* ------------------------------------------------------------------ rendering, shared by app and pages --- */

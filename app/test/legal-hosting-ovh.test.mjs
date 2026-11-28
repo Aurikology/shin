@@ -34,6 +34,25 @@ test('ovh names OVHcloud and no longer says the server is outside Quebec', () =>
   assert.match(fr, /aux États-Unis/);
 });
 
+test('oracle names Oracle Cloud in Chicago and says the data is kept outside Canada', () => {
+  const en = plain(legalBodyHtml('en', { hosting: 'oracle' }));
+  const fr = plain(legalBodyHtml('fr', { hosting: 'oracle' }));
+  assert.match(en, /Oracle Cloud hosts Pexi's server and its databases in its data centre in Chicago, United States/);
+  assert.match(en, /Cloudflare, which carries your requests, Oracle Cloud, which hosts Pexi's server, and RevenueCat/);
+  assert.match(en, /the data Pexi stores is kept outside Canada/);
+  assert.doesNotMatch(en, /Outside your province/);
+  assert.doesNotMatch(en, /OVH|Beauharnois/);
+  assert.match(fr, /Oracle Cloud héberge le serveur de Pexi et ses bases de données dans son centre de données de Chicago, aux États-Unis/);
+  assert.match(fr, /gardées à l’extérieur du Canada/);
+  assert.doesNotMatch(fr, /OVH|Beauharnois/);
+  for (const lang of ['en', 'fr']) {
+    const page = legalPageHtml(lang, undefined, 'oracle');
+    assert.ok(page.includes(legalBodyHtml(lang, { hosting: 'oracle' })));
+    const backup = lang === 'en' ? /Cloudflare also stores an encrypted backup copy of the server/ : /Cloudflare conserve aussi une copie de sauvegarde chiffrée du serveur/;
+    assert.match(plain(legalBodyHtml(lang, { hosting: 'oracle' })), backup);
+  }
+});
+
 test('ovh keeps the backup and retention wording and the hosted page picks it up', () => {
   for (const lang of ['en', 'fr']) {
     const mac = plain(legalBodyHtml(lang));
