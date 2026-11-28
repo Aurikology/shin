@@ -15,7 +15,7 @@
  * WHAT THE LOG CAN AND CANNOT GIVE. access.log holds method, url, status, ip, user agent: no request bodies and
  * no headers except the logged few. So GET routes are replayed exactly; POST routes (identify, consent, event
  * batches) cannot be, and are not here. The x-shin-claude header (which lets a search ask Claude for a range) is
- * not in the log either, so a fixed sample (--claude-sample, default 50) of the unique searches carries it, in
+ * not in the log either, so a fixed sample (--claude-sample, default 50) of the unique searches and barcode scans carries it, in
  * record and in replay alike; that sample is the only traffic that reaches Claude.
  *
  * EXIT: 0 no answer got worse; 1 at least one got worse; 2 bad usage or a server would not start;
@@ -199,11 +199,14 @@ const unique = dedupe(entries);
 const routeCounts = {};
 for (const u of unique) routeCounts[u.route] = (routeCounts[u.route] ?? 0) + 1;
 const h = (s) => createHash('sha256').update(`${seed}|claude|${s}`).digest().readUInt32BE(0);
-const searches = unique.filter((u) => u.route === '/api/search').sort((a, b) => h(a.key) - h(b.key));
-const claudeSet = new Set(searches.slice(0, claudeSampleN).map((u) => u.key));
+// the routes that can reach Claude (a typed search asks for a range; a barcode scan can too)
+const claudeRoutes = new Set(['/api/search', '/api/identify']);
+const claudeCandidates = unique.filter((u) => claudeRoutes.has(u.route)).sort((a, b) => h(a.key) - h(b.key));
+const claudePick = claudeCandidates.slice(0, claudeSampleN);
+const claudeSet = new Set(claudePick.map((u) => u.key));
 let sample = sampleOpt === 'all' ? unique : stratify(unique, Number(sampleOpt), { seed });
 const have = new Set(sample.map((u) => u.key));
-for (const u of searches.slice(0, claudeSampleN)) if (!have.has(u.key)) sample.push(u);
+for (const u of claudePick) if (!have.has(u.key)) sample.push(u);
 const requests = sample.map((u) => ({ url: u.url, route: u.route, claude: claudeSet.has(u.key), liveStatus: u.liveStatus }));
 console.log(`log: ${entries.length} lines (${bad} unreadable), ${unique.length} unique GET /api/ requests over ${Object.keys(routeCounts).length} routes; using ${requests.length}, of which ${requests.filter((r) => r.claude).length} may reach Claude`);
 console.log('POST routes (identify, consent, events/batch) are NOT replayed: the log holds no request bodies.');
