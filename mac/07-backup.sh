@@ -291,6 +291,19 @@ fi
 backup_file spend_cap   SHIN_SPEND_CAP_STORE_PATH  spend-cap.json
 backup_file range_ask   SHIN_RANGE_ASK_STORE_PATH  range-ask.json
 backup_file access_log  SHIN_ACCESS_LOG            access.log
+# The network salt (app/src/network-hash.ts): when SHIN_NETWORK_SALT is unset, the server makes one once and keeps it
+# in <data>/network-salt. Losing it splits every shopper network in two, and a restore without it makes a new one.
+# It was missing from every backup until 2026-11-28 (found seeding the Oracle server). Set in config instead: nothing to copy.
+# Absent (a box whose server never started) is noted, not failed: the server's own watch (network_salt_missing) covers a lost one.
+NETWORK_SALT_FILE="${SHIN_DATA_DIR:-}/network-salt"
+if [ -n "${SHIN_NETWORK_SALT:-}" ]; then
+  printf 'skipped\tnetwork_salt\t-\t-\tSHIN_NETWORK_SALT is set in config\n' >> "$MANIFEST"
+elif [ -f "$NETWORK_SALT_FILE" ]; then
+  backup_file network_salt NETWORK_SALT_FILE network-salt
+else
+  echo "07-backup.sh: no network salt at $NETWORK_SALT_FILE yet (the server makes it on first start); not copied" >&2
+  printf 'skipped\tnetwork_salt\t%s\t-\tnot made yet\n' "$NETWORK_SALT_FILE" >> "$MANIFEST"
+fi
 
 backup_dir photos   SHIN_PHOTOS        photos
 backup_dir shutter  SHIN_SHUTTER_DIR   shutter
