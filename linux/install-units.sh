@@ -5,7 +5,7 @@
 #   sudo bash /opt/pexi/live/linux/install-units.sh --with-collectors   also enable kroger, hammer, openprices, bcldb timers
 #   sudo bash /opt/pexi/live/linux/install-units.sh --dry-run
 #
-# Enables: pexi-server, pexi-deploy.timer, integrity, backup, offsite, logrotate, restoretest, deadman, usage timers.
+# Enables: pexi-server, and the integrity, backup, offsite, logrotate, restoretest and usage timers (deploy and deadman: CUTOVER step 11).
 # Does NOT enable pexi-tunnel (the cutover does, see linux/CUTOVER.md) and does not start the server unless
 # /etc/pexi/pexi.env has been filled in (it refuses to start a server with the template's blanks).
 # Re-run after a deploy that changed linux/systemd/ (the deploy checker cannot reload systemd: it has no root).
@@ -58,14 +58,21 @@ fi
 [ "$DRY" = 1 ] || { chown pexi:pexi "$ENV_FILE"; chmod 0600 "$ENV_FILE"; }
 
 echo "== enable timers"
-TIMERS="pexi-deploy pexi-integrity pexi-backup pexi-offsite pexi-logrotate pexi-restoretest pexi-deadman pexi-usage"
+# pexi-deploy and pexi-deadman are NOT here: CUTOVER step 11 enables them once traffic has moved. Enabled earlier, the
+# dead-man pinged FAIL into the Mac's own Healthchecks check while the Mac was still live (2026-11-28).
+TIMERS="pexi-integrity pexi-backup pexi-offsite pexi-logrotate pexi-restoretest pexi-usage"
 [ "$COLLECTORS" = 1 ] && TIMERS="$TIMERS pexi-kroger pexi-hammer pexi-openprices pexi-bcldb"
 for t in $TIMERS; do run systemctl enable --now "$t.timer"; done
 
 echo "== server"
-# Template blanks mean a half-filled file; refuse to start rather than run with no API key.
-if [ "$DRY" = 0 ] && grep -qE '^(ANTHROPIC_API_KEY|SHIN_NETWORK_SALT|SHIN_ADMIN_TOKEN)=$' "$ENV_FILE"; then
-  echo "   NOT started: $ENV_FILE still has blank secrets (ANTHROPIC_API_KEY, SHIN_NETWORK_SALT, SHIN_ADMIN_TOKEN)"
+# Template blanks mean a half-filled file; refuse to start rather than run with no API key. The network salt may
+# instead be the file <data>/network-salt copied from the Mac (app/src/network-hash.ts reads either); with neither,
+# the server would make a NEW salt and split every shopper network, so that also refuses.
+SALT_OK=0
+grep -qE '^SHIN_NETWORK_SALT=.+' "$ENV_FILE" && SALT_OK=1
+[ -s /var/lib/pexi/network-salt ] && SALT_OK=1
+if [ "$DRY" = 0 ] && { grep -qE '^(ANTHROPIC_API_KEY|SHIN_ADMIN_TOKEN)=$' "$ENV_FILE" || [ "$SALT_OK" = 0 ]; }; then
+  echo "   NOT started: $ENV_FILE has a blank ANTHROPIC_API_KEY or SHIN_ADMIN_TOKEN, or there is no network salt (SHIN_NETWORK_SALT or /var/lib/pexi/network-salt from the Mac)"
   run systemctl enable pexi-server.service
 else
   run systemctl enable --now pexi-server.service
