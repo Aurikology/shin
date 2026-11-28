@@ -15,7 +15,7 @@ const en = plain('en');
 const fr = plain('fr');
 
 test('the document is dated for this change', () => {
-  assert.equal(LEGAL_EFFECTIVE, '2026-11-26');
+  assert.equal(LEGAL_EFFECTIVE, '2026-11-28');
 });
 
 test('A G4: it says data may leave Canada and may be reachable by foreign authorities, naming who', () => {

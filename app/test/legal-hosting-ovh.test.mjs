@@ -9,12 +9,13 @@ import { HOSTING, legalBodyHtml, legalPageHtml } from '../public/js/legal/docume
 
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
 
-test('live default is the current hosting wording', () => {
-  assert.equal(HOSTING, 'mac');
+test('live default is the Oracle hosting wording (the server moved to Oracle Cloud, Chicago, on 2026-11-28)', () => {
+  assert.equal(HOSTING, 'oracle');
   for (const lang of ['en', 'fr']) {
     const live = plain(legalBodyHtml(lang));
-    assert.ok(!/OVH/.test(live), `${lang}: no OVHcloud while hosting is mac`);
-    assert.equal(legalBodyHtml(lang), legalBodyHtml(lang, { hosting: 'mac' }));
+    assert.ok(!/OVH/.test(live), `${lang}: no OVHcloud while hosting is oracle`);
+    assert.match(live, /Oracle Cloud/);
+    assert.equal(legalBodyHtml(lang), legalBodyHtml(lang, { hosting: 'oracle' }));
   }
 });
 

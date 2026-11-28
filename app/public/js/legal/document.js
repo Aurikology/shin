@@ -21,7 +21,7 @@
 import { SHOPPER_SOURCES } from './sources.js';
 
 /** The date printed at the top. Change it whenever the words change. */
-export const LEGAL_EFFECTIVE = '2026-11-26';
+export const LEGAL_EFFECTIVE = '2026-11-28';
 
 export const CONTACT_EMAIL = 'usepexiapp@gmail.com';
 
@@ -536,7 +536,7 @@ const FR = {
  * At the cutover: flip this, bump LEGAL_EFFECTIVE, run node app/scripts/build-legal-pages.mjs and commit the
  * regenerated pages: the app, the hosted pages and the tests all read this one constant.
  */
-export const HOSTING = 'mac';
+export const HOSTING = 'oracle';
 
 const HOST_TEXT = {
  ovh: {
