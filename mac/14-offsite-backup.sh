@@ -109,10 +109,13 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 
-echo "14-offsite-backup.sh: copying $NEWEST"
+# The snapshot names the machine that made it: the Mac keeps its old name (its history stays one group), any other
+# box (the Oracle server since 2026-11-28) uses its own host name, so a restore can tell the two apart.
+if [ "$(uname -s)" = Darwin ]; then SNAP_HOST=shin-mac; else SNAP_HOST=$(hostname -s 2>/dev/null || hostname); fi
+echo "14-offsite-backup.sh: copying $NEWEST (as host $SNAP_HOST)"
 (
   cd "$NEWEST"
-  "$RESTIC" backup . --tag shin-nightly --host shin-mac --quiet
+  "$RESTIC" backup . --tag shin-nightly --host "$SNAP_HOST" --quiet
 ) || die "restic backup failed (destination unreachable, wrong password file, or repository not initialised: run --init once)"
 
 echo "14-offsite-backup.sh: checking the repository"
