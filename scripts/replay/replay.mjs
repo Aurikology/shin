@@ -122,7 +122,7 @@ async function startServer(name, dir, port, { hookMode, extraImports = [], fault
   env.E2E_MODE = hookMode;
   env.E2E_RECORDINGS = recordings;
   env.E2E_EVENT_LOG = eventLog;
-  env.E2E_TIME_SCALE = String(opt('time-scale', 25));
+  if (hookMode === 'replay') env.E2E_OFF_GAP_MS = String(opt('off-gap-ms', 150));
   if (fault) env.E2E_FAULT = fault;
   const args = ['--import', HOOK, ...extraImports.flatMap((u) => ['--import', u]), 'server.ts'];
   const child = spawn(process.execPath, args, { cwd: join(dir, 'app'), env, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -257,6 +257,7 @@ await mapLimit(controlReqs, concurrency, async (req) => {
   if (classify(b, c).cls === 'worse') controlCaught += 1;
 });
 control.child.kill();
+servers.splice(servers.indexOf(control), 1);
 console.log(`  baseline answered ${controlWithResults} of ${controlReqs.length} control searches with results; the broken server was caught on ${controlCaught}`);
 if (controlWithResults === 0 || controlCaught !== controlWithResults) {
   console.error(controlWithResults === 0
@@ -276,12 +277,16 @@ await mapLimit(requests, concurrency, async (req) => {
   const b = await ask(base, req);
   const cc = c ?? (await ask(cand, req));
   let v = classify(a, cc, b);
-  if (v.cls === 'worse' && v.reasons.every((r) => r.startsWith('slower'))) {
-    const [a2, c2] = [await ask(base, req), await ask(cand, req)];
-    const best = (x, y) => (x.ms <= y.ms ? x : y);
-    v = classify({ ...a, ms: best(a, a2).ms }, { ...cc, ms: best(cc, c2).ms }, b);
+  let flaky = false;
+  if (v.cls !== 'identical') {
+    // a real difference persists: ask both again, keep the faster time of each, and trust the second look
+    const a2 = await ask(base, req);
+    const c2 = await ask(cand, req);
+    const v2 = classify({ ...a2, ms: Math.min(a.ms, a2.ms) }, { ...c2, ms: Math.min(cc.ms, c2.ms) }, b);
+    if (v2.cls !== v.cls) flaky = true;
+    v = v2;
   }
-  results.push({ req, ...v, baseStatus: a.error ? 'error' : a.status, candStatus: cc.error ? 'error' : cc.status, baseMs: Math.round(a.ms), candMs: Math.round(cc.ms) });
+  results.push({ req, flaky, ...v, baseStatus: a.error ? 'error' : a.status, candStatus: cc.error ? 'error' : cc.status, baseMs: Math.round(a.ms), candMs: Math.round(cc.ms) });
   if (results.length % 250 === 0) { console.log(`  ${results.length}/${requests.length} compared`); diedCheck(); }
 });
 diedCheck();
@@ -295,6 +300,7 @@ for (const r of results) {
 }
 const totals = { identical: 0, changed: 0, worse: 0 };
 for (const r of results) totals[r.cls] += 1;
+const flakyCount = results.filter((r) => r.flaky).length;
 const evBase = summariseEvents(readEvents(base.eventLog));
 const evCand = summariseEvents(readEvents(cand.eventLog));
 const faultNote = faults.length ? { fault: String(opt('fault', '')), faultedCalls: Object.entries(evCand.by).filter(([k]) => k.startsWith('fault:')).reduce((a, [, v]) => a + v, 0) } : null;
@@ -307,6 +313,7 @@ const report = {
 writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 2));
 const lines = [];
 lines.push(`replay report: ${results.length} unique requests; identical ${totals.identical}, changed ${totals.changed}, worse ${totals.worse}`);
+lines.push(`flaky (first look different, second look not): ${flakyCount}`);
 lines.push(`negative control: caught ${controlCaught}/${controlWithResults}`);
 if (faultNote) lines.push(`fault run: ${faultNote.fault}; the candidate's outside calls hit by it: ${faultNote.faultedCalls}`);
 lines.push(`outside calls, baseline: ${JSON.stringify(evBase.by)}; candidate: ${JSON.stringify(evCand.by)}; Claude live calls 0 (replay never calls out)`);

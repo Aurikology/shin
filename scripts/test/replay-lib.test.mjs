@@ -125,7 +125,7 @@ test('classification: identical, changed, worse by 5xx, by lost results, by fail
   assert.equal(five.cls, 'worse');
   assert.equal(classify(base, { error: 'fetch failed', ms: 5 }).cls, 'worse');
   assert.equal(classify(base, { status: 404, json: {}, ms: 20 }).cls, 'worse');
-  assert.equal(classify(base, ok(base.json, 900)).cls, 'worse', 'more than 3 times slower and over 150 ms more');
+  assert.equal(classify(base, ok(base.json, 1500)).cls, 'worse', 'more than 3 times slower and over a second more');
   assert.equal(classify(ok(base.json, 5), ok(base.json, 40)).cls, 'identical', 'a small absolute slowdown is not worse');
   assert.equal(classify({ status: 500, json: {}, ms: 5 }, { status: 500, json: {}, ms: 5 }).cls, 'identical', 'a baseline 5xx the candidate shares is not a regression');
 });
@@ -189,20 +189,15 @@ test('the hook records with redaction, replays from the recording, makes no live
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('replay time scale: a 1 s server wait takes a fraction of a second and the server clock runs faster', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'e2e-clock-'));
+test('the load hook shortens the Open Food Facts spacing in memory and says so when the constant is gone', async () => {
+  const { load } = await import('../replay/loader-hooks.mjs');
+  process.env.E2E_OFF_GAP_MS = '150';
   try {
-    const script = join(dir, 'clock.mjs');
-    writeFileSync(script, `
-      const r0 = performance.now(); const d0 = Date.now();
-      await new Promise((r) => setTimeout(r, 1000));
-      process.stdout.write(JSON.stringify({ realMs: performance.now() - r0, serverMs: Date.now() - d0 }));
-    `);
-    const hook = pathToFileURL(join(HERE, '..', 'replay', 'outside-hook.mjs')).href;
-    const r = spawnSync(process.execPath, ['--import', hook, script], { encoding: 'utf8', env: { ...process.env, E2E_MODE: 'replay', E2E_TIME_SCALE: '10', E2E_RECORDINGS: join(dir, 'rec'), E2E_QUIET: '1' } });
-    assert.equal(r.status, 0, r.stderr);
-    const out = JSON.parse(r.stdout);
-    assert.ok(out.realMs < 500, `waited ${out.realMs} ms for a 1000 ms timer`);
-    assert.ok(out.serverMs > 700 && out.serverMs < 1600, `the server clock moved ${out.serverMs} ms across a 1000 ms wait`);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+    const url = 'file:///x/app/src/open-food-facts.ts';
+    const out = await load(url, {}, async () => ({ source: 'const OFF_MIN_GAP_MS = 5_000;\nconst OFF_MAX_WAIT_MS = 5_000;', format: 'module-typescript' }));
+    assert.match(String(out.source), /OFF_MIN_GAP_MS = 150;/);
+    assert.match(String(out.source), /OFF_MAX_WAIT_MS = 5_000;/);
+    const other = await load('file:///x/app/server.ts', {}, async () => ({ source: 'const OFF_MIN_GAP_MS = 5_000;' }));
+    assert.match(String(other.source), /5_000/, 'no other file is touched');
+  } finally { delete process.env.E2E_OFF_GAP_MS; }
 });

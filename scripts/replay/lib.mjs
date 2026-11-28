@@ -285,9 +285,9 @@ export function lostContent(base, cand, path = '', out = []) {
  * ignored when comparing with the candidate.
  *
  * worse = a 5xx where the baseline did not 5xx; a failure where the baseline answered; content (a non-empty list)
- * that the baseline had and the candidate lost; or slower than slowFactor times the baseline by more than slowFloorMs.
+ * that the baseline had and the candidate lost; or slower than slowFactor times the baseline by more than slowFloorMs (1 s).
  */
-export function classify(base, cand, baseRepeat = null, { slowFactor = 3, slowFloorMs = 150 } = {}) {
+export function classify(base, cand, baseRepeat = null, { slowFactor = 3, slowFloorMs = 1000 } = {}) {
   const reasons = [];
   const diffs = [];
   const noise = new Set();

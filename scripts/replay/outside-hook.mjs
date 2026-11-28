@@ -13,10 +13,8 @@
  *        error500 (it answers 500), timeout (it never answers; honours the caller's abort signal),
  *        slow (the real or recorded answer after E2E_SLOW_MS, default 6000), garbage (200 with junk)
  *
- *   E2E_TIME_SCALE=<n>   run the server clock n times faster (Date.now and every setTimeout/setInterval), so
- *                     waits built into the server (Open Food Facts is asked at most once per 5 s) do not make a replay
- *                     take hours. Both servers get the same scale. Default 1 (off); the runner uses 25. In record mode the
- *                     clock speeds up only once a host's live-call cap is reached, so real services are never hit faster.
+ *   E2E_OFF_GAP_MS=<n>   replay only: the server spaces Open Food Facts calls 5 s apart; replay shortens that to n ms
+ *                     (a load hook edits one constant in memory; nothing on disk changes). The runner uses 150.
  *   E2E_RECORDINGS=<dir>      where answers live (one file per call)
  *   E2E_EVENT_LOG=<file>      one JSON line per outside call: host, path (never the query), outcome
  *   E2E_MAX_BYTES=<n>         record mode stops saving past this many bytes in the folder (default 300 MB)
@@ -30,7 +28,9 @@
  * holds KEY/TOKEN/SECRET/PASSWORD is scrubbed from everything written.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { register } from 'node:module';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   canonicalUrl, faultAnswer, faultFor, parseFaults, redactBody, requestKey, secretValuesFrom, urlForLog, bodyHash,
 } from './lib.mjs';
@@ -52,20 +52,9 @@ const MAX_ONE_ANSWER = 2 * 1024 * 1024;
 const SECRETS = secretValuesFrom(process.env);
 const realFetch = globalThis.fetch;
 
-/* Time dilation: one consistent faster clock for Date.now and the global timers. Replay uses it from the start;
-   record switches it on only after a host's live-call cap is reached (nothing real is left to be polite to). */
-const SCALE_ASKED = Math.max(1, Number(process.env.E2E_TIME_SCALE || 1));
-let scale = MODE === 'replay' ? SCALE_ASKED : 1;
-const realNow = Date.now.bind(Date);
-let realAt = realNow();
-let virtualAt = realAt;
-Date.now = () => virtualAt + (realNow() - realAt) * scale;
-function setScale(n) { virtualAt = Date.now(); realAt = realNow(); scale = n; }
-const shrink = (ms) => (scale > 1 && Number(ms) > 20 ? Number(ms) / scale : ms);
-const realSetTimeout = globalThis.setTimeout;
-const realSetInterval = globalThis.setInterval;
-globalThis.setTimeout = (fn, ms, ...args) => realSetTimeout(fn, shrink(ms), ...args);
-globalThis.setInterval = (fn, ms, ...args) => realSetInterval(fn, shrink(ms), ...args);
+/* Replay only: shorten the server's own 5 s spacing of Open Food Facts calls (see loader-hooks.mjs). */
+const OFF_GAP = MODE === 'replay' ? Number(process.env.E2E_OFF_GAP_MS || 0) : 0;
+if (OFF_GAP > 0) register('./loader-hooks.mjs', import.meta.url);
 
 const liveCalls = new Map();
 let claudeUsd = 0;
@@ -196,7 +185,6 @@ async function wrapped(input, init) {
   const hostCap = isClaude ? Math.min(MAX_PER_HOST, MAX_CLAUDE) : MAX_PER_HOST;
   if (used >= hostCap || (isClaude && claudeUsd >= MAX_CLAUDE_USD)) {
     note({ ...base, outcome: 'cap', key });
-    if (MODE === 'record' && scale === 1 && SCALE_ASKED > 1) setScale(SCALE_ASKED);
     throw networkError(`e2e record: live-call cap reached for ${host} (${used} calls${isClaude ? `, about $${claudeUsd.toFixed(3)}` : ''}); no call made`);
   }
   liveCalls.set(host, used + 1);
