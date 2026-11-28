@@ -1,0 +1,97 @@
+/**
+ * WARM CACHES (2026-11-28). The price answers read whole tables once per version and keep them: the estimate's
+ * rows (price/src/estimate.ts READ CACHE), the range ladder's category pools (price/src/range.ts POOL CACHE),
+ * one of each per currency and day, and the typed-name index (spine/src/sources/observed.ts TEXT INDEX). Built by
+ * whichever request first needs a new version, that request waited: a first scan after a restart took 12 to 14 s on
+ * the 2-core Oracle server (replay cold start, CPU profile 2026-11-28), and the build runs on the server's only
+ * thread, so every other request waited with it. A version changes on a restart, when the price file changes, and
+ * at the UTC day change (`asOf` is the UTC date: 19:00 in Toronto, in the evening rush).
+ *
+ * So the server builds them itself: shortly after it starts and then every few minutes. A pass whose versions are
+ * already built costs milliseconds; a pass that finds a new version builds it before a shopper arrives. Each piece
+ * yields between steps so a health check or a request is not held through the whole pass. A failure is logged with
+ * its tag and the next pass tries again; a scan still builds what it needs itself, exactly as before.
+ *
+ * Only Pexi's own files are read. Nothing here asks an outside service (the /api/catalogue memo is left out on
+ * purpose: building it can reach metered price APIs, and a timer would spend them with nobody using the app).
+ * Memory: the cached versions are what the first scans held anyway (up to 4 slots each, least recent dropped).
+ */
+import { existsSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { estimate, estimateCacheStats } from '../../price/src/estimate.ts';
+import { priceRangeFor, rangeCacheStats } from '../../price/src/range.ts';
+import { ObservedSource } from '../../spine/src/sources/observed.ts';
+import * as settings from '../../settings/src/index.ts';
+
+export interface WarmDeps {
+  /** The prices file the scans open (PRICES_DB_PATH). */
+  readonly pricesPath: string;
+  /** The catalogue handle the scans use; read on each pass because it may be attached after start. */
+  readonly catalogue: () => DatabaseSync | null;
+  /** The currencies the markets answer in. */
+  readonly currencies: readonly string[];
+  /** The day the scans would use; tests pass their own. */
+  readonly asOf?: () => string;
+}
+
+/** Any leaf works: the pools read are the whole currency, not this category. */
+const WARM_LEAF = 'en:breads';
+
+const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 250));
+
+/** One pass. Returns what was built (empty when every version was already built) and how long it took. */
+export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]; ms: number }> {
+  const t0 = performance.now();
+  const built: string[] = [];
+  if (!existsSync(deps.pricesPath)) return { built, ms: 0 };
+  const asOf = deps.asOf ? deps.asOf() : new Date().toISOString().slice(0, 10);
+  const prices = new DatabaseSync(deps.pricesPath, { readOnly: true });
+  try {
+    for (const currency of deps.currencies) {
+      const e0 = estimateCacheStats().misses;
+      await estimate({ name: null, asOf, currency }, null, { prices, catalogue: deps.catalogue() });
+      if (estimateCacheStats().misses > e0) built.push(`estimate ${currency}`);
+      await pause();
+      const r0 = rangeCacheStats().misses;
+      // A leaf and a size are what make the ladder read its pools (range.ts: no size, no category step).
+      priceRangeFor({ barcode: null, size: '500 g', leafCategory: WARM_LEAF, categoryPath: [WARM_LEAF], asOf, currency }, { prices, catalogue: deps.catalogue() });
+      if (rangeCacheStats().misses > r0) built.push(`range ${currency}`);
+      await pause();
+    }
+  } finally {
+    try { prices.close(); } catch { /* already closed */ }
+  }
+  const i0 = performance.now();
+  // The server passes PRICES_DB_PATH, the registry source's own default path, so this is the index the scans read.
+  await new ObservedSource(deps.pricesPath).identify({ text: 'warm', category: 'grocery' });
+  if (performance.now() - i0 > 500) built.push('name index');
+  return { built, ms: Math.round(performance.now() - t0) };
+}
+
+/** Every WARM_EVERY_MS, first WARM_FIRST_MS after start. Unref'd: never a reason the process stays up. */
+export const WARM_FIRST_MS = 3_000;
+export const WARM_EVERY_MS = 5 * 60_000;
+
+/** SHIN_WARM_CACHES=off: no warm-up, the first request builds what it needs, as before. */
+export function cacheWarmingOff(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (settings.SHIN_WARM_CACHES(env) ?? '').trim().toLowerCase() === 'off';
+}
+
+export function startCacheWarming(deps: WarmDeps): void {
+  if (cacheWarmingOff()) return;
+  let running = false;
+  const pass = async () => {
+    if (running) return;
+    running = true;
+    try {
+      const r = await warmPriceCaches(deps);
+      if (r.built.length) console.log(`[warm] built ${r.built.join(', ')} in ${(r.ms / 1000).toFixed(1)} s`);
+    } catch (err) {
+      console.error(`[warm-fault] cache warm-up failed - ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      running = false;
+    }
+  };
+  setTimeout(pass, WARM_FIRST_MS).unref();
+  setInterval(pass, WARM_EVERY_MS).unref();
+}

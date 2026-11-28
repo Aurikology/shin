@@ -111,6 +111,7 @@ export const SETTINGS: readonly SettingKey[] = [
   { env: 'SHIN_RATE_DOOR_IP_PER_DAY', default: '75000 (the address ceiling; each phone has its own 15000)', ruling: 'Server-side guards and limits' },
   { env: 'SHIN_FREE_SCANS_PER_IP_DAY', default: '2000 (raised from 150 on 2026-11-21; an IPv6 address counted as its /64; phones new today also share a fixed 300 and get 3 free scans on an address where 3 phones used up their week today), only while the free scan limit is on', ruling: 'Server-side guards and limits' },
   { env: 'SHIN_SHOPPER_VOICE', default: "unset -> on; 'off' stops typed prices and learned picks from changing any shown answer (they are still stored)", ruling: 'operational' },
+  { env: 'SHIN_WARM_CACHES', default: "unset -> on; 'off' leaves the price caches and the typed-name index to the first request that needs them (app/src/warm-caches.ts)", ruling: 'operational' },
   { env: 'SHIN_NETWORK_SALT', default: 'unset -> a random salt made once and kept in <SHIN_DATA_DIR>/network-salt', ruling: 'operational', secret: true },
   { env: 'SHIN_BACKUP_DIR', default: 'unset -> the newest backup is not looked for and health says the backup age is not checked', ruling: 'operational' },
   { env: 'SHIN_HEALTH_DIR', default: 'unset -> <SHIN_DATA_DIR>/health, where the Mac jobs write <job>.json and <job>.FAILED', ruling: 'operational' },
@@ -289,6 +290,10 @@ export function SHIN_FREE_SCANS_PER_IP_DAY(env: NodeJS.ProcessEnv = process.env)
 
 export function SHIN_SHOPPER_VOICE(env: NodeJS.ProcessEnv = process.env): string | undefined {
   return raw(env, 'SHIN_SHOPPER_VOICE');
+}
+
+export function SHIN_WARM_CACHES(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  return raw(env, 'SHIN_WARM_CACHES');
 }
 
 export function SHIN_NETWORK_SALT(env: NodeJS.ProcessEnv = process.env): string | undefined {
