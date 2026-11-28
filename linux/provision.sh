@@ -59,7 +59,7 @@ fi
 if ! grep -q '^ID=ubuntu' /etc/os-release || ! grep -q '^VERSION_ID="24.04"' /etc/os-release; then
   echo "warning: this was written for Ubuntu 24.04 LTS; continuing anyway" >&2
 fi
-sudo -v
+sudo -n true 2>/dev/null || sudo -v   # Oracle image: NOPASSWD works, but sudo -v still asks
 
 # ---- 1. service user and folders ------------------------------------------------------------------
 say "service user and folders"
