@@ -291,6 +291,19 @@ fi
 backup_file spend_cap   SHIN_SPEND_CAP_STORE_PATH  spend-cap.json
 backup_file range_ask   SHIN_RANGE_ASK_STORE_PATH  range-ask.json
 backup_file access_log  SHIN_ACCESS_LOG            access.log
+# The pack-read store (its monthly spend count: losing it resets the cap) and the two answer logs beside the paid
+# stores (every paid call, identify/src/*-store.ts). None was in any backup until 2026-11-28. A store is only made on
+# its first call, so absent is noted, not failed.
+for _pair in "pack_read:SHIN_PACK_READ_STORE_PATH:pack-read.json" "range_ask_answers:SHIN_RANGE_ASK_STORE_PATH:range-ask.answers.jsonl" "pack_read_answers:SHIN_PACK_READ_STORE_PATH:pack-read.answers.jsonl"; do
+  _n=${_pair%%:*}; _rest=${_pair#*:}; _v=${_rest%%:*}; _dest=${_rest#*:}
+  eval "_store=\${$_v:-}"
+  case "$_dest" in *.answers.jsonl) _file="${_store%.json}.answers.jsonl" ;; *) _file="$_store" ;; esac
+  if [ -n "$_store" ] && [ -f "$_file" ]; then
+    EXTRA_FILE="$_file"; backup_file "$_n" EXTRA_FILE "$_dest"
+  else
+    printf 'skipped\t%s\t%s\t-\tnot made yet or %s unset\n' "$_n" "${_file:--}" "$_v" >> "$MANIFEST"
+  fi
+done
 # The network salt (app/src/network-hash.ts): when SHIN_NETWORK_SALT is unset, the server makes one once and keeps it
 # in <data>/network-salt. Losing it splits every shopper network in two, and a restore without it makes a new one.
 # It was missing from every backup until 2026-11-28 (found seeding the Oracle server). Set in config instead: nothing to copy.
