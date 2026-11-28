@@ -5,7 +5,7 @@
 #   sudo bash /opt/pexi/live/linux/install-units.sh --with-collectors   also enable kroger, hammer, openprices, bcldb timers
 #   sudo bash /opt/pexi/live/linux/install-units.sh --dry-run
 #
-# Enables: pexi-server, pexi-deploy.timer, integrity, backup, offsite, logrotate, restoretest, deadman timers.
+# Enables: pexi-server, pexi-deploy.timer, integrity, backup, offsite, logrotate, restoretest, deadman, usage timers.
 # Does NOT enable pexi-tunnel (the cutover does, see linux/CUTOVER.md) and does not start the server unless
 # /etc/pexi/pexi.env has been filled in (it refuses to start a server with the template's blanks).
 # Re-run after a deploy that changed linux/systemd/ (the deploy checker cannot reload systemd: it has no root).
@@ -58,7 +58,7 @@ fi
 [ "$DRY" = 1 ] || { chown pexi:pexi "$ENV_FILE"; chmod 0600 "$ENV_FILE"; }
 
 echo "== enable timers"
-TIMERS="pexi-deploy pexi-integrity pexi-backup pexi-offsite pexi-logrotate pexi-restoretest pexi-deadman"
+TIMERS="pexi-deploy pexi-integrity pexi-backup pexi-offsite pexi-logrotate pexi-restoretest pexi-deadman pexi-usage"
 [ "$COLLECTORS" = 1 ] && TIMERS="$TIMERS pexi-kroger pexi-hammer pexi-openprices pexi-bcldb"
 for t in $TIMERS; do run systemctl enable --now "$t.timer"; done
 

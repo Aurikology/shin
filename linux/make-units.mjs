@@ -35,6 +35,7 @@ export const JOBS = [
   { name: 'openprices', twin: 'com.shin.openprices', desc: 'weekly Open Prices (Open Food Facts shelf prices) refresh, CAD and USD', when: 'Sun *-*-* 07:30:00', exec: `${SH} ${LIVE}/mac/openprices-refresh.sh ${ENV}`, timeout: '3h', memoryMax: '2G', cwd: LIVE, collector: true },
   { name: 'bcldb', twin: 'com.shin.bcldb', desc: 'weekly check for the newest BC Liquor monthly price list; loads a new month once (mac/bcldb-refresh.sh)', when: 'Sun *-*-* 08:00:00', exec: `${SH} ${LIVE}/mac/bcldb-refresh.sh ${ENV}`, timeout: '1h', memoryMax: '1G', cwd: LIVE, collector: true },
   { name: 'kroger', twin: 'com.shin.kroger', desc: 'daily Kroger shelf-price refresh, 6,000 product calls a run', when: '*-*-* 08:30:00', exec: `${SH} ${LIVE}/mac/kroger-refresh.sh ${ENV}`, timeout: '3h', memoryMax: '1G', cwd: LIVE, collector: true },
+  { name: 'usage', twin: 'none (VPS only)', desc: 'hourly: outbound data against Oracle\'s free 10 TB a month, and days until the disk floor (linux/usage-check.mjs)', when: '*-*-* *:07:00', exec: `${NODE} ${LIVE}/linux/usage-check.mjs`, timeout: '2min', cwd: LIVE },
   { name: 'deadman', twin: 'com.shin.deadman', desc: 'every 60 s: read /api/health and ping the outside dead-man service (Healthchecks)', every: '60s', exec: `${NODE} ${LIVE}/scripts/deadman-probe.mjs`, timeout: '45s', cwd: LIVE, alert: false, post: `-${NODE} ${LIVE}/linux/alert.mjs ok server-crash` },
 ];
 

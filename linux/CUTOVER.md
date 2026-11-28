@@ -34,9 +34,17 @@ sudo bash linux/provision.sh --dry-run          # read what it will do
 sudo bash linux/provision.sh                    # idempotent: safe to run twice
 ```
 
-Put your SSH public key in `/home/pexi/.ssh/authorized_keys` BEFORE the hardening runs, or `provision.sh` skips the SSH
-lockdown on purpose and says so (it will not lock you out). After adding the key, run `sudo bash linux/provision.sh` again.
-Check from a second terminal before closing the first: `ssh pexi@<VPS-IP> true`, then `sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'` (both off).
+Run it as `ubuntu` with plain `bash` (it refuses root). `pexi` has no login shell on purpose: every login is `ubuntu`, and
+`ssh pexi@...` answers "This account is currently not available" (that is correct, not a fault). DONE 2026-11-28 on
+pexi-server 147.224.210.176 (step 1 checks below all passed).
+Check from a second terminal before closing the first: `ssh ubuntu@<VPS-IP> true`, then `sudo sshd -T | grep -E 'passwordauthentication|permitrootlogin'` (both off).
+
+**How the Mac sends files (used in steps 5, 9, 10):** the Mac's key `mac-seed-pexi-vps` sits in `ubuntu`'s authorized_keys
+as `command="/usr/bin/rrsync -wo /srv/pexi-drop",restrict`: it can only rsync-write into `/srv/pexi-drop` (no shell, no
+reading, no `..`; tested 2026-11-28). So every `rsync ... pexi@<VPS-IP>:<path>` below is really
+`rsync -e "ssh -i ~/.ssh/pexi_vps_seed" ... ubuntu@<VPS-IP>:<name>` from the Mac, then on the VPS
+`sudo install -o pexi -g pexi` (or `sudo rsync -a --chown=pexi:pexi`) from `/srv/pexi-drop` into place. Remove that key
+line after step 10.
 Check: `node -v` prints v24.14.0; `swapon --show` lists 4G; `ufw status` allows only SSH; `timedatectl` says America/Toronto.
 
 ## 2. Keys and the two clones
@@ -72,6 +80,15 @@ Fill every blank secret from the Mac's `config.env` (each blank has a comment sa
 `SHIN_NETWORK_SALT` is COPIED, never regenerated. Make `SHIN_IMPORT_TOKEN` with `openssl rand -hex 32`. Set
 `SHIN_DEPLOY_REMOTE` to the repo URL. Leave `SHIN_DEPLOY_CHECK_PUBLIC=0` for now (step 11 sets it to 1).
 Check there is nothing left blank that matters: `grep -E '^[A-Z_]+=$' /etc/pexi/pexi.env` should list only the ones you meant to leave empty.
+
+## Staying inside the free allowance (pay-as-you-go since 2026-11-27: anything above Always Free is billed)
+
+- The server is 2 OCPU / 12 GB, which is the WHOLE free A1 allowance for a 31-day month (1,500 OCPU hours, 9,000 GB
+  hours). Never add a second A1 server or resize up. 100 GB of the free 200 GB block storage is used; 5 backups free.
+- On the server, `pexi-usage.timer` (hourly, linux/usage-check.mjs) alerts at 25% of the free 10 TB monthly outbound,
+  or a pace for 50%, and when the disk is on course to hit its floor within 30 days.
+- On the PC, task `PexiOracleUsage` (daily, linux/oracle-usage.py) lists the whole account and raises a Windows
+  notification if servers, volumes or backups exceed the free allowance. The Oracle budget alert is the net under both.
 
 ## 5. Copy the data from the Mac (the long step: run it early, then repeat as a delta at step 9)
 
