@@ -1,0 +1,10 @@
+# Written by hand (not make-units.mjs). Root: it stops the tunnel and copies the final backup to the outbox.
+
+[Unit]
+Description=Pexi rollback to the Mac: stop the tunnel, final backup to the outbox (linux/rollback-trigger.sh)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/pexi/live/linux/rollback-trigger.sh
+TimeoutStartSec=20min
+SyslogIdentifier=pexi-rollback

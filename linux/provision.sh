@@ -83,9 +83,10 @@ do_ sudo apt-get install -y --no-install-recommends \
   python3-pip
 
 # The catalogue's Python jobs (fetch_canada.py, fetch_us_names.py) and their tests import duckdb; Ubuntu has no
-# package for it, so pexi gets it from PyPI (aarch64 wheel). Missing, the deploy gate failed red (2026-11-28).
-say "python: duckdb for pexi"
-do_ sudo -u "$PEXI_USER" -H python3 -m pip install --user --quiet --break-system-packages duckdb
+# package for it, so it comes from PyPI (aarch64 wheel), installed system-wide: the tests run python3 -I, which
+# ignores per-user installs. Missing, the deploy gate failed red (2026-11-28).
+say "python: duckdb (system-wide)"
+do_ sudo -H python3 -m pip install --quiet --break-system-packages duckdb
 
 say "cloudflared (Cloudflare's apt repo)"
 if [ ! -f /usr/share/keyrings/cloudflare-main.gpg ]; then

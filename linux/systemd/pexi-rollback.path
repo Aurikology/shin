@@ -1,0 +1,13 @@
+# Written by hand (not make-units.mjs). The Mac asks for a rollback by dropping ROLLBACK (or ROLLBACK-TEST) into
+# its write-only drop folder; this starts linux/rollback-trigger.sh. No password on either machine (2026-11-28).
+
+[Unit]
+Description=Pexi rollback request from the Mac (marker in /srv/pexi-drop)
+
+[Path]
+PathExists=/srv/pexi-drop/ROLLBACK
+PathExists=/srv/pexi-drop/ROLLBACK-TEST
+Unit=pexi-rollback.service
+
+[Install]
+WantedBy=multi-user.target
