@@ -102,6 +102,11 @@ test('every unit runs a file that exists in the repo, and every enabled timer ha
     for (const m of text.matchAll(/^Exec(?:Start|StartPost|StopPost)=-?(?:\S*flock -n -E 0 \S+ )?(?:\/bin\/sh |\/usr\/local\/bin\/node )?(\/opt\/pexi\/live\/\S+)/gm)) {
       assert.ok(existsSync(join(REPO, m[1].replace('/opt/pexi/live/', ''))), `${f} runs ${m[1]}, which is not in the repo`);
     }
+    // A script committed from Windows has no exec bit (git mode 100644), so systemd refuses to run it directly
+    // ("Permission denied", seen on pexi-server 2026-11-28). Every .sh goes through /bin/sh.
+    for (const m of text.matchAll(/^Exec(?:Start|StartPre|StartPost|StopPost)=-?(\/opt\/\S+\.sh)\b/gm)) {
+      assert.fail(`${f} runs ${m[1]} directly; write ExecX=/bin/sh ${m[1]}`);
+    }
   }
   for (const t of names.filter((n) => n.endsWith('.timer'))) {
     assert.ok(names.includes(t.replace(/\.timer$/, '.service')), `${t} has no service`);

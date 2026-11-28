@@ -19,8 +19,8 @@ UMask=0077
 WorkingDirectory=/opt/pexi/live/app
 EnvironmentFile=/etc/pexi/pexi.env
 Environment=NODE_NO_WARNINGS=1
-ExecStart=/opt/pexi/live/linux/run-server.sh
-ExecStopPost=/opt/pexi/live/linux/notify-stop.sh
+ExecStart=/bin/sh /opt/pexi/live/linux/run-server.sh
+ExecStopPost=/bin/sh /opt/pexi/live/linux/notify-stop.sh
 Restart=always
 RestartSec=5
 KillSignal=SIGTERM
