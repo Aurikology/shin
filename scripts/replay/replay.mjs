@@ -11,6 +11,7 @@
  * Common options: --log FILE (default /var/lib/pexi/access.log) --recordings DIR (default <e2e>/recordings)
  *   --data-from DIR (small databases are COPIED from here, default /var/lib/pexi) --catalogue FILE --prices FILE
  *   (read-only, default <data-from>/catalogue.db and prices.db) --out DIR --seed N --base-port 4201 --concurrency 2
+ *   --cold-profile DIR (CPU profile of the candidate from its start, for cold-start work)
  *
  * WHAT THE LOG CAN AND CANNOT GIVE. access.log holds method, url, status, ip, user agent: no request bodies and
  * no headers except the logged few. So GET routes are replayed exactly; POST routes (identify, consent, event
@@ -124,7 +125,9 @@ async function startServer(name, dir, port, { hookMode, extraImports = [], fault
   env.E2E_EVENT_LOG = eventLog;
   if (hookMode === 'replay') env.E2E_OFF_GAP_MS = String(opt('off-gap-ms', 150));
   if (fault) env.E2E_FAULT = fault;
-  const args = ['--import', HOOK, ...extraImports.flatMap((u) => ['--import', u]), 'server.ts'];
+  // --cold-profile DIR: a CPU profile of the candidate from its start (written when it stops), to see what a cold first answer waits on
+  const prof = name === 'candidate' && opt('cold-profile', '') ? ['--cpu-prof', `--cpu-prof-dir=${resolve(String(opt('cold-profile', '')))}`] : [];
+  const args = [...prof, '--import', HOOK, ...extraImports.flatMap((u) => ['--import', u]), 'server.ts'];
   const child = spawn(process.execPath, args, { cwd: join(dir, 'app'), env, stdio: ['ignore', 'ignore', 'pipe'] });
   const tail = [];
   child.stderr.on('data', (d) => { for (const l of String(d).split('\n')) if (l.trim()) { tail.push(l); if (tail.length > 12) tail.shift(); } });
