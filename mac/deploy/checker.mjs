@@ -16,7 +16,7 @@
 //   node checker.mjs --now    check even if not due
 
 import { spawn } from 'node:child_process';
-import { realpathSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkDue, observeHealth } from './lib.mjs';
@@ -71,6 +71,9 @@ function startDeployerIfNeeded() {
 }
 
 async function main() {
+  // Retired on this machine (the Oracle server deploys itself since 2026-11-28): a marker file, not root, switches
+  // this daemon off. Remove <repo>/.mac-retired/checker to bring it back.
+  if (existsSync(join(import.meta.dirname, '..', '..', '.mac-retired', 'checker'))) { console.log('checker: retired on this machine'); return; }
   if (reportSink() === 'notion' && stoppedReason()) return; // stopped: no Notion, no claude, no git
   const lock = tryLock('checker', 'checker');
   if (!lock) {

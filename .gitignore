@@ -102,3 +102,5 @@ research/screenshot-matcher-v1/walmart-rows*.json
 research/screenshot-matcher-v1/stage3.json
 research/screenshot-matcher-v1/stage4.json
 research/screenshot-matcher-v1/category.json
+# per-machine markers that retire a Mac job (mac/run-job.sh)
+/.mac-retired/

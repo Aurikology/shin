@@ -13,6 +13,9 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 JOB="${1:-}"
+# Retired on this machine (the Oracle server runs it since 2026-11-28): a marker file, not root, switches a
+# system daemon off when nobody can type the Mac password. Remove the marker to bring the job back.
+[ -n "$JOB" ] && [ -e "$SCRIPT_DIR/../.mac-retired/$JOB" ] && { echo "$JOB: retired on this machine (marker $SCRIPT_DIR/../.mac-retired/$JOB)"; exit 0; }
 [ $# -gt 0 ] && shift
 
 CONFIG_FILE="${SHIN_CONFIG_FILE:-$SCRIPT_DIR/config.env}"
