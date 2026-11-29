@@ -23,7 +23,7 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -38,6 +38,16 @@ const STATE = join(ROOT, 'state');
 const DATA = process.env.PEXI_DATA || '/var/lib/pexi';
 const OVERLAY = join(DATA, 'deploy', 'repo-overlay');
 const UNIT = 'pexi-server.service';
+const UNIT_DIR = process.env.PEXI_UNIT_DIR || '/etc/systemd/system';
+
+/** Unit files in `src` (what install-units.sh installs) that are missing from `dest` or differ from it. */
+export function unitDrift(src, dest) {
+  let names;
+  try { names = readdirSync(src).filter((n) => /\.(service|timer|path)$/.test(n)).sort(); } catch { return [`${src} unreadable`]; }
+  return names.filter((n) => {
+    try { return !readFileSync(join(src, n)).equals(readFileSync(join(dest, n))); } catch { return true; }
+  });
+}
 const PACKAGES = ['spine', 'catalogue', 'identify', 'price', 'app'];
 
 // The Mac's timeouts (mac/deploy/deployer.mjs), unchanged.
@@ -298,11 +308,7 @@ async function deploy(cfg, sha) {
     writeState('last-good', sha);
     record({ job: 'deploy', ok: true, detail: `live ${short(sha)}: ${r.detail}` });
     log(`LIVE ${short(sha)}: ${r.detail}`);
-    // The deploy checker cannot reload systemd (no root). Say so when the unit files changed.
-    if (prev) {
-      const changed = await git(LIVE, ['diff', '--name-only', prev, sha, '--', 'linux/systemd', 'linux/logrotate.conf']).catch(() => '');
-      if (changed) record({ job: 'units-drift', ok: false, detail: `unit files changed in this deploy (${changed.split('\n').join(', ')}): run sudo bash ${LIVE}/linux/install-units.sh` });
-    }
+    // Unit files changed by this deploy show up in the next run's units-drift check (main), within 30 s.
   } catch (e) {
     markFailed(sha, e.message);
     let tail = 'no earlier good commit to go back to';
@@ -349,6 +355,11 @@ export async function main() {
   }
   writeState('ls-remote-fails', '0');
   record({ job: 'checker', ok: true, detail: `checked ${short(head)} at ${stamp()}`, extra: { live: readState('last-good'), lastCheckAt: stamp() } });
+  // The checker cannot reload systemd (no root), so it compares what is installed with live's unit files on every
+  // run. Compared, not diffed per deploy: a per-deploy flag (until 2026-11-28) was never cleared, so the alert stayed
+  // red after the units were installed and hid the next real problem behind it.
+  const drift = unitDrift(join(LIVE, 'linux', 'systemd'), UNIT_DIR);
+  record({ job: 'units-drift', ok: drift.length === 0, detail: drift.length ? `installed units differ from live's (${drift.join(', ')}): run sudo bash ${LIVE}/linux/install-units.sh` : 'installed units match live' });
 
   const live = readState('last-good');
   if (head === live) return;

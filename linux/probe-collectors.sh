@@ -20,7 +20,9 @@ fail=0
 
 probe() { # probe <label> <url>
   local code
-  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -A "$UA" "$2" 2>/dev/null) || code="000"
+  # The first byte only (-r 0-0; 206 or 200 both mean it answered). A whole GET of the 554 MB Hammer zip could not
+  # finish in 15 s and read as BLOCKED, so Hammer was left off at the Oracle cutover (2026-11-28) while it answered fine.
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -r 0-0 -A "$UA" "$2" 2>/dev/null) || code="000"
   case "$code" in
     000) printf 'BLOCKED       %-18s %s (no answer)\n' "$1" "$2"; return 1 ;;
     403) printf 'REFUSED-403   %-18s %s\n' "$1" "$2"; return 2 ;;

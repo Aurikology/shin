@@ -1,13 +1,13 @@
 // Tests for linux/ (the OVH VPS setup): the HTTPS alert sender, and that the generated files and the
 // units still point at real files in the repo. None of this needs systemd or a Linux box.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { buildRequests, jobFromUnit, sendAlert } from '../../linux/alert.mjs';
-import { parseEnv } from '../../linux/deploy.mjs';
+import { parseEnv, unitDrift } from '../../linux/deploy.mjs';
 
 const REPO = join(import.meta.dirname, '..', '..');
 const mkEnv = (extra = {}) => ({ SHIN_HEALTH_DIR: mkdtempSync(join(tmpdir(), 'pexi-alert-')), ...extra });
@@ -118,4 +118,17 @@ test('the server unit keeps the drain window and the safe defaults the brief req
   assert.match(u, /^TimeoutStopSec=30$/m);
   assert.match(u, /^Restart=always$/m);
   assert.match(u, /^EnvironmentFile=\/etc\/pexi\/pexi\.env$/m);
+});
+
+test('units drift: an exact install matches, and a changed, missing or extra-new unit is named until installed again', () => {
+  const src = join(REPO, 'linux', 'systemd');
+  const dest = mkdtempSync(join(tmpdir(), 'pexi-units-'));
+  cpSync(src, dest, { recursive: true });
+  assert.deepEqual(unitDrift(src, dest), []);
+  writeFileSync(join(dest, 'pexi-backup.timer'), 'old');
+  rmSync(join(dest, 'pexi-server.service'));
+  assert.deepEqual(unitDrift(src, dest), ['pexi-backup.timer', 'pexi-server.service']);
+  cpSync(src, dest, { recursive: true });
+  assert.deepEqual(unitDrift(src, dest), []);
+  assert.deepEqual(unitDrift(join(dest, 'nope'), dest), [join(dest, 'nope') + ' unreadable']);
 });
