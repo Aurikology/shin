@@ -18,4 +18,7 @@ NODE="${NODE_BIN:-/usr/local/bin/node}"
 printf 'live Pexi server started %s, pid %s, by linux/run-server.sh\n' "$(date)" "$$" > "$REPO/.shin-live-server"
 
 cd "$REPO/app"
-exec "$NODE" server.ts
+# Heap: node's own limit on this 12 GB box is 2.2 GB, and the server ran out of it at the UTC day change on
+# 2026-11-28 (19:03 Toronto; RSS peak 2.7 GB). 4 GB leaves the box 8 GB for the deploy gate, the collectors and the
+# page cache. The watch (app/src/watch.ts, heap_near_limit) alerts at 80 percent of whatever limit is in force.
+exec "$NODE" --max-old-space-size=4096 server.ts

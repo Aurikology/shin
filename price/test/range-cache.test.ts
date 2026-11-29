@@ -71,6 +71,37 @@ test('range pools: a cached answer equals a fresh one, and alternating currencie
   }
 });
 
+test('a new day replaces the day before in both caches: one version per currency, never two (live heap crash 2026-11-28)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cache-day-'));
+  let s: { prices: DatabaseSync; catalogue: DatabaseSync } | null = null;
+  try {
+    clearRangeCache();
+    clearEstimateCache();
+    const f = files(dir);
+    s = { prices: new DatabaseSync(f.prices, { readOnly: true }), catalogue: new DatabaseSync(f.catalogue, { readOnly: true }) };
+    const item = (currency: string, asOf: string) => ({ barcode: SELF, name: 'Cheddar', size: '500 g', region: null, asOf, currency, country: currency === 'USD' ? 'US' : 'CA' });
+    for (const day of ['2026-09-27', '2026-09-28', '2026-09-29']) {
+      for (const cur of ['CAD', 'USD']) {
+        priceRangeFor({ ...input(cur), asOf: day } as RangeInput, s);
+        await estimate(item(cur, day), null, { prices: s.prices });
+      }
+      assert.equal(rangeCacheStats().slots, 2, `range pools held more than one version per currency on ${day}`);
+      assert.equal(estimateCacheStats().slots, 2, `estimate held more than one version per currency on ${day}`);
+    }
+    assert.equal(rangeCacheStats().misses, 6);
+    assert.equal(estimateCacheStats().misses, 6);
+    // The current day is still a hit after the change.
+    priceRangeFor({ ...input('CAD'), asOf: '2026-09-29' } as RangeInput, s);
+    assert.equal(rangeCacheStats().hits, 1);
+  } finally {
+    s?.prices.close();
+    s?.catalogue.close();
+    clearRangeCache();
+    clearEstimateCache();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('range pools: a price written to the file is in the next answer', () => {
   const dir = mkdtempSync(join(tmpdir(), 'range-cache-'));
   const handles: DatabaseSync[] = [];

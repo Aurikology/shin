@@ -1253,11 +1253,14 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | 'timeout'>
  * file (or its write-ahead log) changes size or time, or the day changes. A handle with no file
  * behind it (`:memory:`, every test fixture) is never cached.
  */
-// Up to SNAPSHOT_SLOTS versions (currency x day), least recently used dropped first. One slot thrashed
-// when US and Canadian answers alternated, so each answer re-read every row (Mac probe A, 2026-11-25:
-// 2.26 s per answer, peak 2.1 GB).
-const SNAPSHOT_SLOTS = 4;
-const snapshots = new Map<string, { rows: Row[]; cat: Map<string, CatRow> }>();
+// One version per currency: the current files and day. One slot for both thrashed when US and Canadian answers
+// alternated (Mac probe A, 2026-11-25: 2.26 s per answer). A version is never read again once its currency has a
+// newer one (the files and the day only move forward), so keeping old versions (4 least-recently-used slots until
+// 2026-11-28) only held memory: at the UTC day change both currencies were built again beside the day before's and
+// the live server ran out of heap (19:03 Toronto, 2026-11-28, V8 limit 2.2 GB). The old version is dropped before
+// the new one is read, so the peak is one version per currency. Past SNAPSHOT_CURRENCIES, least recent dropped.
+const SNAPSHOT_CURRENCIES = 4;
+const snapshots = new Map<string, { version: string; rows: Row[]; cat: Map<string, CatRow> }>();
 let snapshotStats = { hits: 0, misses: 0 };
 
 /** Read-cache hits and misses since start (or the last clear), for probes and the health check. */
@@ -1265,12 +1268,12 @@ export function estimateCacheStats(): { hits: number; misses: number; slots: num
   return { ...snapshotStats, slots: snapshots.size };
 }
 
-/** The cache key for these files, currency and day, or null when they cannot be cached. */
-function snapshotKey(deps: EstimateDeps, currency: string, asOf: string): string | null {
+/** The cache slot (currency) and version (files and day), or null when they cannot be cached. */
+function snapshotKey(deps: EstimateDeps, currency: string, asOf: string): { slot: string; version: string } | null {
   const p = fileStamp(deps.prices);
   const c = fileStamp(deps.catalogue);
   if (p === null || c === null || (p === 'none' && c === 'none')) return null;
-  return `${p}#${c}#${currency}#${asOf}`;
+  return { slot: currency, version: `${p}#${c}#${asOf}` };
 }
 
 /** Drops the read cache (tests, and a caller that knows the files changed in place). */
@@ -1292,15 +1295,19 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   const key = snapshotKey(deps, currency, item.asOf);
   let rows: Row[] = [];
   let cat = new Map<string, CatRow>();
-  const cached = key !== null ? snapshots.get(key) : undefined;
+  const held = key !== null ? snapshots.get(key.slot) : undefined;
+  const cached = held && held.version === key!.version ? held : undefined;
   if (cached) {
     snapshotStats.hits++;
-    snapshots.delete(key!);
-    snapshots.set(key!, cached);
+    snapshots.delete(key!.slot);
+    snapshots.set(key!.slot, cached);
     rows = cached.rows;
     cat = cached.cat;
   } else {
-    if (key !== null) snapshotStats.misses++;
+    if (key !== null) {
+      snapshotStats.misses++;
+      snapshots.delete(key.slot); // the older version goes before the new one is read
+    }
     if (deps.prices) {
       try {
         rows = readRows(deps.prices, currency, item.asOf);
@@ -1316,8 +1323,8 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
       }
     }
     if (key !== null) {
-      snapshots.set(key, { rows, cat });
-      while (snapshots.size > SNAPSHOT_SLOTS) snapshots.delete(snapshots.keys().next().value!);
+      snapshots.set(key.slot, { version: key.version, rows, cat });
+      while (snapshots.size > SNAPSHOT_CURRENCIES) snapshots.delete(snapshots.keys().next().value!);
     }
   }
   // The scanned item's own catalogue row, when no price row brought it in. Added to the snapshot's map:

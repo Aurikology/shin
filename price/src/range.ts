@@ -452,12 +452,14 @@ export function fileStamp(db: DatabaseSync | null | undefined): string | null {
 /*
  * POOL CACHE. The category pools are every regular price in the currency plus the catalogue rows
  * behind them, the same for every answer on the same files, currency, day and window. Reading them
- * per answer was 1.35 s and about 250,000 rows (Mac probe A, 2026-11-25), so they are kept, up to
- * POOL_SLOTS versions, least recently used dropped first. Callers only read the lists, never change them.
+ * per answer was 1.35 s and about 250,000 rows (Mac probe A, 2026-11-25), so they are kept: one version (files and
+ * day) per currency and window, the older dropped before the newer is read. Holding old versions too (4 slots until
+ * 2026-11-28) ran the live server out of heap at the UTC day change; see READ CACHE in estimate.ts. Past POOL_SLOTS
+ * currency-and-window pairs, least recent dropped. Callers only read the lists, never change them.
  */
 const POOL_SLOTS = 4;
 type Pools = { priced: Map<string, Obs[]>; catalogue: Map<string, CatalogueRow> };
-const poolCache = new Map<string, Pools>();
+const poolCache = new Map<string, Pools & { version: string }>();
 let poolStats = { hits: 0, misses: 0 };
 
 /** Pool-cache hits and misses since start (or the last clear), for probes and the health check. */
@@ -474,14 +476,16 @@ export function clearRangeCache(): void {
 function categoryPools(sources: RangeSources, currency: string, asOf: string, windowDays: number): Pools {
   const p = fileStamp(sources.prices);
   const c = fileStamp(sources.catalogue);
-  const key = p === null || c === null ? null : `${p}#${c}#${currency}#${asOf}#${windowDays}`;
-  const hit = key !== null ? poolCache.get(key) : undefined;
-  if (hit) {
+  const slot = `${currency}#${windowDays}`;
+  const version = p === null || c === null ? null : `${p}#${c}#${asOf}`;
+  const held = version !== null ? poolCache.get(slot) : undefined;
+  if (held && held.version === version) {
     poolStats.hits++;
-    poolCache.delete(key!);
-    poolCache.set(key!, hit);
-    return hit;
+    poolCache.delete(slot);
+    poolCache.set(slot, held);
+    return held;
   }
+  if (version !== null) poolCache.delete(slot); // the older version goes before the new one is read
   const all = readObservations(sources.prices, null, currency, asOf, windowDays);
   const priced = new Map<string, Obs[]>();
   for (const o of all) {
@@ -491,9 +495,9 @@ function categoryPools(sources: RangeSources, currency: string, asOf: string, wi
   }
   const catalogue = readCatalogue(sources.catalogue!, [...priced.keys()]);
   const pools = { priced, catalogue };
-  if (key !== null) {
+  if (version !== null) {
     poolStats.misses++;
-    poolCache.set(key, pools);
+    poolCache.set(slot, { ...pools, version });
     while (poolCache.size > POOL_SLOTS) poolCache.delete(poolCache.keys().next().value!);
   }
   return pools;

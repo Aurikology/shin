@@ -24,6 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { getHeapStatistics } from 'node:v8';
 import * as settings from '../../settings/src/index.ts';
 import { freeBytes } from './disk-guard.ts';
 import { networkSalt } from './network-hash.ts';
@@ -88,7 +89,16 @@ export interface WatchInputs {
   readonly power?: PowerReading | null;
   /** Client crash reports the server received in the last hour (gap 84). Absent from an older caller: not judged. */
   readonly clientCrashesLastHour?: number;
+  /** The server's JavaScript heap now and its limit (node:v8). Absent from an older caller: not judged. */
+  readonly heap?: { readonly usedBytes: number; readonly limitBytes: number };
 }
+
+/**
+ * Heap share at which the watch raises heap_near_limit. The live server ran out of heap at the UTC day change on
+ * 2026-11-28 (1.93 of 2.2 GB in use when it died, two whole-currency price versions being built beside two old
+ * ones); a crash restarts it in seconds but every request in flight fails. 80 percent leaves room to act first.
+ */
+export const HEAP_WARN_SHARE = 0.8;
 
 export interface PowerReading {
   readonly onBattery: boolean;
@@ -198,6 +208,10 @@ export function judgeWatch(i: WatchInputs): WatchReport {
   if (i.power?.onBattery) {
     const left = i.power.percent === null ? '' : ` (${i.power.percent}% left)`;
     add('mac_on_battery', `The Mac is running on battery${left}. Plug it in: when the battery runs out, Pexi goes down.`);
+  }
+
+  if (i.heap && i.heap.limitBytes > 0 && i.heap.usedBytes / i.heap.limitBytes >= HEAP_WARN_SHARE) {
+    add('heap_near_limit', `The server is using ${gb(i.heap.usedBytes)} of its ${gb(i.heap.limitBytes)} GB heap (alarm at ${HEAP_WARN_SHARE * 100} percent): it restarts when it runs out. Find what grew (price caches, name index) before raising --max-old-space-size in linux/run-server.sh.`);
   }
 
   const crashes = i.clientCrashesLastHour ?? 0;
@@ -632,6 +646,7 @@ export function collectWatch(d: CollectDeps): { watch: WatchReport; readings: Re
     macJobs: { failed: mac.failed, stale: mac.stale },
     power,
     clientCrashesLastHour: clientCrashes.lastHour(d.nowMs),
+    heap: (() => { const h = getHeapStatistics(); return { usedBytes: h.used_heap_size, limitBytes: h.heap_size_limit }; })(),
   };
   return {
     watch: judgeWatch(inputs),
@@ -645,6 +660,8 @@ export function collectWatch(d: CollectDeps): { watch: WatchReport; readings: Re
       power,
       fileVault: fileVaultReading(d.nowMs),
       clientCrashesLastHour: inputs.clientCrashesLastHour,
+      heapUsedGb: Number(gb(inputs.heap!.usedBytes)),
+      heapLimitGb: Number(gb(inputs.heap!.limitBytes)),
     },
   };
 }

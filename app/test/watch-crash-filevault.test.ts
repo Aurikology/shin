@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { judgeWatch, parseFdesetupStatus, ClientCrashLog, CLIENT_CRASH_SPIKE_PER_HOUR } from '../src/watch.ts';
+import { judgeWatch, parseFdesetupStatus, ClientCrashLog, CLIENT_CRASH_SPIKE_PER_HOUR, HEAP_WARN_SHARE } from '../src/watch.ts';
 
 const now = Date.parse('2026-11-21T20:00:00Z');
 
@@ -23,6 +23,15 @@ test('at the threshold in the last hour is a problem that names the count; one u
   assert.equal(r.problems.length, 1);
   assert.equal(r.problems[0]!.code, 'client_crash_spike');
   assert.match(r.problems[0]!.why, new RegExp(String(CLIENT_CRASH_SPIKE_PER_HOUR)));
+});
+
+test('heap at 80 percent of its limit is heap_near_limit naming both sizes; just under is not (live crash 2026-11-28)', () => {
+  const base = okInputs();
+  const limit = 4096 * 1024 * 1024;
+  assert.equal(judgeWatch({ ...base, heap: { usedBytes: Math.floor(limit * HEAP_WARN_SHARE) - 1, limitBytes: limit } }).ok, true, 'control: just under');
+  const r = judgeWatch({ ...base, heap: { usedBytes: Math.ceil(limit * HEAP_WARN_SHARE), limitBytes: limit } });
+  assert.deepEqual(r.problems.map((p) => p.code), ['heap_near_limit']);
+  assert.match(r.problems[0]!.why, /3\.4 of its 4\.3 GB/);
 });
 
 test('ClientCrashLog counts only the last hour and forgets the rest', () => {

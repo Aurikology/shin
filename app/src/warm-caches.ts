@@ -14,7 +14,7 @@
  *
  * Only Pexi's own files are read. Nothing here asks an outside service (the /api/catalogue memo is left out on
  * purpose: building it can reach metered price APIs, and a timer would spend them with nobody using the app).
- * Memory: the cached versions are what the first scans held anyway (up to 4 slots each, least recent dropped).
+ * Memory: the cached versions are what the first scans held anyway (one per currency; a new day replaces the old).
  */
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
