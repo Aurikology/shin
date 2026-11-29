@@ -80,7 +80,9 @@ export DEBIAN_FRONTEND=noninteractive
 do_ sudo apt-get update -y
 do_ sudo apt-get install -y --no-install-recommends \
   ca-certificates curl gnupg git sqlite3 restic rsync jq ufw unattended-upgrades apt-listchanges tzdata xz-utils build-essential \
-  python3-pip
+  python3-pip unzip
+# unzip: the weekly Hammer refresh (mac/hammer-refresh.sh) unpacks the publisher's zip. Missing on the Oracle image, the
+# first Linux run failed at "unzip: not found" (2026-11-28); every other command the units' scripts call is present.
 
 # The catalogue's Python jobs (fetch_canada.py, fetch_us_names.py) and their tests import duckdb; Ubuntu has no
 # package for it, so it comes from PyPI (aarch64 wheel), installed system-wide: the tests run python3 -I, which
