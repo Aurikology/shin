@@ -19,7 +19,14 @@
  * replaced the day before, and nothing noticed.
  */
 
+import { syncSystemBars } from './system-bars.js';
+
 const FALLBACK = { dark: '#0B0C0E', light: '#F3F1EC' };
+
+/** The native status bar's icons, for the screen now painted (AND-8, lib/system-bars.js). */
+function applyBars() {
+  syncSystemBars(window, document.getElementById('screen')?.dataset.screen, effectiveTheme());
+}
 
 /** The ground in force right now, straight from the cascade. */
 function groundColour() {
@@ -37,6 +44,7 @@ function effectiveTheme() {
 }
 
 function apply() {
+  applyBars();
   const metas = document.querySelectorAll('meta[name="theme-color"]');
   if (!metas.length) return;
   const explicit = document.documentElement.dataset.theme;
@@ -69,6 +77,9 @@ export function startThemeColourSync() {
     attributes: true,
     attributeFilter: ['data-theme'],
   });
+  // The status bar icons also follow the screen: the camera is black in both themes.
+  const screen = document.getElementById('screen');
+  if (screen) new MutationObserver(applyBars).observe(screen, { attributes: true, attributeFilter: ['data-screen'] });
   // A system-preference change while the app is open, with no explicit choice.
   const mq = matchMedia('(prefers-color-scheme: light)');
   mq.addEventListener?.('change', apply);
