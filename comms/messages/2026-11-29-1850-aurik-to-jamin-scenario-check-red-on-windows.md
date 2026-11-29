@@ -13,4 +13,8 @@ var for the scenario instead of renaming the open file, or close the handle befo
 Separately, `test/centre-coach.test.ts` went red once inside the full suite and passes alone: flaky,
 not chased.
 
+Also red on clean main at 01b8571, alone and in the suite, every run: `app/test/catalogue-first-route.test.ts`
+"D-262: preview=1 of a catalogue hit is named from the catalogue row alone, the price file never opened".
+Possibly c7a7134 (warming the price caches after start opens the price file). Yours.
+
 Delete this file once read.
