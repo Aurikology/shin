@@ -525,6 +525,43 @@ export async function runKroger(o: RunOptions): Promise<RunTally> {
 
 class StopRun extends Error {}
 
+/**
+ * Writes land in a few large commits, not one per row. The live server keys its price caches on the prices file's
+ * size and time (estimate.ts READ CACHE, range.ts POOL CACHE), and the daily run wrote about 234,000 rows one at a
+ * time over 84 minutes (2026-11-28), so through that whole window every scan rebuilt both currencies' prices: seconds
+ * each, on the server's only thread. Now writes wait in memory and commit every `every` rows and at the end, so a run
+ * changes the file a handful of times (234,000 rows: 4). `flush` also runs when a run stops early or throws, so what
+ * was fetched is kept. A failed commit rolls back that batch only and throws.
+ */
+export class BatchWriter {
+  readonly #db: DatabaseSync;
+  readonly #every: number;
+  #pending: (() => void)[] = [];
+  commits = 0;
+  constructor(db: DatabaseSync, every = 60_000) {
+    this.#db = db;
+    this.#every = Math.max(1, every);
+  }
+  add(write: () => void): void {
+    this.#pending.push(write);
+    if (this.#pending.length >= this.#every) this.flush();
+  }
+  flush(): void {
+    if (this.#pending.length === 0) return;
+    const batch = this.#pending;
+    this.#pending = [];
+    this.#db.exec('BEGIN');
+    try {
+      for (const w of batch) w();
+      this.#db.exec('COMMIT');
+      this.commits += 1;
+    } catch (e) {
+      try { this.#db.exec('ROLLBACK'); } catch { /* the failed commit already ended the transaction */ }
+      throw e;
+    }
+  }
+}
+
 /** Exit code: 0 finished, 0 on the requested cap (loudly marked incomplete), 1 on any other stop. */
 export function exitCodeFor(t: RunTally): number {
   if (t.stopped === null) return 0;
@@ -637,7 +674,10 @@ async function main(): Promise<void> {
     clientSecret,
     delayMs: intArg('--delay-ms', 250),
   });
-  const t = await runKroger({
+  const writer = db ? new BatchWriter(db) : null;
+  let t: RunTally;
+  try {
+  t = await runKroger({
     client,
     codes,
     zips,
@@ -651,11 +691,15 @@ async function main(): Promise<void> {
       else console.log(`  would hold out ${loc.locationId} ${barcode} ${row.kind} $${(row.priceCents / 100).toFixed(2)}`);
     },
     sink: (row, loc, barcode) => {
-      if (db) recordObservation(db, row);
+      if (db && writer) writer.add(() => recordObservation(db, row));
       else console.log(`  would write ${loc.locationId} ${barcode} ${row.kind.padEnd(11)} $${(row.priceCents / 100).toFixed(2)} ${row.storeName ?? ''} ${row.storeCity ?? ''} ${row.region ?? ''}`);
     },
-    attempt: db ? (code, outcome, note) => recordAttempt(db, code, SELLER, today, outcome, 1, note) : undefined,
+    attempt: db && writer ? (code, outcome, note) => writer.add(() => recordAttempt(db, code, SELLER, today, outcome, 1, note)) : undefined,
   });
+  } finally {
+    writer?.flush();
+  }
+  if (writer) console.log(`  commits to prices.db      ${writer.commits}`);
   t.skippedBadBarcode += invalid.length;
   for (const line of printTally(t, dry)) console.log(line);
   cat?.close();

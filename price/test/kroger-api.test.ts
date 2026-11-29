@@ -5,11 +5,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   KrogerClient, KrogerError, SELLER, barcodeOf, exitCodeFor, gs1Valid, newTally, parseCodeList, parseLocations,
-  isHoldout, parseProducts, productIdsFor, rowsFor, runKroger, tokenRequest, validBarcode, type FetchLike, type KrogerLocation,
+  isHoldout, parseProducts, BatchWriter, productIdsFor, rowsFor, runKroger, tokenRequest, validBarcode, type FetchLike, type KrogerLocation,
 } from '../src/kroger-api.ts';
 import { openPrices, recordAttempt, recordObservation } from '../src/store.ts';
 
@@ -217,6 +218,41 @@ test('the 5% holdout: a holdout barcode\'s rows go to the holdout sink, never to
   assert.equal(t.heldOut, 1);
   assert.equal(t.rows, 1);
   assert.ok(t.priced.has(HOLD), 'a held-out barcode still counts as priced by Kroger');
+});
+
+test('writes reach the file only in whole batches, the rest at flush; a failed batch rolls back (live scans rebuilt per row, 2026-11-28)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'kroger-batch-'));
+  const path = join(dir, 'prices.db');
+  const db = openPrices(path);
+  const reader = new DatabaseSync(path, { readOnly: true });
+  const seen = () => (reader.prepare('SELECT COUNT(*) n FROM observation').get() as any).n as number;
+  try {
+    const w = new BatchWriter(db, 3);
+    const f = fakeKroger(() => json(200, { data: [product({}, { regular: 4.99, promo: 3.99 })] }));
+    const t = await runKroger(opts(f, {
+      codes: [CODE_A], storesPerZip: 2,
+      sink: (r: any) => w.add(() => recordObservation(db, r)),
+      attempt: (c: string, outcome: any, note: any) => w.add(() => recordAttempt(db, c, SELLER, '2026-11-22', outcome, 1, note)),
+    }));
+    assert.equal(t.rows, 4);
+    assert.equal(seen(), 3, 'another connection sees only the committed batch of 3, not each row as it came');
+    assert.equal(w.commits, 1);
+    w.flush();
+    assert.equal(seen(), 4);
+    assert.equal((reader.prepare('SELECT COUNT(*) n FROM crawl_attempt').get() as any).n, 1);
+    assert.equal(w.commits, 2);
+    w.flush();
+    assert.equal(w.commits, 2, 'an empty flush is no commit');
+    const bad = new BatchWriter(db, 10);
+    bad.add(() => recordAttempt(db, CODE_A, SELLER, '2026-11-23', 'matched', 1, 'half'));
+    bad.add(() => { throw new Error('disk full'); });
+    assert.throws(() => bad.flush(), /disk full/);
+    assert.equal((reader.prepare("SELECT COUNT(*) n FROM crawl_attempt WHERE note = 'half'").get() as any).n, 0, 'the failed batch is rolled back whole');
+  } finally {
+    reader.close();
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('rerunning the same day does not duplicate rows or attempts (temp prices.db)', async () => {
