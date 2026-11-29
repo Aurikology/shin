@@ -3209,3 +3209,24 @@ Type name (opens the typed search), over torch | barcode button | balancing gap.
 chip are left out while photo scanning is off (Jamin, 2026-11-07). The chips are not a mode to pick
 first (the 2026-09-19 rule stands: barcode is always live). Saved and Settings left the camera bar, so
 Saved is 3 taps from the camera (was 2) and Settings 2 (was 1): J8, J10, J11 targets moved by one.
+
+## One document accepted once replaces the consent switches
+**Date:** 2026-11-25 (recorded 2026-11-29) · **Status:** active · **Who:** Jamin
+
+*"Let's have every single thing in one place. Everything that is not part of the functionality of the
+app will come in one long document at the beginning of the app, only appearing once, where the user
+clicks accept term and agreements to continue into the app. The user will then not have the option to
+turn off send data to Claude or other things like that."* Built on Jamin's PC 2026-11-25
+(`app/public/js/legal/document.js`, agreement version 3, `app/src/consent.ts` "REVERSED 2026-11-25").
+It reverses Aurik's 2026-09-14 ruling, whose RULINGS.md text was:
+
+> Consent defaults to off until answered; only a coarse kilometre-wide cell is stored, never exact
+> GPS; the server writes null into exact-location columns regardless of what an old client sends.
+> This is Aurik's ruling, overriding a same-day build (shipped both toggles on by default with exact
+> GPS stored, migration 8) that had followed Jamin's literal "build everything for collecting
+> EVERYTHING" instruction.
+
+The coarse cell and the null exact columns survive; the off-until-answered default and the switches
+do not. RULINGS.md was left stale for four days; corrected 2026-11-29 from the PC's note to Aurik.
+
+**Reverses if:** Apple review or a privacy complaint asks for an opt-out, or Aurik rules otherwise.

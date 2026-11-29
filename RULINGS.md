@@ -513,14 +513,16 @@ database, how much can we charge, how many scans should we provide, is claude al
 Retired wording: none
 Governs: SHIN_PHOTO_DAILY_CAP_CAD, SHIN_PHOTO_HARD_CAP_CAD, SHIN_SPEND_CAP_STORE_PATH, identify/src/cap.ts
 ## Privacy, recording and consent
-### Location and photo consent default off until answered
-Consent defaults to off until answered; only a coarse kilometre-wide cell is stored, never exact
-GPS; the server writes null into exact-location columns regardless of what an old client sends.
-This is Aurik's ruling, overriding a same-day build (shipped both toggles on by default with exact
-GPS stored, migration 8) that had followed Jamin's literal "build everything for collecting
-EVERYTHING" instruction. · 2026-09-14 · *"build everything for collecting EVERYTHING"* (overridden) · log: docs/decisions.md#Consent is off until answered, and the cell stays coarse: his ruling over the one-push "everything"
-Retired wording: `photos: true, location: true default`, `exact GPS position stored beside coarse cell`
-Governs: app/public/js/api.js, exact-location columns
+### One Terms, Privacy and Data document, accepted once; no data switches
+A first launch shows one document (Terms of Use, Privacy Policy, what Pexi records, the Claude line,
+data sources and licences) and one button, "Accept and continue"; accepting writes photos yes and
+location yes. There are no off switches in the app; the You screen keeps one row that reopens the
+document read-only. What stays from the 2026-09-14 ruling: a device that never accepted keeps
+nothing, only the coarse kilometre-wide cell the phone's own OS permission lets it send is stored,
+and the server writes null into the exact-location columns whatever a client sends. Reverses
+Aurik's 2026-09-14 "consent off until answered" on Jamin's word. · 2026-11-25 · Jamin: *"Everything that is not part of the functionality of the app will come in one long document at the beginning of the app, only appearing once, where the user clicks accept term and agreements to continue into the app. The user will then not have the option to turn off send data to Claude or other things like that."* · log: docs/decisions.md#One document accepted once replaces the consent switches
+Retired wording: `Consent defaults to off until answered`, `photos: true, location: true default`, `exact GPS position stored beside coarse cell`
+Governs: app/public/js/legal/document.js, app/src/consent.ts, app/public/js/api.js, exact-location columns
 ### Location is asked once, and the shelf stream needs photo identification on
 A first launch asks for location once, on the permission screen; the consent screen does not ask
 it again (it was the same switch shown twice, D-139). The shelf capture sends nothing unless photo
