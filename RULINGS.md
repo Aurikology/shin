@@ -513,11 +513,13 @@ database, how much can we charge, how many scans should we provide, is claude al
 Retired wording: none
 Governs: SHIN_PHOTO_DAILY_CAP_CAD, SHIN_PHOTO_HARD_CAP_CAD, SHIN_SPEND_CAP_STORE_PATH, identify/src/cap.ts
 ## Privacy, recording and consent
-### One Terms, Privacy and Data document, accepted once; no data switches
+### One Terms, Privacy and Data document, accepted once; one optional usage switch
 A first launch shows one document (Terms of Use, Privacy Policy, what Pexi records, the Claude line,
 data sources and licences) and one button, "Accept and continue"; accepting writes photos yes and
-location yes. There are no off switches in the app; the You screen keeps one row that reopens the
-document read-only. What stays from the 2026-09-14 ruling: a device that never accepted keeps
+location yes and covers typed searches going to Claude. The only choice is one optional "Help
+improve Pexi" switch (usage events), pre-ticked, which can be turned off in Settings any time; the
+server keeps no usage event without it (agreement version 5, 7f6f255). Settings keeps one row that
+reopens the document read-only. What stays from the 2026-09-14 ruling: a device that never accepted keeps
 nothing, only the coarse kilometre-wide cell the phone's own OS permission lets it send is stored,
 and the server writes null into the exact-location columns whatever a client sends. Reverses
 Aurik's 2026-09-14 "consent off until answered" on Jamin's word. · 2026-11-25 · Jamin: *"Everything that is not part of the functionality of the app will come in one long document at the beginning of the app, only appearing once, where the user clicks accept term and agreements to continue into the app. The user will then not have the option to turn off send data to Claude or other things like that."* · log: docs/decisions.md#One document accepted once replaces the consent switches

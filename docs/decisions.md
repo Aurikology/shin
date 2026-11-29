@@ -3226,7 +3226,8 @@ It reverses Aurik's 2026-09-14 ruling, whose RULINGS.md text was:
 > GPS stored, migration 8) that had followed Jamin's literal "build everything for collecting
 > EVERYTHING" instruction.
 
-The coarse cell and the null exact columns survive; the off-until-answered default and the switches
-do not. RULINGS.md was left stale for four days; corrected 2026-11-29 from the PC's note to Aurik.
+The coarse cell and the null exact columns survive; the off-until-answered default and the photo,
+location and Claude switches do not. The same evening (7f6f255, version 5) Jamin added one optional,
+pre-ticked "Help improve Pexi" usage switch beside Accept, enforced by the server. RULINGS.md was left stale for four days; corrected 2026-11-29 from the PC's note to Aurik.
 
 **Reverses if:** Apple review or a privacy complaint asks for an opt-out, or Aurik rules otherwise.
