@@ -1,1 +1,0 @@
-aurik · Aurik's PC · continuous loop 2026-11-29: RULINGS consent entry brought to the 11-25 one-document change; then whats-next items as found (screens, native/) · RULINGS.md, docs/decisions.md, app/public/, native/ · started 2026-11-29 · updated 2026-11-29

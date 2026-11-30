@@ -40,6 +40,12 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-11-29 (Aurik's PC):** the server runs on Oracle Cloud since the 11-28 cutover (Jamin; the Mac
+  keeps building). Main at b6dc72f carries the status bar icon fix (8666639, AND-8) on top of build 14's
+  content and the depth pass: the next build comes from here (asked in notes/catch-up.md). Aurik's
+  PC-buildable list is empty; what is left of his needs a phone (D-250 crashes, D-237 torch, VoiceOver,
+  a sandbox purchase, D-268 items 18 and 27) or Jamin. On Windows `npm test` has 2 reds that are Jamin's
+  (scenario check EBUSY, D-262 preview test), both red on clean main.
 - **Build 14 IS uploaded (2026-11-27 01:40Z, per the Mac mailbox as read in `notes/launch-readiness-2026-11-26/review-2026-11-27.md` C4):** from 8167364, delivery 2061BD0F-CB63-4977-8F12-DA5E95347199, CFBundleVersion 14; the earlier "Unauthenticated" cleared on a plain retry. Not yet attached to iOS 1.0 (Jamin) and not yet seen on a phone. It does not carry the depth pass (34c0148) or anything after 592f42f; the next build comes from newest main. Launch review 11-27 is the current open list (Jamin's PC); its class (a) items LEG-8, AND-6, AND-9 and G5 (BC liquor job) were closed on Aurik's PC 11-27 (d6a7d1a, 5aa2858, 9f4c4ee); the live server named the App Review barcode 055773000795 with a known price in 0.26 s (preview, 11-27 04:40Z).
 - **Build 13 is live in TestFlight (2026-11-26):** processed, "Ready to Submit", 1 install in "Family and team"
   (Jamin's console sweep, `notes/launch-readiness-2026-11-26/consoles.md`; Aurik confirmed). It carries the build 12

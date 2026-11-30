@@ -14,6 +14,30 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-11-29 (Aurik's PC): consent ruling recorded, status bar icons, two reds on Windows
+
+### To do
+
+- **Jamin: the next build (iOS 15 / Android) from newest main, b6dc72f or later.** It carries the
+  status bar change below and everything since build 14 (the depth pass, your Oracle cutover work).
+- **Whoever installs it, on a phone:** open the camera in both Pexi themes and with the phone's own
+  light/dark setting opposite to Pexi's: the clock and battery must be readable (light icons over the
+  black camera, dark icons on light screens). Seen only in unit tests and one emulator log line.
+- **Jamin: two tests red on Windows,** details in his comms note: the scenario check (renames the open
+  prices.db, EBUSY) and the D-262 preview test in catalogue-first-route (red on clean main too).
+
+### What changed
+
+- RULINGS.md now says what the app does since 11-25: one Terms, Privacy and Data document, Accept and
+  continue, one optional pre-ticked "Help improve Pexi" switch; Aurik's 09-14 "consent off until
+  answered" moved to docs/decisions.md as reversed on Jamin's word (a66b04a, 2934d5a).
+- The phone's status bar icons follow the screen (8666639, AND-8): light over the camera, the theme in
+  force elsewhere, through Capacitor's SystemBars. On Android WebViews older than 140 Capacitor still
+  pads a strip under the bar in the window colour; current phones are past that.
+- GitHub mirror caught up with GitLab (it was 32 commits behind).
+
+Read by: Aurik
+
 ## 2026-11-26 (Aurik's PC): the UI depth pass
 
 ### To do
