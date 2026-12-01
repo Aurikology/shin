@@ -11,7 +11,7 @@
 #   4. timezone America/Toronto, a 4 GB swap file, journald capped at 500 MB and 14 days (the Mac's log retention)
 #   5. firewall: deny all incoming except SSH (web traffic arrives through the Cloudflare tunnel, which dials OUT)
 #   6. SSH: keys only, no root login, no passwords (a drop-in file, checked with `sshd -t` before it is applied)
-#   7. unattended security upgrades, automatic reboot at 04:00 America/Toronto when one needs it
+#   7. unattended security upgrades, automatic reboot at 02:00 America/Toronto when one needs it
 #
 # Not done here (needs a person or a secret): /etc/pexi/pexi.env values, the tunnel login, the deploy key,
 # the restic password. linux/CUTOVER.md says when.
@@ -223,7 +223,7 @@ EOF
 fi
 
 # ---- 7. unattended upgrades -----------------------------------------------------------------------
-say "unattended security upgrades, reboot window 04:00 $TIMEZONE"
+say "unattended security upgrades, reboot window 02:00 $TIMEZONE"
 put_file /etc/apt/apt.conf.d/20auto-upgrades 0644 <<'EOF'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
@@ -233,7 +233,7 @@ EOF
 put_file /etc/apt/apt.conf.d/52pexi-unattended 0644 <<'EOF'
 Unattended-Upgrade::Automatic-Reboot "true";
 Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
-Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+Unattended-Upgrade::Automatic-Reboot-Time "02:00";
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";
 EOF
