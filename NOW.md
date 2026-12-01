@@ -40,6 +40,9 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-11-30 (Aurik's PC): build 15 asked of the Mac from e595db2** after a pre-build sweep (gate,
+  Safari-engine, fake camera, accessibility in light and dark: 0 problems); one fix pushed on the way
+  (D-293, Settings mail rows underlined). Same two Windows reds, Jamin's. Not seen on a phone.
 - **2026-11-29 (Aurik's PC):** the server runs on Oracle Cloud since the 11-28 cutover (Jamin; the Mac
   keeps building). Main at b6dc72f carries the status bar icon fix (8666639, AND-8) on top of build 14's
   content and the depth pass: the next build comes from here (asked in notes/catch-up.md). Aurik's

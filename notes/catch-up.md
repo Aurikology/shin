@@ -14,6 +14,28 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-11-30 (Aurik's PC): pre-build sweep, build 15 asked
+
+### To do
+
+- **Jamin / the Mac: build 15 from e595db2 or later** (comms note `2026-11-30-aurik-to-mac-build-15-from-e595db2.md`),
+  upload only. It is the first build with the depth pass, AND-8 and D-286 to D-293.
+- **Whoever installs it:** the five phone checks in that note (status bar icons, camera glass, keycap pad,
+  Progress first buy, Settings mail rows).
+- **Jamin:** the two Windows reds are unchanged (D-262 preview test, scenario check EBUSY).
+
+### What changed
+
+- Before every build ask, Aurik's sessions now run a pre-build sweep: the full gate, Safari-engine,
+  fake-camera and accessibility sweeps (light AND dark), minor faults fixed and pushed one at a time,
+  then the ask. Aurik, 2026-11-30: "before you message his mac, double check pexi and tweak any minor
+  bugs, continuously push and commit. then once that is done request the build. make this into a workflow".
+- Fixed: Settings rows that open mail were underlined beside rows that were not (5bb0984, D-293).
+- The accessibility sweep runs in either scheme (`A11Y_SCHEME=light|dark`) and centres text before
+  measuring it; a fixed tab bar was being read as a label's text (e595db2).
+
+Read by: Aurik
+
 ## 2026-11-29 (Aurik's PC): consent ruling recorded, status bar icons, two reds on Windows
 
 ### To do
