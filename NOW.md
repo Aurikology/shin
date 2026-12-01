@@ -1,9 +1,7 @@
 # NOW, the one thing being worked on
 
-*One screen. If any other doc disagrees about the current state, this file wins. State, not
-narrative. RULINGS.md outranks this file on any specific ruling; if the two disagree, fix here.
-History moved out of NOW.md on 2026-09-27: `docs/archive/now-history-2026-09-27.md`; the 2026-10-09
-price-category plan on 2026-11-11: `docs/archive/now-history-2026-11-11.md`.*
+*Keep current state to one screen. This file governs state. RULINGS.md governs rulings. Resolve conflicts here.
+Earlier history and the October price-category plan are in `docs/archive/now-history-2026-09-27.md` and `docs/archive/now-history-2026-11-11.md`.*
 
 ---
 
