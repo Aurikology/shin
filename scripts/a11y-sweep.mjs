@@ -55,7 +55,11 @@ for (let i = 0; i < 60; i++) {
 const problems = [];
 const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 // bypassCSP only so axe can be injected; the app's own policy is otherwise unchanged.
-const ctx = await b.newContext({ ...devices['iPhone 13'], permissions: ['camera'], bypassCSP: true });
+// A11Y_SCHEME=light|dark sets the phone's own setting, which Pexi follows until Settings picks a
+// theme (2026-11-30: the first run audited only the default, so the light theme went unmeasured).
+const scheme = process.env.A11Y_SCHEME === 'light' || process.env.A11Y_SCHEME === 'dark' ? process.env.A11Y_SCHEME : undefined;
+if (scheme) console.log(`phone colour scheme: ${scheme}`);
+const ctx = await b.newContext({ ...devices['iPhone 13'], permissions: ['camera'], bypassCSP: true, colorScheme: scheme });
 const p = await ctx.newPage();
 let px; // a second page that decodes screenshots on a canvas
 
@@ -72,6 +76,10 @@ async function measure(sel) {
   if (!(await loc.count()) || !(await loc.isVisible().catch(() => false))) return null;
   const info = await loc.evaluate((e) => { const cs = getComputedStyle(e); return { size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), text: e.innerText.trim().slice(0, 40) }; });
   if (!info.text || !/[\p{L}\p{N}]/u.test(info.text)) return null; // icons and keys with no text
+  // Centre it first (2026-11-30): Playwright scrolls an element only to the viewport's edge, where the
+  // fixed tab bar covered Settings' "Torch" label and the bar was measured as its text (1.55:1, false).
+  await loc.evaluate((e) => e.scrollIntoView({ block: 'center', inline: 'nearest' })).catch(() => {});
+  await p.waitForTimeout(150);
   const buf = await loc.screenshot({ animations: 'disabled' }).catch(() => null);
   if (!buf) return null;
   px ??= await ctx.newPage();
