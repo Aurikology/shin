@@ -310,6 +310,9 @@ html[data-keyboard="open"] .page-bar { display: none; }
   font-weight: 400;
   line-height: 1.3;
   text-align: left;
+  /* 2026-11-30: rows that are links (Delete my data, Help and contact, Rate Pexi) were underlined
+     end to end beside button rows that were not. The chevron says the row goes somewhere. */
+  text-decoration: none;
 }
 button.ilist-row { cursor: pointer; }
 
