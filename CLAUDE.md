@@ -94,6 +94,10 @@ Added only by him.
   against RULINGS, cause to the line, red test, smallest fix, gate, browser checks, one commit per
   fix, push both remotes, DEFECTS row, next build asked of the Mac. Aurik, 2026-11-11: "keep this
   future workflow to solve future problems with pexi".
+- **No build is asked of the Mac without the `pre-build` skill first** (`.claude/skills/pre-build/`):
+  gate, the browser sweeps in light and dark, minor faults fixed and pushed one at a time, then one
+  build ask. Aurik, 2026-11-30: "before you message his mac, double check pexi and tweak any minor
+  bugs, continuously push and commit. then once that is done request the build. make this into a workflow".
 - **A session with no named task starts with the `whats-next` skill** (`.claude/skills/whats-next/`):
   gather every to-do source, keep Aurik's items (RULINGS "Who owns what"), rank, tell him the plan, then build through fix-loop
   and push each piece. Aurik, 2026-11-11: "create a workflow that understands what needs to be done.

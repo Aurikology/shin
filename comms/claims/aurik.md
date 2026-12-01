@@ -1,1 +1,0 @@
-aurik · Aurik's PC · pre-build sweep before build 15: full gate + Safari-engine, fake-camera and accessibility sweeps on newest main, fix the minor screen bugs they find (one commit each), then ask the Mac for build 15 · app/public/, native/ (screens only; server faults go to Jamin as a note) · started 2026-11-30 · updated 2026-11-30

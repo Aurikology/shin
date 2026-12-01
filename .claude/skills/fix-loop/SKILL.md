@@ -143,7 +143,8 @@ git ls-remote origin refs/heads/main; git ls-remote github refs/heads/main   # b
   took in the same window): what, who reported it (quoted), the state with the fixing commit, and
   "Not yet seen on a phone".
 - `comms/messages/<date>-aurik-to-mac-build-N-from-<sha>.md`: ask for the next TestFlight build
-  from the new HEAD, list what it carries, "not attach or submit".
+  from the new HEAD, list what it carries, "not attach or submit". **Run the `pre-build` skill
+  first** (Aurik, 2026-11-30): it sweeps the tree and writes this note.
 - `comms/messages/<date>-aurik-to-jamin-...md` for anything of Jamin's, or a ruling that needs his word.
 - Clear `comms/claims/aurik.md`.
 - Commit these as `[comms]` / `[defects]`, push, `ls-remote` again.
