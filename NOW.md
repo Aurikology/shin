@@ -40,6 +40,9 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-01 (Aurik's PC):** no Jamin messages waiting. Play phone set retaken at 360 x 720 from the live
+  app (AND-5, 9b80d47; five frames in the iPhone order, uploading to Play Console is Jamin's). The run found
+  D-294 (Saved name split mid-word at 360 px), fixed in 2275c6f after build 15's commit: the next build carries it.
 - **2026-11-30 (Aurik's PC): build 15 asked of the Mac from e595db2** after a pre-build sweep (gate,
   Safari-engine, fake camera, accessibility in light and dark: 0 problems); one fix pushed on the way
   (D-293, Settings mail rows underlined). Same two Windows reds, Jamin's. Not seen on a phone.
