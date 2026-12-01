@@ -51,16 +51,17 @@ Privacy Policy: https://xu826jamin.github.io/pexi/privacy.html
 **Category:** Shopping. **Tags (pick in Console):** Shopping, Utilities, Lifestyle if offered.
 **Contact email:** usepexiapp@gmail.com. **Privacy policy URL:** https://xu826jamin.github.io/pexi/privacy.html
 **App icon:** the Pexi mascot on near-black; Play needs a 512 by 512 PNG, use `native/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` (1024 square, scale down) or export it from the same file.
-**Phone screenshots (4, 1080 by 2160, real captures from the Android build in `docs/store/play-screenshots/`):**
+**Phone screenshots (5, 1080 by 2160, captured 2026-12-01 from the live app at 360 by 720, the most common Android width, by `node scripts/appstore-screenshots.cjs android`; in `docs/store/play-screenshots/`; same order and captions as the iPhone set, `docs/store/listing.md`):**
 
 | File | Shows | Caption to use in the graphic, if you add one |
 |---|---|---|
-| `01-camera.png` | The camera screen with the scan frame and Pexi's hint | Scan it. Know if it's a good price. |
-| `02-shelf-price.png` | The shelf price keypad for a product | Type the price on the tag. |
-| `03-verdict.png` | A Reasonable price verdict with the price range chart | See where your price sits in the range. |
-| `04-you.png` | The You screen with the three Pexi attitudes | Pick how blunt Pexi is. |
+| `01-verdict.png` | A Great price verdict on Lactantia Butter 454 g at its real Loblaws sale price, $4.99 | Scan it. Know if it's a good price. |
+| `02-chart.png` | The range chart under the verdict, with the shopper's price placed on it | See the range of prices Pexi has seen. |
+| `03-search.png` | Type name with "kraft peanut butter" and its matches | No barcode? Type the name. |
+| `04-ranges.png` | Settings, Set your price ranges | Decide what a great price means to you. |
+| `05-saved.png` | The Saved list with three products, one under the usual | Keep the products you buy often. |
 
-The camera view in `01-camera.png`, `02-shelf-price.png` and `03-verdict.png` is the emulator's virtual room, not a shop. Recapture on a real phone in a shop before the public listing if you want a shelf behind it.
+The camera behind frames 1 to 3 is the app's own blurred stand-in, not a shop. `05-saved.png` was taken with the D-294 row fix (the name no longer splits at 360 px) served in place of the live stylesheet, so it matches an Android build from main after that fix, not build 15. The 2026-11-21 set (emulator room, the old You screen) was replaced.
 
 ---
 

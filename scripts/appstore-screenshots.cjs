@@ -1,8 +1,10 @@
 // App Store screenshots of the live Pexi app, at Apple's exact pixel sizes, in the order and with the
 // frames docs/store/listing.md's caption table names (rewritten 2026-11-24 for build 10+ screens:
 // the five-screen welcome, the Type name chip, Settings in place of You).
-// Usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad [scene ...]   (no scenes = all)
-// Output: docs/store/screenshots/<slot>/<nn>-<scene>.png, each checked for Apple's exact pixel size.
+// Usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [scene ...]   (no scenes = all)
+// Output: docs/store/screenshots/<slot>/<nn>-<scene>.png, each checked for the store's exact pixel size.
+// android writes the Google Play phone set to docs/store/play-screenshots/ (no paywall shot: Play
+// asks for no purchase review screenshot, and the stand-in store plugin below is the iOS one).
 // Needs Playwright with Chromium: require('playwright') through NODE_PATH, or a global install.
 //
 // THE WRITE GUARD. Scenes run on the live server as a device whose id starts "probe-appstore-shots-".
@@ -27,7 +29,7 @@ function loadPlaywright() {
 }
 const { chromium } = loadPlaywright();
 const SHOTS = path.join(__dirname, '..', 'docs', 'store', 'screenshots');
-const SLOT_DIR = { iphone: 'iphone-6.9', iphone63: 'iphone-6.3', ipad: 'ipad-13-held' };
+const SLOT_DIR = { iphone: 'iphone-6.9', iphone63: 'iphone-6.3', ipad: 'ipad-13-held', android: path.join('..', 'play-screenshots') };
 
 const DEVICES = {
   // iPhone 6.9" slot: 1260 x 2736 (420 x 912 at 3x). The app's column is 420 wide, so no side strips.
@@ -39,6 +41,9 @@ const DEVICES = {
   // iPad 13" slot: 2064 x 2752 (1032 x 1376 at 2x).
   ipad: { viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2, want: [2064, 2752],
     ua: 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' },
+  // Google Play phone set: 1080 x 2160 (360 x 720 at 3x), 2:1, the most Play allows.
+  android: { viewport: { width: 360, height: 720 }, deviceScaleFactor: 3, want: [1080, 2160], skip: ['paywall'],
+    ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' },
 };
 const BASE = 'https://relay.anjiawenda.com';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -165,8 +170,8 @@ const SCENES = {
     await sleep(800);
   },
   async ranges(page) {
-    await page.getByRole('button', { name: 'Close the camera' }).click(); await sleep(1500);
-    await page.getByRole('button', { name: 'Settings', exact: true }).click(); await sleep(2000);
+    // The camera redesign (build 11) dropped the close button: Settings is the gear on the camera.
+    await page.locator('[data-act="you"]:visible').first().click(); await sleep(2000);
     await page.locator('.setting', { hasText: 'Set your price ranges' }).first().scrollIntoViewIfNeeded();
     await page.evaluate(() => {
       const el = [...document.querySelectorAll('.setting')].find((e) => /Set your price ranges/.test(e.textContent));
@@ -192,8 +197,10 @@ const SCENES = {
       await sleep(1200);
       await page.goto(BASE + '/', { waitUntil: 'load' }); await sleep(2500);
     }
-    await page.getByRole('button', { name: 'Close the camera' }).click(); await sleep(1500);
-    await page.getByRole('button', { name: 'Saved items', exact: true }).click(); await sleep(2500);
+    // Saved items sits on Progress since the Progress tab (build 11); the gear opens Settings first.
+    await page.locator('[data-act="you"]:visible').first().click(); await sleep(1500);
+    await page.locator('[data-act="progress"]:visible').first().click(); await sleep(1500);
+    await page.locator('[data-act="watchlist"]:visible').first().click(); await sleep(2500);
   },
   async paywall(page) {
     const plans = JSON.parse(fs.readFileSync(PLANS_FILE, 'utf8'));
@@ -224,8 +231,8 @@ const ORDER = ['verdict', 'chart', 'search', 'ranges', 'saved', 'paywall'];
 (async () => {
   const [device, ...wanted] = process.argv.slice(2);
   const d = DEVICES[device];
-  if (!d) { console.error('usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad [scene ...]'); process.exit(2); }
-  const scenes = wanted.length ? wanted : ORDER;
+  if (!d) { console.error('usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [scene ...]'); process.exit(2); }
+  const scenes = wanted.length ? wanted : ORDER.filter((n) => !(d.skip || []).includes(n));
   const outDir = path.join(SHOTS, SLOT_DIR[device]);
   fs.mkdirSync(outDir, { recursive: true });
   let failed = 0;
@@ -257,7 +264,9 @@ const ORDER = ['verdict', 'chart', 'search', 'ranges', 'saved', 'paywall'];
       console.log((ok ? 'OK  ' : 'BAD ') + file + ' ' + w + 'x' + h);
     } catch (e) {
       failed++;
-      console.log('FAIL', name, String(e).slice(0, 300));
+      const seen = path.join(os.tmpdir(), 'pexi-shots-failed-' + device + '-' + name + '.png');
+      await page.screenshot({ path: seen }).catch(() => {});
+      console.log('FAIL', name, String(e).slice(0, 300), '(what the page showed: ' + seen + ')');
     }
     await ctx.close();
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
