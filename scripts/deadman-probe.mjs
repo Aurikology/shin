@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * DEAD-MAN SWITCH PING, run on the Mac every minute (readiness R02).
+ * DEAD-MAN SWITCH PING, run on the server every minute (readiness R02).
  *
  * The outside uptime monitor and the GitHub alarm both look at the server from the internet, so
- * neither can tell "the tunnel blipped" from "the Mac is dead" quickly, and neither runs when
- * GitHub delays its schedule. This is the other direction: the Mac tells an outside service
+ * neither can tell "the tunnel blipped" from "the server is dead" quickly, and neither runs when
+ * GitHub delays its schedule. This is the other direction: the server tells an outside service
  * (Healthchecks.io, free tier) that it is alive and well, once a minute. When the pings stop,
  * for any reason (power, internet, the server, this job), the service emails. When the server's
  * strict reading (`watch` in /api/health, app/src/watch.ts) lists a problem, the ping goes to the
@@ -27,7 +27,7 @@ import { judgeWatch } from './data-freshness.mjs';
  */
 export function decidePing(health, unreachable, pingUrl) {
   const root = pingUrl.replace(/\/+$/, '');
-  if (health === null) return { url: `${root}/fail`, failed: true, body: `the server on the Mac did not answer: ${unreachable ?? 'unknown'}` };
+  if (health === null) return { url: `${root}/fail`, failed: true, body: `the Pexi server did not answer: ${unreachable ?? 'unknown'}` };
   const v = judgeWatch(health);
   return v.ok ? { url: root, failed: false, body: 'ok' } : { url: `${root}/fail`, failed: true, body: v.why };
 }

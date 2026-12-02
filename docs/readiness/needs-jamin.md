@@ -138,7 +138,7 @@ and the email text lists exactly what is missing. That is the alarm working.
    - Test it once: temporarily change the keyword to `"watch":{"ok":false` and confirm the email arrives within 10 minutes,
      then change it back.
 2. Dead-man switch for a dead Mac (power cut, home internet down, server hung):
-   - Sign up at healthchecks.io (free). Create a check named `pexi-mac`, Period 2 minutes, Grace 5 minutes. Add your
+   - Sign up at healthchecks.io (free). Create a check named `pexi-server`, Period 2 minutes, Grace 5 minutes. Add your
      email and Aurik's as integrations.
    - Copy its ping address (looks like `https://hc-ping.com/<long-id>`). Send it to the Mac as one line in
      `mac/config.env`: `SHIN_DEADMAN_URL=https://hc-ping.com/<long-id>` (never into the repo).
