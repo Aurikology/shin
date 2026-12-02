@@ -183,3 +183,35 @@ test('a whole-currency price read is streamed, never read at once (live heap cra
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('estimate: the whole-currency read lets other work run, and two requests at once share one read (2026-12-02)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cache-yield-'));
+  let s: { prices: DatabaseSync; catalogue: DatabaseSync } | null = null;
+  try {
+    clearEstimateCache();
+    const f = files(dir);
+    const w = openPrices(f.prices);
+    w.exec('BEGIN');
+    for (let n = 0; n < 30_000; n++) recordObservation(w, obs({ code: String(2_000_000 + n), sellerSku: `y${n}`, currency: 'USD', country: 'US' }));
+    w.exec('COMMIT');
+    w.close();
+    s = { prices: new DatabaseSync(f.prices, { readOnly: true }), catalogue: new DatabaseSync(f.catalogue, { readOnly: true }) };
+    let turns = 0;
+    let done = false;
+    const turn = (): void => { turns++; if (!done) setImmediate(turn); };
+    const ask = { name: null, barcode: SELF, asOf: '2026-09-27', currency: 'USD' } as const;
+    const first = estimate(ask, null, s);
+    const second = estimate(ask, null, s);
+    setImmediate(turn);
+    const [a, b] = await Promise.all([first, second]);
+    done = true;
+    assert.deepEqual(b, a, 'two requests at once got different answers');
+    assert.ok(turns >= 2, `the read held the thread throughout: other work ran ${turns} time(s)`);
+    assert.deepEqual(estimateCacheStats(), { hits: 1, misses: 1, slots: 1 }, 'the second request read every price again');
+  } finally {
+    clearEstimateCache();
+    s?.prices.close();
+    s?.catalogue.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -521,6 +521,30 @@ function sizeFromName(name: string | null): { q: ComparisonQuantity; text: strin
 }
 
 function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: readonly string[]): Row[] {
+  return [...rowsOf(db, currency, asOf, codes)];
+}
+
+/** How long a whole-currency read may hold the server's only thread before it lets other requests run. */
+const READ_SLICE_MS = 50;
+
+/**
+ * Every row of a currency, letting other requests run every READ_SLICE_MS. Read in one go the US rows held the
+ * thread 33 s (live server, 2026-12-02): no request was answered meanwhile, and the deploy check took it for a crash.
+ */
+async function readAllRows(db: DatabaseSync, currency: string, asOf: string): Promise<Row[]> {
+  const out: Row[] = [];
+  let since = performance.now();
+  for (const r of rowsOf(db, currency, asOf)) {
+    out.push(r);
+    if (performance.now() - since > READ_SLICE_MS) {
+      await new Promise<void>((resolve) => { setImmediate(resolve); });
+      since = performance.now();
+    }
+  }
+  return out;
+}
+
+function* rowsOf(db: DatabaseSync, currency: string, asOf: string, codes?: readonly string[]): Generator<Row> {
   const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name));
   const col = (name: string) => (have.has(name) ? name : `NULL AS ${name}`);
   const rows = db
@@ -551,7 +575,6 @@ function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: read
     sizes.set(k, got);
     return got;
   };
-  const out: Row[] = [];
   for (const r of rows) {
     const price = posInt(r.price_cents);
     const seen = str(r.seen_on);
@@ -576,7 +599,7 @@ function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: read
     const name = str(r.seller_name) ?? '';
     const parsed = sizeOnce(str(r.parsed_size), name);
     const place = (r.store_osm ?? r.store_name ?? r.region ?? '') as string;
-    out.push({
+    yield {
       key: code ? one(codeKey(code)) : null,
       seller: one(seller),
       sku: one(str(r.seller_sku) ?? ''),
@@ -597,9 +620,8 @@ function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: read
       nameJoined: r.join_method === 'name',
       outOfStock: r.in_stock === 0,
       dateUnknown: r.seen_on_unknown === 1,
-    });
+    };
   }
-  return out;
 }
 
 /* ----------------------------------------------------------- catalogue */
@@ -1280,6 +1302,8 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | 'timeout'>
 // the new one is read, so the peak is one version per currency. Past SNAPSHOT_CURRENCIES, least recent dropped.
 const SNAPSHOT_CURRENCIES = 4;
 const snapshots = new Map<string, { version: string; rows: Row[]; cat: Map<string, CatRow> }>();
+// The read lets other requests run, so a second request for the same version waits for the first one's read.
+const reading = new Map<string, Promise<{ rows: Row[]; cat: Map<string, CatRow> }>>();
 let snapshotStats = { hits: 0, misses: 0 };
 
 /** Read-cache hits and misses since start (or the last clear), for probes and the health check. */
@@ -1316,7 +1340,12 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   let cat = new Map<string, CatRow>();
   const held = key !== null ? snapshots.get(key.slot) : undefined;
   const cached = held && held.version === key!.version ? held : undefined;
-  if (cached) {
+  const readKey = key !== null ? `${key.slot}#${key.version}` : null;
+  const underWay = readKey !== null ? reading.get(readKey) : undefined;
+  if (underWay) {
+    snapshotStats.hits++;
+    ({ rows, cat } = await underWay);
+  } else if (cached) {
     snapshotStats.hits++;
     snapshots.delete(key!.slot);
     snapshots.set(key!.slot, cached);
@@ -1327,19 +1356,31 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
       snapshotStats.misses++;
       snapshots.delete(key.slot); // the older version goes before the new one is read
     }
-    if (deps.prices) {
-      try {
-        rows = readRows(deps.prices, currency, item.asOf);
-      } catch {
-        rows = [];
+    const read = async (): Promise<{ rows: Row[]; cat: Map<string, CatRow> }> => {
+      let got: Row[] = [];
+      let known = new Map<string, CatRow>();
+      if (deps.prices) {
+        try {
+          got = await readAllRows(deps.prices, currency, item.asOf);
+        } catch {
+          got = [];
+        }
       }
-    }
-    if (deps.catalogue) {
-      try {
-        cat = readCatalogue(deps.catalogue, [...new Set(rows.map((r) => r.key).filter((k): k is string => k !== null))]);
-      } catch {
-        cat = new Map();
+      if (deps.catalogue) {
+        try {
+          known = readCatalogue(deps.catalogue, [...new Set(got.map((r) => r.key).filter((k): k is string => k !== null))]);
+        } catch {
+          known = new Map();
+        }
       }
+      return { rows: got, cat: known };
+    };
+    const started = read();
+    if (readKey !== null) reading.set(readKey, started);
+    try {
+      ({ rows, cat } = await started);
+    } finally {
+      if (readKey !== null) reading.delete(readKey);
     }
     if (key !== null) {
       snapshots.set(key.slot, { version: key.version, rows, cat });
