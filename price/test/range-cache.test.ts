@@ -149,3 +149,37 @@ test('estimate: alternating currencies no longer evict each other', async () => 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a whole-currency price read is streamed, never read at once (live heap crash loop 2026-12-02)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cache-stream-'));
+  let s: { prices: DatabaseSync; catalogue: DatabaseSync } | null = null;
+  try {
+    clearRangeCache();
+    clearEstimateCache();
+    const f = files(dir);
+    s = { prices: new DatabaseSync(f.prices, { readOnly: true }), catalogue: new DatabaseSync(f.catalogue, { readOnly: true }) };
+    let atOnce = 0;
+    let wholeReads = 0;
+    const prepare = s.prices.prepare.bind(s.prices);
+    s.prices.prepare = ((sql: string) => {
+      const st = prepare(sql);
+      if (/FROM observation/.test(sql) && !/code IN \(/.test(sql)) {
+        wholeReads++;
+        const all = st.all.bind(st);
+        st.all = ((...a: never[]) => { atOnce++; return all(...a); }) as typeof st.all;
+      }
+      return st;
+    }) as typeof s.prices.prepare;
+    await estimate({ name: null, barcode: SELF, asOf: '2026-09-27', currency: 'CAD' }, null, s);
+    const r = priceRangeFor(input('CAD'), s);
+    assert.equal(r.basis, 'leaf_category');
+    assert.ok(wholeReads >= 2, 'this test no longer sees both whole-currency reads');
+    assert.equal(atOnce, 0, 'a whole currency of prices was read into memory at once');
+  } finally {
+    clearRangeCache();
+    clearEstimateCache();
+    s?.prices.close();
+    s?.catalogue.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

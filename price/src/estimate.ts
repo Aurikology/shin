@@ -531,7 +531,26 @@ function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: read
               ${col('join_method')}, ${col('in_stock')}, ${col('seen_on_unknown')}
          FROM observation WHERE currency = ?${codes ? ` AND code IN (${codes.map(() => '?').join(',')})` : ''}`,
     )
-    .all(currency, ...(codes ?? [])) as Record<string, unknown>[];
+    .iterate(currency, ...(codes ?? [])) as Iterable<Record<string, unknown>>;
+  // One row at a time, and one copy of each repeated text: the daily Kroger load adds about 225,000 rows a day, and
+  // reading every column of every row at once (.all) ran the live server out of its 4 GB heap on 2026-12-02.
+  const texts = new Map<string, string>();
+  const one = (s: string): string => {
+    const have = texts.get(s);
+    if (have !== undefined) return have;
+    texts.set(s, s);
+    return s;
+  };
+  const oneOrNull = (s: string | null): string | null => (s === null ? null : one(s));
+  const sizes = new Map<string, ReturnType<typeof sizeFromText>>();
+  const sizeOnce = (text: string | null, name: string): ReturnType<typeof sizeFromText> => {
+    const k = `${text ?? ''}\u0000${name}`;
+    const have = sizes.get(k);
+    if (have !== undefined) return have;
+    const got = sizeFromText(text) ?? sizeFromName(name);
+    sizes.set(k, got);
+    return got;
+  };
   const out: Row[] = [];
   for (const r of rows) {
     const price = posInt(r.price_cents);
@@ -555,25 +574,25 @@ function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: read
     const cents = posInt(r.base_price_cents) ?? price;
     const code = str(r.code) ?? str(r.page_gtin);
     const name = str(r.seller_name) ?? '';
-    const parsed = sizeFromText(str(r.parsed_size)) ?? sizeFromName(name);
+    const parsed = sizeOnce(str(r.parsed_size), name);
     const place = (r.store_osm ?? r.store_name ?? r.region ?? '') as string;
     out.push({
-      key: code ? codeKey(code) : null,
-      seller,
-      sku: str(r.seller_sku) ?? '',
-      shop: `${seller}|${String(place).toLowerCase().trim()}`,
+      key: code ? one(codeKey(code)) : null,
+      seller: one(seller),
+      sku: one(str(r.seller_sku) ?? ''),
+      shop: one(`${seller}|${String(place).toLowerCase().trim()}`),
       cents,
       sale: r.kind === 'promotional' || r.is_sale === 1,
-      seenOn: seen.slice(0, 10),
+      seenOn: one(seen.slice(0, 10)),
       age,
-      region: str(r.region),
-      store: str(r.store_name) ?? seller,
-      city: str(r.store_city),
-      name,
-      brand: str(r.seller_brand) ?? str(r.parsed_brand),
+      region: oneOrNull(str(r.region)),
+      store: one(str(r.store_name) ?? seller),
+      city: oneOrNull(str(r.store_city)),
+      name: one(name),
+      brand: oneOrNull(str(r.seller_brand) ?? str(r.parsed_brand)),
       sizeText: parsed?.text ?? null,
       size: parsed?.q ?? null,
-      storeCategory: str(r.store_category),
+      storeCategory: oneOrNull(str(r.store_category)),
       printout,
       nameJoined: r.join_method === 'name',
       outOfStock: r.in_stock === 0,

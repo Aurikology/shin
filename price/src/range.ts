@@ -387,7 +387,15 @@ function readObservations(db: DatabaseSync, codes: readonly string[] | null, cur
          FROM observation
         WHERE ${where} AND kind = 'regular' AND currency = ?`,
     )
-    .all(...(codes ?? []), currency) as Record<string, unknown>[];
+    .iterate(...(codes ?? []), currency) as Iterable<Record<string, unknown>>;
+  // One row at a time, and one copy of each repeated text (the estimate's readRows does the same, and says why).
+  const texts = new Map<string, string>();
+  const one = (s: string): string => {
+    const have = texts.get(s);
+    if (have !== undefined) return have;
+    texts.set(s, s);
+    return s;
+  };
   const out: Obs[] = [];
   for (const r of rows) {
     if (r.is_sale === 1) continue;
@@ -418,11 +426,11 @@ function readObservations(db: DatabaseSync, codes: readonly string[] | null, cur
     const place = (r.store_osm ?? r.store_name ?? r.region ?? '') as string;
     const sized = own ? rowSize(typeof r.parsed_size === 'string' ? r.parsed_size : null, typeof r.seller_name === 'string' ? r.seller_name : null) : null;
     out.push({
-      key: codeKey(r.code),
-      seller: r.seller,
-      shop: `${r.seller}|${String(place).toLowerCase().trim()}`,
+      key: one(codeKey(r.code)),
+      seller: one(r.seller),
+      shop: one(`${r.seller}|${String(place).toLowerCase().trim()}`),
       cents,
-      seenOn: seen,
+      seenOn: one(seen),
       outOfStock: r.in_stock === 0,
       size: sized?.q ?? null,
       sizeText: sized?.text ?? null,
@@ -493,6 +501,8 @@ function categoryPools(sources: RangeSources, currency: string, asOf: string, wi
     if (list) list.push(o);
     else priced.set(o.key, [o]);
   }
+  // A category answer reads only each shop's latest price (categoryRange), so the older ones are not kept.
+  for (const [k, list] of priced) if (list.length > 1) priced.set(k, latestPerShop(list));
   const catalogue = readCatalogue(sources.catalogue!, [...priced.keys()]);
   const pools = { priced, catalogue };
   if (version !== null) {
