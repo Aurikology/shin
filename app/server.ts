@@ -121,6 +121,7 @@ import {
 import { dailyLatency } from './src/latency.ts';
 import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, type OwnMatch } from './src/own-prices.ts';
 import { checkPricesAtStart, notePricesOpened, pricesHealth } from './src/prices-health.ts';
+import { startFreezeWatch } from './src/freeze-watch.ts';
 import { startCacheWarming } from './src/warm-caches.ts';
 import { claudeOutcomes, clientCrashes, collectWatch, publicProblemCodes, readRevenueCat, retentionMarks } from './src/watch.ts';
 import * as scanQuotaForWatch from './src/scan-quota.ts';
@@ -4939,6 +4940,8 @@ server.listen(PORT, BIND_HOST !== '' ? BIND_HOST : '127.0.0.1', () => {
   if (inviteRequired()) console.log('An invite code is required on every API call.');
   // D-231: a prices file with no observation table is said here once, not only as one failure per scan.
   checkPricesAtStart(PRICES_DB_PATH);
+  // A frozen server is killed and started again by systemd; before this only an email followed (freeze-watch.ts).
+  startFreezeWatch();
   // The price caches and the typed-name index, built before a shopper needs them (src/warm-caches.ts).
   // SHIN_WARM_CACHES=off leaves them to the first request, as before.
   startCacheWarming({ pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'] });

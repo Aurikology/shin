@@ -22,7 +22,9 @@ Environment=NODE_NO_WARNINGS=1
 ExecStart=/bin/sh /opt/pexi/live/linux/run-server.sh
 ExecStopPost=/bin/sh /opt/pexi/live/linux/notify-stop.sh
 Restart=always
-RestartSec=5
+# Back in about 3 s, not 11: no core file (5 s of writing 4 GB nobody reads; the FATAL line in the journal names the cause).
+RestartSec=2
+LimitCORE=0
 KillSignal=SIGTERM
 TimeoutStopSec=30
 LimitNOFILE=65536
