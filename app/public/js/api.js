@@ -272,7 +272,9 @@ function isEdgePage(res) {
 const DEADLINE_QUICK_MS = 15_000;
 const DEADLINE_DEFAULT_MS = 45_000;
 const DEADLINE_UPLOAD_MS = 75_000;
-const QUICK_PATHS = new Set(['/api/quota', '/api/events/batch', '/api/event', '/api/client-error', '/api/stores', '/api/store-chains', '/api/attribution', '/api/app-status', '/api/consent', '/api/scan-rating']);
+/* 2026-12-03 (Aurik, "If i search up water, it just loads forever"): /api/search is quick too. The server gives the
+   catalogue 5 s and then answers `error`, so a search still unanswered at 15 s is not coming. */
+const QUICK_PATHS = new Set(['/api/search', '/api/quota', '/api/events/batch', '/api/event', '/api/client-error', '/api/stores', '/api/store-chains', '/api/attribution', '/api/app-status', '/api/consent', '/api/scan-rating']);
 const UPLOAD_PATHS = new Set(['/api/identify/photo', '/api/identify/pack', '/api/shutter/frame', '/api/shelf/frame']);
 
 function deadlineFor(url) {

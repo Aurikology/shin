@@ -74,8 +74,8 @@ import { thumbImg, backButton, grabber } from './camera/chrome.js';
 import { SETTINGS_ICON } from '../lib/pagebar.js';
 import { fitSheet } from '../lib/sheet-fit.js';
 import { dismissSheet } from '../lib/sheet-exit.js';
-import { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet } from './camera/trouble.js';
-export { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet };
+import { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet, searchTooBroadSheet } from './camera/trouble.js';
+export { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet, searchTooBroadSheet };
 
 /**
  * The camera states in which the docked face is faded out by `camera.css`.
@@ -6295,7 +6295,8 @@ export default {
           setState('reading');
           slot.innerHTML = workingSheet(again.text, 0);
           mounted();
-          void runTypedSearch(again.text, again.cents, again.asked, { skipPicks: true });
+          // A search the catalogue could not finish is asked again as a search (`searchAgain`), never sent on to identify.
+          void runTypedSearch(again.text, again.cents, again.asked, { skipPicks: !again.searchAgain });
         }
         else void resolveBarcode(again.code, again.cents);
         return;
@@ -6445,6 +6446,20 @@ export default {
           found = null;
         }
         if (dead || (asked && myGen !== gen)) return;
+        /* Aurik, 2026-12-03: "If i search up water, it just loads forever and returns nothing." The server
+           answers `error` when the catalogue could not finish the name in its 5 s (too many matches). The
+           identify call below would wait on the same stuck search for up to 45 s and end on "no
+           connection"; stop here instead and say the name matches too much. */
+        if (found?.error && !(found?.candidates?.length)) {
+          last = null;
+          lastLookup = { typed: true, text, cents, asked, searchAgain: true };
+          track('search_too_broad', { query: text });
+          slot.innerHTML = searchTooBroadSheet();
+          playRefusalLanding(slot);
+          setState('result');
+          mounted('[data-act="typeit"]');
+          return;
+        }
         const rows = (found?.candidates ?? []).slice(0, 3).map((c) => {
           const row = candidateRow({
             brand: c.brands ? String(c.brands).split(',')[0].trim() : '',

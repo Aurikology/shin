@@ -97,6 +97,30 @@ function serverFaultSheet() {
 }
 
 /**
+ * Aurik, 2026-12-03: "If i search up water, it just loads forever and returns nothing." When the
+ * catalogue could not finish a typed name (the server's /api/search answers `error`, after its 5 s
+ * ceiling), the identify call that used to follow waits on the same stuck search for up to 45 s and
+ * then says "no connection". Instead, say at once that the name matches too much, and open the
+ * type-it field again (the shelf price rides on) or try the same words again.
+ */
+function searchTooBroadSheet() {
+  return `
+    <section class="sheet refusal" data-tier="unknown" data-conf="refuses" data-detent="peek" aria-live="polite" tabindex="-1" data-search-too-broad>
+      ${grabber()}
+      ${backButton()}
+      <div class="sheet-peek">
+        <div class="sheet-head">
+          ${shinSay('unknown', 'cam_search_too_broad', {}, { size: 'face-verdict' })}
+        </div>
+        <div class="actions actions-primary">
+          <button type="button" class="pill solid wide" data-act="typeit" data-carry-price>${escapeHtml(t('cat_type_name'))}</button>
+          <button type="button" class="pill ghost wide" data-act="lookup-retry">${escapeHtml(t('try_again'))}</button>
+        </div>
+      </div>
+    </section>`;
+}
+
+/**
  * CATALOGUE FIRST: the answer to a barcode when `/api/identify` answers
  * `kind: 'catalogue'` (server setting SHIN_CATALOGUE_FIRST on; the shape is in
  * the header of app/src/catalogue-first.ts). With the setting off this is
@@ -141,4 +165,4 @@ function serverFaultSheet() {
 
 /* `distFace` (the zone word's face) lives in lib/history-answer.js: the Saved list wears the same face (D20). */
 
-export { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet };
+export { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet, searchTooBroadSheet };

@@ -573,6 +573,11 @@ export const LINES_FR = {
     warm: () => "Quelque chose a mal tourné de mon côté",
     blunt: () => "Pexi a un problème",
   },
+  cam_search_too_broad: {
+    deadpan: () => "Trop de produits correspondent à ce nom. Ajoute une marque ou un format",
+    warm: () => "Ça correspond à trop de choses. Ajoute une marque ou un format",
+    blunt: () => "Trop vague. Ajoute une marque ou un format",
+  },
   cam_server_fault_busy: {
     deadpan: () => "Pexi est occupé, réessaie",
     warm: () => "Je suis un peu occupé en ce moment, réessaie dans un instant",
