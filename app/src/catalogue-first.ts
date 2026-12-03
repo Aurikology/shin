@@ -1080,8 +1080,9 @@ async function priceIdentity(
   if (deps.prices) {
     try {
       await readPoolsAside({ prices: deps.prices, catalogue: deps.catalogue }, deps.currency, deps.asOf);
-    } catch {
-      /* the ladder reads for itself below, and says so if it cannot */
+    } catch (err) {
+      // The ladder reads for itself below; the fault is logged with the fixed tag, never swallowed.
+      console.error(`[category-fault] range_read_ahead_failed ${row.code} - ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   const rangeLadder = (sortedBy: ClaudeAskContext['sorted']): RangeResult | null => {
