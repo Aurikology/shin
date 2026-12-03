@@ -1542,7 +1542,11 @@ function dotLabelText(d, { showSize = true } = {}) {
  * (Jamin, 2026-11-14). Rows of different sizes keep theirs, to tell them apart.
  */
 function dotsDifferInSize(dots) {
-  return new Set(dots.map((d) => d.quantity ?? '')).size > 1;
+  // 2026-12-03 (Aurik, "the price verdict screen is hard to read"): "454G", "454g" and "454 g" are one size;
+  // counted as three, they put the size back under every shop and crowded the labels into a third row.
+  // A row with no size says nothing either way.
+  const same = (q) => String(q ?? '').toLowerCase().replace(/\s+/g, '');
+  return new Set(dots.map((d) => same(d.quantity)).filter(Boolean)).size > 1;
 }
 
 /** A per-unit label off the wire, in the reader's language when this build knows it. */

@@ -2647,6 +2647,26 @@
 .vb-youdot { fill: currentColor; stroke: var(--vb-halo); stroke-width: 3; }
 .vb-youlbl { font: 800 17px var(--f-ui); fill: currentColor; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--vb-halo); stroke-width: 4px; stroke-linejoin: round; }
 .vb-cap { margin: 0 0 4px; font: 500 12px var(--f-ui); color: inherit; opacity: .88; order: -1; }
+/*
+ * READABLE AT ARM'S LENGTH (Aurik, 2026-12-03: "the price verdict screen is hard to read"). Measured at
+ * 390 x 844: every line under the price was 12 to 13.5 px and dimmed to .75 or .88 on the tier fill, so a
+ * colour tuned to 4.5:1 (tokens.test.mjs) reached the eye at 3.7 to 4.6 (the kicker on red, light theme,
+ * failed). On the verdict sheet the text is drawn at full ink, a size up, and a weight up; the hierarchy
+ * comes from size and weight, never from fading. The word and the price are untouched.
+ */
+.sheet.dist .vd-estimate { font: 600 14px/1.3 var(--f-ui); opacity: 1; }
+.sheet.dist .itemname { font-size: 17px; font-weight: 600; opacity: 1; }
+.sheet.dist .vd-lines p { font-size: 15px; opacity: 1; }
+.sheet.dist .vd-line { font-weight: 700; }
+.sheet.dist .vd-line.vd-typ { font-weight: 500; }
+.sheet.dist .vd-ask-cap { font: 600 14px var(--f-ui); opacity: 1; }
+.sheet.dist .vd-sellers, .sheet.dist .vd-dr-sub { font-size: 14px; opacity: 1; }
+.vb-lbl { font: 600 15px var(--f-ui); opacity: 1; }
+.vb-dotlbl { font: 600 15px var(--f-ui); opacity: 1; }
+.vb-lane { font-size: 15px; opacity: 1; }
+.vb-cap { font: 600 14px var(--f-ui); opacity: 1; }
+/* The shopper's price sat on the curve's stroke behind a 4 px halo; a wider halo keeps it clear of the line. */
+.vb-youlbl { stroke-width: 7px; }
 .vd-still .vb-curve, .vd-still .vb-area, .vd-still .vb-band, .vd-still .vb-track, .vd-still .vb-zone, .vd-still .vb-dot, .vd-still .vb-report { animation: none; }
 .vd-still .vb-you { animation-delay: 0ms; }
 .vd-morphing .vb-curve, .vd-morphing .vb-area, .vd-morphing .vb-band, .vd-morphing .vb-track, .vd-morphing .vb-zone, .vd-morphing .vb-dot, .vd-morphing .vb-you, .vd-morphing .vb-report { animation: none; }

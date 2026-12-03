@@ -402,17 +402,22 @@ export function labelWidth(text, size = 9.5) {
  * is still in the list under the chart, and in its dot's <title>).
  */
 export function placeLabels(items, { rows = 3, charW = null, gap = 8, width = 340, edge = 4, size = 9.5 } = {}) {
-  const ends = Array.from({ length: rows }, () => -Infinity);
+  // 2026-12-03: placed in the order of `rank` (lower first; left to right among equals), so when the rows
+  // are full it is the least useful name that is left off, not whichever sits furthest right.
+  const taken = Array.from({ length: rows }, () => []);
   const out = [];
-  for (const it of [...items].sort((a, b) => a.x - b.x)) {
+  const order = [...items].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0) || a.x - b.x);
+  for (const it of order) {
     const w = charW ? it.text.length * charW : labelWidth(it.text, size);
     const x = Math.min(width - edge - w / 2, Math.max(edge + w / 2, it.x));
-    const row = ends.findIndex((end) => x - w / 2 >= end + gap);
+    const lo = x - w / 2;
+    const hi = x + w / 2;
+    const row = taken.findIndex((spans) => spans.every(([a, b]) => hi + gap <= a || lo >= b + gap));
     if (row === -1) continue;
-    ends[row] = x + w / 2;
+    taken[row].push([lo, hi]);
     out.push({ ...it, x: r1(x), row });
   }
-  return out;
+  return out.sort((a, b) => a.x - b.x);
 }
 
 /**
@@ -539,7 +544,8 @@ const esc = (s) =>
 export const DOT_R = 5.4; //       a store dot, 10.2 px across
 export const SALE_R = 6.2; //      a sale diamond, centre to corner, 11.7 px corner to corner
 export const YOU_R = 6.4; //       the shopper's dot on the curve, 12 px across
-export const LABEL_SIZE = 13; //   every chart label but the shopper's price
+// Amended 2026-12-03 (Aurik, "the price verdict screen is hard to read"): 13 to 15 units, 14.1 px on a 360 px phone.
+export const LABEL_SIZE = 15; //   every chart label but the shopper's price
 export const YOU_SIZE = 17; //     the shopper's price
 /** R-46: at most this many dots carry a label on the bell; the list under it names every one. */
 export const MAX_DOT_LABELS = 4;
@@ -648,15 +654,17 @@ export function bellSvg(verdict, { format = (c) => String(c), formatEstimate = n
   const seenText = new Set();
   const labels = placeLabels(
     g.dots
-      .map((d, i) => ({ i, x: d.x, text: chosen.has(i) ? dotLabel(d) : '' }))
+      // A sale shop is named first, then the shops nearest the shopper's own price.
+      .map((d, i) => ({ i, x: d.x, text: chosen.has(i) ? dotLabel(d) : '', rank: d.kind === 'sale' ? 0 : 1 + Math.abs(d.x - (g.shopper?.x ?? d.x)) / 1000 }))
       .filter((l) => l.text && !seenText.has(l.text) && seenText.add(l.text)),
-    // Three rows: with the size gone from the words, a third shop's name (a sale shop, often the one worth
-    // knowing about) now fits under two close neighbours instead of being left off the chart.
-    { rows: 3, width: W, size: LABEL_SIZE },
+    // Amended 2026-12-03 (Aurik, "the price verdict screen is hard to read"): two rows, not three. The third
+    // row ran under the first position's pinned Save and was cut in half on a phone; a name that fits in
+    // neither row stays in the list under the chart, as before.
+    { rows: 2, width: W, size: LABEL_SIZE },
   );
-  // D-260: 13px labels need more than 16 units under the 13px $ row, or they touch it.
-  const DOT_ROW0 = 20;
-  const DOT_ROW_PITCH = 16;
+  // D-260: labels need clear space under the $ row, or they touch it; 15-unit type takes 22 and 19.
+  const DOT_ROW0 = 22;
+  const DOT_ROW_PITCH = 19;
   for (const l of labels) {
     p.push(`<text class="vb-dotlbl" x="${l.x}" y="${lblY + DOT_ROW0 + l.row * DOT_ROW_PITCH}" text-anchor="middle" data-vb-dotlbl="${l.i}">${esc(l.text)}</text>`);
   }
