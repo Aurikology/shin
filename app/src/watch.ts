@@ -96,9 +96,10 @@ export interface WatchInputs {
 /**
  * Heap share at which the watch raises heap_near_limit. The live server ran out of heap at the UTC day change on
  * 2026-11-28 (1.93 of 2.2 GB in use when it died, two whole-currency price versions being built beside two old
- * ones); a crash restarts it in seconds but every request in flight fails. 80 percent leaves room to act first.
+ * ones); a crash restarts it in seconds but every request in flight fails. 80 percent never fired before the 2026-12-02
+ * crash loop (D-295): the last stretch fills faster than the once-a-minute probe reads it. Half warns while it is slow.
  */
-export const HEAP_WARN_SHARE = 0.8;
+export const HEAP_WARN_SHARE = 0.5;
 
 export interface PowerReading {
   readonly onBattery: boolean;

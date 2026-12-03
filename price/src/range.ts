@@ -457,6 +457,18 @@ export function fileStamp(db: DatabaseSync | null | undefined): string | null {
   return `${file}|${main.size}:${main.mtimeMs}|${wal}`;
 }
 
+const REREAD_AFTER_MS = 10 * 60_000;
+const SLOW_READ_MS = 1_000;
+
+/**
+ * Whether a held read still answers for this file and day: its own version, or a slow read less than
+ * REREAD_AFTER_MS old. Used by these pools and by the READ CACHE in estimate.ts.
+ */
+export function stillServes(held: { version: string; same: string; readAt: number; readMs: number }, want: { version: string; same: string }): boolean {
+  return held.version === want.version || (held.same === want.same && held.readMs >= SLOW_READ_MS && performance.now() - held.readAt < REREAD_AFTER_MS);
+}
+
+
 /*
  * POOL CACHE. The category pools are every regular price in the currency plus the catalogue rows
  * behind them, the same for every answer on the same files, currency, day and window. Reading them
@@ -467,7 +479,7 @@ export function fileStamp(db: DatabaseSync | null | undefined): string | null {
  */
 const POOL_SLOTS = 4;
 type Pools = { priced: Map<string, Obs[]>; catalogue: Map<string, CatalogueRow> };
-const poolCache = new Map<string, Pools & { version: string }>();
+const poolCache = new Map<string, Pools & { version: string; same: string; readAt: number; readMs: number }>();
 let poolStats = { hits: 0, misses: 0 };
 
 /** Pool-cache hits and misses since start (or the last clear), for probes and the health check. */
@@ -487,13 +499,16 @@ function categoryPools(sources: RangeSources, currency: string, asOf: string, wi
   const slot = `${currency}#${windowDays}`;
   const version = p === null || c === null ? null : `${p}#${c}#${asOf}`;
   const held = version !== null ? poolCache.get(slot) : undefined;
-  if (held && held.version === version) {
+  // The file and day, without the file's size and time: a slow read is not repeated for ten minutes because the file moved on.
+  const same = version === null ? '' : `${p!.split('|')[0]}#${c!.split('|')[0]}#${asOf}`;
+  if (held && stillServes(held, { version: version!, same })) {
     poolStats.hits++;
     poolCache.delete(slot);
     poolCache.set(slot, held);
     return held;
   }
   if (version !== null) poolCache.delete(slot); // the older version goes before the new one is read
+  const t0 = performance.now();
   const all = readObservations(sources.prices, null, currency, asOf, windowDays);
   const priced = new Map<string, Obs[]>();
   for (const o of all) {
@@ -507,7 +522,7 @@ function categoryPools(sources: RangeSources, currency: string, asOf: string, wi
   const pools = { priced, catalogue };
   if (version !== null) {
     poolStats.misses++;
-    poolCache.set(slot, { ...pools, version });
+    poolCache.set(slot, { ...pools, version, same, readAt: performance.now(), readMs: performance.now() - t0 });
     while (poolCache.size > POOL_SLOTS) poolCache.delete(poolCache.keys().next().value!);
   }
   return pools;

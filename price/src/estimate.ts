@@ -65,7 +65,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 import { ageDays, isFutureDated } from '../../spine/src/money.ts';
-import { departmentFromPath, departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
+import { departmentFromPath, departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
 import { flagWide, TARGET_WIDTH } from './width-flag.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
 import type { Taxonomy } from '../../catalogue/src/category-taxonomy.ts';
@@ -531,31 +531,89 @@ const READ_SLICE_MS = 50;
  * Every row of a currency, letting other requests run every READ_SLICE_MS. Read in one go the US rows held the
  * thread 33 s (live server, 2026-12-02): no request was answered meanwhile, and the deploy check took it for a crash.
  */
-async function readAllRows(db: DatabaseSync, currency: string, asOf: string): Promise<Row[]> {
-  const out: Row[] = [];
+async function readAllRows(db: DatabaseSync, currency: string, asOf: string): Promise<Kept> {
+  const keys = new Set<string>();
+  const odd = new Map<string, Set<string>>();
+  const groups = new Map<string, { first: Row; shops: Map<string, Row> }>();
   let since = performance.now();
-  for (const r of rowsOf(db, currency, asOf)) {
-    out.push(r);
+  for (const r of rowsOf(db, currency, asOf, undefined, (key, raw) => {
+    const got = odd.get(key);
+    if (got) got.add(raw);
+    else odd.set(key, new Set([raw]));
+  })) {
+    if (r.key !== null) keys.add(r.key);
+    if (!r.sale) {
+      const k = groupOf(r);
+      const g = groups.get(k);
+      if (!g) groups.set(k, { first: r, shops: new Map([[r.shop, r]]) });
+      else {
+        const have = g.shops.get(r.shop);
+        if (!have || standsOver(r, have)) g.shops.set(r.shop, r);
+      }
+    }
     if (performance.now() - since > READ_SLICE_MS) {
       await new Promise<void>((resolve) => { setImmediate(resolve); });
       since = performance.now();
     }
   }
-  return out;
+  const rows: Row[] = [];
+  for (const g of groups.values()) {
+    rows.push(g.first);
+    for (const r of g.shops.values()) if (r !== g.first) rows.push(r);
+  }
+  return { rows, keys: [...keys], odd };
 }
 
-function* rowsOf(db: DatabaseSync, currency: string, asOf: string, codes?: readonly string[]): Generator<Row> {
+/** The product a row belongs to (buildProducts): its barcode, else the one store item it is. */
+function groupOf(r: Row): string {
+  return r.key ?? `nobarcode:${r.seller}|${r.sku}`;
+}
+
+/**
+ * What is kept of a currency: per product its first row (an unbarcoded product's name is read off it) and each shop's
+ * standing price, in the order they were met. Every other row is an older price of the same shop, which no product
+ * reads; keeping them grew the server's memory with every daily load (D-295). A scanned item's own older prices are read
+ * from the file (readOwn). `odd`: barcodes stored in a spelling `spellings` does not produce, so readOwn finds those too.
+ */
+interface Kept {
+  readonly rows: Row[];
+  readonly keys: string[];
+  readonly odd: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+/** Every row of one barcode (its own column, or the page's barcode where that is empty): indexed, a few rows, in file order. */
+function readOwn(db: DatabaseSync, currency: string, asOf: string, barcode: string, odd: ReadonlyMap<string, ReadonlySet<string>>): Row[] {
+  const key = codeKey(barcode);
+  const codes = [...new Set([...spellings(barcode), ...spellings(key), ...(odd.get(key) ?? [])])];
+  return [...rowsOf(db, currency, asOf, codes, undefined, true)].filter((r) => r.key === key);
+}
+
+function* rowsOf(
+  db: DatabaseSync,
+  currency: string,
+  asOf: string,
+  codes?: readonly string[],
+  onOdd?: (key: string, raw: string) => void,
+  pageCodes = false,
+): Generator<Row> {
   const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name));
   const col = (name: string) => (have.has(name) ? name : `NULL AS ${name}`);
+  const list = codes ? codes.map(() => '?').join(',') : '';
+  const byPage = codes !== undefined && pageCodes && have.has('page_gtin');
+  // Three indexed lookups (observation_by_code, observation_rejoinable), not a scan of the currency.
+  const pick = !codes ? '' : byPage
+    ? ` AND (code IN (${list}) OR (code IS NULL AND page_gtin IN (${list})) OR (code = '' AND page_gtin IN (${list}))) ORDER BY rowid`
+    : ` AND code IN (${list})${pageCodes ? ' ORDER BY rowid' : ''}`;
+  const args = !codes ? [] : byPage ? [...codes, ...codes, ...codes] : [...codes];
   const rows = db
     .prepare(
       `SELECT code, ${col('page_gtin')}, seller, seller_sku, seller_name, seller_brand, price_cents, ${col('base_price_cents')},
               kind, ${col('is_sale')}, region, ${col('store_name')}, ${col('store_city')}, ${col('store_osm')}, seen_on, url,
               ${col('parsed_size')}, ${col('parsed_brand')}, ${col('store_category')}, ${col('capture_tile_id')}, ${col('price_verified')},
               ${col('join_method')}, ${col('in_stock')}, ${col('seen_on_unknown')}
-         FROM observation WHERE currency = ?${codes ? ` AND code IN (${codes.map(() => '?').join(',')})` : ''}`,
+         FROM observation WHERE currency = ?${pick}`,
     )
-    .iterate(currency, ...(codes ?? [])) as Iterable<Record<string, unknown>>;
+    .iterate(currency, ...args) as Iterable<Record<string, unknown>>;
   // One row at a time, and one copy of each repeated text: the daily Kroger load adds about 225,000 rows a day, and
   // reading every column of every row at once (.all) ran the live server out of its 4 GB heap on 2026-12-02.
   const texts = new Map<string, string>();
@@ -596,11 +654,16 @@ function* rowsOf(db: DatabaseSync, currency: string, asOf: string, codes?: reado
     // Like with like: the pre-tax figure where the row carries one (design case 22).
     const cents = posInt(r.base_price_cents) ?? price;
     const code = str(r.code) ?? str(r.page_gtin);
+    const key = code ? codeKey(code) : null;
+    if (onOdd && key !== null) {
+      const raw = String(str(r.code) !== null ? r.code : r.page_gtin);
+      if (raw !== key && !((raw.length === 8 || (raw.length >= 12 && raw.length <= 14)) && raw.charCodeAt(0) === 48)) onOdd(key, raw);
+    }
     const name = str(r.seller_name) ?? '';
     const parsed = sizeOnce(str(r.parsed_size), name);
     const place = (r.store_osm ?? r.store_name ?? r.region ?? '') as string;
     yield {
-      key: code ? one(codeKey(code)) : null,
+      key: oneOrNull(key),
       seller: one(seller),
       sku: one(str(r.seller_sku) ?? ''),
       shop: one(`${seller}|${String(place).toLowerCase().trim()}`),
@@ -713,17 +776,21 @@ interface Product {
  * then the latest; on the same day, a listing not marked out of stock before one that is (D-267 A4: the
  * price a shopper can buy there), then the lower.
  */
-function latestPerShop<T extends { shop: string; seenOn: string; cents: number; outOfStock?: boolean; dateUnknown?: boolean }>(rows: readonly T[]): T[] {
+type ShopRow = { shop: string; seenOn: string; cents: number; outOfStock?: boolean; dateUnknown?: boolean };
+
+/** Whether `o` takes `have`'s place. A ranking (dated, later, in stock, lower), so folding in steps gives what folding at once gives. */
+function standsOver(o: ShopRow, have: ShopRow): boolean {
+  if (!!have.dateUnknown !== !!o.dateUnknown) return !!have.dateUnknown;
+  if (o.seenOn !== have.seenOn) return o.seenOn > have.seenOn;
+  const stock = Number(!!have.outOfStock) - Number(!!o.outOfStock);
+  return stock > 0 || (stock === 0 && o.cents < have.cents);
+}
+
+function latestPerShop<T extends ShopRow>(rows: readonly T[]): T[] {
   const by = new Map<string, T>();
   for (const o of rows) {
     const have = by.get(o.shop);
-    if (have && !!have.dateUnknown !== !!o.dateUnknown) {
-      if (have.dateUnknown) by.set(o.shop, o);
-    } else if (!have || o.seenOn > have.seenOn) by.set(o.shop, o);
-    else if (o.seenOn === have.seenOn) {
-      const stock = Number(!!have.outOfStock) - Number(!!o.outOfStock);
-      if (stock > 0 || (stock === 0 && o.cents < have.cents)) by.set(o.shop, o);
-    }
+    if (!have || standsOver(o, have)) by.set(o.shop, o);
   }
   return [...by.values()];
 }
@@ -808,7 +875,7 @@ function buildProducts(
   const groups = new Map<string, Row[]>();
   for (const r of rows) {
     if (r.sale) continue;
-    const k = r.key ?? `nobarcode:${r.seller}|${r.sku}`;
+    const k = groupOf(r);
     const g = groups.get(k);
     if (g) g.push(r);
     else groups.set(k, [r]);
@@ -1301,9 +1368,22 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | 'timeout'>
 // the live server ran out of heap (19:03 Toronto, 2026-11-28, V8 limit 2.2 GB). The old version is dropped before
 // the new one is read, so the peak is one version per currency. Past SNAPSHOT_CURRENCIES, least recent dropped.
 const SNAPSHOT_CURRENCIES = 4;
-const snapshots = new Map<string, { version: string; rows: Row[]; cat: Map<string, CatRow> }>();
-// The read lets other requests run, so a second request for the same version waits for the first one's read.
-const reading = new Map<string, Promise<{ rows: Row[]; cat: Map<string, CatRow> }>>();
+//
+// One read of a currency at a time, whatever version each request asks for: the daily Kroger load changes the file
+// every few seconds for over an hour, and each request in it would otherwise start another whole-currency read beside
+// the ones still running (2026-12-02). And a slow read is not repeated for REREAD_AFTER_MS because the FILE moved on:
+// its prices are that much older at most. A new day, or another file, is still read at once. A fast read (every test
+// file, a small currency) is repeated on any change, as before.
+interface Snapshot extends Kept {
+  readonly version: string;
+  readonly same: string;
+  readonly cat: Map<string, CatRow>;
+  readonly ok: boolean;
+  readonly readAt: number;
+  readonly readMs: number;
+}
+const snapshots = new Map<string, Snapshot>();
+const reading = new Map<string, { same: string; done: Promise<Snapshot> }>();
 let snapshotStats = { hits: 0, misses: 0 };
 
 /** Read-cache hits and misses since start (or the last clear), for probes and the health check. */
@@ -1311,18 +1391,86 @@ export function estimateCacheStats(): { hits: number; misses: number; slots: num
   return { ...snapshotStats, slots: snapshots.size };
 }
 
-/** The cache slot (currency) and version (files and day), or null when they cannot be cached. */
-function snapshotKey(deps: EstimateDeps, currency: string, asOf: string): { slot: string; version: string } | null {
+/** Rows held in memory over every currency, for the tests that keep it from growing with each load. */
+export function estimateHeldRows(): number {
+  return [...snapshots.values()].reduce((n, h) => n + h.rows.length, 0);
+}
+
+/** The cache slot (currency), version (files and day) and what must match for a version to be shared; null when they cannot be cached. */
+function snapshotKey(deps: EstimateDeps, currency: string, asOf: string): { slot: string; version: string; same: string } | null {
   const p = fileStamp(deps.prices);
   const c = fileStamp(deps.catalogue);
   if (p === null || c === null || (p === 'none' && c === 'none')) return null;
-  return { slot: currency, version: `${p}#${c}#${asOf}` };
+  return { slot: currency, version: `${p}#${c}#${asOf}`, same: `${p.split('|')[0]}#${c.split('|')[0]}#${asOf}` };
 }
 
 /** Drops the read cache (tests, and a caller that knows the files changed in place). */
 export function clearEstimateCache(): void {
   snapshots.clear();
   snapshotStats = { hits: 0, misses: 0 };
+}
+
+async function readSnapshot(deps: EstimateDeps, currency: string, asOf: string, version: string, same: string): Promise<Snapshot> {
+  const t0 = performance.now();
+  let ok = true;
+  let kept: Kept = { rows: [], keys: [], odd: new Map() };
+  let cat = new Map<string, CatRow>();
+  if (deps.prices) {
+    try {
+      kept = await readAllRows(deps.prices, currency, asOf);
+    } catch {
+      ok = false;
+    }
+  }
+  if (deps.catalogue) {
+    try {
+      cat = readCatalogue(deps.catalogue, kept.keys);
+    } catch {
+      ok = false;
+      cat = new Map();
+    }
+  }
+  return { ...kept, cat, version, same, ok, readAt: performance.now(), readMs: performance.now() - t0 };
+}
+
+async function snapshotFor(deps: EstimateDeps, currency: string, asOf: string): Promise<Snapshot> {
+  for (;;) {
+    const key = snapshotKey(deps, currency, asOf);
+    if (key === null) return readSnapshot(deps, currency, asOf, '', '');
+    const held = snapshots.get(key.slot);
+    if (held && stillServes(held, key)) {
+      snapshotStats.hits++;
+      snapshots.delete(key.slot);
+      snapshots.set(key.slot, held);
+      return held;
+    }
+    const underWay = reading.get(key.slot);
+    if (underWay) {
+      const got = await underWay.done;
+      // Its file and day are this request's: shared. Another's, or a read that failed: look again.
+      if (got.ok && underWay.same === key.same) {
+        snapshotStats.hits++;
+        return got;
+      }
+      continue;
+    }
+    snapshotStats.misses++;
+    snapshots.delete(key.slot); // the older version goes before the new one is read
+    const done = readSnapshot(deps, currency, asOf, key.version, key.same);
+    reading.set(key.slot, { same: key.same, done });
+    let got: Snapshot;
+    try {
+      got = await done;
+    } finally {
+      reading.delete(key.slot);
+    }
+    // A read that broke off (its handle closed under it) answers its own request and is never kept for the next.
+    if (got.ok) {
+      snapshots.set(key.slot, got);
+      while (snapshots.size > SNAPSHOT_CURRENCIES) snapshots.delete(snapshots.keys().next().value!);
+    }
+    return got;
+  }
 }
 
 export async function estimate(item: EstimateItem, shopper: ShopperInput | null, deps: EstimateDeps): Promise<EstimateResult> {
@@ -1335,56 +1483,13 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   /* ---- data (read once per file version: see READ CACHE above `snapshotKey`) */
   const barcode = item.barcode?.trim() ? item.barcode.trim() : null;
   const selfKey = barcode ? codeKey(barcode) : null;
-  const key = snapshotKey(deps, currency, item.asOf);
-  let rows: Row[] = [];
-  let cat = new Map<string, CatRow>();
-  const held = key !== null ? snapshots.get(key.slot) : undefined;
-  const cached = held && held.version === key!.version ? held : undefined;
-  const readKey = key !== null ? `${key.slot}#${key.version}` : null;
-  const underWay = readKey !== null ? reading.get(readKey) : undefined;
-  if (underWay) {
-    snapshotStats.hits++;
-    ({ rows, cat } = await underWay);
-  } else if (cached) {
-    snapshotStats.hits++;
-    snapshots.delete(key!.slot);
-    snapshots.set(key!.slot, cached);
-    rows = cached.rows;
-    cat = cached.cat;
-  } else {
-    if (key !== null) {
-      snapshotStats.misses++;
-      snapshots.delete(key.slot); // the older version goes before the new one is read
-    }
-    const read = async (): Promise<{ rows: Row[]; cat: Map<string, CatRow> }> => {
-      let got: Row[] = [];
-      let known = new Map<string, CatRow>();
-      if (deps.prices) {
-        try {
-          got = await readAllRows(deps.prices, currency, item.asOf);
-        } catch {
-          got = [];
-        }
-      }
-      if (deps.catalogue) {
-        try {
-          known = readCatalogue(deps.catalogue, [...new Set(got.map((r) => r.key).filter((k): k is string => k !== null))]);
-        } catch {
-          known = new Map();
-        }
-      }
-      return { rows: got, cat: known };
-    };
-    const started = read();
-    if (readKey !== null) reading.set(readKey, started);
+  const { rows, cat, odd } = await snapshotFor(deps, currency, item.asOf);
+  let mine: Row[] = [];
+  if (deps.prices && barcode) {
     try {
-      ({ rows, cat } = await started);
-    } finally {
-      if (readKey !== null) reading.delete(readKey);
-    }
-    if (key !== null) {
-      snapshots.set(key.slot, { version: key.version, rows, cat });
-      while (snapshots.size > SNAPSHOT_CURRENCIES) snapshots.delete(snapshots.keys().next().value!);
+      mine = readOwn(deps.prices, currency, item.asOf, barcode, odd);
+    } catch {
+      mine = rows.filter((r) => r.key === selfKey);
     }
   }
   // The scanned item's own catalogue row, when no price row brought it in. Added to the snapshot's map:
@@ -1405,17 +1510,18 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   // Shoppers' prices: one voice, one shop's weight, only while shops have fewer than two prices for it (decisions 2026-11-15).
   if (selfKey && deps.shopperVoice) {
     try {
-      const shopsHere = new Set(rows.filter((r) => r.key === selfKey && !r.printout).map((r) => r.shop));
+      const shopsHere = new Set(mine.filter((r) => !r.printout).map((r) => r.shop));
       const v0 = shopsHere.size < SHOPPER_VOICE_BELOW_SHOPS ? deps.shopperVoice(selfKey) : null;
       // Security finding F2: where a shop price under 90 days old exists, the typed voice never pulls the
       // answer below x0.8 of the lowest such price. Older shop prices get no floor (they weigh less than a
       // typed price today, and the floor only guards a fresh price).
-      const fresh = rows.filter((r) => r.key === selfKey && !r.printout && r.age < SHOPPER_VOICE_FLOOR_FRESH_DAYS).map((r) => r.cents);
+      const fresh = mine.filter((r) => !r.printout && r.age < SHOPPER_VOICE_FLOOR_FRESH_DAYS).map((r) => r.cents);
       const floor = fresh.length > 0 ? Math.ceil(Math.min(...fresh) * SHOPPER_VOICE_FLOOR_RATIO) : 0;
       const v = v0 && Number.isInteger(v0.cents) ? { ...v0, cents: Math.max(v0.cents, floor) } : v0;
       if (v && Number.isInteger(v.cents) && v.cents > 0 && !isFutureDated(v.seenOn, item.asOf)) {
-        rows = [
-          ...rows,
+        // Its own prices only: buildProducts' product for the scanned item is left out of every pool below.
+        mine = [
+          ...mine,
           {
             key: selfKey,
             seller: 'shopper',
@@ -1444,7 +1550,7 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
       /* a broken shopper store is no voice: the answer goes on from the shops' prices */
     }
   }
-  let ownAll = selfKey ? ownRowsOf(rows, selfKey) : [];
+  let ownAll = selfKey ? ownRowsOf(mine, selfKey) : [];
   const ownNewest = [...ownAll].sort((a, b) => (a.seenOn < b.seenOn ? 1 : a.seenOn > b.seenOn ? -1 : 0))[0] ?? null;
 
   /*

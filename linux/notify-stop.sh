@@ -13,6 +13,11 @@ RESULT="${SERVICE_RESULT:-unknown}"
 
 REPO="${SHIN_REPO_DIR:-/opt/pexi/live}"
 NODE="${NODE_BIN:-/usr/local/bin/node}"
+# The last 20 crash times, read by run-server.sh: three inside 15 minutes make the next start a safe one.
+HEALTH="${SHIN_HEALTH_DIR:-${SHIN_DATA_DIR:-/var/lib/pexi}/health}"
+TIMES="$HEALTH/server-crash.times"
+{ { [ ! -f "$TIMES" ] || tail -n 19 "$TIMES"; date +%s; } > "$TIMES.new" && mv -f "$TIMES.new" "$TIMES"; } 2>/dev/null || true
+
 DETAIL="pexi-server stopped: result=$RESULT exit_code=${EXIT_CODE:-?} exit_status=${EXIT_STATUS:-?} at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # Best effort: a failed alert must never stop systemd from restarting the server.

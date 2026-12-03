@@ -1,7 +1,7 @@
 // Tests for linux/ (the OVH VPS setup): the HTTPS alert sender, and that the generated files and the
 // units still point at real files in the repo. None of this needs systemd or a Linux box.
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -246,4 +246,52 @@ test('a recovery the phone refuses is sent once, not at every later run (2026-12
   const calls = [];
   await sendAlert({ job: 'server-crash', ok: false, detail: 'd', env, fetchFn: okFetch(calls) });
   assert.ok(tails(calls).includes('phone'), 'a new failure still reaches the phone');
+});
+
+/* ---------------- crash loop: three crashes in 15 minutes make the next start a safe one (D-295, 2026-12-02) */
+
+const SH = spawnSync('sh', ['-c', 'exit 0']).status === 0;
+const fwd = (p) => p.split('\\').join('/');
+/** run-server.sh with a stand-in node that prints what it was started with. */
+function startWith(times) {
+  const dir = mkdtempSync(join(tmpdir(), 'pexi-start-'));
+  mkdirSync(join(dir, 'app'));
+  writeFileSync(join(dir, 'app', 'server.ts'), '');
+  writeFileSync(join(dir, 'node'), '#!/bin/sh\necho "$1 warm=${SHIN_WARM_CACHES:-on}"\n', { mode: 0o755 });
+  if (times !== null) writeFileSync(join(dir, 'server-crash.times'), times);
+  const r = spawnSync('sh', [fwd(join(REPO, 'linux', 'run-server.sh'))], { encoding: 'utf8', env: { ...process.env, SHIN_REPO_DIR: fwd(dir), NODE_BIN: fwd(join(dir, 'node')), SHIN_HEALTH_DIR: fwd(dir), SHIN_WARM_CACHES: '' } });
+  rmSync(dir, { recursive: true, force: true });
+  return { out: r.stdout.trim(), err: r.stderr, status: r.status };
+}
+
+test('server start: a normal start has 6 GB and warms its caches; a missing or broken times file is a normal start', { skip: !SH && 'no sh' }, () => {
+  const now = Math.floor(Date.now() / 1000);
+  for (const times of [null, '', 'junk\n\nx y z\n', `${now - 5}\n${now - 9}\n`, `${now - 1000}\n${now - 2000}\n${now - 3000}\n${now - 4}\n`]) {
+    const r = startWith(times);
+    assert.equal(r.status, 0, r.err);
+    assert.equal(r.out, '--max-old-space-size=6144 warm=on', JSON.stringify(times));
+  }
+});
+
+test('server start: after three crashes in 15 minutes it has 8 GB and warms nothing, and says so', { skip: !SH && 'no sh' }, () => {
+  const now = Math.floor(Date.now() / 1000);
+  const r = startWith(`${now - 60}\n${now - 40}\n${now - 20}\n`);
+  assert.equal(r.out, '--max-old-space-size=8192 warm=off');
+  assert.match(r.err, /3 crashes in 15 minutes: safe start/);
+});
+
+test('server stop: a crash is timed, a normal stop is not, twenty are kept, and a folder it cannot write stops nothing', { skip: !SH && 'no sh' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pexi-stop-'));
+  const run = (result, health = dir) => spawnSync('sh', [fwd(join(REPO, 'linux', 'notify-stop.sh'))], { encoding: 'utf8', env: { ...process.env, SERVICE_RESULT: result, SHIN_REPO_DIR: fwd(dir), NODE_BIN: 'true', SHIN_HEALTH_DIR: fwd(health) } }).status;
+  const times = () => (existsSync(join(dir, 'server-crash.times')) ? readFileSync(join(dir, 'server-crash.times'), 'utf8').trim().split('\n') : []);
+  assert.equal(run('success'), 0);
+  assert.equal(times().length, 0);
+  assert.equal(run('core-dump'), 0);
+  assert.equal(times().length, 1);
+  assert.ok(Math.abs(Number(times()[0]) - Date.now() / 1000) < 60);
+  writeFileSync(join(dir, 'server-crash.times'), Array.from({ length: 30 }, (_, i) => i + 1).join('\n') + '\n');
+  assert.equal(run('signal'), 0);
+  assert.equal(times().length, 20);
+  assert.equal(run('signal', join(dir, 'no', 'such')), 0);
+  rmSync(dir, { recursive: true, force: true });
 });

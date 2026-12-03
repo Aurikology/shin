@@ -3,13 +3,23 @@ This file outranks every other file in the repo, including docs/jamin-gemini-rul
 To change an entry: rewrite it here, move the old text to docs/decisions.md, then run node scripts/checks.mjs.
 Process rows (git, commits, claiming, lanes, hooks, comms channel) live in CLAUDE.md, not here; one entry per live ruling below.
 ## What everything is built toward
+### Security, reliability and the law come first
+No security vulnerability, no server crash and no legal problem, ahead of every other aim including
+the one below. An open one is worked on before any feature, coverage or polish, and nothing ships
+that is known to add one. Absolute, by his word. A check that guards one of the three is not done
+until it has been seen to fail. · 2026-12-02 · *"from now on, the prorities for pexi change. we need
+to add security and reliablility to some of the things that are the most important thing for this
+app. no matter what, we cannot have security vunrabilities, server crashes, legal issues etc. NO
+MATTER WHAT"*
+Retired wording: none
+Governs: the order of all Pexi work; what may ship
 ### Barcodes with price ranges for as many US and Canadian items as possible
-This is the central source of truth for what gets built. The goal is barcodes with prices for as
+This is the central source of truth for what gets built, after the ruling above. The goal is barcodes with prices for as
 many items as possible in the United States and Canada, so that Pexi knows the price range of each
 item. The worst outcome is a shopper getting no result; the second worst is a bad result (a wrong
 product, a wrong size or a misleading range). Work is ranked by how much it reduces those two,
 measured per market: the share of scans that get no result, and the share whose range is wrong
-against a known real price. Anything that moves neither number waits. · 2026-11-22 · *"we need to
+against a known real price. Anything that moves neither number waits, unless the ruling above needs it. · 2026-11-22 · *"we need to
 get barcodes with prices for as many items as possible in the u.s. and canada. we need to be able to
 know the range of the price for each item. the worst thing we can do i to give the user no result
 and the second worse thing we can do is to give the user a bad result. this should be the central

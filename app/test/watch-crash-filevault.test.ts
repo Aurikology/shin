@@ -25,7 +25,7 @@ test('at the threshold in the last hour is a problem that names the count; one u
   assert.match(r.problems[0]!.why, new RegExp(String(CLIENT_CRASH_SPIKE_PER_HOUR)));
 });
 
-test('heap at 80 percent of its limit is heap_near_limit naming both sizes; just under is not (live crash 2026-11-28)', () => {
+test('heap at half of its limit is heap_near_limit naming both sizes; just under is not (live crash 2026-11-28)', () => {
   const base = okInputs();
   const limit = 4096 * 1024 * 1024;
   assert.equal(judgeWatch({ ...base, heap: { usedBytes: Math.floor(limit * HEAP_WARN_SHARE) - 1, limitBytes: limit } }).ok, true, 'control: just under');

@@ -3231,3 +3231,12 @@ location and Claude switches do not. The same evening (7f6f255, version 5) Jamin
 pre-ticked "Help improve Pexi" usage switch beside Accept, enforced by the server. RULINGS.md was left stale for four days; corrected 2026-11-29 from the PC's note to Aurik.
 
 **Reverses if:** Apple review or a privacy complaint asks for an opt-out, or Aurik rules otherwise.
+
+## Security, reliability and the law come before coverage
+**Date:** 2026-12-02 · **Status:** active
+
+Jamin: "no matter what, we cannot have security vunrabilities, server crashes, legal issues etc. NO MATTER WHAT".
+It is the first entry in RULINGS.md. Barcodes with price ranges was first until now; its entry reads the same except that it
+follows this one (before: "This is the central source of truth for what gets built." and "Anything that moves neither number waits.").
+
+**Reverses if:** Jamin says so.
