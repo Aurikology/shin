@@ -81,7 +81,7 @@ function start(w, script, extra = {}) {
   o.done = new Promise((r) => p.on('close', (code, sig) => { o.ended = true; r({ code: code ?? sig, s: Math.round((Date.now() - t) / 1000), tail: o.text.trim().split('\n').slice(-2).join(' / ').slice(0, 200) }); }));
   return o;
 }
-const one = (f, sql) => { const d = new DatabaseSync(f, { readOnly: true }); try { return d.prepare(sql).get(); } finally { d.close(); } };
+const one = (f, sql) => { const d = new DatabaseSync(f, { readOnly: true }); d.exec('PRAGMA busy_timeout=20000'); try { return d.prepare(sql).get(); } finally { d.close(); } };
 const rows = (w, seller) => one(w.db, `SELECT count(*) n FROM observation WHERE seller='${seller}'`).n;
 const products = (w) => one(w.cat, 'SELECT count(*) n FROM product').n;
 const sound = (w) => [w.db, w.cat].every((f) => one(f, 'PRAGMA quick_check').quick_check === 'ok');

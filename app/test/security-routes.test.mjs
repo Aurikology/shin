@@ -485,3 +485,12 @@ test('i5: a very long query string or typed name is refused or bounded, never se
   });
   for (const s of sent) assert.ok(s.length <= 400, `a ${s.length} character prompt went to Claude from one typed name`);
 });
+
+// Last in this file: the broken guard is not put back.
+test('a route that breaks answers one plain sentence: the error, the file and the line never reach the caller', async () => {
+  h.mod.setCategoryGuardForTests(new Proxy({}, { get: () => () => { throw new Error('SECRET-INSIDE at C:/secret/path.ts:1'); } }));
+  const r = await h.get('/api/health', {});
+  const text = await r.text();
+  assert.equal(r.status, 500, text.slice(0, 200));
+  assert.deepEqual(JSON.parse(text), { error: 'this endpoint could not answer just now' });
+});
