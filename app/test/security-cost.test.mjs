@@ -139,3 +139,17 @@ test('d8: unique map cells from one address cannot each cause an outbound Overpa
   t.diagnostic(`measured: 100 unique map cells from one address, ${outbound} outbound Overpass lookups`);
   assert.ok(outbound <= 30, `${outbound} outbound Overpass lookups from one address in one burst`);
 });
+
+test('d8: one address using up its shop lookups leaves everybody else theirs', async () => {
+  reset();
+  h.mod.setStoreFetcherForTests(async () => JSON.stringify({ elements: [] }));
+  try {
+    let last;
+    for (let i = 0; i < 40; i += 1) last = await h.get(`/api/stores?cell=${(41 + i * 0.01).toFixed(2)},-70.00`, { 'cf-connecting-ip': '198.51.100.9' });
+    assert.equal(last.status, 429, 'the flood was not limited, so this proves nothing');
+    const other = await h.get('/api/stores?cell=43.26,-79.87', { 'cf-connecting-ip': '203.0.113.77' });
+    assert.equal(other.status, 200, 'another shopper was shut out by somebody else');
+  } finally {
+    h.mod.setStoreFetcherForTests(null);
+  }
+});
