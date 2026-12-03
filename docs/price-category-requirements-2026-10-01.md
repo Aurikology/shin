@@ -66,7 +66,7 @@ docs/price-data-design-2026-09-28.md, docs/price-system-build-plan-2026-09-28.md
 | # | The system shall | Pass when | Source |
 |---|---|---|---|
 | 4.1 | Take prices from any source through one intake format | A new test source runs end to end with no change outside its reader | Existing plan |
-| 4.2 | Keep every captured price whole, unmatched and sale included; delete nothing; hold outliers flagged | 0 deletions; count in equals count stored | You, 2026-09-28 |
+| 4.2 | Keep every captured price whole, unmatched and sale included; delete nothing; hold outliers flagged | 0 deletions; count in equals count stored | You, 2026-09-28; the copy log (`observation_log`) is emptied daily, You, 2026-12-02 |
 | 4.3 | Give each source a trust value: a starting guess, replaced by measured agreement with barcode-checked prices | Replaced for every source with 30+ overlapping prices | You, 2026-09-27; 30 proposed |
 | 4.4 | Record store, region and date on every price where known | 100% where the source has them | Proposed |
 | 4.5 | Lower an old price's weight with age; nothing over 2 years in a typical price | Checked on the oldest 100 rows | Existing |

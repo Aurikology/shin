@@ -576,6 +576,9 @@ export function openPrices(path: string = PRICES_DB_PATH, opts: { enforceSources
  * on purpose, and refusing it would break a reader's test for no gain: the
  * deleted row is whole in the log either way. A delete on real data is caught
  * by intake.ts's assertNothingLost and by every batch close, loudly.
+ *
+ * SINCE 2026-12-02 the log is emptied after each daily load (trim-log.ts; Jamin). It keeps 'delete' rows and what a
+ * batch points at; `observation` itself is never trimmed.
  * ---------------------------------------------------------------------------
  */
 

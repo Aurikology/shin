@@ -457,7 +457,11 @@ export interface KeepReport {
   readonly divergent: number;
 }
 
-/** The whole-database audit for requirement 4.2. Throws with counts and examples on any loss. */
+/**
+ * The whole-database audit for requirement 4.2. Throws with counts and examples on any loss. Once trim-log.ts has run
+ * (Jamin, 2026-12-02) the log holds what was written since, so a row with no version in it is normal; a delete, or a
+ * price that differs from the version the log did see, is still a failure.
+ */
 export function assertNothingLost(db: DatabaseSync): KeepReport {
   const triggers = new Set(
     (db.prepare("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'observation'").all() as unknown as {
@@ -473,7 +477,8 @@ export function assertNothingLost(db: DatabaseSync): KeepReport {
   const deleted = db
     .prepare("SELECT seller, seller_sku, seen_on, price_cents FROM observation_log WHERE event = 'delete' ORDER BY log_id")
     .all() as unknown as { seller: string; seller_sku: string; seen_on: string; price_cents: number }[];
-  const unloggedRows = db
+  const trimmed = db.prepare("SELECT 1 FROM store_meta WHERE key = 'observation_log_trimmed'").get() !== undefined;
+  const unloggedRows = trimmed ? [] : db
     .prepare(
       `SELECT o.seller, o.seller_sku, o.seen_on FROM observation o
         WHERE NOT EXISTS (SELECT 1 FROM observation_log l

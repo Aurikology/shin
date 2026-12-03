@@ -31,7 +31,7 @@ test('heap at half of its limit is heap_near_limit naming both sizes; just under
   assert.equal(judgeWatch({ ...base, heap: { usedBytes: Math.floor(limit * HEAP_WARN_SHARE) - 1, limitBytes: limit } }).ok, true, 'control: just under');
   const r = judgeWatch({ ...base, heap: { usedBytes: Math.ceil(limit * HEAP_WARN_SHARE), limitBytes: limit } });
   assert.deepEqual(r.problems.map((p) => p.code), ['heap_near_limit']);
-  assert.match(r.problems[0]!.why, /3\.4 of its 4\.3 GB/);
+  assert.match(r.problems[0]!.why, /2\.1 of its 4\.3 GB/);
 });
 
 test('ClientCrashLog counts only the last hour and forgets the rest', () => {

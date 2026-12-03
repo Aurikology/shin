@@ -69,4 +69,10 @@ echo "kroger-refresh: re-pricing up to $MAX_CODES barcodes at $STORES stores int
   --db "$SHIN_PRICES" --catalogue "$SHIN_CATALOGUE" --max-calls "$MAX_CALLS" --id-form body \
   || fail "import (kroger-api.ts)"
 
+# The second copy of every row just written is dropped (Jamin, 2026-12-02; price/src/trim-log.ts). On the server only:
+# the Mac's copy is the retired one.
+if [ "$(uname -s)" = "Linux" ]; then
+  "$NODE" price/src/trim-log.ts --db "$SHIN_PRICES" --yes || fail "trim the copy log"
+fi
+
 echo "kroger-refresh: done"

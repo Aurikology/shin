@@ -73,7 +73,7 @@ test('selection CLI: writes one code per line and refuses bad arguments', () => 
 });
 
 /* ------------------------------------------------------------------ the shell script */
-function setup({ failOn = '', bulkRunning = false, noCodes = false, creds = true } = {}) {
+function setup({ failOn = '', bulkRunning = false, noCodes = false, creds = true, system = 'Darwin' } = {}) {
   const dir = mkdtempSync(join(root, 't-'));
   const calls = join(dir, 'calls.log');
   const stub = join(dir, 'fakenode');
@@ -89,6 +89,8 @@ function setup({ failOn = '', bulkRunning = false, noCodes = false, creds = true
   mkdirSync(bin);
   writeFileSync(join(bin, 'pgrep'), `#!/bin/sh\nexit ${bulkRunning ? 0 : 1}\n`);
   chmodSync(join(bin, 'pgrep'), 0o755);
+  writeFileSync(join(bin, 'uname'), `#!/bin/sh\necho ${system}\n`);
+  chmodSync(join(bin, 'uname'), 0o755);
   const prices = join(dir, 'prices.db');
   const catalogue = join(dir, 'catalogue.db');
   writeFileSync(prices, '');
@@ -174,4 +176,25 @@ test('the temp codes file is removed when the run ends', () => {
   t.run();
   const left = spawnSync('sh', ['-c', `ls '${posix(t.dir)}' | grep -c '^kroger-codes\\.' || true`], { encoding: 'utf8' });
   assert.equal(left.stdout.trim(), '0');
+});
+
+test('on the server the run ends by emptying the copy log; on the Mac it never deletes', () => {
+  const server = setup({ system: 'Linux' });
+  assert.equal(server.run().status, 0);
+  const calls = server.called();
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2], `price/src/trim-log.ts --db ${posix(server.prices)} --yes`, 'after the import, on the live file');
+  const mac = setup({ system: 'Darwin' });
+  assert.equal(mac.run().status, 0);
+  assert.equal(mac.called().length, 2);
+});
+
+test('nothing is deleted after a failed import, and a failed clean-up is reported as its own step', () => {
+  const t = setup({ system: 'Linux', failOn: 'kroger-api.ts' });
+  assert.notEqual(t.run().status, 0);
+  assert.equal(t.called().length, 2);
+  const c = setup({ system: 'Linux', failOn: 'trim-log.ts' });
+  const r = c.run();
+  assert.notEqual(r.status, 0);
+  assert.match(r.out, /kroger-refresh: FAILED at trim the copy log/);
 });
