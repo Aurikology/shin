@@ -1030,6 +1030,13 @@ const LINES_EN = {
     warm: () => 'Something went wrong on my side',
     blunt: () => 'Pexi is having a problem',
   },
+  /* Aurik, 2026-12-03: "If i search up water, it just loads forever and returns nothing." The catalogue
+     could not finish a name that matches too much; said at once, with what to do, instead of a long wait. */
+  cam_search_too_broad: {
+    deadpan: () => 'Too many products match that name. Add a brand or a size',
+    warm: () => 'That matches too much. Try adding a brand or a size',
+    blunt: () => 'Too vague. Add a brand or a size',
+  },
   /* R17: a web page (a bot-protection challenge, a "down" page) answered where Pexi's server should have. */
   cam_server_fault_busy: {
     deadpan: () => 'Pexi is busy, try again',

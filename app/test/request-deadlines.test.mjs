@@ -1,4 +1,4 @@
-/** How long the phone waits for an answer: a picture on a slow signal gets 75 s, small background calls 15 s, the rest 45 s. */
+/** How long the phone waits for an answer: a picture on a slow signal gets 75 s, small background calls and the search 15 s, the rest 45 s. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { installBrowser, makeDocument, makeStorage } from './mini-dom.mjs';
@@ -23,7 +23,8 @@ test('a picture being sent waits 75 s, a small background call 15 s, anything el
   await api.uploadShelfFrame({ frame: 'AAAA', width: 1, height: 1, takenAt: 1 });
   await api.attribution().catch(() => {});
   await api.search({ text: 'oats' }).catch(() => {});
+  await api.sendCorrection({ clientId: 'c', priceCents: 1 }).catch(() => {});
   assert.deepEqual(Object.fromEntries(seen), {
-    '/api/identify/pack': 75_000, '/api/shelf/frame': 75_000, '/api/attribution': 15_000, '/api/search': 45_000,
+    '/api/identify/pack': 75_000, '/api/shelf/frame': 75_000, '/api/attribution': 15_000, '/api/search': 15_000, '/api/correction': 45_000,
   });
 });

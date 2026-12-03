@@ -33,14 +33,17 @@ async function outcomeAfter(call, ms) {
   return { state, error };
 }
 
-test('a server that never answers a typed search ends in the no-connection error, and not before 30 s', async () => {
+// Amended 2026-12-03 (Aurik, "If i search up water, it just loads forever"): /api/search is on the 15 s quick
+// deadline. It never waits on the Claude range call (that is /api/identify, still 45 s); the server
+// gives the catalogue 5 s and then answers `error`, so a search still unanswered at 15 s is not coming.
+test('a server that never answers a typed search ends in the no-connection error, not before 10 s and by 20 s', async () => {
   globalThis.fetch = stallingFetch;
   mock.timers.enable({ apis: ['setTimeout'] });
   try {
-    const early = await outcomeAfter(() => api.search({ text: 'cola' }), 30_000);
-    assert.equal(early.state, 'pending', 'a typed search was cut off inside 30 s, while the server may still be working on it');
-    const late = await outcomeAfter(() => api.search({ text: 'milk' }), 60_000);
-    assert.equal(late.state, 'failed', 'a stalled typed search was still spinning after a minute');
+    const early = await outcomeAfter(() => api.search({ text: 'cola' }), 10_000);
+    assert.equal(early.state, 'pending', 'a typed search was cut off inside 10 s, while the server may still be working on it');
+    const late = await outcomeAfter(() => api.search({ text: 'milk' }), 20_000);
+    assert.equal(late.state, 'failed', 'a stalled typed search was still spinning after 20 s');
     assert.ok(late.error instanceof TypeError, 'the app treats a TypeError as "no connection"; anything else is a new kind of failure');
   } finally {
     mock.timers.reset();

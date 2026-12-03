@@ -34,6 +34,8 @@ import { flushCorrections } from './corrections.js';
 import { primeOfflineAisle } from './offline-aisle.js';
 import { refreshCell } from './geocell.js';
 import { APP_VERSION } from './version.js';
+import { startConnectionNotice } from './lib/connection-notice.js';
+import { t } from './ui-strings.js';
 // Everything the client does, collected. Side-effect import: track.js arms
 // its own app_open event, screen_view listener, tap capture, visibility and
 // error listeners the moment it loads, per its own header.
@@ -177,6 +179,17 @@ void followStoreCountry();
 /* R13/R14: ask the server whether this build is still supported and whether anything is switched off. Never awaited
    and never blocking: a failed or slow answer changes nothing (remote-status.js). */
 void startRemoteStatus();
+
+/* Aurik, 2026-12-03: "if i disconnect from wifi, pexi doesnt notify the user until they scan something."
+   A pill on every screen while there is no connection (lib/connection-notice.js). The probe is the same
+   small start-up question as above; any answer, even "busy", means connected. */
+startConnectionNotice({
+  doc: document,
+  win: window,
+  nav: navigator,
+  text: () => t('offline_notice'),
+  probe: () => fetch(`${window.SHIN_API_BASE ?? ''}/api/app-status`, { cache: 'no-store' }),
+});
 
 /*
  * The offline shell. Registered after the router for the same reason as the two
