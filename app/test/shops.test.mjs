@@ -428,3 +428,11 @@ test('the shop list hides every tick and shows only the chosen one', () => {
   assert.match(css, /\.shop-row\.on\s+\.ilist-k\s*\{[^}]*visibility:\s*visible/,
     'the chosen shop has no rule to show its tick');
 });
+
+test('the phone and the server put every place in the same square', () => {
+  for (const [lat, lon] of [[43.2557, -79.9192], [43.2549, -79.9151], [43.2551, -79.9149], [45.504, -73.556], [45.506, -73.554], [49.2827, -123.1207], [47.5615, -52.7126], [-33.866, 151.2093], [0.004, -0.004], [0.006, -0.006]]) {
+    const mine = cellFor(lat, lon);
+    assert.equal(parseCell(`${lat},${lon}`)?.text.replaceAll('-0.00', '0.00'), mine.replaceAll('-0.00', '0.00'), `${lat},${lon}`);
+    assert.equal(parseCell(mine)?.text, mine, 'the server moved the square the phone sent');
+  }
+});

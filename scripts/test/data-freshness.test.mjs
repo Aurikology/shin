@@ -99,3 +99,11 @@ test('alarmHeadline: DOWN when the routes failed, DEGRADED with the codes when o
   assert.equal(alarmHeadline(false, judgeWatch({ ok: true, watch: { ok: true, problems: [] } }), good), null);
   assert.match(alarmHeadline(false, { ok: true, why: 'ok' }, { ok: false, why: 'old refresh' }), /^DEGRADED .*prices: old refresh/);
 });
+
+test('a server that accepts the question and never answers is given up on, so the outage alarm cannot hang', async () => {
+  let signal = null;
+  const r = await fetchHealth('http://x', { tries: 1, fetchFn: async (_url, init) => { signal = init?.signal ?? null; return { status: 200, json: async () => ({ ok: true }) }; } });
+  assert.deepEqual(r.body, { ok: true });
+  assert.ok(signal instanceof AbortSignal, 'the request has no time limit');
+  assert.equal(signal.aborted, false);
+});
