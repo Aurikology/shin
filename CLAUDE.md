@@ -205,6 +205,20 @@ working"*):
    rhythm for pushing to Jamin is `.claude/skills/fix-loop/SKILL.md` section 0b. `node scripts/comms-watch.mjs` prints a line when the other side
    pushes, at no model cost.
 
+**Who owns what (Aurik's proposal 2026-12-02, waiting on Jamin's yes; message
+`comms/messages/2026-12-02-aurik-to-jamin-who-owns-what.md`).** Split by what each person controls,
+so neither waits on the other day to day:
+- **Jamin, make it work:** Mac builds and the App Store / Play Console uploads; the Oracle Cloud
+  server; the price data (daily loads, new sources, the catalogue); server-side bugs (search,
+  prices, alerts).
+- **Aurik, get people using it:** app screens (fixes and polish from the PC); testers in Kingston,
+  recruited and kept scanning; short videos and @pexi.app; real-phone, real-store checks (misses,
+  the Kingston no-result rate); tester feedback turned into the shared list.
+- **Both:** one short weekly check-in, each bringing a number (Jamin: products with a price; Aurik:
+  testers and the share of scans with no result); rulings and launch dates need both.
+- **The one handoff is a build:** Aurik pushes screen fixes, Jamin builds and uploads, asked
+  through `notes/catch-up.md` as now.
+
 **Not yet moved:** the Mac's deploy checker still reads its requests from the Notion page
 (`mac/DEPLOY.md`), and that workspace is out of free blocks; moving deploy requests to GitLab is
 a Mac-side unit.
