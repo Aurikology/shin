@@ -19,11 +19,11 @@ const out = [];
 const save = () => writeFileSync(arg('out'), JSON.stringify(out, null, 1));
 const sh = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, shell: process.platform === 'win32' && cmd === 'npm', encoding: 'utf8', timeout: 25 * 60_000, maxBuffer: 256 * 1024 * 1024 });
 
-const SUITES = ['app', 'price', 'spine', 'catalogue'];
+const PARTS = ['scripts', 'app', 'price', 'spine', 'catalogue'];
 /** Every failing test as `suite > name`; a suite that could not run at all is one name of its own. */
-function failing(suites = SUITES) {
+function failing(parts = PARTS) {
   const names = new Map();
-  for (const p of suites) {
+  for (const p of parts.filter((x) => x !== 'scripts')) {
     const tc = sh('npm', ['run', '--silent', 'typecheck'], join(ROOT, p));
     if (tc.status !== 0) names.set(`${p} > typecheck`, (tc.stdout + tc.stderr).split('\n').filter((l) => l.includes('error')).slice(0, 1).join('').slice(0, 160));
     const r = sh('npm', ['test', '--silent'], join(ROOT, p));
@@ -32,6 +32,7 @@ function failing(suites = SUITES) {
     for (const n of found) names.set(`${p} > ${n}`, '');
     if (found.length === 0 && r.status !== 0) names.set(`${p} > the suite did not finish`, text.slice(-160));
   }
+  if (!parts.includes('scripts')) return names;
   const s = sh('node', ['--test', 'scripts/test/*.test.mjs'], ROOT);
   for (const m of `${s.stdout ?? ''}`.matchAll(/^\s*✖ (.+?) \([\d.]+ms\)/gm)) if (m[1] !== 'failing tests:') names.set(`scripts > ${m[1]}`, '');
   return names;
@@ -57,8 +58,15 @@ for (const b of bugs) {
   if (src.split(b.find).length !== 2) { out.push({ ...row, caught: null, by: 'the text is not in this version: not judged' }); save(); console.log(`${b.id} NOT JUDGED`); continue; }
   try {
     writeFileSync(file, src.replace(b.find, () => b.replace));
-    const fresh = [...failing().keys()].filter((k) => !clean.has(k));
-    const real = fresh.filter((k) => failsAgain(k));
+    // The bug's own package first, and no further than the first catch that repeats: the rest of the hour proves nothing more.
+    const own = b.file.split('/')[0];
+    const fresh = []; let real = [];
+    for (const p of [own, ...PARTS.filter((x) => x !== own)].filter((x) => PARTS.includes(x))) {
+      const here = [...failing([p]).keys()].filter((k) => !clean.has(k));
+      fresh.push(...here);
+      real = here.slice(0, 8).filter((k) => failsAgain(k));
+      if (real.length) break;
+    }
     out.push({ ...row, caught: real.length > 0, by: real.slice(0, 3).join(' / ') || (fresh.length ? `only failures that did not repeat: ${fresh.slice(0, 2).join(' / ')}` : 'no test failed') });
   } finally {
     writeFileSync(file, src);
