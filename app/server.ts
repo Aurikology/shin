@@ -96,7 +96,7 @@ import { CHOICE_EVENT_TYPES, keepLocation, keepPhoto, keepUsage, mayAskClaudeWit
 import { deleteRating, isRating, isRatingReason, rateScan, ratingFor, scanExists } from './src/ratings.ts';
 import { deviceFromHeaders, entitlementLookupHealth, entitlementStartupWarning, firstCountedScanAt, freeScanLimit, isPlus, plusScanLimit, isScanOutcome, quotaFor, recordScanOutcome, scanLimitRefusal, usageFor } from './src/scan-quota.ts';
 import { inEventTransaction, recordEvent, serialisePayload } from './src/events.ts';
-import { chainsFromData, parseCell, storesNear, type StoreFetcher } from './src/stores.ts';
+import { keptChains, parseCell, storesNear, type StoreFetcher } from './src/stores.ts';
 import { fileTypedReport, recordShelfPrice, shopperReportField } from './src/shopper-report.ts';
 import { PRICE_MATCH_POLICIES } from './src/price-match.ts';
 import { INVITE_EXEMPT, INVITE_HEADER, INVITE_REFUSAL, inviteAllows, inviteRequired, inviteWho, reportWitness } from './src/invite.ts';
@@ -1027,6 +1027,11 @@ function claudeAllowed(req: IncomingMessage): boolean {
 }
 
 /** Item 4: every API request, counted by address before anything else happens to it. The uptime ping is exempt. */
+/** A scan id as a phone sent it. An object throws inside Number(), which was a 500 and an error in the log for a bad request. */
+function sentId(v: unknown): number {
+  return typeof v === 'number' || typeof v === 'string' ? Number(v) : Number.NaN;
+}
+
 function doorRefusal(req: IncomingMessage, pathname: string): { retryAfterSeconds: number } | null {
   if (!pathname.startsWith('/api/') || INVITE_EXEMPT.includes(pathname)) return null;
   if (isLocalRequest(req.headers, req.socket.remoteAddress)) return null;
@@ -3890,7 +3895,7 @@ export const server = createServer(async (req, res) => {
         return json(400, { error: 'body did not parse as JSON' });
       }
       const q = body as Record<string, unknown>;
-      const pricedScan = Number(q.scanId);
+      const pricedScan = sentId(q.scanId);
       const scanKnown = Number.isInteger(pricedScan) && pricedScan > 0;
       if (scanKnown) scanForLog = pricedScan;
       const echo = q.priceQuery && typeof q.priceQuery === 'object' ? (q.priceQuery as Record<string, unknown>) : null;
@@ -3997,7 +4002,7 @@ export const server = createServer(async (req, res) => {
        * always and silently wrong in the case that matters (two scans of the
        * same thing, a correction typed about the first).
        */
-      const sentScanId = Number(c.scanId);
+      const sentScanId = sentId(c.scanId);
       const scanRow = Number.isInteger(sentScanId) && sentScanId > 0 ? getScan(sentScanId) : null;
       // Item 3: and only that device may change its scan's price or mark it wrong.
       if (scanRow && scanRow.device_id !== deviceId) return notYours();
@@ -4227,7 +4232,7 @@ export const server = createServer(async (req, res) => {
       if (deviceId === '') return json(400, { error: 'deviceId is required' });
       if (!owns(deviceId)) return notYours();
       deviceForLog = deviceId;
-      const ratedScan = Number(r.scanId);
+      const ratedScan = sentId(r.scanId);
       if (!scanExists(ratedScan)) {
         return json(400, { error: 'scanId must be the id of a scan this server recorded' });
       }
@@ -4270,7 +4275,7 @@ export const server = createServer(async (req, res) => {
       const deviceId = typeof r.deviceId === 'string' ? r.deviceId.trim() : '';
       if (deviceId === '') return json(400, { error: 'deviceId is required' });
       deviceForLog = deviceId;
-      const ratedScan = Number(r.scanId);
+      const ratedScan = sentId(r.scanId);
       if (!Number.isInteger(ratedScan) || ratedScan <= 0) {
         return json(400, { error: 'scanId must be the id of a scan this server recorded' });
       }
@@ -4534,7 +4539,7 @@ export const server = createServer(async (req, res) => {
      * list as a floor; this is the fresher copy it swaps in when it arrives.
      */
     if (url.pathname === '/api/store-chains') {
-      return json(200, { chains: chainsFromData(defaultPricesPath(), { named: PRICE_MATCH_POLICIES.map((p) => p.displayName) }) });
+      return json(200, { chains: keptChains(defaultPricesPath(), { named: PRICE_MATCH_POLICIES.map((p) => p.displayName) }) });
     }
 
     /*
@@ -4567,7 +4572,7 @@ export const server = createServer(async (req, res) => {
       if (!owns(deviceId)) return notYours();
       if (priceCapRefused(deviceId)) return;
       deviceForLog = deviceId;
-      const priceScan = Number(p.scanId);
+      const priceScan = sentId(p.scanId);
       if (Number.isInteger(priceScan) && priceScan > 0) scanForLog = priceScan;
       const seenOn = typeof p.seenOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.seenOn) ? p.seenOn : new Date().toISOString().slice(0, 10);
       const res = recordShelfPrice({
@@ -4602,7 +4607,7 @@ export const server = createServer(async (req, res) => {
       if (deviceId === '') return json(400, { error: 'deviceId is required' });
       if (!owns(deviceId)) return notYours();
       deviceForLog = deviceId;
-      const callScan = Number(p.scanId);
+      const callScan = sentId(p.scanId);
       if (!Number.isInteger(callScan) || callScan <= 0) return json(200, { stored: false, why: 'that scan is not one this server recorded' });
       scanForLog = callScan;
       return json(200, recordShopperCall(deviceId, callScan, p.call, p.beforeVerdict === true));
@@ -4625,7 +4630,7 @@ export const server = createServer(async (req, res) => {
       if (deviceId === '') return json(400, { error: 'deviceId is required' });
       if (!owns(deviceId)) return notYours();
       deviceForLog = deviceId;
-      const pickScan = Number(p.scanId);
+      const pickScan = sentId(p.scanId);
       if (!Number.isInteger(pickScan) || pickScan <= 0) return json(200, { stored: false, why: 'that scan is not one this server recorded' });
       scanForLog = pickScan;
       return json(200, recordPick(deviceId, pickScan, p.code, p.source, { networkHash: requestNetworkHash(req.headers, req.socket.remoteAddress) }));

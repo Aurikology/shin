@@ -61,11 +61,11 @@ import { refreshPlus, plusActive } from './purchases.js';
 import { startScansLeft } from './scans-left.js';
 import { hydrateDeviceIdentity } from './device.js';
 import { restoreSetupIfWiped, startSetupBackup } from './storage-backup.js';
-import { applyFlags } from './flags-boot.js';
+import { applyFlags, followStoreCountry } from './flags-boot.js';
 import { startRemoteStatus } from './remote-status.js';
 
-/* The MVP switches (flags.js), before anything paints: English only and
-   Canada only while those two flags are off. */
+/* The MVP switches (flags.js), before anything paints: English only, and one
+   country (the store account's, else Canada), while those two flags are off. */
 applyFlags();
 import { firstScreen, replayUrlFor } from './onboarding-flow.js';
 
@@ -170,6 +170,9 @@ primeOfflineAisle();
    After the router and never awaited, like the three above; in a browser it
    does nothing. */
 void refreshPlus();
+
+/* D-299: an American phone is answered with American prices. Never awaited; no answer changes nothing. */
+void followStoreCountry();
 
 /* R13/R14: ask the server whether this build is still supported and whether anything is switched off. Never awaited
    and never blocking: a failed or slow answer changes nothing (remote-status.js). */

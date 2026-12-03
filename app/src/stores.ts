@@ -496,6 +496,27 @@ export function chainsFromData(
     .map((g) => ({ name: g.best, count: g.total }));
 }
 
+const CHAINS_KEPT_MS = 24 * 60 * 60_000;
+const chainsKept = new Map<string, { at: number; chains: ChainName[] }>();
+
+/**
+ * `chainsFromData`, read once a day. It reads every price row (1.3 s on the live file) on the thread that answers
+ * everyone, for anyone who asks: 50 at once left 36 without an answer (found 2026-12-02, D-300). A day-old list of shop
+ * names is as good as a fresh one. A list with nothing from the price file (missing, unreadable) is not kept.
+ */
+export function keptChains(
+  pricesPath: string,
+  options: { limit?: number; named?: readonly string[] } = {},
+  now: number = Date.now(),
+): ChainName[] {
+  const key = JSON.stringify([pricesPath, options.limit ?? null, options.named ?? []]);
+  const kept = chainsKept.get(key);
+  if (kept && now - kept.at < CHAINS_KEPT_MS) return kept.chains;
+  const chains = chainsFromData(pricesPath, options);
+  if (chains.some((c) => c.count > 0)) chainsKept.set(key, { at: now, chains });
+  return chains;
+}
+
 /** Case, accents and punctuation folded away: "Marché Adonis" and "marche adonis" are one shop. */
 export function chainKey(name: string): string {
   return name
