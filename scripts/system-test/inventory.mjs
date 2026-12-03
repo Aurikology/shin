@@ -64,6 +64,7 @@ export function inventory(root) {
   // `/api/scan/<id>/outcome` is matched by a pattern in the code, so it is named here; '/api/' alone is a prefix, not a route.
   const paths = [...all(server, /'(\/(?:api|admin|internal|\.well-known)[^'?]*)'/g).filter((p) => p !== '/api/'), ...(server.includes('\\/outcome') ? ['/api/scan/ID/outcome'] : [])];
   add('route', paths, (id) => (/consent|quota|plus|scan-rating\/delete|admin/.test(id) ? 'money-or-data' : 'crash'));
+  add('server', ['start', 'freeze', 'crash', 'day change', 'overload'], 'crash');
   add('setting', all(read(root, 'settings/src/index.ts'), /\{ env: '([A-Z0-9_]+)'/g), 'crash');
   add('screen', files(root, 'app/public/js/screens', /\.js$/).map((f) => f.split('/').pop().replace('.js', '')), 'experience');
   const web = files(root, 'app/public/js', /\.js$/).map((f) => read(root, f)).join('\n');
@@ -82,6 +83,7 @@ export function inventory(root) {
 /** The conditions each kind is run under. "Once each" unless the thing is money or data, which takes every pair. */
 export const CONDITIONS = Object.freeze({
   route: ['normal', 'no device id', "someone else's phone", 'hostile input', 'oversized body', 'wrong method', 'outside service down', 'outside service slow', 'outside service garbage', 'outside service limited', 'outside service rejected', 'database locked', '50 at once'],
+  server: ['answers while warming up'],
   setting: ['unset', 'valid', 'garbage value'],
   screen: ['first launch', 'after an update', 'offline', 'slow network', 'French', 'largest text', 'US phone'],
   button: ['normal', 'tapped twice fast', 'offline'],
@@ -92,7 +94,10 @@ export const CONDITIONS = Object.freeze({
   table: ['written', 'full disk', 'backed up and restored', 'deleted on request'],
 });
 
+/** The server process itself: its own list for each event. */
+const SERVER = Object.freeze({ start: ['answers while warming up'], freeze: ['restarted'], crash: ['restarted'], 'day change': ['answers through it'], overload: ['500 phones', '2000 phones', 'refuses cleanly past its limit'] });
+
 /** Every box: one thing under one condition. */
 export function boxes(root) {
-  return inventory(root).flatMap((t) => (CONDITIONS[t.kind] ?? ['runs']).map((condition) => ({ ...t, condition, key: `${t.kind}:${t.id}:${condition}` })));
+  return inventory(root).flatMap((t) => (SERVER[t.kind === 'server' ? t.id : ''] ?? CONDITIONS[t.kind] ?? ['runs']).map((condition) => ({ ...t, condition, key: `${t.kind}:${t.id}:${condition}` })));
 }

@@ -8,7 +8,8 @@
  * --prices must be a COPY: the server may write to it. A failing box is a finding, so the run always finishes; exit 1 says
  * at least one box failed.
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { inventory, CONDITIONS } from './inventory.mjs';
@@ -170,23 +171,26 @@ const DONE = {
   },
 };
 
-/** The slow first minute is timed once and said, so it is not mistaken for a fault of the route that met it. */
-async function warm() {
+/** Waits for the server's own warm-up, asking health all the while: the slowest answer is what a shopper waits after a restart. */
+async function warm(s) {
   const t0 = performance.now();
-  for (let i = 0; i < 40; i++) {
-    const d = device();
-    const r = await send({ method: 'POST', path: '/api/identify', body: { deviceId: d.id, gtin: gtins[i % gtins.length] }, headers: own(d) });
-    if (r.status === 200 && r.ms < 1_500 && i > 2) break;
+  let slowest = 0;
+  while (performance.now() - t0 < 180_000) {
+    slowest = Math.max(slowest, (await send({ method: 'GET', path: '/api/health' })).ms);
+    if (readFileSync(join(s.dir, 'server.out'), 'utf8').includes('[warm] built')) break;
+    await new Promise((r) => setTimeout(r, 200));
   }
-  await send({ method: 'GET', path: '/api/search?q=milk&limit=3' });
-  console.log(`warm after ${Math.round((performance.now() - t0) / 1000)} s`);
+  slowest = Math.max(slowest, (await send({ method: 'GET', path: '/api/health' })).ms);
+  const took = Math.round((performance.now() - t0) / 1000);
+  console.log(`warm after ${took} s, slowest health answer ${slowest} ms`);
+  if (!('server:start:answers while warming up' in evidence)) book.record('server', 'start', 'answers while warming up', slowest < 2_000, `health was asked every 0.2 s for the ${took} s of warm-up; the slowest answer took ${slowest} ms`);
 }
 
 const nets = [];
 async function under(net, body) {
   const s = await start(net);
   nets.push(s);
-  await warm();
+  await warm(s);
   try {
     await body(s);
     if (s.ended) book.fail(`the copy died under ${net}: ${s.ended}`);
@@ -229,7 +233,7 @@ await under('empty', async (s) => {
 });
 
 services();
-const known = new Set([...CONDITIONS.route, ...CONDITIONS.service]);
+const known = new Set(Object.values(CONDITIONS).flat());
 for (const k of Object.keys(evidence)) if (!known.has(k.split(':').pop())) console.log(`extra (not a box): ${k}`);
 writeFileSync(OUT, JSON.stringify(evidence, null, 1));
 console.log(`${Object.keys(evidence).length} results, ${book.failures()} failed`);

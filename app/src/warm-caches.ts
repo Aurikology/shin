@@ -19,7 +19,7 @@
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { estimate, estimateCacheStats } from '../../price/src/estimate.ts';
-import { priceRangeFor, rangeCacheStats } from '../../price/src/range.ts';
+import { priceRangeFor, rangeCacheStats, readPoolsAside } from '../../price/src/range.ts';
 import { ObservedSource } from '../../spine/src/sources/observed.ts';
 import * as settings from '../../settings/src/index.ts';
 
@@ -53,6 +53,7 @@ export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]
       if (estimateCacheStats().misses > e0) built.push(`estimate ${currency}`);
       await pause();
       const r0 = rangeCacheStats().misses;
+      await readPoolsAside({ prices, catalogue: deps.catalogue() }, currency, asOf);
       // A leaf and a size are what make the ladder read its pools (range.ts: no size, no category step).
       priceRangeFor({ barcode: null, size: '500 g', leafCategory: WARM_LEAF, categoryPath: [WARM_LEAF], asOf, currency }, { prices, catalogue: deps.catalogue() });
       if (rangeCacheStats().misses > r0) built.push(`range ${currency}`);

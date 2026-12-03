@@ -374,6 +374,11 @@ function reservedHost(url: string | null): boolean {
  * verified, and never as the item's own price (`own`), as in estimate.ts.
  */
 function readObservations(db: DatabaseSync, codes: readonly string[] | null, currency: string, asOf: string, windowDays: number): Obs[] {
+  return finish(observationSteps(db, codes, currency, asOf, windowDays));
+}
+
+/** The same read, stopping every STEP_ROWS rows so a whole-currency read can let other requests run (readPoolsAside). */
+function* observationSteps(db: DatabaseSync, codes: readonly string[] | null, currency: string, asOf: string, windowDays: number): Generator<void, Obs[]> {
   const where = codes === null ? 'code IS NOT NULL' : `code IN (${codes.map(() => '?').join(',')})`;
   // A price file older than the printout and sale columns reads them as absent.
   const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name));
@@ -397,7 +402,9 @@ function readObservations(db: DatabaseSync, codes: readonly string[] | null, cur
     return s;
   };
   const out: Obs[] = [];
+  let seenRows = 0;
   for (const r of rows) {
+    if (++seenRows % STEP_ROWS === 0) yield;
     if (r.is_sale === 1) continue;
     const printout = r.capture_tile_id !== null && r.capture_tile_id !== undefined;
     if (printout && (own || r.price_verified !== 1)) continue;
@@ -457,6 +464,17 @@ export function fileStamp(db: DatabaseSync | null | undefined): string | null {
   return `${file}|${main.size}:${main.mtimeMs}|${wal}`;
 }
 
+/** Rows between two stops of a read that can stop: a few milliseconds of work. */
+const STEP_ROWS = 1_000;
+
+/** A read that can stop, run in one go. */
+function finish<T>(steps: Generator<void, T>): T {
+  for (;;) {
+    const s = steps.next();
+    if (s.done) return s.value;
+  }
+}
+
 const REREAD_AFTER_MS = 10 * 60_000;
 const SLOW_READ_MS = 1_000;
 
@@ -494,6 +512,39 @@ export function clearRangeCache(): void {
 }
 
 function categoryPools(sources: RangeSources, currency: string, asOf: string, windowDays: number): Pools {
+  return finish(poolSteps(sources, currency, asOf, windowDays));
+}
+
+const beingRead = new Map<string, Promise<void>>();
+const READ_SLICE_MS = 50;
+
+/**
+ * Reads the category pools ahead of `priceRangeFor`, letting other requests run every READ_SLICE_MS, so the call that
+ * follows finds them kept. Read in one go they held the server's only thread 5 s (CAD) and 9 s (USD) after every restart
+ * and at every UTC day change, which is 19:00 in Toronto (D-304). Callers at the same time wait for one read. Nothing to
+ * read ahead for a handle with no file or no catalogue: the range reads it itself, as before.
+ */
+export function readPoolsAside(sources: RangeSources, currency: string, asOf: string, windowDays: number = WINDOW_DAYS): Promise<void> {
+  const p = fileStamp(sources.prices);
+  const c = fileStamp(sources.catalogue);
+  if (p === null || p === 'none' || c === null || c === 'none') return Promise.resolve();
+  const key = `${currency}#${windowDays}#${p.split('|')[0]}#${c.split('|')[0]}#${asOf}`;
+  const running = beingRead.get(key);
+  if (running) return running;
+  const read = (async () => {
+    const steps = poolSteps(sources, currency, asOf, windowDays);
+    let since = performance.now();
+    while (!steps.next().done) {
+      if (performance.now() - since <= READ_SLICE_MS) continue;
+      await new Promise<void>((resolve) => { setImmediate(resolve); });
+      since = performance.now();
+    }
+  })().finally(() => { beingRead.delete(key); });
+  beingRead.set(key, read);
+  return read;
+}
+
+function* poolSteps(sources: RangeSources, currency: string, asOf: string, windowDays: number): Generator<void, Pools> {
   const p = fileStamp(sources.prices);
   const c = fileStamp(sources.catalogue);
   const slot = `${currency}#${windowDays}`;
@@ -509,16 +560,21 @@ function categoryPools(sources: RangeSources, currency: string, asOf: string, wi
   }
   if (version !== null) poolCache.delete(slot); // the older version goes before the new one is read
   const t0 = performance.now();
-  const all = readObservations(sources.prices, null, currency, asOf, windowDays);
+  const all = yield* observationSteps(sources.prices, null, currency, asOf, windowDays);
   const priced = new Map<string, Obs[]>();
+  let done = 0;
   for (const o of all) {
+    if (++done % STEP_ROWS === 0) yield;
     const list = priced.get(o.key);
     if (list) list.push(o);
     else priced.set(o.key, [o]);
   }
   // A category answer reads only each shop's latest price (categoryRange), so the older ones are not kept.
-  for (const [k, list] of priced) if (list.length > 1) priced.set(k, latestPerShop(list));
-  const catalogue = readCatalogue(sources.catalogue!, [...priced.keys()]);
+  for (const [k, list] of priced) {
+    if (++done % STEP_ROWS === 0) yield;
+    if (list.length > 1) priced.set(k, latestPerShop(list));
+  }
+  const catalogue = yield* catalogueSteps(sources.catalogue!, [...priced.keys()]);
   const pools = { priced, catalogue };
   if (version !== null) {
     poolStats.misses++;
@@ -580,6 +636,10 @@ function parsePath(v: unknown, code: string): string[] {
 }
 
 function readCatalogue(db: DatabaseSync, codes: readonly string[]): Map<string, CatalogueRow> {
+  return finish(catalogueSteps(db, codes));
+}
+
+function* catalogueSteps(db: DatabaseSync, codes: readonly string[]): Generator<void, Map<string, CatalogueRow>> {
   const out = new Map<string, CatalogueRow>();
   // An older catalogue may have no `source`: every row then has no known department.
   const hasSource = (db.prepare('PRAGMA table_info(product)').all() as { name: string }[]).some((c) => c.name === 'source');
@@ -587,6 +647,7 @@ function readCatalogue(db: DatabaseSync, codes: readonly string[]): Map<string, 
   const hasDepartment = (db.prepare('PRAGMA table_info(product)').all() as { name: string }[]).some((c) => c.name === 'department');
   const all = [...new Set(codes.flatMap(spellings))];
   for (let i = 0; i < all.length; i += 500) {
+    if (i > 0) yield;
     const chunk = all.slice(i, i + 500);
     const rows = db
       .prepare(

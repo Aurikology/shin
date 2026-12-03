@@ -139,7 +139,8 @@ function fileStamp(path: string): string | null {
   return `${main.size}:${main.mtimeMs}|${wal}`;
 }
 
-function buildTextIndex(db: DatabaseSync, stamp: string): TextIndex {
+/** Stops every 1,000 rows, so the build can let other requests run (it took 15 s of the only thread in one go, D-304). */
+function* textIndexSteps(db: DatabaseSync, stamp: string): Generator<void, TextIndex> {
   const ids: number[] = [];
   const lists = new Map<string, number[]>();
   const rows = db
@@ -147,6 +148,7 @@ function buildTextIndex(db: DatabaseSync, stamp: string): TextIndex {
     .iterate() as Iterable<{ rid: number; seller_name: string; seller_brand: string | null }>;
   for (const r of rows) {
     const pos = ids.length;
+    if (pos % 1_000 === 999) yield;
     ids.push(r.rid);
     for (const t of new Set(tokens(`${r.seller_name} ${r.seller_brand ?? ''}`))) {
       const list = lists.get(t);
@@ -155,20 +157,48 @@ function buildTextIndex(db: DatabaseSync, stamp: string): TextIndex {
     }
   }
   const postings = new Map<string, Int32Array>();
-  for (const [t, list] of lists) postings.set(t, Int32Array.from(list));
+  let packed = 0;
+  for (const [t, list] of lists) {
+    if (++packed % 5_000 === 0) yield;
+    postings.set(t, Int32Array.from(list));
+  }
   return { stamp, rowids: Float64Array.from(ids), postings };
 }
 
 /** The index for this file's current version, built on first use and again only when the file changes. */
-function textIndexFor(db: DatabaseSync, path: string): TextIndex | null {
+async function textIndexFor(path: string): Promise<TextIndex | null> {
   const stamp = fileStamp(path);
   if (stamp === null) return null;
   const have = textIndexes.get(path);
   if (have && have.stamp === stamp) return have;
-  const built = buildTextIndex(db, stamp);
-  textIndexes.set(path, built);
-  return built;
+  // One build per file version, shared by everyone who asks meanwhile.
+  const key = `${path}#${stamp}`;
+  const running = textIndexBuilds.get(key);
+  if (running) return running;
+  const build = (async () => {
+    // Its own handle: the caller's may be closed before a build that lets others run is done.
+    const own = new DatabaseSync(path, { readOnly: true });
+    try {
+      const steps = textIndexSteps(own, stamp);
+      let since = performance.now();
+      for (;;) {
+        const s = steps.next();
+        if (s.done) {
+          textIndexes.set(path, s.value);
+          return s.value;
+        }
+        if (performance.now() - since <= 50) continue;
+        await new Promise<void>((resolve) => { setImmediate(resolve); });
+        since = performance.now();
+      }
+    } finally {
+      own.close();
+    }
+  })().finally(() => { textIndexBuilds.delete(key); });
+  textIndexBuilds.set(key, build);
+  return build;
 }
+const textIndexBuilds = new Map<string, Promise<TextIndex>>();
 
 /** Drops every text index (a test that rewrites a file in place within one clock tick). */
 export function clearObservedTextIndex(): void {
@@ -493,8 +523,8 @@ export class ObservedSource implements PriceSource {
   }
 
   /** The joined row whose name and brand share the most of the query's tokens (see TEXT INDEX). */
-  #bestByText(db: DatabaseSync, text: string): { best: Row | null; bestScore: number } {
-    const index = this.#path === ':memory:' ? null : textIndexFor(db, this.#path);
+  async #bestByText(db: DatabaseSync, text: string): Promise<{ best: Row | null; bestScore: number }> {
+    const index = this.#path === ':memory:' ? null : await textIndexFor(this.#path);
     if (index === null) return this.#bestByScan(db, text);
     const q = tokens(text);
     if (q.length === 0) return { best: null, bestScore: 0 };
@@ -542,8 +572,8 @@ export class ObservedSource implements PriceSource {
     return { best, bestScore };
   }
 
-  #identifyByText(db: DatabaseSync, text: string, category: CategoryId | undefined): ProductIdentity | null {
-    const { best, bestScore } = this.#bestByText(db, text);
+  async #identifyByText(db: DatabaseSync, text: string, category: CategoryId | undefined): Promise<ProductIdentity | null> {
+    const { best, bestScore } = await this.#bestByText(db, text);
     if (best === null || bestScore < MATCH_FLOOR || best.code === null) return null;
 
     const nameJoined = best.join_method !== 'gtin';

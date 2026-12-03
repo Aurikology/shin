@@ -118,7 +118,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 import * as settings from '../../settings/src/index.ts';
-import { parentOf, priceRangeFor, type RangeResult } from '../../price/src/range.ts';
+import { parentOf, priceRangeFor, readPoolsAside, type RangeResult } from '../../price/src/range.ts';
 import type { RangeAskFailure, RangeAskResult, RangeIdentity } from '../../identify/src/range-ask.ts';
 import type { CanonicalBarcode } from './barcode.ts';
 import type { PluRef } from '../../price/src/plu.ts';
@@ -1076,6 +1076,14 @@ async function priceIdentity(
       ? { leafCategory: s.leafCategory ?? s.categoryPath[s.categoryPath.length - 1] ?? null, categoryPath: s.categoryPath }
       : { leafCategory: row.leafCategory, categoryPath: row.categoryPath };
   };
+  // Read before the ladder, which reads them in one go: on the day's first scan that held every other request (D-304).
+  if (deps.prices) {
+    try {
+      await readPoolsAside({ prices: deps.prices, catalogue: deps.catalogue }, deps.currency, deps.asOf);
+    } catch {
+      /* the ladder reads for itself below, and says so if it cannot */
+    }
+  }
   const rangeLadder = (sortedBy: ClaudeAskContext['sorted']): RangeResult | null => {
     if (!deps.prices) return null;
     const c = categoryOf(sortedBy);
