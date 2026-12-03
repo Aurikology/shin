@@ -517,6 +517,21 @@ lockdown (server and tunnel are login-session agents, so auto-login off or FileV
     everything; no bills list; payout bank account unnamed; privacy sentences that change on a host move; gap 93
     port list incomplete; macOS updates pending.
 
+## H. Added by Jamin, 2026-12-03
+
+His words: *"add to the gaps list: the app doesn't ask users for a rating, we can't give referalls, ads are not set up, the
+settings screen is unintuitive"*. What each line adds in brackets was checked the same day.
+
+103. **[Aurik]** The app doesn't ask users for a rating. (Checked: the phone's own rating request is in build 14
+    (`app/public/js/review-prompt.js`), but the live server has 0 `review_asked` among 12,140 events from 155 phones, so it
+    has never once asked. It waits for three great or good verdicts from Pexi's own prices on two days, and most answers
+    carry no verdict: the conditions are too strict for what the app gives today.)
+104. **[Jamin and Aurik]** We can't give referrals. (Checked: no referral code, invite reward or referral count anywhere in the
+    app or the server; there is only a plain share screen.)
+105. **[Jamin]** Ads are not set up. (Checked: no ad network or install-tracking piece in the app or its iPhone settings. The
+    ad accounts themselves were not looked at. Spending is Jamin's call.)
+106. **[Aurik]** The settings screen is unintuitive. (Not looked into yet.)
+
 ## Not covered yet (this list grows when these run)
 
 - **Still open after round 2:** the phone checklist, App Store Connect itself, his employment papers, the Mac's
