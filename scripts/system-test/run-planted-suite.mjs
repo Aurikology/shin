@@ -42,7 +42,7 @@ function failsAgain(key) {
   if (name === 'typecheck' || name === 'the suite did not finish') return true;
   const cwd = p === 'scripts' ? ROOT : join(ROOT, p);
   const pat = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const files = p === 'scripts' ? ['scripts/test/*.test.mjs'] : ['test/*.test.*'];
+  const files = p === 'scripts' ? ['scripts/test/*.test.mjs'] : p === 'catalogue' ? ['test/**/*.test.ts'] : ['test/*.test.*'];
   const setup = p === 'app' ? ['--test-global-setup=test/setup/global.mjs'] : [];
   const r = sh('node', ['--test', ...setup, `--test-name-pattern=^${pat}$`, ...files], cwd);
   return r.status !== 0 && /✖/.test(r.stdout ?? '');
