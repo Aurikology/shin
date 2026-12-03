@@ -64,8 +64,11 @@ export const DATABASE_ENV: Readonly<Record<string, string>> = {
  * it is, because inventing a friendly sentence for an error nobody has seen is
  * how a real cause gets hidden behind a guess.
  */
-export function listenProblem(err: unknown, port: number): string | null {
+export function listenProblem(err: unknown, port: number, bindHost = ''): string | null {
   const code = (err as NodeJS.ErrnoException)?.code;
+  if (bindHost !== '' && code !== 'EADDRINUSE' && code !== 'EACCES') {
+    return `SHIN_BIND_HOST is set to "${bindHost}", which this machine cannot listen on (${code ?? 'no code'}), so Pexi did not start. Unset it to listen on this machine only.`;
+  }
   if (code === 'EADDRINUSE') {
     return `Port ${port} is already in use, so Pexi did not start. Stop whatever is on it, or set PORT to a free number.`;
   }

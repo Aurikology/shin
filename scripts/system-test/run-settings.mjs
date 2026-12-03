@@ -14,7 +14,9 @@ const GARBAGE = ['\u{1F600}not-a-value', '-1', '9'.repeat(40)];
 const book = resultBook(arg('commit'));
 
 /** A value the setting's own description allows, read from its default text. */
+const VALID = { PORT: '4321', SHIN_REQUIRE_DB: 'catalogue' };
 function valid(row) {
+  if (VALID[row.env]) return VALID[row.env];
   const d = row.default;
   const quoted = /'([^']+)'/.exec(d)?.[1];
   if (row.secret) return 'test-secret-value-0123456789';

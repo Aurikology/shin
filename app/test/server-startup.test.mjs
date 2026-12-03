@@ -50,6 +50,11 @@ test('a taken port is one sentence that names the fix', () => {
   assert.ok(!sentence.includes('\n'), 'the guard printed more than one line');
 });
 
+test('a bind address this machine cannot use names the setting, and a taken port is still about the port', () => {
+  for (const code of ['ENOTFOUND', 'EADDRNOTAVAIL', undefined]) assert.match(listenProblem({ code }, 4173, 'not-a-host'), /SHIN_BIND_HOST.*not-a-host/);
+  assert.match(listenProblem({ code: 'EADDRINUSE' }, 4173, '0.0.0.0'), /already in use/);
+});
+
 test('a port this account may not have, and an address that is not on this machine', () => {
   assert.match(listenProblem({ code: 'EACCES' }, 80), /not allowed/);
   assert.match(listenProblem({ code: 'EADDRNOTAVAIL' }, 4173), /not available/);

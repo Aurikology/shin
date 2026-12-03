@@ -23,7 +23,7 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -171,9 +171,24 @@ function linkPhotos() {
 }
 
 // ---- the gate ----------------------------------------------------------------------------------------------------
+const GATE_TMP = 'pexi-gate-';
+/** Every temp file the gate's tests make goes in one folder that is removed after it, pass or fail; a folder a killed gate
+ *  left is removed first. Without it each gate left about 110 MB in /tmp (1.5 GB by 2026-12-03). Deploys run one at a time. */
+export async function inGateTmp(work, base = '/tmp') {
+  for (const n of readdirSync(base)) if (n.startsWith(GATE_TMP)) dropTmp(join(base, n));
+  const dir = mkdtempSync(join(base, GATE_TMP));
+  try { return await work(dir); } finally { dropTmp(dir); }
+}
+function dropTmp(dir) {
+  try { rmSync(dir, { recursive: true, force: true }); } catch (e) { log(`could not remove ${dir}: ${e.message}`); }
+}
+
 async function gate(runDir) {
+  return inGateTmp((tmp) => gateIn(tmp, runDir));
+}
+async function gateIn(tmp, runDir) {
   const g = gateJobs(T);
-  const exec = async (j) => ({ j, r: await run(j.cmd, j.args, { cwd: join(STAGE, j.cwd), timeoutMs: j.t, logFile: join(runDir, `test-${j.name.replace(/ /g, '-')}.log`) }) });
+  const exec = async (j) => ({ j, r: await run(j.cmd, j.args, { cwd: join(STAGE, j.cwd), env: childEnv({ TMPDIR: tmp }), timeoutMs: j.t, logFile: join(runDir, `test-${j.name.replace(/ /g, '-')}.log`) }) });
   // The app suite runs alone first (its teardown snapshots every package's data folder), exactly as on the Mac.
   const results = [await exec(g.first)];
   const queue = [...g.rest];

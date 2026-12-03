@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import * as alerts from '../../linux/alert.mjs';
 import { buildRequests, jobFromUnit, sendAlert } from '../../linux/alert.mjs';
-import { parseEnv, unitDrift } from '../../linux/deploy.mjs';
+import { inGateTmp, parseEnv, unitDrift } from '../../linux/deploy.mjs';
 
 const REPO = join(import.meta.dirname, '..', '..');
 const mkEnv = (extra = {}) => ({ SHIN_HEALTH_DIR: mkdtempSync(join(tmpdir(), 'pexi-alert-')), ...extra });
@@ -294,4 +294,16 @@ test('server stop: a crash is timed, a normal stop is not, twenty are kept, and 
   assert.equal(times().length, 20);
   assert.equal(run('signal', join(dir, 'no', 'such')), 0);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('what the gate leaves in its temp folder is gone after it, when it passes, throws, or was killed the time before', async () => {
+  const base = mkdtempSync(join(tmpdir(), 'pexi-alert-'));
+  mkdirSync(join(base, 'pexi-gate-killed', 'x'), { recursive: true });
+  mkdirSync(join(base, 'someone-elses'));
+  const put = (dir) => { writeFileSync(join(dir, 'left.txt'), 'x'); return dir; };
+  const dir = await inGateTmp(put, base);
+  assert.equal(existsSync(dir), false);
+  await assert.rejects(inGateTmp((d) => { put(d); throw new Error('red'); }, base), /red/);
+  assert.deepEqual(readdirSync(base), ['someone-elses']);
+  rmSync(base, { recursive: true });
 });

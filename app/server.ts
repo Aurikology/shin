@@ -4931,7 +4931,7 @@ if (problems.length > 0) {
  * server is already running -- is one of the nine and never the first.
  */
 server.on('error', (err) => {
-  const sentence = listenProblem(err, PORT);
+  const sentence = listenProblem(err, PORT, BIND_HOST);
   console.error(sentence ?? `Pexi could not open port ${PORT}: ${err instanceof Error ? err.message : String(err)}`);
   logError({ where: 'server.listen', err, detail: { port: PORT } });
   process.exit(1);

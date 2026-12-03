@@ -14,6 +14,8 @@ export const arg = (n, d = '') => { const i = process.argv.indexOf(`--${n}`); re
 
 export const ROOT = join(import.meta.dirname, '..', '..');
 const PORT = Number(arg('port', '4199'));
+/** The port the server copy listens on now: its own setting's when a run changes that, 4173 (its default) when a run removes it. */
+let ask = PORT;
 const FAKE_KEY = `sk-ant-fake-${randomBytes(8).toString('hex')}`;
 const TIMEOUT = 20_000;
 
@@ -41,7 +43,7 @@ export function send({ method, path, body, headers = {}, raw, chunks }) {
     const payload = raw ?? (body === undefined ? null : JSON.stringify(body));
     let req;
     try {
-      req = http.request({ host: '127.0.0.1', port: PORT, method, path, headers: { ...(payload !== null ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } : {}), ...headers } }, (res) => {
+      req = http.request({ host: '127.0.0.1', port: ask, method, path, headers: { ...(payload !== null ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } : {}), ...headers } }, (res) => {
         let text = '';
         res.on('data', (d) => { if (text.length < 200_000) text += d; });
         res.on('end', () => done({ status: res.statusCode, text }));
@@ -78,15 +80,20 @@ export async function start(net, { extra = {} } = {}) {
   // The live server's keys, all made up: without them the paid and Plus paths are never reached, and a pass means nothing.
   Object.assign(env, { ANTHROPIC_API_KEY: FAKE_KEY, REVENUECAT_SECRET_KEY: 'sk_fake_revenuecat_key', SHIN_ADMIN_TOKEN: 'fake-admin-token-0123456789', ...(arg('usnames') ? { SHIN_US_NAMES_INDEX: arg('usnames') } : {}), SYSTEM_TEST_NET: net, SYSTEM_TEST_NET_LOG: join(dir, 'hosts.log'), SHIN_FREE_SCANS_PER_WEEK: '100000', SHIN_FREE_SCANS_PER_IP_DAY: '100000' });
   for (const [k, v] of Object.entries(extra)) { if (v === undefined && !(k in writes)) delete env[k]; else if (v !== undefined) env[k] = v; }
+  const portSet = 'PORT' in extra ? Number(extra.PORT ?? 4173) : PORT;
+  ask = Number.isInteger(portSet) && portSet > 0 && portSet < 65536 ? portSet : PORT;
   const child = spawn(process.execPath, ['--no-warnings', '--import', pathToFileURL(join(import.meta.dirname, 'net-double.mjs')).href, 'server.ts'], { cwd: join(ROOT, 'app'), env, stdio: ['ignore', log, log] });
   const state = { dir, child, ended: null, net, scans: writes.SHIN_SCANS };
   child.on('exit', (code, signal) => { state.ended = `the server ended, code ${code} signal ${signal}`; });
+  const refuse = (why) => { rmSync(dir, { recursive: true, force: true }); throw new Error(why); };
   for (let i = 0; i < 240; i++) {
-    if (state.ended) throw new Error(`${state.ended}: ${readFileSync(join(dir, 'server.out'), 'utf8').slice(-400)}`);
+    if (state.ended) return refuse(`${state.ended}: ${readFileSync(join(dir, 'server.out'), 'utf8').slice(-400)}`);
     if ((await send({ method: 'GET', path: '/api/health' })).status === 200) return state;
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error('the server copy never answered');
+  child.kill('SIGKILL'); // or it holds its port, and the next start fails for a reason that is not its own
+  if (!state.ended) await new Promise((r) => child.once('exit', r));
+  refuse('the server copy never answered');
 }
 /** The outside hosts the copy has called so far, in order. */
 export function hostsCalled(s) {
