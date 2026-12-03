@@ -416,15 +416,25 @@ export function entitlementStartupWarning(env: NodeJS.ProcessEnv = process.env):
     : 'WARNING: REVENUECAT_SECRET_KEY is not set, so nobody is Pexi Plus on this server, paying subscribers included. Set it before the scan limits go on.';
 }
 
-/** True when RevenueCat's subscriber record holds an unexpired `plus`. */
+interface RevenueCatRecord {
+  subscriber?: {
+    entitlements?: Record<string, { expires_date?: string | null; grace_period_expires_date?: string | null; product_identifier?: string }>;
+    subscriptions?: Record<string, { grace_period_expires_date?: string | null }>;
+  };
+}
+
+/**
+ * True when RevenueCat's subscriber record holds an unexpired `plus`, or one in its billing grace period: a renewal
+ * whose payment failed keeps the access it paid for until that ends, which Apple requires where the grace period is on.
+ */
 export function entitlementActive(body: unknown, now: Date = new Date()): boolean {
-  const ent = (body as { subscriber?: { entitlements?: Record<string, { expires_date?: string | null }> } })
-    ?.subscriber?.entitlements?.[PLUS_ENTITLEMENT];
+  const who = (body as RevenueCatRecord)?.subscriber;
+  const ent = who?.entitlements?.[PLUS_ENTITLEMENT];
   if (!ent || typeof ent !== 'object') return false;
   // A lifetime entitlement has no expiry.
   if (ent.expires_date === null || ent.expires_date === undefined) return true;
-  const t = Date.parse(ent.expires_date);
-  return Number.isFinite(t) && t > now.getTime();
+  const sub = ent.product_identifier ? who?.subscriptions?.[ent.product_identifier] : undefined;
+  return [ent.expires_date, ent.grace_period_expires_date, sub?.grace_period_expires_date].some((d) => typeof d === 'string' && Date.parse(d) > now.getTime());
 }
 
 /**

@@ -220,3 +220,19 @@ test('POST /api/scan/:id/outcome stores the outcome with the scan', async () => 
   // A scan that does not exist answers like a scan that is somebody else's, so ids cannot be probed (security check A4).
   assert.equal((await post('bought_here', 999999)).status, 403);
 });
+
+test('a subscriber in the billing grace period keeps Plus until it ends, as Apple requires once the grace period is on', async () => {
+  const { entitlementActive } = await import('../src/scan-quota.ts');
+  const now = new Date('2026-12-10T12:00:00Z');
+  const body = (ent: object, subs: object = {}) => ({ subscriber: { entitlements: { plus: ent }, subscriptions: subs } });
+  const past = '2026-12-09T12:00:00Z';
+  const later = '2026-12-20T12:00:00Z';
+  assert.equal(entitlementActive(body({ expires_date: past }), now), false, 'control: lapsed, no grace period');
+  assert.equal(entitlementActive(body({ expires_date: past, grace_period_expires_date: null }), now), false);
+  assert.equal(entitlementActive(body({ expires_date: past, grace_period_expires_date: later }), now), true, 'in the grace period');
+  assert.equal(entitlementActive(body({ expires_date: past, grace_period_expires_date: past }), now), false, 'the grace period is over');
+  const byProduct = { expires_date: past, product_identifier: 'm' };
+  assert.equal(entitlementActive(body(byProduct, { m: { grace_period_expires_date: later } }), now), true, 'named on the subscription only');
+  assert.equal(entitlementActive(body(byProduct, { other: { grace_period_expires_date: later } }), now), false, 'another product\'s');
+  assert.equal(entitlementActive(body({ expires_date: past, grace_period_expires_date: 'junk' }), now), false);
+});
