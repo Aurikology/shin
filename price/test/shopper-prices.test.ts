@@ -110,15 +110,26 @@ test('prices older than 180 days, or dated after today, are not in the voice', (
 });
 
 test('hasShopPrice: a shop price under any spelling of the code, and none for another product', () => {
+  // The indexes store.ts makes: the lookup names them, so it can never fall back to reading the whole table (D-308).
   const prices = new DatabaseSync(':memory:');
   prices.exec('CREATE TABLE observation (code TEXT, page_gtin TEXT, price_cents INTEGER)');
+  prices.exec('CREATE INDEX observation_rejoinable ON observation(page_gtin) WHERE code IS NULL AND page_gtin IS NOT NULL');
+  prices.exec('CREATE INDEX observation_page_joined ON observation(page_gtin) WHERE code IS NOT NULL AND page_gtin IS NOT NULL');
+  prices.exec('CREATE INDEX observation_by_code ON observation(code)');
   prices.prepare('INSERT INTO observation (code, page_gtin, price_cents) VALUES (?, NULL, 599)').run('068100090011');
   prices.prepare('INSERT INTO observation (code, page_gtin, price_cents) VALUES (NULL, ?, 400)').run('00000000012345');
   assert.equal(hasShopPrice(prices, '0068100090011'), true);
   assert.equal(hasShopPrice(prices, '68100090011'), true);
   assert.equal(hasShopPrice(prices, '12345'), true, 'a row joined by its page gtin counts');
+  prices.prepare('INSERT INTO observation (code, page_gtin, price_cents) VALUES (?, ?, 400)').run('999', '00000000067890');
+  assert.equal(hasShopPrice(prices, '67890'), true, 'a row joined to another code still counts by its page gtin');
   assert.equal(hasShopPrice(prices, '555'), false);
   assert.equal(hasShopPrice(null, '555'), false);
+  // Never a read of the whole table: 200,000 rows that do not match are still a fraction of a millisecond.
+  prices.exec("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200000) INSERT INTO observation SELECT CASE WHEN i % 2 THEN 'x' || i END, 'p' || i, 100 FROM n");
+  const t = performance.now();
+  for (let i = 0; i < 20; i++) assert.equal(hasShopPrice(prices, '444444'), false);
+  assert.ok(performance.now() - t < 200, `20 lookups in 200,000 rows took ${Math.round(performance.now() - t)} ms`);
   // A file with no observation table is "no shop price", never a throw.
   assert.equal(hasShopPrice(new DatabaseSync(':memory:'), '555'), false);
 });

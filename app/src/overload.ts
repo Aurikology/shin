@@ -13,8 +13,8 @@
  */
 import { breathe } from '../../catalogue/src/breathe.ts';
 
-/** About 4 s of waiting at a third of a second a scan. At 24 the wait was 8 to 10 s and phones gave up in line (drill 2026-12-03). */
-export const WAITING_MAX = 12;
+/** About 2 s of waiting: 0.02 s a scan after D-308 (the drill of 2026-12-03 measured 12 at a third of a second each). */
+export const WAITING_MAX = 60;
 export const UNFINISHED_MAX = 200;
 export const RETRY_SECONDS = 5;
 

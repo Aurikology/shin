@@ -261,7 +261,7 @@ function spellings(code: string): string[] {
 }
 
 /**
- * Whether a shop (crawled seller) has a price for the product: two indexed reads of prices.db's
+ * Whether a shop (crawled seller) has a price for the product: indexed reads of prices.db's
  * `observation`, no row scan, so the name preview stays fast. A file with no observation table, or none
  * at all, is "no".
  */
@@ -270,9 +270,17 @@ export function hasShopPrice(prices: DatabaseSync | null, code: string): boolean
   try {
     const keys = spellings(code);
     const marks = keys.map(() => '?').join(',');
-    for (const col of ['code', 'page_gtin']) {
+    // page_gtin has two partial indexes. A plain page_gtin IN (..) read all two million rows (330 ms of the server's only thread
+    // for every name preview, D-308), and with the index's condition repeated SQLite still took the code index and read every
+    // row with no code, so each is named. The second is made at a price load; a file without one has that arm skipped, never scanned.
+    const arms = [
+      'observation WHERE code IN',
+      'observation INDEXED BY observation_rejoinable WHERE code IS NULL AND page_gtin IN',
+      'observation INDEXED BY observation_page_joined WHERE code IS NOT NULL AND page_gtin IN',
+    ];
+    for (const arm of arms) {
       try {
-        const hit = prices.prepare(`SELECT 1 FROM observation WHERE ${col} IN (${marks}) AND price_cents > 0 LIMIT 1`).get(...keys);
+        const hit = prices.prepare(`SELECT 1 FROM ${arm} (${marks}) AND price_cents > 0 LIMIT 1`).get(...keys);
         if (hit !== undefined) return true;
       } catch {
         /* a file without that column: the other one may still answer */
