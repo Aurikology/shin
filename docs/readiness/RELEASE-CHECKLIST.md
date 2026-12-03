@@ -32,6 +32,8 @@ Connect and RevenueCat are from memory (ASSUMED): read the screen if a name diff
    c. On a real iPhone, delete Pexi and install the new build: read every prompt; scan a barcode; force-quit and reopen;
       airplane mode then scan; refuse camera, then allow it in Settings; refuse location; buy Plus and Restore Purchases;
       largest text size; a phone call during a scan; then update over the old version with saved items still there.
+   System test: `node scripts/system-test/ledger.mjs --gate` says READY (every money, data and crash box proven by a run that
+   was seen within 30 days, or listed in cannot.json with why; nothing failing). Boxes a release changes are run again.
 5. Before submitting: run the phone probe from the PC, `node scripts/phone-contract-probe.mjs --origin capacitor://localhost`,
    and read the result (R29). Probe just before you press submit, not the day before.
 6. Check the listing against `docs/store/listing.md` and its "App Review notes" (no account, the demo scan, the barcode

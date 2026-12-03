@@ -3240,3 +3240,19 @@ It is the first entry in RULINGS.md. Barcodes with price ranges was first until 
 follows this one (before: "This is the central source of truth for what gets built." and "Anything that moves neither number waits.").
 
 **Reverses if:** Jamin says so.
+
+## The US is off sale until Jamin says otherwise
+**Date:** 2026-12-02 · **Status:** active · **Who:** Jamin
+
+Build 14 gives an American phone Canadian prices in Canadian dollars (D-299). The fix is in the code and needs build 16.
+Pexi was taken off sale in the US; putting it back, making build 16 and submitting anything to Apple each wait for his word.
+
+**Reverses if:** Jamin says so.
+
+## Apple's billing grace period is on
+**Date:** 2026-12-02 · **Status:** active · **Who:** Jamin
+
+A subscriber whose renewal payment fails keeps Plus while Apple retries. Apple requires paid access during it, so the server
+reads the grace date as well as the expiry date (D-297).
+
+**Reverses if:** Jamin says so.

@@ -11,6 +11,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { detail, Throttled } from '../src/walmart.ts';
 
+// The waits are counted, not sat through: 96 s of them took the price suite past the deploy gate's limit (2026-12-03).
+let waited = 0;
+const realTimeout = globalThis.setTimeout;
+globalThis.setTimeout = ((f: () => void, ms?: number) => { waited += ms ?? 0; return realTimeout(f, 0); }) as typeof globalThis.setTimeout;
+
 /**
  * Create a mock Response-like object.
  * Defaults to a challenge stub (< 60 kB).
@@ -182,4 +187,8 @@ test('429 responses still retry independently of challenge retry count', async (
     global.fetch = originalFetch;
     delete process.env.SHIN_WALMART_CHALLENGE_RETRIES;
   }
+});
+
+test('the retries above waited as long as they should, so nobody is asked again at once', () => {
+  assert.ok(waited >= 90_000 && waited <= 140_000, `waited ${waited} ms in all`);
 });
