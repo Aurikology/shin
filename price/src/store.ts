@@ -516,6 +516,9 @@ const REJOIN_INDEX = `
 CREATE INDEX IF NOT EXISTS observation_rejoinable
   ON observation(page_gtin)
   WHERE code IS NULL AND page_gtin IS NOT NULL;
+CREATE INDEX IF NOT EXISTS observation_page_joined
+  ON observation(page_gtin)
+  WHERE code IS NOT NULL AND page_gtin IS NOT NULL;
 CREATE INDEX IF NOT EXISTS observation_by_capture_tile
   ON observation(capture_tile_id) WHERE capture_tile_id IS NOT NULL;
 `;

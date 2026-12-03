@@ -103,6 +103,44 @@ test('the scanned item keeps its own older prices, in every spelling and from a 
   );
 });
 
+test('a scan looks its own rows up by index, never by reading every row with no barcode', async () => {
+  await withFile(
+    (w) => {
+      recordObservation(w, obs({ code: '0012345678905', sellerSku: 'a' }));
+      recordObservation(w, obs({ code: null, sellerSku: 'c', storeName: 'C' }));
+      w.exec("UPDATE observation SET page_gtin = '00012345678905' WHERE seller_sku = 'c'");
+    },
+    async (_path, read) => {
+      const db = read();
+      const asked: string[] = [];
+      const prepare = db.prepare.bind(db);
+      db.prepare = ((sql: string) => { asked.push(sql); return prepare(sql); }) as typeof db.prepare;
+      await estimate({ name: null, barcode: '012345678905', asOf: NOW, currency: 'USD' }, null, { prices: db, catalogue: null });
+      const own = asked.filter((s) => s.includes('page_gtin = ?'));
+      assert.equal(own.length, 1, 'the own-row read was not found');
+      const plan = (prepare('EXPLAIN QUERY PLAN ' + own[0]).all(...Array(own[0]!.split('?').length - 1).fill('x')) as { detail: string }[]).map((r) => r.detail);
+      assert.ok(plan.some((p) => p.includes('observation_rejoinable (page_gtin=?)')), plan.join(' / '));
+      assert.ok(!plan.some((p) => p.startsWith('SCAN')), plan.join(' / '));
+      assert.ok(!own[0]!.includes('page_gtin IN'), 'a list there makes SQLite read every row with no barcode');
+    },
+  );
+});
+
+test('the product list is built once for a snapshot, and answers the same as building it per scan', async () => {
+  await withFile(
+    (w) => { for (let n = 0; n < 300; n++) recordObservation(w, obs({ code: String(2_000_000 + n), sellerSku: `s${n}`, priceCents: 200 + n })); },
+    async (_path, read) => {
+      const db = read();
+      const ask = (code: string, extra: object = {}) => estimate({ name: null, barcode: code, asOf: NOW, currency: 'USD' }, null, { prices: db, catalogue: null, ...extra });
+      const shared = [];
+      for (const c of ['2000000', '2000150', '2000000', '2000299']) shared.push(await ask(c));
+      const alone = [];
+      for (const c of ['2000000', '2000150', '2000000', '2000299']) { clearEstimateCache(); alone.push(await ask(c, { categoryOfUnbarcoded: () => null })); }
+      assert.deepEqual(shared, alone);
+    },
+  );
+});
+
 test('a read that breaks off is not kept: the next request reads the prices', async () => {
   await withFile(
     (w) => { for (let n = 0; n < 60_000; n++) recordObservation(w, obs({ code: String(2_000_000 + n), sellerSku: `s${n}` })); },

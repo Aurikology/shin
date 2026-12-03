@@ -600,9 +600,12 @@ function* rowsOf(
   const col = (name: string) => (have.has(name) ? name : `NULL AS ${name}`);
   const list = codes ? codes.map(() => '?').join(',') : '';
   const byPage = codes !== undefined && pageCodes && have.has('page_gtin');
-  // Three indexed lookups (observation_by_code, observation_rejoinable), not a scan of the currency.
+  // Indexed lookups (observation_by_code, observation_rejoinable), not a scan of the currency. One equality per page
+  // barcode: given an IN list there, SQLite takes observation_by_code and reads every row with no barcode (644,000 rows,
+  // 240 ms a scan, load test 2026-12-02). test/read-cache-load.test.ts reads the plan.
+  const pages = (first: string) => (codes ?? []).map(() => ` OR (${first} AND page_gtin = ?)`).join('');
   const pick = !codes ? '' : byPage
-    ? ` AND (code IN (${list}) OR (code IS NULL AND page_gtin IN (${list})) OR (code = '' AND page_gtin IN (${list}))) ORDER BY rowid`
+    ? ` AND (code IN (${list})${pages('code IS NULL')}${pages("code = ''")}) ORDER BY rowid`
     : ` AND code IN (${list})${pageCodes ? ' ORDER BY rowid' : ''}`;
   const args = !codes ? [] : byPage ? [...codes, ...codes, ...codes] : [...codes];
   const rows = db
@@ -865,6 +868,22 @@ function crossBorderOf(
       ratioSource: CROSS_BORDER_SOURCE,
     },
   };
+}
+
+/**
+ * The products of one snapshot, built once and shared by every scan that reads it: they depend on nothing the scan
+ * brings. Built per scan they were most of its time, and one server answered two scans a second (load test 2026-12-02).
+ * Keyed by the snapshot's own row array, so they go when the snapshot goes. A caller's own categoriser is never cached.
+ */
+const built = new WeakMap<readonly Row[], { readonly products: readonly Product[]; readonly keys: ReadonlySet<string> }>();
+
+function productsOf(rows: readonly Row[], cat: ReadonlyMap<string, CatRow>, categoryOfUnbarcoded: EstimateDeps['categoryOfUnbarcoded']): readonly Product[] {
+  if (categoryOfUnbarcoded) return buildProducts(rows, cat, categoryOfUnbarcoded);
+  const held = built.get(rows);
+  if (held) return held.products;
+  const products = buildProducts(rows, cat, undefined);
+  built.set(rows, { products, keys: new Set(rows.map(groupOf)) });
+  return products;
 }
 
 function buildProducts(
@@ -1496,7 +1515,10 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   // it is the same catalogue version, so it is as true for the next request as for this one.
   if (deps.catalogue && selfKey && !cat.has(selfKey)) {
     try {
-      for (const [k, v] of readCatalogue(deps.catalogue, [barcode!])) cat.set(k, v);
+      for (const [k, v] of readCatalogue(deps.catalogue, [barcode!])) {
+        cat.set(k, v);
+        if (built.get(rows)?.keys.has(k)) built.delete(rows); // a product's own catalogue row: it is built again with it
+      }
     } catch {
       /* no row for it: the ladder goes on without its catalogue identity, as before */
     }
@@ -1657,7 +1679,7 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   const ownByNameOnly = ownAll.length > 0 && ownAll.every((r) => r.nameJoined);
 
   /* ---- products and category pools */
-  const products = buildProducts(rows, cat, deps.categoryOfUnbarcoded).filter((p) => p.key !== selfKey);
+  const products = productsOf(rows, cat, deps.categoryOfUnbarcoded).filter((p) => p.key !== selfKey);
   // The parent rung is the taxonomy parent of the leaf (B2); with no taxonomy, the tag before the leaf and the rung says parent_unchecked.
   const { parent, unchecked: parentUnchecked } = parentOf(leaf, path, deps.taxonomy ?? null);
   const parentFlag = parentUnchecked ? { flag: 'parent_unchecked' as const } : {};

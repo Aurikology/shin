@@ -821,9 +821,13 @@ export function lookupOwnPricesByBarcode(code: string, sources: OwnLookupSources
         .prepare(
           `SELECT seller, seller_name, seller_brand, store_name, store_city, price_cents, base_price_cents,
                   currency, country, region, seen_on, url, kind, code, page_gtin
-             FROM observation WHERE (code IN (${placeholders}) OR page_gtin IN (${placeholders}))${notPrintout(prices)}`,
+             FROM observation
+            WHERE (code IN (${placeholders})${forms.map(() => ' OR (code IS NULL AND page_gtin = ?) OR (code IS NOT NULL AND page_gtin = ?)').join('')})${notPrintout(prices)}
+            ORDER BY rowid`,
         )
-        .all(...forms, ...forms) as Record<string, unknown>[];
+        // An equality per page barcode, each inside a partial index (observation_rejoinable, observation_page_joined):
+        // "OR page_gtin IN (...)" has no index and read every price, 480 ms with the server stopped (2026-12-02).
+        .all(...forms, ...forms.flatMap((f) => [f, f])) as Record<string, unknown>[];
       for (const r of rows) {
         const cents = money(r.price_cents);
         const currency = text(r.currency);
