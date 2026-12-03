@@ -106,7 +106,9 @@ function main() {
     writeFileSync(`${file}.new`, JSON.stringify(state, null, 2));
     renameSync(`${file}.new`, file);
   }
-  const r = judge(state, at, { diskFloorBytes });
+  // Judged on the disk as it is now: the last kept reading is up to 12 h old, so a disk just cleared stayed in alarm half a day.
+  const now = statfsSync(env.SHIN_DATA_DIR || '/');
+  const r = judge({ ...state, disk: [...(state.disk || []), { at, free: now.bavail * now.bsize }] }, at, { diskFloorBytes });
   console.log(`usage-check: outbound ${(state.monthTx / 1e9 || 0).toFixed(2)} GB this month (${(r.used * 100).toFixed(3)}% of free 10 TB, pace ${(r.pace * 100).toFixed(3)}%); disk days to floor: ${r.diskDays == null ? 'not shrinking / too little history' : r.diskDays.toFixed(0)}`);
   if (r.problems.length) {
     for (const p of r.problems) console.error(`usage-check: FAILED ${p}`);

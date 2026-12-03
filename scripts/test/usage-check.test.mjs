@@ -1,6 +1,11 @@
 // Tests for linux/usage-check.mjs: the Oracle free-allowance and disk-forecast watch. Each line is shown to fail.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { addEgress, defaultIface, diskDaysLeft, judge, FREE_EGRESS_BYTES } from '../../linux/usage-check.mjs';
 
 const DAY = 86400e3;
@@ -62,4 +67,18 @@ test('a disk that is steady, growing free space, or has under 3 days of history 
   const short = [{ at: T0, free: 80e9 }, { at: T0 + DAY, free: 20e9 }];
   assert.equal(diskDaysLeft(steady, 10e9), null);
   assert.equal(diskDaysLeft(short, 10e9), null);
+});
+
+test('a disk that was just cleared is out of alarm at the next run, not half a day later', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pexi-usage-'));
+  try {
+    const h = (n) => Date.now() - n * 3600e3;
+    writeFileSync(join(dir, 'usage-state.json'), JSON.stringify({ disk: [{ at: h(240), free: 2e6 }, { at: h(1), free: 1e6 }] }));
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('../../linux/usage-check.mjs', import.meta.url)), '--status'], {
+      env: { ...process.env, SHIN_HEALTH_DIR: dir, SHIN_DATA_DIR: dir, SHIN_DISK_MIN_GB: '0' }, encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
