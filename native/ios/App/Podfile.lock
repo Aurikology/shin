@@ -10,6 +10,9 @@ PODS:
   - CapacitorFilesystem (8.1.3):
     - Capacitor
     - IONFilesystemLib (~> 1.1.1)
+  - CapacitorGeolocation (8.2.6):
+    - Capacitor
+    - IONGeolocationLib (= 3.0.0)
   - CapacitorHaptics (8.0.2):
     - Capacitor
   - CapacitorMlkitBarcodeScanning (8.2.1):
@@ -66,6 +69,7 @@ PODS:
   - GTMSessionFetcher/Core (3.5.0)
   - IONCameraLib (2.0.0)
   - IONFilesystemLib (1.1.4)
+  - IONGeolocationLib (3.0.0)
   - MLImage (1.0.0-beta7)
   - MLKitBarcodeScanning (7.0.0):
     - MLKitCommon (~> 13.0)
@@ -125,6 +129,7 @@ DEPENDENCIES:
   - "CapacitorCommunityInAppReview (from `../../node_modules/@capacitor-community/in-app-review`)"
   - "CapacitorCordova (from `../../node_modules/@capacitor/ios`)"
   - "CapacitorFilesystem (from `../../node_modules/@capacitor/filesystem`)"
+  - "CapacitorGeolocation (from `../../node_modules/@capacitor/geolocation`)"
   - "CapacitorHaptics (from `../../node_modules/@capacitor/haptics`)"
   - "CapacitorMlkitBarcodeScanning (from `../../node_modules/@capacitor-mlkit/barcode-scanning`)"
   - "CapacitorMlkitTextRecognition (from `../../node_modules/@capacitor-mlkit/text-recognition`)"
@@ -141,6 +146,7 @@ SPEC REPOS:
     - GTMSessionFetcher
     - IONCameraLib
     - IONFilesystemLib
+    - IONGeolocationLib
     - MLImage
     - MLKitBarcodeScanning
     - MLKitCommon
@@ -167,6 +173,8 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/ios"
   CapacitorFilesystem:
     :path: "../../node_modules/@capacitor/filesystem"
+  CapacitorGeolocation:
+    :path: "../../node_modules/@capacitor/geolocation"
   CapacitorHaptics:
     :path: "../../node_modules/@capacitor/haptics"
   CapacitorMlkitBarcodeScanning:
@@ -186,6 +194,7 @@ SPEC CHECKSUMS:
   CapacitorCommunityInAppReview: 4492bdd34aad4d27ed87949376022cc93b294ea1
   CapacitorCordova: 5bec5648cbd09a176ce34ce5e7b6cdabb2c8a327
   CapacitorFilesystem: b2bbd84bb91c177906c9dbc252864cb71ab9957b
+  CapacitorGeolocation: 592e52d1758a3bf03206d695b5febe6fec291405
   CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
   CapacitorMlkitBarcodeScanning: 1070a9d56dd84c08a7354d12354293daeee28100
   CapacitorMlkitTextRecognition: 6780cef16e36d1e8400554926bd897c68ee10b7f
@@ -198,6 +207,7 @@ SPEC CHECKSUMS:
   GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
   IONCameraLib: 729cae576e1a952602ce750a9790b6dc7d7e2e95
   IONFilesystemLib: e6610c2b260d15e4b9cb9d5e37a87095479b669e
+  IONGeolocationLib: a125d4f91ea353652026e5da6e5bee0414a57d37
   MLImage: 2ab9c968e75f57911c16f4c9d9e8a8e9604a86a1
   MLKitBarcodeScanning: 72c6437f13a900833b400136be53a8a5d86f42fa
   MLKitCommon: 26b779f072a182c1603d4c88a101c350cac837b1
@@ -214,6 +224,6 @@ SPEC CHECKSUMS:
   RevenueCat: 5e390c204dafb3ceeff76ade29bf295b952e6681
   RevenuecatPurchasesCapacitor: 50efeea38d9b2574333563d96235cea7c736add3
 
-PODFILE CHECKSUM: 04ef7b04b89633019a8f2fc1ce7ffb87e518c358
+PODFILE CHECKSUM: 8fef00ac943bc35de184754f028845d37938c805
 
 COCOAPODS: 1.17.0
