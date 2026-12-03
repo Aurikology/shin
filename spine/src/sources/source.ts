@@ -33,6 +33,8 @@ export interface PriceSource {
   available(): SourceAvailability;
   identify(query: SpineQuery): Promise<ProductIdentity | null>;
   prices(identity: ProductIdentity, asOf: string): Promise<readonly PricePoint[]>;
+  /** Gives back what the source holds open. */
+  close?(): void;
 }
 
 const COMBINING_LOW = 0x0300;

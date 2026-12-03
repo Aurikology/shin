@@ -66,7 +66,12 @@ export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]
   }
   const i0 = performance.now();
   // The server passes PRICES_DB_PATH, the registry source's own default path, so this is the index the scans read.
-  await new ObservedSource(deps.pricesPath).identify({ text: 'warm', category: 'grocery' });
+  const source = new ObservedSource(deps.pricesPath);
+  try {
+    await source.identify({ text: 'warm', category: 'grocery' });
+  } finally {
+    source.close();
+  }
   if (performance.now() - i0 > 500) built.push('name index');
   await pause();
   const c0 = performance.now();

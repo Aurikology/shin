@@ -72,6 +72,7 @@
  */
 
 import { statSync } from 'node:fs';
+import { breathe } from '../../../catalogue/src/breathe.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { PRICES_DB_PATH } from '../../../price/src/store.ts';
 import type { CategoryId, PricePoint, ProductIdentity, SpineQuery } from '../contract.ts';
@@ -188,7 +189,7 @@ async function textIndexFor(path: string): Promise<TextIndex | null> {
           return s.value;
         }
         if (performance.now() - since <= 50) continue;
-        await new Promise<void>((resolve) => { setImmediate(resolve); });
+        await breathe();
         since = performance.now();
       }
     } finally {
@@ -463,6 +464,12 @@ export class ObservedSource implements PriceSource {
     const text = query.text ?? '';
     if (text.trim() === '') return null;
     return this.#identifyByText(this.#db, text, query.category);
+  }
+
+  /** Closes the price file. Nothing may be asked of it after. A source left to be collected kept its handle (D-307). */
+  close(): void {
+    try { this.#db?.close(); } catch { /* already closed */ }
+    this.#db = null;
   }
 
   async prices(identity: ProductIdentity): Promise<readonly PricePoint[]> {

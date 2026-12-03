@@ -100,7 +100,7 @@ import { keptChains, parseCell, storesNear, type StoreFetcher } from './src/stor
 import { fileTypedReport, recordShelfPrice, shopperReportField } from './src/shopper-report.ts';
 import { PRICE_MATCH_POLICIES } from './src/price-match.ts';
 import { INVITE_EXEMPT, INVITE_HEADER, INVITE_REFUSAL, inviteAllows, inviteRequired, inviteWho, reportWitness } from './src/invite.ts';
-import { DailyBudget, FRESH_ID_FREE_SCANS, FRESH_ID_SPENT_PHONES, FRESH_ID_WINDOW_MS, KeyedLimiter, SpentPhones, addressKey, addressWindows, clientAddress, codeWindows, doorDeviceWindows, doorWindows, freeScanAddressWindows, freeScanNewPhoneWindows, isLocalRequest, limiterRefusals, limiterRefusalsSinceStart, networkOf, phoneIdOf } from './src/rate-limit.ts';
+import { countRefusal, DailyBudget, FRESH_ID_FREE_SCANS, FRESH_ID_SPENT_PHONES, FRESH_ID_WINDOW_MS, KeyedLimiter, SpentPhones, addressKey, addressWindows, clientAddress, codeWindows, doorDeviceWindows, doorWindows, freeScanAddressWindows, freeScanNewPhoneWindows, isLocalRequest, limiterRefusals, limiterRefusalsSinceStart, networkOf, phoneIdOf } from './src/rate-limit.ts';
 import { logError } from './src/errlog.ts';
 import { cleanClientError, ClientErrorBudget } from './src/client-errors.ts';
 import { listenProblem, startupProblems } from './src/startup.ts';
@@ -122,6 +122,7 @@ import { dailyLatency } from './src/latency.ts';
 import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, type OwnMatch } from './src/own-prices.ts';
 import { checkPricesAtStart, notePricesOpened, pricesHealth } from './src/prices-health.ts';
 import { startFreezeWatch } from './src/freeze-watch.ts';
+import { admit, overloadStats, RETRY_SECONDS } from './src/overload.ts';
 import { startCacheWarming } from './src/warm-caches.ts';
 import { claudeOutcomes, clientCrashes, collectWatch, publicProblemCodes, readRevenueCat, retentionMarks } from './src/watch.ts';
 import * as scanQuotaForWatch from './src/scan-quota.ts';
@@ -482,7 +483,7 @@ async function answerable(items: { id: string; label: string; category: string }
       );
       return [i.id, r.kind === 'verdict'] as const;
     }),
-  );
+  ).finally(() => { for (const s of deps.sources) s.close?.(); });
   return new Map(results);
 }
 
@@ -2788,6 +2789,29 @@ export const server = createServer(async (req, res) => {
     res.end(JSON.stringify({ error: 'That is a lot of requests in a short time. Give it a few minutes and try again.', retryAfterSeconds: floodRefused.retryAfterSeconds }));
     return;
   }
+  // A crowd is told "busy" before any work is done for it (src/overload.ts).
+  const load = admit(url.pathname, () => res.destroyed || res.socket?.destroyed === true);
+  if (load?.refused) {
+    countRefusal('overload', Date.now());
+    req.resume();
+    const origin = corsOriginFor(req);
+    if (origin !== null) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+    }
+    res.writeHead(429, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'retry-after': String(RETRY_SECONDS) });
+    res.end(JSON.stringify({ error: 'Pexi is very busy right now. Give it a few seconds and try again.', retryAfterSeconds: RETRY_SECONDS }));
+    return;
+  }
+  if (load) {
+    res.once('close', load.done);
+    res.once('finish', load.done);
+    // A phone that left before these listeners were set never closes again: its slot is given back here.
+    if (!(await load.turn)) {
+      load.done();
+      return;
+    }
+  }
   if (!refusedAtTheDoor(req, url.pathname)) {
     recordAccess(req, res);
     // The same low-disk floor the frames have (D-160), asked only when the
@@ -4664,7 +4688,10 @@ export const server = createServer(async (req, res) => {
      * this one" while the monitor says fine.
      */
     if (url.pathname === '/api/health') {
-      const scans = openScanStore();
+      // The store in use, opened again only when it is not open: a health check that opened its own made every later write
+      // switch to it, dropped its counts and left a handle behind each time (D-307: 41 on the live server after 90 minutes).
+      const inUse = activeScanStore();
+      const scans = inUse?.db ? inUse : openScanStore();
       const base = {
         ok: true,
         uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
@@ -4725,6 +4752,7 @@ export const server = createServer(async (req, res) => {
       const abuse = {
         refusals: limiterRefusals(),
         revenueCatLookups: entitlementLookupHealth(),
+        overload: overloadStats(),
         freeScanNewPhoneRefusals: freshIdRefusals,
       };
       return json(200, withoutFilePaths({ ...base, ...abuse, watch, ...readings }));

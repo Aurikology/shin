@@ -3,6 +3,7 @@
  * SYSTEM_TEST_NET, and the host is written to SYSTEM_TEST_NET_LOG. Nothing leaves the machine, so nothing is spent.
  *   empty      404 with {}                     down      the connection fails
  *   slow       no answer for 120 s             garbage   200 with bytes that are not JSON
+ *   dead       the real call, for a run whose network is blocked: the only mode that shows what slow names and sockets do
  *   limited    429                             rejected  401
  */
 import { appendFileSync } from 'node:fs';
@@ -31,5 +32,7 @@ globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === 'string' ? input : (input.url ?? String(input)));
   if (url.hostname === '127.0.0.1' || url.hostname === 'localhost') return real(input, init);
   if (LOG) try { appendFileSync(LOG, `${MODE} ${url.hostname}\n`); } catch { /* the log is a courtesy */ }
+  // A dead network, not a faked answer: only under a block on leaving the machine (names and connections then fail or hang as they really do).
+  if (MODE === 'dead') return real(input, init);
   return answer(init?.signal ?? input?.signal);
 };

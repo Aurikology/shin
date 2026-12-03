@@ -68,6 +68,7 @@ import { ageDays, isFutureDated } from '../../spine/src/money.ts';
 import { departmentFromPath, departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
 import { flagWide, TARGET_WIDTH } from './width-flag.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
+import { breathe } from '../../catalogue/src/breathe.ts';
 import type { Taxonomy } from '../../catalogue/src/category-taxonomy.ts';
 import { parseQuantity, toComparison, type ComparisonQuantity } from '../../catalogue/src/units.ts';
 import { SHOPPER_VOICE_BELOW_SHOPS, SHOPPER_VOICE_FLOOR_FRESH_DAYS, SHOPPER_VOICE_FLOOR_RATIO } from './shopper-prices.ts';
@@ -552,7 +553,7 @@ async function readAllRows(db: DatabaseSync, currency: string, asOf: string): Pr
       }
     }
     if (performance.now() - since > READ_SLICE_MS) {
-      await new Promise<void>((resolve) => { setImmediate(resolve); });
+      await breathe();
       since = performance.now();
     }
   }

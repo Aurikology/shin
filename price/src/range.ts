@@ -62,6 +62,7 @@ import { departmentOfRow, NO_DEPARTMENT } from '../../catalogue/src/placement.ts
 // width-flag.ts imports nearestRankIndex from this file; both are function declarations, so the cycle is safe.
 import { flagWide } from './width-flag.ts';
 import { readPacks, rowSize } from './pack-size.ts';
+import { breathe } from '../../catalogue/src/breathe.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
 
 /* ------------------------------------------------------------ thresholds */
@@ -536,7 +537,7 @@ export function readPoolsAside(sources: RangeSources, currency: string, asOf: st
     let since = performance.now();
     while (!steps.next().done) {
       if (performance.now() - since <= READ_SLICE_MS) continue;
-      await new Promise<void>((resolve) => { setImmediate(resolve); });
+      await breathe();
       since = performance.now();
     }
   })().finally(() => { beingRead.delete(key); });

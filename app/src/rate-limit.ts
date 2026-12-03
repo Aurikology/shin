@@ -46,7 +46,7 @@ const refusals = { day: '', total: 0, byName: {} as Record<string, number> };
 /** Every refusal since this process started, by limiter name: the watch reads how fast these rise. */
 const refusalsSinceStart: Record<string, number> = {};
 
-function countRefusal(name: string, now: number): void {
+export function countRefusal(name: string, now: number): void {
   refusalsSinceStart[name] = (refusalsSinceStart[name] ?? 0) + 1;
   const day = new Date(now).toISOString().slice(0, 10);
   if (refusals.day !== day) {
