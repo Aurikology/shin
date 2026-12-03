@@ -28,6 +28,8 @@ export interface WarmDeps {
   readonly pricesPath: string;
   /** The catalogue handle the scans use; read on each pass because it may be attached after start. */
   readonly catalogue: () => DatabaseSync | null;
+  /** Reads the store-name list ahead of its first shopper (D-300). */
+  readonly chains?: () => unknown;
   /** The currencies the markets answer in. */
   readonly currencies: readonly string[];
   /** The day the scans would use; tests pass their own. */
@@ -66,6 +68,10 @@ export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]
   // The server passes PRICES_DB_PATH, the registry source's own default path, so this is the index the scans read.
   await new ObservedSource(deps.pricesPath).identify({ text: 'warm', category: 'grocery' });
   if (performance.now() - i0 > 500) built.push('name index');
+  await pause();
+  const c0 = performance.now();
+  deps.chains?.();
+  if (performance.now() - c0 > 100) built.push('store names');
   return { built, ms: Math.round(performance.now() - t0) };
 }
 

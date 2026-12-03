@@ -1,0 +1,3243 @@
+{
+ "server:start:answers while warming up": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "health was asked every 0.2 s for the 86 s of warm-up; the slowest answer took 1940 ms",
+  "at": "2026-12-03T05:12:43.780Z"
+ },
+ "route:/api/admin/:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms",
+  "at": "2026-12-03T05:12:44.091Z"
+ },
+ "route:/api/admin/:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms",
+  "at": "2026-12-03T05:12:44.129Z"
+ },
+ "route:/api/admin/:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 401, a stranger: 401, the other phone is not in the answer",
+  "at": "2026-12-03T05:12:44.168Z"
+ },
+ "route:/api/admin/:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:44.217Z"
+ },
+ "route:/api/admin/:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 2 ms",
+  "at": "2026-12-03T05:12:44.262Z"
+ },
+ "route:/api/admin/:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 401, PUT 401, DELETE 401, PATCH 401, TRACE 401, HEAD 401, OPTIONS 403",
+  "at": "2026-12-03T05:12:44.303Z"
+ },
+ "route:/api/admin/:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 43 ms, middle 34 ms, 0 failed",
+  "at": "2026-12-03T05:12:44.392Z"
+ },
+ "route:/api/app-status:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms",
+  "at": "2026-12-03T05:12:44.445Z"
+ },
+ "route:/api/app-status:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:44.781Z"
+ },
+ "route:/api/app-status:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:12:45.134Z"
+ },
+ "route:/api/app-status:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:45.273Z"
+ },
+ "route:/api/app-status:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 3 ms",
+  "at": "2026-12-03T05:12:45.467Z"
+ },
+ "route:/api/app-status:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:12:45.676Z"
+ },
+ "route:/api/app-status:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 39 ms, middle 24 ms, 0 failed",
+  "at": "2026-12-03T05:12:45.889Z"
+ },
+ "route:/api/attribution:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:45.994Z"
+ },
+ "route:/api/attribution:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:46.217Z"
+ },
+ "route:/api/attribution:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:12:46.488Z"
+ },
+ "route:/api/attribution:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:46.793Z"
+ },
+ "route:/api/attribution:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:12:47.058Z"
+ },
+ "route:/api/attribution:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:12:47.327Z"
+ },
+ "route:/api/attribution:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 43 ms, middle 25 ms, 0 failed",
+  "at": "2026-12-03T05:12:47.468Z"
+ },
+ "route:/api/catalogue:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 223 ms",
+  "at": "2026-12-03T05:12:47.801Z"
+ },
+ "route:/api/catalogue:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 17 ms",
+  "at": "2026-12-03T05:12:47.990Z"
+ },
+ "route:/api/catalogue:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:12:48.337Z"
+ },
+ "route:/api/catalogue:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:48.380Z"
+ },
+ "route:/api/catalogue:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:12:51.076Z"
+ },
+ "route:/api/catalogue:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:12:51.349Z"
+ },
+ "route:/api/catalogue:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 43 ms, middle 35 ms, 0 failed",
+  "at": "2026-12-03T05:12:51.666Z"
+ },
+ "route:/api/categories:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:51.927Z"
+ },
+ "route:/api/categories:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:52.140Z"
+ },
+ "route:/api/categories:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:12:52.429Z"
+ },
+ "route:/api/categories:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:52.720Z"
+ },
+ "route:/api/categories:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 5 ms",
+  "at": "2026-12-03T05:12:52.822Z"
+ },
+ "route:/api/categories:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:12:53.098Z"
+ },
+ "route:/api/categories:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 42 ms, middle 25 ms, 0 failed",
+  "at": "2026-12-03T05:12:53.270Z"
+ },
+ "route:/api/client-error:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms",
+  "at": "2026-12-03T05:12:53.583Z"
+ },
+ "route:/api/client-error:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:53.615Z"
+ },
+ "route:/api/client-error:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:12:54.026Z"
+ },
+ "route:/api/client-error:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "134 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:54.208Z"
+ },
+ "route:/api/client-error:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 59 ms",
+  "at": "2026-12-03T05:12:54.406Z"
+ },
+ "route:/api/client-error:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:12:54.766Z"
+ },
+ "route:/api/client-error:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 42 ms, middle 21 ms, 0 failed",
+  "at": "2026-12-03T05:12:55.095Z"
+ },
+ "route:/api/consent:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms",
+  "at": "2026-12-03T05:12:55.377Z"
+ },
+ "route:/api/consent:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 2 ms",
+  "at": "2026-12-03T05:12:55.875Z"
+ },
+ "route:/api/consent:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:12:56.192Z"
+ },
+ "route:/api/consent:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:56.685Z"
+ },
+ "route:/api/consent:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 80 ms",
+  "at": "2026-12-03T05:12:56.871Z"
+ },
+ "route:/api/consent:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 400, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:12:56.911Z"
+ },
+ "route:/api/consent:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 364 ms, middle 168 ms, 0 failed",
+  "at": "2026-12-03T05:12:57.585Z"
+ },
+ "route:/api/correction:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms",
+  "at": "2026-12-03T05:12:57.628Z"
+ },
+ "route:/api/correction:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:12:57.660Z"
+ },
+ "route:/api/correction:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:12:57.949Z"
+ },
+ "route:/api/correction:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "168 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:58.366Z"
+ },
+ "route:/api/correction:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 53 ms",
+  "at": "2026-12-03T05:12:58.517Z"
+ },
+ "route:/api/correction:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:12:58.626Z"
+ },
+ "route:/api/correction:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 41 ms, middle 21 ms, 0 failed",
+  "at": "2026-12-03T05:12:58.936Z"
+ },
+ "route:/api/event:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms",
+  "at": "2026-12-03T05:12:59.208Z"
+ },
+ "route:/api/event:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 5 ms",
+  "at": "2026-12-03T05:12:59.304Z"
+ },
+ "route:/api/event:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:12:59.567Z"
+ },
+ "route:/api/event:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "134 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:12:59.922Z"
+ },
+ "route:/api/event:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 48 ms",
+  "at": "2026-12-03T05:13:00.129Z"
+ },
+ "route:/api/event:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:00.400Z"
+ },
+ "route:/api/event:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 173 ms, middle 91 ms, 0 failed",
+  "at": "2026-12-03T05:13:00.607Z"
+ },
+ "route:/api/events/batch:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms",
+  "at": "2026-12-03T05:13:00.875Z"
+ },
+ "route:/api/events/batch:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:01.134Z"
+ },
+ "route:/api/events/batch:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 200; no key: 200",
+  "at": "2026-12-03T05:13:01.233Z"
+ },
+ "route:/api/events/batch:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "66 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:01.610Z"
+ },
+ "route:/api/events/batch:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 77 ms",
+  "at": "2026-12-03T05:13:01.853Z"
+ },
+ "route:/api/events/batch:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:01.889Z"
+ },
+ "route:/api/events/batch:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 169 ms, middle 90 ms, 0 failed",
+  "at": "2026-12-03T05:13:02.350Z"
+ },
+ "route:/api/health:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 8 ms",
+  "at": "2026-12-03T05:13:02.454Z"
+ },
+ "route:/api/health:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms",
+  "at": "2026-12-03T05:13:02.486Z"
+ },
+ "route:/api/health:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:02.526Z"
+ },
+ "route:/api/health:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:02.630Z"
+ },
+ "route:/api/health:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:02.665Z"
+ },
+ "route:/api/health:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:02.800Z"
+ },
+ "route:/api/health:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 219 ms, middle 69 ms, 0 failed",
+  "at": "2026-12-03T05:13:03.055Z"
+ },
+ "route:/api/identify:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 12 ms",
+  "at": "2026-12-03T05:13:03.102Z"
+ },
+ "route:/api/identify:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 13 ms",
+  "at": "2026-12-03T05:13:03.145Z"
+ },
+ "route:/api/identify:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:03.178Z"
+ },
+ "route:/api/identify:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:06.629Z"
+ },
+ "route:/api/identify:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 49 ms",
+  "at": "2026-12-03T05:13:06.781Z"
+ },
+ "route:/api/identify:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 400, PUT 400, DELETE 400, PATCH 400, TRACE 400, HEAD 400, OPTIONS 403",
+  "at": "2026-12-03T05:13:06.817Z"
+ },
+ "route:/api/identify:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 534 ms, middle 263 ms, 0 failed",
+  "at": "2026-12-03T05:13:07.385Z"
+ },
+ "route:/api/identify/demo:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms",
+  "at": "2026-12-03T05:13:07.421Z"
+ },
+ "route:/api/identify/demo:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5 ms",
+  "at": "2026-12-03T05:13:07.454Z"
+ },
+ "route:/api/identify/demo:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:07.561Z"
+ },
+ "route:/api/identify/demo:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "66 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:07.759Z"
+ },
+ "route:/api/identify/demo:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 54 ms",
+  "at": "2026-12-03T05:13:07.940Z"
+ },
+ "route:/api/identify/demo:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 403, PUT 403, DELETE 403, PATCH 403, TRACE 403, HEAD 403, OPTIONS 403",
+  "at": "2026-12-03T05:13:07.979Z"
+ },
+ "route:/api/identify/demo:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 311 ms, middle 160 ms, 0 failed",
+  "at": "2026-12-03T05:13:08.321Z"
+ },
+ "route:/api/identify/pack:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms",
+  "at": "2026-12-03T05:13:08.357Z"
+ },
+ "route:/api/identify/pack:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms",
+  "at": "2026-12-03T05:13:08.387Z"
+ },
+ "route:/api/identify/pack:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:08.421Z"
+ },
+ "route:/api/identify/pack:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:08.787Z"
+ },
+ "route:/api/identify/pack:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 62 ms",
+  "at": "2026-12-03T05:13:08.960Z"
+ },
+ "route:/api/identify/pack:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:08.993Z"
+ },
+ "route:/api/identify/pack:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 43 ms, middle 25 ms, 0 failed",
+  "at": "2026-12-03T05:13:09.072Z"
+ },
+ "route:/api/identify/photo:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:09.105Z"
+ },
+ "route:/api/identify/photo:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:09.134Z"
+ },
+ "route:/api/identify/photo:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:09.167Z"
+ },
+ "route:/api/identify/photo:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:09.266Z"
+ },
+ "route:/api/identify/photo:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: 200 in 43 ms",
+  "at": "2026-12-03T05:13:09.402Z"
+ },
+ "route:/api/identify/photo:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:10.056Z"
+ },
+ "route:/api/identify/photo:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 26 ms, middle 14 ms, 0 failed",
+  "at": "2026-12-03T05:13:10.138Z"
+ },
+ "route:/api/latency:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms",
+  "at": "2026-12-03T05:13:10.322Z"
+ },
+ "route:/api/latency:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms",
+  "at": "2026-12-03T05:13:10.354Z"
+ },
+ "route:/api/latency:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 404, a stranger: 404, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:10.387Z"
+ },
+ "route:/api/latency:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:10.436Z"
+ },
+ "route:/api/latency:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:10.470Z"
+ },
+ "route:/api/latency:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 404, PUT 404, DELETE 404, PATCH 404, TRACE 404, HEAD 404, OPTIONS 403",
+  "at": "2026-12-03T05:13:10.504Z"
+ },
+ "route:/api/latency:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 27 ms, middle 14 ms, 0 failed",
+  "at": "2026-12-03T05:13:10.567Z"
+ },
+ "route:/api/match-text:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 16 ms",
+  "at": "2026-12-03T05:13:10.619Z"
+ },
+ "route:/api/match-text:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms",
+  "at": "2026-12-03T05:13:10.937Z"
+ },
+ "route:/api/match-text:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:10.971Z"
+ },
+ "route:/api/match-text:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:11.436Z"
+ },
+ "route:/api/match-text:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: 429 in 43 ms",
+  "at": "2026-12-03T05:13:11.608Z"
+ },
+ "route:/api/match-text:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:11.649Z"
+ },
+ "route:/api/match-text:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 53 ms, middle 22 ms, 0 failed",
+  "at": "2026-12-03T05:13:11.740Z"
+ },
+ "route:/api/pack:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 20 ms",
+  "at": "2026-12-03T05:13:12.027Z"
+ },
+ "route:/api/pack:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10 ms",
+  "at": "2026-12-03T05:13:12.070Z"
+ },
+ "route:/api/pack:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:12.123Z"
+ },
+ "route:/api/pack:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:12.453Z"
+ },
+ "route:/api/pack:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:12.564Z"
+ },
+ "route:/api/pack:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:12.865Z"
+ },
+ "route:/api/pack:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 1177 ms, middle 1157 ms, 0 failed",
+  "at": "2026-12-03T05:13:14.094Z"
+ },
+ "route:/api/pack-version:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms",
+  "at": "2026-12-03T05:13:14.134Z"
+ },
+ "route:/api/pack-version:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms",
+  "at": "2026-12-03T05:13:14.170Z"
+ },
+ "route:/api/pack-version:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:14.487Z"
+ },
+ "route:/api/pack-version:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:14.535Z"
+ },
+ "route:/api/pack-version:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:14.568Z"
+ },
+ "route:/api/pack-version:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:14.605Z"
+ },
+ "route:/api/pack-version:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 31 ms, middle 21 ms, 0 failed",
+  "at": "2026-12-03T05:13:14.673Z"
+ },
+ "route:/api/price:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:14.707Z"
+ },
+ "route:/api/price:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:14.763Z"
+ },
+ "route:/api/price:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:14.819Z"
+ },
+ "route:/api/price:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:14.987Z"
+ },
+ "route:/api/price:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 60 ms",
+  "at": "2026-12-03T05:13:15.155Z"
+ },
+ "route:/api/price:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:15.186Z"
+ },
+ "route:/api/price:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 34 ms, middle 18 ms, 0 failed",
+  "at": "2026-12-03T05:13:15.251Z"
+ },
+ "route:/api/quota:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms",
+  "at": "2026-12-03T05:13:15.287Z"
+ },
+ "route:/api/quota:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 1 ms",
+  "at": "2026-12-03T05:13:15.594Z"
+ },
+ "route:/api/quota:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:15.626Z"
+ },
+ "route:/api/quota:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:15.682Z"
+ },
+ "route:/api/quota:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:15.715Z"
+ },
+ "route:/api/quota:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:15.936Z"
+ },
+ "route:/api/quota:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 53 ms, middle 33 ms, 0 failed",
+  "at": "2026-12-03T05:13:16.021Z"
+ },
+ "route:/api/scan-call:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:16.051Z"
+ },
+ "route:/api/scan-call:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 1 ms",
+  "at": "2026-12-03T05:13:16.079Z"
+ },
+ "route:/api/scan-call:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:16.109Z"
+ },
+ "route:/api/scan-call:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "168 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:16.296Z"
+ },
+ "route:/api/scan-call:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 50 ms",
+  "at": "2026-12-03T05:13:16.439Z"
+ },
+ "route:/api/scan-call:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:16.717Z"
+ },
+ "route:/api/scan-call:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 129 ms, middle 103 ms, 0 failed",
+  "at": "2026-12-03T05:13:16.955Z"
+ },
+ "route:/api/scan-pick:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms",
+  "at": "2026-12-03T05:13:16.991Z"
+ },
+ "route:/api/scan-pick:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 1 ms",
+  "at": "2026-12-03T05:13:17.161Z"
+ },
+ "route:/api/scan-pick:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:17.195Z"
+ },
+ "route:/api/scan-pick:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "168 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:17.835Z"
+ },
+ "route:/api/scan-pick:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 47 ms",
+  "at": "2026-12-03T05:13:17.980Z"
+ },
+ "route:/api/scan-pick:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:18.016Z"
+ },
+ "route:/api/scan-pick:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 169 ms, middle 87 ms, 0 failed",
+  "at": "2026-12-03T05:13:18.218Z"
+ },
+ "route:/api/scan-price:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms",
+  "at": "2026-12-03T05:13:18.255Z"
+ },
+ "route:/api/scan-price:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 1 ms",
+  "at": "2026-12-03T05:13:18.444Z"
+ },
+ "route:/api/scan-price:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:18.719Z"
+ },
+ "route:/api/scan-price:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "134 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:18.913Z"
+ },
+ "route:/api/scan-price:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 49 ms",
+  "at": "2026-12-03T05:13:19.310Z"
+ },
+ "route:/api/scan-price:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:19.578Z"
+ },
+ "route:/api/scan-price:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 53 ms, middle 30 ms, 0 failed",
+  "at": "2026-12-03T05:13:19.666Z"
+ },
+ "route:/api/scan-rating:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10 ms",
+  "at": "2026-12-03T05:13:19.840Z"
+ },
+ "route:/api/scan-rating:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 2 ms",
+  "at": "2026-12-03T05:13:20.195Z"
+ },
+ "route:/api/scan-rating:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:20.377Z"
+ },
+ "route:/api/scan-rating:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "134 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:20.864Z"
+ },
+ "route:/api/scan-rating:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 48 ms",
+  "at": "2026-12-03T05:13:21.012Z"
+ },
+ "route:/api/scan-rating:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:21.863Z"
+ },
+ "route:/api/scan-rating:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 315 ms, middle 161 ms, 0 failed",
+  "at": "2026-12-03T05:13:22.217Z"
+ },
+ "route:/api/scan-rating/delete:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms",
+  "at": "2026-12-03T05:13:22.266Z"
+ },
+ "route:/api/scan-rating/delete:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 1 ms",
+  "at": "2026-12-03T05:13:22.296Z"
+ },
+ "route:/api/scan-rating/delete:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:22.327Z"
+ },
+ "route:/api/scan-rating/delete:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:22.565Z"
+ },
+ "route:/api/scan-rating/delete:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 49 ms",
+  "at": "2026-12-03T05:13:22.715Z"
+ },
+ "route:/api/scan-rating/delete:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:22.840Z"
+ },
+ "route:/api/scan-rating/delete:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 173 ms, middle 88 ms, 0 failed",
+  "at": "2026-12-03T05:13:23.319Z"
+ },
+ "route:/api/scan/ID/outcome:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 7 ms",
+  "at": "2026-12-03T05:13:23.360Z"
+ },
+ "route:/api/scan/ID/outcome:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms",
+  "at": "2026-12-03T05:13:23.391Z"
+ },
+ "route:/api/scan/ID/outcome:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:23.575Z"
+ },
+ "route:/api/scan/ID/outcome:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:24.035Z"
+ },
+ "route:/api/scan/ID/outcome:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 47 ms",
+  "at": "2026-12-03T05:13:24.181Z"
+ },
+ "route:/api/scan/ID/outcome:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:24.215Z"
+ },
+ "route:/api/scan/ID/outcome:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 177 ms, middle 94 ms, 0 failed",
+  "at": "2026-12-03T05:13:24.579Z"
+ },
+ "route:/api/scans:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:24.604Z"
+ },
+ "route:/api/scans:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 1 ms",
+  "at": "2026-12-03T05:13:24.894Z"
+ },
+ "route:/api/scans:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:24.932Z"
+ },
+ "route:/api/scans:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:25.216Z"
+ },
+ "route:/api/scans:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:25.249Z"
+ },
+ "route:/api/scans:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:25.531Z"
+ },
+ "route:/api/scans:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 35 ms, middle 19 ms, 0 failed",
+  "at": "2026-12-03T05:13:25.689Z"
+ },
+ "route:/api/scenarios:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms",
+  "at": "2026-12-03T05:13:25.726Z"
+ },
+ "route:/api/scenarios:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:25.997Z"
+ },
+ "route:/api/scenarios:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:26.328Z"
+ },
+ "route:/api/scenarios:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:26.540Z"
+ },
+ "route:/api/scenarios:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:26.842Z"
+ },
+ "route:/api/scenarios:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:27.033Z"
+ },
+ "route:/api/scenarios:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 37 ms, middle 16 ms, 0 failed",
+  "at": "2026-12-03T05:13:27.267Z"
+ },
+ "route:/api/search:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 81 ms",
+  "at": "2026-12-03T05:13:27.655Z"
+ },
+ "route:/api/search:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 75 ms",
+  "at": "2026-12-03T05:13:27.815Z"
+ },
+ "route:/api/search:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:28.073Z"
+ },
+ "route:/api/search:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:34.289Z"
+ },
+ "route:/api/search:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:34.317Z"
+ },
+ "route:/api/search:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:34.788Z"
+ },
+ "route:/api/search:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 3655 ms, middle 1894 ms, 0 failed",
+  "at": "2026-12-03T05:13:38.473Z"
+ },
+ "route:/api/shelf/frame:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 2 ms",
+  "at": "2026-12-03T05:13:38.503Z"
+ },
+ "route:/api/shelf/frame:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "400 in 0 ms",
+  "at": "2026-12-03T05:13:38.530Z"
+ },
+ "route:/api/shelf/frame:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-03T05:13:38.559Z"
+ },
+ "route:/api/shelf/frame:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "100 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:38.646Z"
+ },
+ "route:/api/shelf/frame:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: cut off (ECONNRESET) in 67 ms",
+  "at": "2026-12-03T05:13:38.879Z"
+ },
+ "route:/api/shelf/frame:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:38.907Z"
+ },
+ "route:/api/shelf/frame:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 37 ms, middle 27 ms, 0 failed",
+  "at": "2026-12-03T05:13:39.110Z"
+ },
+ "route:/api/shutter/frame:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms",
+  "at": "2026-12-03T05:13:39.138Z"
+ },
+ "route:/api/shutter/frame:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 0 ms",
+  "at": "2026-12-03T05:13:39.163Z"
+ },
+ "route:/api/shutter/frame:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 404, a stranger: 404, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:39.312Z"
+ },
+ "route:/api/shutter/frame:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "66 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:39.597Z"
+ },
+ "route:/api/shutter/frame:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "30 MB body: 404 in 43 ms",
+  "at": "2026-12-03T05:13:39.733Z"
+ },
+ "route:/api/shutter/frame:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-03T05:13:39.779Z"
+ },
+ "route:/api/shutter/frame:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 17 ms, middle 9 ms, 0 failed",
+  "at": "2026-12-03T05:13:39.824Z"
+ },
+ "route:/api/store-chains:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 1141 ms slow: 1141 ms",
+  "at": "2026-12-03T05:13:40.989Z"
+ },
+ "route:/api/store-chains:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 0 ms",
+  "at": "2026-12-03T05:13:41.013Z"
+ },
+ "route:/api/store-chains:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:41.041Z"
+ },
+ "route:/api/store-chains:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:41.077Z"
+ },
+ "route:/api/store-chains:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:41.103Z"
+ },
+ "route:/api/store-chains:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:41.131Z"
+ },
+ "route:/api/store-chains:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 20 ms, middle 10 ms, 0 failed",
+  "at": "2026-12-03T05:13:41.180Z"
+ },
+ "route:/api/stores:normal": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms",
+  "at": "2026-12-03T05:13:41.210Z"
+ },
+ "route:/api/stores:no device id": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms",
+  "at": "2026-12-03T05:13:41.291Z"
+ },
+ "route:/api/stores:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "naming another phone: 200, a stranger: 200, the other phone is not in the answer",
+  "at": "2026-12-03T05:13:41.321Z"
+ },
+ "route:/api/stores:hostile input": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "22 hostile requests, 0 bad answers",
+  "at": "2026-12-03T05:13:41.592Z"
+ },
+ "route:/api/stores:oversized body": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "60 KB address: 431 in 1 ms",
+  "at": "2026-12-03T05:13:41.741Z"
+ },
+ "route:/api/stores:wrong method": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "POST 200, PUT 200, DELETE 200, PATCH 200, TRACE 200, HEAD 200, OPTIONS 403",
+  "at": "2026-12-03T05:13:41.771Z"
+ },
+ "route:/api/stores:50 at once": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "slowest 18 ms, middle 10 ms, 0 failed",
+  "at": "2026-12-03T05:13:41.818Z"
+ },
+ "route:/api/admin/:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.748Z"
+ },
+ "route:/api/app-status:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.767Z"
+ },
+ "route:/api/attribution:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.787Z"
+ },
+ "route:/api/catalogue:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 74 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.881Z"
+ },
+ "route:/api/categories:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.900Z"
+ },
+ "route:/api/client-error:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.920Z"
+ },
+ "route:/api/consent:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.944Z"
+ },
+ "route:/api/correction:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.963Z"
+ },
+ "route:/api/event:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:15:09.984Z"
+ },
+ "route:/api/events/batch:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:15:10.005Z"
+ },
+ "route:/api/health:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:15:10.024Z"
+ },
+ "route:/api/identify:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 601 ms, 200 in 99 ms, 200 in 3604 ms; called api.revenuecat.com, api.anthropic.com, world.openfoodfacts.org",
+  "at": "2026-12-03T05:15:14.347Z"
+ },
+ "route:/api/identify/demo:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.372Z"
+ },
+ "route:/api/identify/pack:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.392Z"
+ },
+ "route:/api/identify/photo:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.411Z"
+ },
+ "route:/api/latency:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.430Z"
+ },
+ "route:/api/match-text:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 14 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.462Z"
+ },
+ "route:/api/pack:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.492Z"
+ },
+ "route:/api/pack-version:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:14.513Z"
+ },
+ "route:/api/price:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2519 ms; called api.revenuecat.com, api.anthropic.com",
+  "at": "2026-12-03T05:15:17.073Z"
+ },
+ "route:/api/quota:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 16 ms; called api.revenuecat.com",
+  "at": "2026-12-03T05:15:17.155Z"
+ },
+ "route:/api/scan-call:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 84 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.275Z"
+ },
+ "route:/api/scan-pick:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.293Z"
+ },
+ "route:/api/scan-price:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.310Z"
+ },
+ "route:/api/scan-rating:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.328Z"
+ },
+ "route:/api/scan-rating/delete:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.349Z"
+ },
+ "route:/api/scan/ID/outcome:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.367Z"
+ },
+ "route:/api/scans:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.386Z"
+ },
+ "route:/api/scenarios:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.404Z"
+ },
+ "route:/api/search:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 77 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.499Z"
+ },
+ "route:/api/shelf/frame:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.518Z"
+ },
+ "route:/api/shutter/frame:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:15:17.537Z"
+ },
+ "route:/api/store-chains:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1192 ms; called nothing outside",
+  "at": "2026-12-03T05:15:18.747Z"
+ },
+ "route:/api/stores:outside service down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called overpass-api.de",
+  "at": "2026-12-03T05:15:18.767Z"
+ },
+ "route:/api/admin/:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:16:44.851Z"
+ },
+ "route:/api/app-status:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:16:44.871Z"
+ },
+ "route:/api/attribution:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:16:44.890Z"
+ },
+ "route:/api/catalogue:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 79 ms; called nothing outside",
+  "at": "2026-12-03T05:16:44.995Z"
+ },
+ "route:/api/categories:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.014Z"
+ },
+ "route:/api/client-error:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.033Z"
+ },
+ "route:/api/consent:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.056Z"
+ },
+ "route:/api/correction:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.076Z"
+ },
+ "route:/api/event:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.097Z"
+ },
+ "route:/api/events/batch:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.119Z"
+ },
+ "route:/api/health:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:16:45.138Z"
+ },
+ "route:/api/identify:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6408 ms, 200 in 4100 ms, 200 in 8560 ms; called api.revenuecat.com, api.anthropic.com, world.openfoodfacts.org",
+  "at": "2026-12-03T05:17:04.225Z"
+ },
+ "route:/api/identify/demo:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.250Z"
+ },
+ "route:/api/identify/pack:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.269Z"
+ },
+ "route:/api/identify/photo:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.288Z"
+ },
+ "route:/api/latency:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.307Z"
+ },
+ "route:/api/match-text:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 14 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.340Z"
+ },
+ "route:/api/pack:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.371Z"
+ },
+ "route:/api/pack-version:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:04.390Z"
+ },
+ "route:/api/price:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 8385 ms; called api.revenuecat.com, api.anthropic.com",
+  "at": "2026-12-03T05:17:12.793Z"
+ },
+ "route:/api/quota:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3002 ms; called api.revenuecat.com",
+  "at": "2026-12-03T05:17:15.812Z"
+ },
+ "route:/api/scan-call:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.833Z"
+ },
+ "route:/api/scan-pick:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.852Z"
+ },
+ "route:/api/scan-price:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.872Z"
+ },
+ "route:/api/scan-rating:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.891Z"
+ },
+ "route:/api/scan-rating/delete:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.912Z"
+ },
+ "route:/api/scan/ID/outcome:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.931Z"
+ },
+ "route:/api/scans:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.950Z"
+ },
+ "route:/api/scenarios:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:15.969Z"
+ },
+ "route:/api/search:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 76 ms; called nothing outside",
+  "at": "2026-12-03T05:17:16.064Z"
+ },
+ "route:/api/shelf/frame:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:17:16.085Z"
+ },
+ "route:/api/shutter/frame:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:17:16.104Z"
+ },
+ "route:/api/store-chains:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1118 ms; called nothing outside",
+  "at": "2026-12-03T05:17:17.242Z"
+ },
+ "route:/api/stores:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10001 ms; called overpass-api.de",
+  "at": "2026-12-03T05:17:27.261Z"
+ },
+ "route:/api/admin/:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.173Z"
+ },
+ "route:/api/app-status:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.190Z"
+ },
+ "route:/api/attribution:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.207Z"
+ },
+ "route:/api/catalogue:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 77 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.305Z"
+ },
+ "route:/api/categories:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.323Z"
+ },
+ "route:/api/client-error:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.342Z"
+ },
+ "route:/api/consent:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.364Z"
+ },
+ "route:/api/correction:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.383Z"
+ },
+ "route:/api/event:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.403Z"
+ },
+ "route:/api/events/batch:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.424Z"
+ },
+ "route:/api/health:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:18:51.444Z"
+ },
+ "route:/api/identify:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 514 ms, 200 in 94 ms, 200 in 2519 ms; called api.revenuecat.com, api.anthropic.com, world.openfoodfacts.org",
+  "at": "2026-12-03T05:18:54.589Z"
+ },
+ "route:/api/identify/demo:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.614Z"
+ },
+ "route:/api/identify/pack:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.633Z"
+ },
+ "route:/api/identify/photo:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.650Z"
+ },
+ "route:/api/latency:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.669Z"
+ },
+ "route:/api/match-text:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 14 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.700Z"
+ },
+ "route:/api/pack:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 11 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.729Z"
+ },
+ "route:/api/pack-version:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:54.748Z"
+ },
+ "route:/api/price:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2493 ms; called api.revenuecat.com, api.anthropic.com",
+  "at": "2026-12-03T05:18:57.259Z"
+ },
+ "route:/api/quota:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called api.revenuecat.com",
+  "at": "2026-12-03T05:18:57.280Z"
+ },
+ "route:/api/scan-call:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.300Z"
+ },
+ "route:/api/scan-pick:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.320Z"
+ },
+ "route:/api/scan-price:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.340Z"
+ },
+ "route:/api/scan-rating:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.360Z"
+ },
+ "route:/api/scan-rating/delete:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.383Z"
+ },
+ "route:/api/scan/ID/outcome:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.402Z"
+ },
+ "route:/api/scans:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.424Z"
+ },
+ "route:/api/scenarios:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.445Z"
+ },
+ "route:/api/search:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 79 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.543Z"
+ },
+ "route:/api/shelf/frame:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.564Z"
+ },
+ "route:/api/shutter/frame:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:18:57.585Z"
+ },
+ "route:/api/store-chains:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1124 ms; called nothing outside",
+  "at": "2026-12-03T05:18:58.727Z"
+ },
+ "route:/api/stores:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called overpass-api.de",
+  "at": "2026-12-03T05:18:58.748Z"
+ },
+ "route:/api/admin/:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.170Z"
+ },
+ "route:/api/app-status:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.189Z"
+ },
+ "route:/api/attribution:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.207Z"
+ },
+ "route:/api/catalogue:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 73 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.299Z"
+ },
+ "route:/api/categories:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.317Z"
+ },
+ "route:/api/client-error:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.337Z"
+ },
+ "route:/api/consent:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.362Z"
+ },
+ "route:/api/correction:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.383Z"
+ },
+ "route:/api/event:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.408Z"
+ },
+ "route:/api/events/batch:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.432Z"
+ },
+ "route:/api/health:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms; called nothing outside",
+  "at": "2026-12-03T05:20:23.454Z"
+ },
+ "route:/api/identify:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 495 ms, 200 in 97 ms, 200 in 2644 ms; called api.revenuecat.com, api.anthropic.com, world.openfoodfacts.org",
+  "at": "2026-12-03T05:20:26.709Z"
+ },
+ "route:/api/identify/demo:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.732Z"
+ },
+ "route:/api/identify/pack:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.752Z"
+ },
+ "route:/api/identify/photo:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.770Z"
+ },
+ "route:/api/latency:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.787Z"
+ },
+ "route:/api/match-text:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 14 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.818Z"
+ },
+ "route:/api/pack:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.846Z"
+ },
+ "route:/api/pack-version:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:26.864Z"
+ },
+ "route:/api/price:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3005 ms; called api.revenuecat.com, api.anthropic.com",
+  "at": "2026-12-03T05:20:29.887Z"
+ },
+ "route:/api/quota:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called api.revenuecat.com",
+  "at": "2026-12-03T05:20:29.907Z"
+ },
+ "route:/api/scan-call:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:29.926Z"
+ },
+ "route:/api/scan-pick:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:29.948Z"
+ },
+ "route:/api/scan-price:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:29.969Z"
+ },
+ "route:/api/scan-rating:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:29.990Z"
+ },
+ "route:/api/scan-rating/delete:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.012Z"
+ },
+ "route:/api/scan/ID/outcome:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.031Z"
+ },
+ "route:/api/scans:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.049Z"
+ },
+ "route:/api/scenarios:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.067Z"
+ },
+ "route:/api/search:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 77 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.162Z"
+ },
+ "route:/api/shelf/frame:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.184Z"
+ },
+ "route:/api/shutter/frame:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:20:30.203Z"
+ },
+ "route:/api/store-chains:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1113 ms; called nothing outside",
+  "at": "2026-12-03T05:20:31.334Z"
+ },
+ "route:/api/stores:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called overpass-api.de",
+  "at": "2026-12-03T05:20:31.354Z"
+ },
+ "route:/api/admin/:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.669Z"
+ },
+ "route:/api/app-status:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.689Z"
+ },
+ "route:/api/attribution:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.711Z"
+ },
+ "route:/api/catalogue:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 87 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.820Z"
+ },
+ "route:/api/categories:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.843Z"
+ },
+ "route:/api/client-error:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.862Z"
+ },
+ "route:/api/consent:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.885Z"
+ },
+ "route:/api/correction:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.904Z"
+ },
+ "route:/api/event:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.926Z"
+ },
+ "route:/api/events/batch:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.946Z"
+ },
+ "route:/api/health:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 3 ms; called nothing outside",
+  "at": "2026-12-03T05:21:55.970Z"
+ },
+ "route:/api/identify:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 525 ms, 200 in 101 ms, 200 in 2515 ms; called api.revenuecat.com, api.anthropic.com, world.openfoodfacts.org",
+  "at": "2026-12-03T05:21:59.130Z"
+ },
+ "route:/api/identify/demo:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 6 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.155Z"
+ },
+ "route:/api/identify/pack:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.175Z"
+ },
+ "route:/api/identify/photo:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.196Z"
+ },
+ "route:/api/latency:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.217Z"
+ },
+ "route:/api/match-text:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 14 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.249Z"
+ },
+ "route:/api/pack:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.280Z"
+ },
+ "route:/api/pack-version:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:21:59.301Z"
+ },
+ "route:/api/price:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2353 ms; called api.revenuecat.com, api.anthropic.com",
+  "at": "2026-12-03T05:22:01.673Z"
+ },
+ "route:/api/quota:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called api.revenuecat.com",
+  "at": "2026-12-03T05:22:01.694Z"
+ },
+ "route:/api/scan-call:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.714Z"
+ },
+ "route:/api/scan-pick:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.734Z"
+ },
+ "route:/api/scan-price:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.753Z"
+ },
+ "route:/api/scan-rating:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.774Z"
+ },
+ "route:/api/scan-rating/delete:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 4 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.796Z"
+ },
+ "route:/api/scan/ID/outcome:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.815Z"
+ },
+ "route:/api/scans:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.835Z"
+ },
+ "route:/api/scenarios:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.856Z"
+ },
+ "route:/api/search:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 77 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.952Z"
+ },
+ "route:/api/shelf/frame:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 2 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.972Z"
+ },
+ "route:/api/shutter/frame:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 1 ms; called nothing outside",
+  "at": "2026-12-03T05:22:01.991Z"
+ },
+ "route:/api/store-chains:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 1112 ms; called nothing outside",
+  "at": "2026-12-03T05:22:03.121Z"
+ },
+ "route:/api/stores:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 2 ms; called overpass-api.de",
+  "at": "2026-12-03T05:22:03.143Z"
+ },
+ "route:/api/admin/:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "401 in 1 ms; health 200 in 4 ms meanwhile",
+  "at": "2026-12-03T05:23:35.162Z"
+ },
+ "route:/api/app-status:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5006 ms; health 200 in 5009 ms meanwhile",
+  "at": "2026-12-03T05:23:40.172Z"
+ },
+ "route:/api/attribution:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5007 ms; health 200 in 5010 ms meanwhile",
+  "at": "2026-12-03T05:23:45.182Z"
+ },
+ "route:/api/catalogue:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5083 ms; health 200 in 5088 ms meanwhile",
+  "at": "2026-12-03T05:23:50.270Z"
+ },
+ "route:/api/categories:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5018 ms; health 200 in 5080 ms meanwhile",
+  "at": "2026-12-03T05:23:55.351Z"
+ },
+ "route:/api/client-error:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5018 ms; health 200 in 5 ms meanwhile",
+  "at": "2026-12-03T05:24:00.369Z"
+ },
+ "route:/api/consent:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10012 ms; health 200 in 10017 ms meanwhile",
+  "at": "2026-12-03T05:24:10.386Z"
+ },
+ "route:/api/correction:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5008 ms; health 200 in 5010 ms meanwhile",
+  "at": "2026-12-03T05:24:15.397Z"
+ },
+ "route:/api/event:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 10012 ms; health 0 in 10013 ms meanwhile",
+  "at": "2026-12-03T05:24:25.410Z"
+ },
+ "route:/api/events/batch:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "500 in 10015 ms: 500 {\"error\":\"this endpoint could not answer just now\"}; health 200 in 10021 ms meanwhile",
+  "at": "2026-12-03T05:24:35.431Z"
+ },
+ "route:/api/health:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5009 ms; health 200 in 5012 ms meanwhile",
+  "at": "2026-12-03T05:24:40.443Z"
+ },
+ "route:/api/identify:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 10294 ms; health 0 in 10294 ms meanwhile",
+  "at": "2026-12-03T05:24:50.737Z"
+ },
+ "route:/api/identify/demo:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 15019 ms; health 200 in 15022 ms meanwhile",
+  "at": "2026-12-03T05:25:05.760Z"
+ },
+ "route:/api/identify/pack:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 5009 ms; health 200 in 5013 ms meanwhile",
+  "at": "2026-12-03T05:25:10.773Z"
+ },
+ "route:/api/identify/photo:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5010 ms; health 200 in 5013 ms meanwhile",
+  "at": "2026-12-03T05:25:15.787Z"
+ },
+ "route:/api/latency:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 5006 ms; health 200 in 5009 ms meanwhile",
+  "at": "2026-12-03T05:25:20.796Z"
+ },
+ "route:/api/match-text:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 10022 ms; health 0 in 10022 ms meanwhile",
+  "at": "2026-12-03T05:25:30.819Z"
+ },
+ "route:/api/pack:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5021 ms; health 200 in 5011 ms meanwhile",
+  "at": "2026-12-03T05:25:35.840Z"
+ },
+ "route:/api/pack-version:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5018 ms; health 200 in 5018 ms meanwhile",
+  "at": "2026-12-03T05:25:40.858Z"
+ },
+ "route:/api/price:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5010 ms; health 200 in 5228 ms meanwhile",
+  "at": "2026-12-03T05:25:46.087Z"
+ },
+ "route:/api/quota:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5009 ms; health 200 in 5012 ms meanwhile",
+  "at": "2026-12-03T05:25:51.099Z"
+ },
+ "route:/api/scan-call:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5006 ms; health 200 in 5009 ms meanwhile",
+  "at": "2026-12-03T05:25:56.109Z"
+ },
+ "route:/api/scan-pick:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 10012 ms; health 0 in 10012 ms meanwhile",
+  "at": "2026-12-03T05:26:06.121Z"
+ },
+ "route:/api/scan-price:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10013 ms; health 200 in 10017 ms meanwhile",
+  "at": "2026-12-03T05:26:16.138Z"
+ },
+ "route:/api/scan-rating:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10013 ms; health 200 in 10015 ms meanwhile",
+  "at": "2026-12-03T05:26:26.154Z"
+ },
+ "route:/api/scan-rating/delete:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 10012 ms; health 0 in 10012 ms meanwhile",
+  "at": "2026-12-03T05:26:36.166Z"
+ },
+ "route:/api/scan/ID/outcome:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 10012 ms; health 200 in 10016 ms meanwhile",
+  "at": "2026-12-03T05:26:46.182Z"
+ },
+ "route:/api/scans:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5006 ms; health 200 in 5009 ms meanwhile",
+  "at": "2026-12-03T05:26:51.192Z"
+ },
+ "route:/api/scenarios:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5006 ms; health 200 in 5009 ms meanwhile",
+  "at": "2026-12-03T05:26:56.201Z"
+ },
+ "route:/api/search:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5088 ms; health 200 in 5012 ms meanwhile",
+  "at": "2026-12-03T05:27:01.289Z"
+ },
+ "route:/api/shelf/frame:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "403 in 5007 ms; health 200 in 5016 ms meanwhile",
+  "at": "2026-12-03T05:27:06.305Z"
+ },
+ "route:/api/shutter/frame:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "404 in 5006 ms; health 200 in 5045 ms meanwhile",
+  "at": "2026-12-03T05:27:11.350Z"
+ },
+ "route:/api/store-chains:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": false,
+  "saw": "200 in 6133 ms; health 0 in 6140 ms meanwhile",
+  "at": "2026-12-03T05:27:17.491Z"
+ },
+ "route:/api/stores:database locked": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "200 in 5007 ms; health 200 in 5031 ms meanwhile",
+  "at": "2026-12-03T05:27:22.522Z"
+ },
+ "service:api.revenuecat.com:down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 4 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.606Z"
+ },
+ "service:api.anthropic.com:down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 3 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.606Z"
+ },
+ "service:world.openfoodfacts.org:down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.606Z"
+ },
+ "service:overpass-api.de:down": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.606Z"
+ },
+ "service:api.revenuecat.com:slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 4 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:api.anthropic.com:slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 3 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:world.openfoodfacts.org:slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:overpass-api.de:slow": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:api.revenuecat.com:garbage answer": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 4 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:api.anthropic.com:garbage answer": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 3 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:world.openfoodfacts.org:garbage answer": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:overpass-api.de:garbage answer": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.607Z"
+ },
+ "service:api.revenuecat.com:rate limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 4 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.608Z"
+ },
+ "service:api.anthropic.com:rate limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 3 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.608Z"
+ },
+ "service:world.openfoodfacts.org:rate limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.608Z"
+ },
+ "service:overpass-api.de:rate limited": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.608Z"
+ },
+ "service:api.revenuecat.com:key rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 4 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.608Z"
+ },
+ "service:api.anthropic.com:key rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 3 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.608Z"
+ },
+ "service:world.openfoodfacts.org:key rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.609Z"
+ },
+ "service:overpass-api.de:key rejected": {
+  "how": "full copy of the server",
+  "commit": "73c31a7",
+  "ok": true,
+  "saw": "called 1 times in this state; 0 routes broke",
+  "at": "2026-12-03T05:27:22.609Z"
+ }
+}

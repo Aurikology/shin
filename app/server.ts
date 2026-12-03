@@ -129,6 +129,11 @@ import * as scanQuotaForWatch from './src/scan-quota.ts';
 const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url));
 const PORT = Number(settings.PORT() ?? 4173);
 
+/** The store names the setup screen lists: kept a day, renewed by the warm-up (D-300). */
+function storeChains(now?: number) {
+  return keptChains(defaultPricesPath(), { named: PRICE_MATCH_POLICIES.map((p) => p.displayName) }, now);
+}
+
 /**
  * The catalogue, attached two different ways on purpose.
  *
@@ -4489,6 +4494,7 @@ export const server = createServer(async (req, res) => {
         }
         return yes;
       };
+      try {
       inEventTransaction(() => {
       for (const v of valid) {
         if (!allowed(v.deviceId)) { dropped += 1; continue; }
@@ -4498,6 +4504,11 @@ export const server = createServer(async (req, res) => {
         else stored += 1;
       }
       });
+      } catch (err) {
+        // Another process holds the file (D-303): nothing was stored, and the phone keeps the batch and sends it again.
+        if (!/database is locked/i.test(err instanceof Error ? err.message : '')) throw err;
+        return json(503, { error: 'busy, send the batch again' });
+      }
       return json(200, { stored, dropped, received: events.length });
     }
 
@@ -4539,7 +4550,7 @@ export const server = createServer(async (req, res) => {
      * list as a floor; this is the fresher copy it swaps in when it arrives.
      */
     if (url.pathname === '/api/store-chains') {
-      return json(200, { chains: keptChains(defaultPricesPath(), { named: PRICE_MATCH_POLICIES.map((p) => p.displayName) }) });
+      return json(200, { chains: storeChains() });
     }
 
     /*
@@ -4949,7 +4960,8 @@ server.listen(PORT, BIND_HOST !== '' ? BIND_HOST : '127.0.0.1', () => {
   startFreezeWatch();
   // The price caches and the typed-name index, built before a shopper needs them (src/warm-caches.ts).
   // SHIN_WARM_CACHES=off leaves them to the first request, as before.
-  startCacheWarming({ pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'] });
+  // Ten minutes ahead of the list's own age limit, so the warm-up renews it and no shopper waits for it.
+  startCacheWarming({ pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => storeChains(Date.now() + 10 * 60_000) });
   const plusWarning = entitlementStartupWarning();
   if (plusWarning) console.warn(plusWarning);
 

@@ -221,6 +221,12 @@ export function openScanStore(path: string = settings.SHIN_SCANS() ?? 'data/scan
      * before the first scan is written.
      */
     runMigrations(db);
+    /*
+     * Opening may wait 5 s (above). A statement while serving may not: the wait is on the server's only thread, so every
+     * shopper stands still for it, and one request makes several (D-303: 5 to 15 s a request while another process held
+     * the file). A write that cannot land in LOCK_WAIT_MS is a counted, logged drop; the phone resends what it must keep.
+     */
+    db.exec(`PRAGMA busy_timeout = ${LOCK_WAIT_MS}`);
   } catch (err) {
     db = null;
     droppedWhy = err instanceof Error ? err.message : String(err);
@@ -229,6 +235,9 @@ export function openScanStore(path: string = settings.SHIN_SCANS() ?? 'data/scan
   active = store;
   return store;
 }
+
+/** The longest one statement waits for another process's lock while the server is answering. */
+export const LOCK_WAIT_MS = 250;
 
 export type ScanKind = 'barcode' | 'text' | 'photo';
 export type ScanOutcome = 'answered' | 'refused' | 'corrected';

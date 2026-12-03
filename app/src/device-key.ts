@@ -85,6 +85,8 @@ export function bindDevice(headers: IncomingHttpHeaders, now: Date = new Date())
   const key = deviceKeyOf(headers);
   if (!id || !key) return;
   try {
+    // Read first: the insert takes the file's write lock even when the row is there, on every request (D-303).
+    if (db().prepare('SELECT 1 FROM device_key WHERE device_id = ?').get(id) !== undefined) return;
     db()
       .prepare('INSERT OR IGNORE INTO device_key (device_id, key_hash, bound_at) VALUES (?, ?, ?)')
       .run(id, hash(key), now.toISOString());
