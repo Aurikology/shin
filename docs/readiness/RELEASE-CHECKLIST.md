@@ -24,16 +24,24 @@ Connect and RevenueCat are from memory (ASSUMED): read the screen if a name diff
    It refuses a secret `sk_` key, a key of the wrong platform, and a missing iOS key (`native/scripts/rc-keys.mjs`):
    `native/config/revenuecat.config.json` must hold an `appl_` public key. Read the printed line
    `RevenueCat keys: ios set` and `APP_VERSION=...` before archiving.
-4. Before submitting: run the phone probe from the PC, `node scripts/phone-contract-probe.mjs --origin capacitor://localhost`,
+4. The installed app, before every submit (D-298: every earlier review ran a browser, so the app Apple ships was never
+   looked at). All three, or it is not submitted, and a report says "browser only" for anything not done here:
+   a. `node scripts/iphone-unseen.mjs` is clean: no fix still says it was not seen on an iPhone.
+   b. The installed-app run on the Mac (`scripts/iphone-run/README.md`): clean install in a simulator, first launch, every
+      system prompt read. It fails if a prompt names anything but Pexi, or if a prompt appears on the second launch.
+   c. On a real iPhone, delete Pexi and install the new build: read every prompt; scan a barcode; force-quit and reopen;
+      airplane mode then scan; refuse camera, then allow it in Settings; refuse location; buy Plus and Restore Purchases;
+      largest text size; a phone call during a scan; then update over the old version with saved items still there.
+5. Before submitting: run the phone probe from the PC, `node scripts/phone-contract-probe.mjs --origin capacitor://localhost`,
    and read the result (R29). Probe just before you press submit, not the day before.
-5. Check the listing against `docs/store/listing.md` and its "App Review notes" (no account, the demo scan, the barcode
+6. Check the listing against `docs/store/listing.md` and its "App Review notes" (no account, the demo scan, the barcode
    image, Plus can be bought with a sandbox Apple ID). Anything that changes how data is used: run
    `docs/readiness/before-changing-data-use.md` first (R47).
-6. Set the release to **manual**, not automatic (App Store Connect, the version, Version Release). After approval, release
+7. Set the release to **manual**, not automatic (App Store Connect, the version, Version Release). After approval, release
    by hand when the Mac is up and awake.
-7. Updates (not 1.0): turn on **phased release** (release over 7 days). Version 1.0 cannot be phased, so for the first
+8. Updates (not 1.0): turn on **phased release** (release over 7 days). Version 1.0 cannot be phased, so for the first
    public build the update gate and the switch-off list are the only brake: know their settings (section D) before you release.
-8. While the build is in review: no deploys, Mac on and awake, tunnel up (R29). Rejected for "could not connect": fix, reply
+9. While the build is in review: no deploys, Mac on and awake, tunnel up (R29). Rejected for "could not connect": fix, reply
    in Resolution Center the same day and resubmit.
 
 ## C. Test purchase, before you tell anyone
