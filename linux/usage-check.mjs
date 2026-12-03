@@ -22,7 +22,6 @@
 // 2026-11-27): "10 TB per month of outbound data"; "200 GB total of combined boot volume and block volume".
 import { existsSync, mkdirSync, readFileSync, readdirSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 export const FREE_EGRESS_BYTES = 10 * 1e12;
 export const EGRESS_NOW_LINE = 0.25;
@@ -113,4 +112,4 @@ function main() {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) main();
+if (import.meta.main) main();

@@ -53,6 +53,7 @@
  * departments is refused: `mixed_departments`.
  */
 
+import { getHeapStatistics } from 'node:v8';
 import type { DatabaseSync } from 'node:sqlite';
 import { statSync } from 'node:fs';
 import { ageDays, isFutureDated, ratio } from '../../spine/src/money.ts';
@@ -487,6 +488,44 @@ export function stillServes(held: { version: string; same: string; readAt: numbe
   return held.version === want.version || (held.same === want.same && held.readMs >= SLOW_READ_MS && performance.now() - held.readAt < REREAD_AFTER_MS);
 }
 
+/**
+ * STAND-IN (D-313, 2026-12-03). When the day turns (19:00 in Toronto) or a load changes the file, what is held goes out
+ * of date and the next scan waited while two million rows were read again: 18 s. Where the warm-up runs, it reads the
+ * new version itself (`fresh`), and until that is done a scan is answered from the version before: the same file, the
+ * same day or the day before, so a price's age is off by a day at most. Past STAND_IN_MS the scan reads for itself, as
+ * before, so a warm-up that stopped working cannot leave old prices standing. Off unless the warm-up runs (no test and no
+ * script has one).
+ */
+const STAND_IN_MS = 20 * 60_000;
+let standIns = false;
+let slowMs = SLOW_READ_MS;
+export function allowStandIns(on: boolean, readsSlowerThanMs = SLOW_READ_MS): void {
+  standIns = on;
+  slowMs = readsSlowerThanMs;
+}
+
+/** Whether a held read that no longer serves may answer once more, while the warm-up reads the new one. */
+export function standsIn(held: { same: string; readMs: number; staleSince?: number }, want: { same: string }): boolean {
+  if (!standIns || held.readMs < slowMs) return false;
+  const cut = (s: string): [string, string] => [s.slice(0, s.lastIndexOf('#')), s.slice(s.lastIndexOf('#') + 1)];
+  const [file, day] = cut(held.same);
+  const [wantFile, wantDay] = cut(want.same);
+  if (file !== wantFile) return false;
+  const days = (Date.parse(wantDay) - Date.parse(day)) / 86_400_000;
+  if (days !== 0 && days !== 1) return false;
+  held.staleSince ??= performance.now();
+  return performance.now() - held.staleSince < STAND_IN_MS;
+}
+
+/**
+ * Whether the old version may be kept while the new one is read beside it. Two versions at once ran the server out of heap
+ * on 2026-11-28 (limit 2.2 GB, four kept), so it takes half the heap free; without that the old one goes first and scans wait.
+ */
+export function roomForTwo(): boolean {
+  const h = getHeapStatistics();
+  return h.used_heap_size < h.heap_size_limit * 0.5;
+}
+
 
 /*
  * POOL CACHE. The category pools are every regular price in the currency plus the catalogue rows
@@ -498,7 +537,7 @@ export function stillServes(held: { version: string; same: string; readAt: numbe
  */
 const POOL_SLOTS = 4;
 type Pools = { priced: Map<string, Obs[]>; catalogue: Map<string, CatalogueRow> };
-const poolCache = new Map<string, Pools & { version: string; same: string; readAt: number; readMs: number }>();
+const poolCache = new Map<string, Pools & { version: string; same: string; readAt: number; readMs: number; staleSince?: number }>();
 let poolStats = { hits: 0, misses: 0 };
 
 /** Pool-cache hits and misses since start (or the last clear), for probes and the health check. */
@@ -525,15 +564,17 @@ const READ_SLICE_MS = 50;
  * and at every UTC day change, which is 19:00 in Toronto (D-304). Callers at the same time wait for one read. Nothing to
  * read ahead for a handle with no file or no catalogue: the range reads it itself, as before.
  */
-export function readPoolsAside(sources: RangeSources, currency: string, asOf: string, windowDays: number = WINDOW_DAYS): Promise<void> {
+export function readPoolsAside(sources: RangeSources, currency: string, asOf: string, windowDays: number = WINDOW_DAYS, fresh = false): Promise<void> {
   const p = fileStamp(sources.prices);
   const c = fileStamp(sources.catalogue);
   if (p === null || p === 'none' || c === null || c === 'none') return Promise.resolve();
   const key = `${currency}#${windowDays}#${p.split('|')[0]}#${c.split('|')[0]}#${asOf}`;
+  const old = fresh ? undefined : poolCache.get(`${currency}#${windowDays}`);
+  if (old && standsIn(old, { same: `${p.split('|')[0]}#${c.split('|')[0]}#${asOf}` })) return Promise.resolve();
   const running = beingRead.get(key);
   if (running) return running;
   const read = (async () => {
-    const steps = poolSteps(sources, currency, asOf, windowDays);
+    const steps = poolSteps(sources, currency, asOf, windowDays, fresh);
     let since = performance.now();
     while (!steps.next().done) {
       if (performance.now() - since <= READ_SLICE_MS) continue;
@@ -545,7 +586,7 @@ export function readPoolsAside(sources: RangeSources, currency: string, asOf: st
   return read;
 }
 
-function* poolSteps(sources: RangeSources, currency: string, asOf: string, windowDays: number): Generator<void, Pools> {
+function* poolSteps(sources: RangeSources, currency: string, asOf: string, windowDays: number, fresh = false): Generator<void, Pools> {
   const p = fileStamp(sources.prices);
   const c = fileStamp(sources.catalogue);
   const slot = `${currency}#${windowDays}`;
@@ -559,7 +600,12 @@ function* poolSteps(sources: RangeSources, currency: string, asOf: string, windo
     poolCache.set(slot, held);
     return held;
   }
-  if (version !== null) poolCache.delete(slot); // the older version goes before the new one is read
+  if (held && !fresh && standsIn(held, { same })) {
+    poolStats.hits++;
+    return held;
+  }
+  // The older version goes before the new one is read, unless it stands in meanwhile.
+  if (version !== null && !(fresh && held && standsIn(held, { same }) && roomForTwo())) poolCache.delete(slot);
   const t0 = performance.now();
   const all = yield* observationSteps(sources.prices, null, currency, asOf, windowDays);
   const priced = new Map<string, Obs[]>();

@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -12,6 +12,7 @@ import { openPrices } from '../src/store.ts';
 import { clearRangeCache, priceRangeFor, rangeCacheStats, readPoolsAside } from '../src/range.ts';
 import { ObservedSource, clearObservedTextIndex } from '../../spine/src/sources/observed.ts';
 
+const prepare = DatabaseSync.prototype.prepare;
 const ASOF = '2026-11-28';
 const ROWS = 150_000;
 
@@ -98,4 +99,28 @@ test('a failed read ahead is not kept, and a handle with no file is left to the 
     rmSync(join(tmpdir(), `bad-${process.pid}.db`), { force: true });
     mem.close();
   });
+});
+
+test('while the file keeps changing, one name index is built at a time and the one before answers (D-314)', async (t) => {
+  await withFiles(async (_prices, _catalogue, path) => {
+    clearObservedTextIndex(0); // every build counts as a slow one
+    const source = new ObservedSource(path);
+    const ask = () => source.identify({ text: 'bread number 777', category: 'grocery' });
+    const start = performance.now();
+    const first = await ask();
+    const build = performance.now() - start;
+    // A slice of the build may be in front of it (50 ms each), never the build.
+    const quick = async (what: string) => { const t0 = performance.now(); assert.deepEqual(await ask(), first); const took = performance.now() - t0; assert.ok(took < build / 2, `${what}: ${Math.round(took)} ms of a build's ${Math.round(build)}`); };
+    utimesSync(path, new Date(), new Date(Date.now() + 5_000));
+    await quick('changed within ten minutes: the held index answers');
+    const real = performance.now.bind(performance);
+    t.mock.method(performance, 'now', () => real() + 11 * 60_000);
+    let opened = 0;
+    const steps = t.mock.method(DatabaseSync.prototype, 'prepare', function (this: DatabaseSync, sql: string) { if (/SELECT rowid/i.test(sql)) opened += 1; return prepare.call(this, sql); });
+    for (let i = 0; i < 4; i += 1) { utimesSync(path, new Date(), new Date(Date.now() + 10_000 + i * 1_000)); await quick('a rebuild is due: still answered at once'); }
+    steps.mock.restore();
+    assert.equal(opened, 1, 'four changes, one build');
+    source.close();
+  });
+  clearObservedTextIndex();
 });

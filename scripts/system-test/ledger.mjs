@@ -9,7 +9,6 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { boxes, NOT_EXTRACTED } from './inventory.mjs';
 
 export const STALE_DAYS = 30;
@@ -51,7 +50,7 @@ export function gateFault(s) {
   return null;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const root = join(import.meta.dirname, '..', '..');
   const json = (f, none) => (existsSync(join(import.meta.dirname, f)) ? JSON.parse(readFileSync(join(import.meta.dirname, f), 'utf8')) : none);
   const s = score(boxes(root), json('evidence.json', {}), json('planted.json', []));

@@ -129,7 +129,11 @@ const MATCH_FLOOR = 0.5;
  * first in table order on a tie. A handle with no file behind it (`:memory:`) keeps the full scan.
  */
 type TextIndex = { stamp: string; rowids: Float64Array; postings: Map<string, Int32Array> };
-const textIndexes = new Map<string, TextIndex>();
+type HeldIndex = TextIndex & { builtMs: number; builtAt: number };
+const textIndexes = new Map<string, HeldIndex>();
+const TEXT_REBUILD_AFTER_MS = 10 * 60_000;
+const TEXT_SLOW_BUILD_MS = 1_000;
+let textSlowMs = TEXT_SLOW_BUILD_MS;
 
 function fileStamp(path: string): string | null {
   const main = statSync(path, { throwIfNoEntry: false });
@@ -167,15 +171,19 @@ function* textIndexSteps(db: DatabaseSync, stamp: string): Generator<void, TextI
 }
 
 /** The index for this file's current version, built on first use and again only when the file changes. */
-async function textIndexFor(path: string): Promise<TextIndex | null> {
+async function textIndexFor(path: string): Promise<HeldIndex | null> {
   const stamp = fileStamp(path);
   if (stamp === null) return null;
   const have = textIndexes.get(path);
   if (have && have.stamp === stamp) return have;
-  // One build per file version, shared by everyone who asks meanwhile.
-  const key = `${path}#${stamp}`;
-  const running = textIndexBuilds.get(key);
-  if (running) return running;
+  // One build of a file at a time, shared by everyone who asks meanwhile: the daily load changes the file every few
+  // seconds, and one build per version started another 15 s build beside those still running (D-314). A build that was
+  // slow is not repeated for TEXT_REBUILD_AFTER_MS, and while it is, the index before answers; a fast one is, at once.
+  const slow = have !== undefined && have.builtMs >= textSlowMs;
+  if (slow && performance.now() - have.builtAt < TEXT_REBUILD_AFTER_MS) return have;
+  const running = textIndexBuilds.get(path);
+  if (running) return slow ? have : running;
+  const t0 = performance.now();
   const build = (async () => {
     // Its own handle: the caller's may be closed before a build that lets others run is done.
     const own = new DatabaseSync(path, { readOnly: true });
@@ -185,8 +193,9 @@ async function textIndexFor(path: string): Promise<TextIndex | null> {
       for (;;) {
         const s = steps.next();
         if (s.done) {
-          textIndexes.set(path, s.value);
-          return s.value;
+          const index = { ...s.value, builtMs: performance.now() - t0, builtAt: performance.now() };
+          textIndexes.set(path, index);
+          return index;
         }
         if (performance.now() - since <= 50) continue;
         await breathe();
@@ -195,14 +204,19 @@ async function textIndexFor(path: string): Promise<TextIndex | null> {
     } finally {
       own.close();
     }
-  })().finally(() => { textIndexBuilds.delete(key); });
-  textIndexBuilds.set(key, build);
+  })().finally(() => { textIndexBuilds.delete(path); });
+  textIndexBuilds.set(path, build);
+  if (slow) {
+    build.catch((err) => console.error(`[warm-fault] name index build failed, the one before still answers - ${err instanceof Error ? err.message : String(err)}`));
+    return have;
+  }
   return build;
 }
-const textIndexBuilds = new Map<string, Promise<TextIndex>>();
+const textIndexBuilds = new Map<string, Promise<HeldIndex>>();
 
 /** Drops every text index (a test that rewrites a file in place within one clock tick). */
-export function clearObservedTextIndex(): void {
+export function clearObservedTextIndex(slowMs = TEXT_SLOW_BUILD_MS): void {
+  textSlowMs = slowMs;
   textIndexes.clear();
 }
 

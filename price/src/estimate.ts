@@ -65,7 +65,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 import { ageDays, isFutureDated } from '../../spine/src/money.ts';
-import { departmentFromPath, departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
+import { departmentFromPath, departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, roomForTwo, standsIn, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
 import { flagWide, TARGET_WIDTH } from './width-flag.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
 import { breathe } from '../../catalogue/src/breathe.ts';
@@ -307,6 +307,8 @@ export interface EstimateDeps {
   readonly prices: DatabaseSync | null;
   /** The catalogue (`product` table), read-only. Optional. */
   readonly catalogue?: DatabaseSync | null;
+  /** The warm-up only: read the new version now; everyone else may be answered by the one before (range.ts STAND-IN). */
+  readonly fresh?: boolean;
   /** The category taxonomy the parent rung is read from (B2). Absent or null: the tag before the leaf, flagged `parent_unchecked` on the rung. */
   readonly taxonomy?: Taxonomy | null;
   /**
@@ -1139,9 +1141,18 @@ function siblingPrices(
   return out;
 }
 
+/** Kept by text: every scan asks it of every product's brand, and the same few thousand brands were normalised again each
+ *  time, a third of a scan's time (2026-12-03). Emptied when large, so it cannot grow with what shoppers type. */
+const brandKeys = new Map<string, string | null>();
 function brandKey(brand: string | null): string | null {
-  const w = words(brand ?? '');
-  return w.length ? w.join(' ') : null;
+  const text = brand ?? '';
+  const held = brandKeys.get(text);
+  if (held !== undefined) return held;
+  const w = words(text);
+  const key = w.length ? w.join(' ') : null;
+  if (brandKeys.size >= 100_000) brandKeys.clear();
+  brandKeys.set(text, key);
+  return key;
 }
 
 /* ----------------------------------------------------------- regions */
@@ -1401,6 +1412,7 @@ interface Snapshot extends Kept {
   readonly ok: boolean;
   readonly readAt: number;
   readonly readMs: number;
+  staleSince?: number;
 }
 const snapshots = new Map<string, Snapshot>();
 const reading = new Map<string, { same: string; done: Promise<Snapshot> }>();
@@ -1464,6 +1476,10 @@ async function snapshotFor(deps: EstimateDeps, currency: string, asOf: string): 
       snapshots.set(key.slot, held);
       return held;
     }
+    if (held && !deps.fresh && standsIn(held, key)) {
+      snapshotStats.hits++;
+      return held;
+    }
     const underWay = reading.get(key.slot);
     if (underWay) {
       const got = await underWay.done;
@@ -1475,7 +1491,8 @@ async function snapshotFor(deps: EstimateDeps, currency: string, asOf: string): 
       continue;
     }
     snapshotStats.misses++;
-    snapshots.delete(key.slot); // the older version goes before the new one is read
+    // The older version goes before the new one is read, unless it stands in meanwhile.
+    if (!(deps.fresh && held && standsIn(held, key) && roomForTwo())) snapshots.delete(key.slot);
     const done = readSnapshot(deps, currency, asOf, key.version, key.same);
     reading.set(key.slot, { same: key.same, done });
     let got: Snapshot;

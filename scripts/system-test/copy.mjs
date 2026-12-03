@@ -87,7 +87,7 @@ export async function start(net, { extra = {} } = {}) {
   child.on('exit', (code, signal) => { state.ended = `the server ended, code ${code} signal ${signal}`; });
   const refuse = (why) => { rmSync(dir, { recursive: true, force: true }); throw new Error(why); };
   for (let i = 0; i < 240; i++) {
-    if (state.ended) return refuse(`${state.ended}: ${readFileSync(join(dir, 'server.out'), 'utf8').slice(-400)}`);
+    if (state.ended) return refuse(`${state.ended}: ${readFileSync(join(dir, 'server.out'), 'utf8').slice(-4000)}`); // the sentence that names the setting is before the fault line
     if ((await send({ method: 'GET', path: '/api/health' })).status === 200) return state;
     await new Promise((r) => setTimeout(r, 500));
   }

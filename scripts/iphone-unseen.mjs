@@ -11,7 +11,6 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 const UNSEEN = /\bnot (?:yet )?seen on (?:a|an|the|any)?\s*(?:real )?(?:iphone|phone)\b/i;
 const SEEN = /\bseen on (?:a|an|the) (?:real )?iphone(?: simulator)? \d{4}-\d{2}-\d{2}\b/i;
@@ -26,7 +25,7 @@ export function unseenRows(defects) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const rows = unseenRows(readFileSync(process.argv[2] ?? join(import.meta.dirname, '..', 'DEFECTS.md'), 'utf8'));
   for (const r of rows) console.log(`${r.id}: ...${r.text}...`);
   console.log(rows.length ? `${rows.length} fix(es) never seen on an iPhone: look at each on the installed app before submitting.` : 'no fix is waiting to be seen on an iPhone');

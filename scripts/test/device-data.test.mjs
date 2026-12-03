@@ -14,7 +14,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -284,4 +284,20 @@ test('the database paths are the server\'s own variables: pointing them elsewher
   const doc = JSON.parse(r.out);
   assert.equal(doc.databases.scans.found, false);
   assert.equal(doc.databases.corrections.found, true);
+});
+
+test('every script that must never do nothing in silence runs when reached through a linked folder', () => {
+  // A deletion asked for through a link did nothing and exited 0 (D-312): the script compared paths, and a link's path differs.
+  const link = join(root, 'linked-repo');
+  symlinkSync(REPO, link, 'junction');
+  const run = (script, ...args) => spawnSync(process.execPath, ['--no-warnings', join(link, script), ...args], { encoding: 'utf8', env: { ...process.env, SHIN_DATA_DIR: dataDir } });
+  for (const [script, ...args] of [
+    ['scripts/privacy/device-data.mjs'],
+    ['scripts/system-test/ledger.mjs'],
+    ['scripts/iphone-unseen.mjs'],
+    ['linux/usage-check.mjs', '--status'],
+  ]) {
+    const r = run(script, ...args);
+    assert.ok(`${r.stdout}${r.stderr}`.trim().length > 0, `${script} reached through a link printed nothing and exited ${r.status}`);
+  }
 });

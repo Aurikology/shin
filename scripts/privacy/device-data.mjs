@@ -534,4 +534,5 @@ function main(argv) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv);
+// Not a comparison of paths: through a linked folder those differ, and the script did nothing and exited 0 (D-312).
+if (import.meta.main) main(process.argv);

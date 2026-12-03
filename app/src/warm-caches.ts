@@ -19,7 +19,7 @@
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { estimate, estimateCacheStats } from '../../price/src/estimate.ts';
-import { priceRangeFor, rangeCacheStats, readPoolsAside } from '../../price/src/range.ts';
+import { allowStandIns, priceRangeFor, rangeCacheStats, readPoolsAside } from '../../price/src/range.ts';
 import { ObservedSource } from '../../spine/src/sources/observed.ts';
 import * as settings from '../../settings/src/index.ts';
 
@@ -51,11 +51,11 @@ export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]
   try {
     for (const currency of deps.currencies) {
       const e0 = estimateCacheStats().misses;
-      await estimate({ name: null, asOf, currency }, null, { prices, catalogue: deps.catalogue() });
+      await estimate({ name: null, asOf, currency }, null, { prices, catalogue: deps.catalogue(), fresh: true });
       if (estimateCacheStats().misses > e0) built.push(`estimate ${currency}`);
       await pause();
       const r0 = rangeCacheStats().misses;
-      await readPoolsAside({ prices, catalogue: deps.catalogue() }, currency, asOf);
+      await readPoolsAside({ prices, catalogue: deps.catalogue() }, currency, asOf, undefined, true);
       // A leaf and a size are what make the ladder read its pools (range.ts: no size, no category step).
       priceRangeFor({ barcode: null, size: '500 g', leafCategory: WARM_LEAF, categoryPath: [WARM_LEAF], asOf, currency }, { prices, catalogue: deps.catalogue() });
       if (rangeCacheStats().misses > r0) built.push(`range ${currency}`);
@@ -91,6 +91,7 @@ export function cacheWarmingOff(env: NodeJS.ProcessEnv = process.env): boolean {
 
 export function startCacheWarming(deps: WarmDeps): void {
   if (cacheWarmingOff()) return;
+  allowStandIns(true); // only where this warm-up reads the new version
   let running = false;
   const pass = async () => {
     if (running) return;
