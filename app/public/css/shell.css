@@ -700,3 +700,26 @@ button.ilist-row { cursor: pointer; }
 @media (min-width: 520px) {
   .screen-tag { right: calc(50vw - 210px + 6px); }
 }
+
+/*
+ * THE CONNECTION NOTICE (lib/connection-notice.js, Aurik 2026-12-03). Under the
+ * top bar on every screen, above sheets, until the connection is back. Light
+ * ink on a near-black chip in both themes (15.6:1), so it reads over the live
+ * camera feed and over a cream page alike; it takes no tap.
+ */
+.connection-notice {
+  position: fixed;
+  z-index: 2147483646;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #14161A;
+  color: #F7F5F2;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  font: 600 15px/1.3 var(--f-body, -apple-system, system-ui, sans-serif);
+  text-align: center;
+  pointer-events: none;
+}

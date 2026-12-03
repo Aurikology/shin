@@ -52,6 +52,8 @@ const EN = {
   ...PW_EN,
   /* ---------------------------------------------------------- shell and nav */
   app_name: 'Pexi',
+  /* lib/connection-notice.js, Aurik 2026-12-03: said the moment the connection is lost, not at the next scan. */
+  offline_notice: 'No connection. Pexi needs one to check a price.',
   nav_saved: 'Saved',
   nav_you: 'Settings',
   /* Progress (screens/progress.js, Aurik 2026-11-22). Never the word "saved" for money (RULINGS, Competition Act). */
@@ -912,6 +914,7 @@ const FR = {
   ...PW_FR,
   /* ------------------------------------------------------- coquille et menu */
   app_name: 'Pexi',
+  offline_notice: 'Pas de connexion. Pexi en a besoin pour vérifier un prix.',
   nav_saved: 'Gardés',
   nav_you: 'Réglages',
   nav_progress: 'Progrès',
