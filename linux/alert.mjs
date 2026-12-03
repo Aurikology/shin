@@ -16,15 +16,30 @@
 //
 // Exit: 0 delivered on every configured route, 1 a configured route failed, 3 no route configured.
 // A local flag <health dir>/<job>.alerted records that a fail went out, so `ok` is silent (and costs no
-// network call) unless there is something to clear.
+// network call) unless there is something to clear. Two more files per job (2026-12-02):
+//   <job>.seen    Healthchecks holds a check for this job. A check made by ?create=1 expects a ping a day and goes
+//                 red about 25 h after the last one, so every `ok` run also re-pings (Healthchecks only, never the
+//                 phone) each seen job with nothing outstanding. See keepGreen.
+//   <job>.phoned  when SHIN_ALERT_URL last took a failure of this job: told once, then every six hours while it goes
+//                 on. A crash loop sent 124 that day, used up ntfy's quota, and every later alert was refused.
 
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const JOB = /^[a-z][a-z0-9-]{0,40}$/;
+const SIX_HOURS_MS = 6 * 3600_000;
+/** Drills: their checks are made on purpose now and then, and are not kept alive. */
+const DRILLS = new Set(['alert-test', 'rollback-test']);
+/** Failures no later run reports as over (a crash): over after six hours without another. */
+const CLEARS_ITSELF = ['server-crash'];
+
+/** How long ago a file was last written; Infinity when it is not there. */
+function ageMs(file) {
+  try { return Date.now() - statSync(file).mtimeMs; } catch { return Infinity; }
+}
 
 /** `pexi-backup.service` -> `backup`; anything else is lower-cased and made safe. */
 export function jobFromUnit(unit) {
@@ -81,23 +96,59 @@ export async function sendAlert({ job, ok, detail = '', env = process.env, fetch
   const dir = flagDir(env);
   const flag = join(dir, `${job}.alerted`);
   if (ok && !force && !existsSync(flag)) return { code: 0, message: `${job}: nothing to clear` };
-  const reqs = buildRequests({ job, ok, detail, env });
-  if (!reqs.length) return { code: 3, message: `NO ALERT ROUTE: set SHIN_HC_PING_KEY or SHIN_ALERT_URL in /etc/pexi/pexi.env (could not report ${ok ? 'recovery' : 'failure'} of ${job}: ${detail})` };
+  const phoned = join(dir, `${job}.phoned`);
+  const all = buildRequests({ job, ok, detail, env });
+  // A failure the phone was told about less than six hours ago, and that has not recovered since, is not repeated there.
+  const reqs = all.filter((r) => ok || r.route !== 'url' || ageMs(phoned) >= SIX_HOURS_MS);
+  if (!all.length) return { code: 3, message: `NO ALERT ROUTE: set SHIN_HC_PING_KEY or SHIN_ALERT_URL in /etc/pexi/pexi.env (could not report ${ok ? 'recovery' : 'failure'} of ${job}: ${detail})` };
   const bad = [];
+  const sent = new Set();
   for (const r of reqs) {
     const res = await post(r, fetchFn, retryMs);
-    if (!res.ok) bad.push(`${r.route}: ${res.why}`);
-  }
-  if (bad.length) {
-    // A route that failed leaves the flag unset on a fail, so the next failure tries again from scratch.
-    return { code: 1, message: `alert for ${job} not delivered on: ${bad.join('; ')}` };
+    if (res.ok) sent.add(r.route);
+    else bad.push(`${r.route}: ${res.why}`);
   }
   try {
     mkdirSync(dir, { recursive: true });
-    if (ok) rmSync(flag, { force: true });
-    else writeFileSync(flag, `${new Date().toISOString()} ${String(detail).slice(0, 500)}\n`);
-  } catch { /* the flag is an optimisation; the alert itself was delivered */ }
-  return { code: 0, message: `${ok ? 'recovery' : 'FAIL'} for ${job} sent via ${reqs.map((r) => r.route).join(' + ')}` };
+    if (sent.has('healthchecks') && !DRILLS.has(job)) writeFileSync(join(dir, `${job}.seen`), '');
+    if (sent.has('url') && !ok) writeFileSync(phoned, '');
+    // Any route that took a failure has something to clear, so the flag is set even when the other route refused.
+    if (!ok && sent.size) writeFileSync(flag, `${new Date().toISOString()} ${String(detail).slice(0, 500)}\n`);
+    if (ok && !bad.length) for (const f of [flag, phoned]) rmSync(f, { force: true });
+  } catch { /* the files are an optimisation; what was delivered was delivered */ }
+  if (bad.length) {
+    return { code: 1, message: `alert for ${job} not delivered on: ${bad.join('; ')}` };
+  }
+  const how = reqs.map((r) => r.route).join(' + ') || 'nothing (told less than six hours ago)';
+  return { code: 0, message: `${ok ? 'recovery' : 'FAIL'} for ${job} sent via ${how}` };
+}
+
+/**
+ * Keep every check that has nothing outstanding green, and clear a crash that has not come back. Run after each `ok`.
+ * Only a job that is not failing is pinged, so a red check means an open failure, or a server that stopped pinging.
+ * @returns {Promise<{ code: number, message: string }>}
+ */
+export async function keepGreen({ env = process.env, fetchFn = fetch, retryMs = 2000 } = {}) {
+  const dir = flagDir(env);
+  if (!(env.SHIN_HC_PING_KEY || '').trim()) return { code: 0, message: '' };
+  const bad = [];
+  for (const job of CLEARS_ITSELF) {
+    const age = ageMs(join(dir, `${job}.alerted`));
+    if (age === Infinity || age < SIX_HOURS_MS) continue;
+    const r = await sendAlert({ job, ok: true, env, fetchFn, retryMs });
+    if (r.code !== 0) bad.push(r.message);
+  }
+  let names = [];
+  try { names = readdirSync(dir); } catch { /* no folder yet: nothing was ever sent */ }
+  for (const name of names) {
+    const job = name.endsWith('.seen') ? name.slice(0, -'.seen'.length) : '';
+    if (!JOB.test(job) || existsSync(join(dir, `${job}.alerted`)) || ageMs(join(dir, name)) < SIX_HOURS_MS) continue;
+    const req = buildRequests({ job, ok: true, env }).find((r) => r.route === 'healthchecks');
+    const res = await post({ ...req, init: { ...req.init, body: `${job}: nothing outstanding` } }, fetchFn, retryMs);
+    if (res.ok) writeFileSync(join(dir, name), '');
+    else { bad.push(`${job} not kept green: ${res.why}`); break; } // the service is unreachable: do not hold up the job for every check
+  }
+  return bad.length ? { code: 1, message: bad.join('; ') } : { code: 0, message: '' };
 }
 
 /** What systemd knows about a failed unit: its last journal lines, for the body of the alert. */
@@ -111,7 +162,11 @@ async function main(argv) {
   const [cmd, a, ...rest] = argv;
   let res;
   if (cmd === 'fail' && a) res = await sendAlert({ job: a, ok: false, detail: rest.join(' ') || 'no detail' });
-  else if (cmd === 'ok' && a) res = await sendAlert({ job: a, ok: true, detail: rest.join(' ') });
+  else if (cmd === 'ok' && a) {
+    res = await sendAlert({ job: a, ok: true, detail: rest.join(' ') });
+    const kept = await keepGreen();
+    if (kept.code !== 0) { console.error(`alert.mjs: ${kept.message}`); if (res.code === 0) res = { ...res, code: 1 }; }
+  }
   else if (cmd === 'unit-failed' && a) res = await sendAlert({ job: jobFromUnit(a), ok: false, detail: unitDetail(a) });
   else if (cmd === 'test') {
     const first = await sendAlert({ job: 'alert-test', ok: false, detail: 'test alert from linux/alert.mjs: if you can read this, FAIL alerts reach you' });

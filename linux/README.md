@@ -52,8 +52,10 @@ What does not move: the Mac's non-repo health mail (`~/bin/worker-heartbeat.sh`)
 One sender, `alert.mjs`, over HTTPS to **Healthchecks.io** (already in use: `scripts/deadman-probe.mjs`, free tier, it emails).
 With one project ping key (`SHIN_HC_PING_KEY`) each job gets its own check, created on first use: a failure POSTs to
 `https://hc-ping.com/<key>/pexi-<job>/fail?create=1` with the detail as the body, so Healthchecks emails once per failure
-streak and mails again only after the job has recovered (`ok` ping). Optional second route: `SHIN_ALERT_URL` (any HTTPS
-endpoint that accepts a POST, e.g. an ntfy.sh topic). Three triggers feed it: a job that exits non-zero (`OnFailure=`),
+streak and mails again only after the job has recovered (`ok` ping). Such a check expects a ping a day, so each `ok` run
+also re-pings the jobs with nothing outstanding (`keepGreen`), and a server crash clears after six quiet hours. Optional
+second route: `SHIN_ALERT_URL` (any HTTPS endpoint that accepts a POST, e.g. an ntfy.sh topic): told once per failure,
+then every six hours while it goes on. Three triggers feed it: a job that exits non-zero (`OnFailure=`),
 a job that records `FAILED` through `mac/lib/health.mjs` (which now calls the sender), and a server crash (`ExecStopPost`).
 If no route is configured it exits non-zero and says so in the journal, never silently. Prove it works:
 `node linux/alert.mjs test` (sends a fail then an ok; check the email arrives).

@@ -1,11 +1,12 @@
 // Tests for linux/ (the OVH VPS setup): the HTTPS alert sender, and that the generated files and the
 // units still point at real files in the repo. None of this needs systemd or a Linux box.
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
+import * as alerts from '../../linux/alert.mjs';
 import { buildRequests, jobFromUnit, sendAlert } from '../../linux/alert.mjs';
 import { parseEnv, unitDrift } from '../../linux/deploy.mjs';
 
@@ -131,4 +132,101 @@ test('units drift: an exact install matches, and a changed, missing or extra-new
   cpSync(src, dest, { recursive: true });
   assert.deepEqual(unitDrift(src, dest), []);
   assert.deepEqual(unitDrift(join(dest, 'nope'), dest), [join(dest, 'nope') + ' unreadable']);
+});
+
+const ageHours = (file, h) => { const t = Date.now() / 1000 - h * 3600; utimesSync(file, t, t); };
+const BOTH = { SHIN_HC_PING_KEY: 'K', SHIN_ALERT_URL: 'https://ntfy.sh/t' };
+const tails = (calls) => calls.map((c) => (c.url.includes('ntfy') ? 'phone' : c.url.replace(/^.*pexi-/, '')));
+
+test('a recovered check is kept green on Healthchecks only (its auto-made check goes red 25 h after the last ping)', async () => {
+  const env = mkEnv(BOTH);
+  const calls = [];
+  await sendAlert({ job: 'offsite', ok: false, detail: 'd', env, fetchFn: okFetch(calls) });
+  await sendAlert({ job: 'offsite', ok: true, env, fetchFn: okFetch(calls) });
+  calls.length = 0;
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  assert.deepEqual(tails(calls), [], 'pinged minutes ago: nothing to do');
+  ageHours(join(env.SHIN_HEALTH_DIR, 'offsite.seen'), 7);
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  assert.deepEqual(tails(calls), ['offsite?create=1'], 'one ping, never to the phone');
+});
+
+test('a check whose job is still failing is left red', async () => {
+  const env = mkEnv(BOTH);
+  const calls = [];
+  await sendAlert({ job: 'offsite', ok: false, detail: 'd', env, fetchFn: okFetch([]) });
+  for (const f of ['offsite.seen', 'offsite.alerted']) ageHours(join(env.SHIN_HEALTH_DIR, f), 48);
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  assert.deepEqual(tails(calls), []);
+});
+
+test('a drill check is not kept alive, and with no ping key nothing is sent', async () => {
+  const env = mkEnv({ SHIN_HC_PING_KEY: 'K' });
+  for (const job of ['alert-test', 'rollback-test']) {
+    await sendAlert({ job, ok: false, detail: 'd', env, fetchFn: okFetch([]) });
+    await sendAlert({ job, ok: true, env, fetchFn: okFetch([]) });
+    assert.ok(!existsSync(join(env.SHIN_HEALTH_DIR, `${job}.seen`)), job);
+  }
+  writeFileSync(join(env.SHIN_HEALTH_DIR, 'hammer.seen'), '');
+  ageHours(join(env.SHIN_HEALTH_DIR, 'hammer.seen'), 48);
+  const r = await alerts.keepGreen({ env: { SHIN_HEALTH_DIR: env.SHIN_HEALTH_DIR }, fetchFn: async () => assert.fail('no key, no network') });
+  assert.equal(r.code, 0);
+});
+
+test('a keep-green ping that does not arrive is reported, and tried again next time', async () => {
+  const env = mkEnv({ SHIN_HC_PING_KEY: 'K' });
+  writeFileSync(join(env.SHIN_HEALTH_DIR, 'hammer.seen'), '');
+  ageHours(join(env.SHIN_HEALTH_DIR, 'hammer.seen'), 48);
+  const bad = await alerts.keepGreen({ env, retryMs: 0, fetchFn: async () => ({ status: 500 }) });
+  assert.equal(bad.code, 1);
+  assert.match(bad.message, /hammer.*HTTP 500/);
+  const calls = [];
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  assert.deepEqual(tails(calls), ['hammer?create=1']);
+});
+
+test('a server crash clears itself after six quiet hours (nothing else reports its recovery), not before', async () => {
+  const env = mkEnv(BOTH);
+  const calls = [];
+  await sendAlert({ job: 'server-crash', ok: false, detail: 'd', env, fetchFn: okFetch([]) });
+  const flag = join(env.SHIN_HEALTH_DIR, 'server-crash.alerted');
+  ageHours(flag, 5);
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  assert.deepEqual(tails(calls), []);
+  ageHours(flag, 7);
+  await alerts.keepGreen({ env, fetchFn: okFetch(calls) });
+  assert.deepEqual(tails(calls), ['server-crash?create=1', 'phone']);
+  assert.ok(!existsSync(flag));
+});
+
+test('a crash loop sends one phone message, not one per crash (2026-12-02: 124 sent, then the quota refused every alert)', async () => {
+  const env = mkEnv(BOTH);
+  const calls = [];
+  const crash = () => sendAlert({ job: 'server-crash', ok: false, detail: 'd', env, fetchFn: okFetch(calls) });
+  for (let i = 0; i < 3; i++) assert.equal((await crash()).code, 0);
+  assert.equal(tails(calls).filter((t) => t === 'phone').length, 1);
+  assert.equal(tails(calls).filter((t) => t === 'server-crash/fail?create=1').length, 3, 'Healthchecks hears every one');
+  ageHours(join(env.SHIN_HEALTH_DIR, 'server-crash.phoned'), 7);
+  await crash();
+  assert.equal(tails(calls).filter((t) => t === 'phone').length, 2, 'still failing six hours on: told again');
+  await sendAlert({ job: 'server-crash', ok: true, env, fetchFn: okFetch(calls) });
+  await crash();
+  assert.equal(tails(calls).filter((t) => t === 'phone').length, 4, 'the recovery, then the new failure at once');
+});
+
+test('a phone message that was refused is tried again at the next failure, and its recovery is still sent', async () => {
+  const env = mkEnv(BOTH);
+  const refusing = async (url) => ({ status: url.includes('ntfy') ? 429 : 200 });
+  const r = await sendAlert({ job: 'usage', ok: false, detail: 'd', env, retryMs: 0, fetchFn: refusing });
+  assert.equal(r.code, 1);
+  assert.match(r.message, /HTTP 429/);
+  const calls = [];
+  await sendAlert({ job: 'usage', ok: false, detail: 'd', env, fetchFn: okFetch(calls) });
+  assert.ok(tails(calls).includes('phone'));
+  calls.length = 0;
+  const env2 = mkEnv(BOTH);
+  await sendAlert({ job: 'usage', ok: false, detail: 'd', env: env2, retryMs: 0, fetchFn: refusing });
+  await sendAlert({ job: 'usage', ok: true, env: env2, fetchFn: okFetch(calls) });
+  assert.ok(tails(calls).includes('usage?create=1'), 'Healthchecks was turned red, so it must be turned green');
 });
