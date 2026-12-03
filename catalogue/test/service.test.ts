@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { SEARCH_TIMEOUT_MS } from '../src/service.ts';
 
 const src = readFileSync(new URL('../src/service.ts', import.meta.url), 'utf8');
-const send = src.slice(src.indexOf('function send<T>'), src.indexOf('worker.postMessage({ id, job });'));
+const send = src.slice(src.indexOf('function send<T>'), src.indexOf('give(id, entry);'));
 
 test('the timeout is the five seconds the comments promised', () => {
   assert.equal(SEARCH_TIMEOUT_MS, 5000);
@@ -25,7 +25,8 @@ test('every send arms a timer that rejects and drops the pending entry', () => {
   assert.match(send, /setTimeout\(\(\) => \{/);
   assert.match(send, /pending\.delete\(id\);/);
   assert.match(send, /reject\(new Error\(`catalogue worker did not answer/);
-  assert.match(send, /\}, SEARCH_TIMEOUT_MS\);/);
+  assert.match(send, /\}, timeoutMs\);/);
+  assert.match(src, /const timeoutMs = opts\.timeoutMs \?\? SEARCH_TIMEOUT_MS;/);
 });
 
 test('the timer is cleared on settle in both directions, so a fast answer costs nothing', () => {

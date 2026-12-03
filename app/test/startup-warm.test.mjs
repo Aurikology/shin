@@ -18,7 +18,7 @@ const SERVICE = read('../../catalogue/src/service.ts');
 const SERVER = read('../server.ts');
 
 test('D40: the service sends no warm job when told warm is false', () => {
-  assert.match(SERVICE, /opts: \{ warm\?: boolean \} = \{\}/);
+  assert.match(SERVICE, /opts: \{ warm\?: boolean;/);
   assert.match(SERVICE, /opts\.warm === false \? Promise\.resolve\(undefined\) : send/);
 });
 

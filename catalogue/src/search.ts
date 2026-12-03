@@ -725,6 +725,10 @@ const SHORT_TOKEN = 3;
  */
 const SHORT_QUERY_SCAN = 2000;
 
+/** How many of the best-ranked matches #runFts joins before filtering; more when a source or a size filter will drop many. */
+const RANK_FIRST = 600;
+const RANK_FIRST_NARROWED = 6000;
+
 /**
  * How many strict hits are enough to skip the loose pass.
  *
@@ -1363,10 +1367,34 @@ export class Catalogue {
           : ` AND NOT (${barePartNumberSqlClause('p')} AND ${normalizedNameSql('p')} NOT IN (${candidates.map(() => '?').join(',')}))`;
     }
     const exclusionParams = EXCLUDE_BARE_PART_NUMBERS_FROM_TEXT_SEARCH && candidates.length > 0 ? candidates : [];
+    const picked = SELECT_COLS.split(', ').map((c) => `p.${c.trim()}`).join(', ');
+    const score = `bm25(product_fts, ${this.#ftsWeights.join(', ')})`;
+    const filters = [...(narrowed ? sources : []), ...(sized ? sized.params : []), ...exclusionParams];
+    /*
+     * RANKED IN THE INDEX FIRST (2026-12-03, Aurik: "If i search up 'water', it just loads forever"). The join below
+     * reads the product row of EVERY match before the best sixty are kept. Measured on a copy of the live catalogue
+     * (4.4 GB) with nothing in memory: "water" 5,394 ms, past the 5 s ceiling, "apple" 14,069 ms; ranked first and only
+     * the best joined, 2,185 and 5,140 ms, and half the time when warm, the same sixty rows on all nine words tried.
+     * The row filters apply after the ranking, so a list they leave short is drawn again the long way: the answer is
+     * the same as before, always.
+     */
+    if (!bounded) {
+      const pool = narrowed || sized ? RANK_FIRST_NARROWED : RANK_FIRST;
+      const best = this.#db
+        .prepare(
+          `SELECT ${picked}, m.score AS score
+           FROM (SELECT rowid AS r, ${score} AS score FROM product_fts WHERE product_fts MATCH ? ORDER BY score LIMIT ${pool}) m
+           JOIN product p ON p.rowid = m.r
+           WHERE 1${clause}${exclusion}
+           ORDER BY m.score
+           LIMIT ?`,
+        ).all(match, ...filters, RETRIEVE_N) as unknown as (Row & { score: number })[];
+      if (best.length === RETRIEVE_N) return best.map((r) => ({ row: r, bm25: r.score }));
+    }
     const rows = this.#db
       .prepare(
-        `SELECT ${SELECT_COLS.split(', ').map((c) => `p.${c.trim()}`).join(', ')},
-                bm25(product_fts, ${this.#ftsWeights.join(', ')}) AS score
+        `SELECT ${picked},
+                ${score} AS score
          FROM product_fts f
          JOIN product p ON p.rowid = f.rowid
          WHERE product_fts MATCH ?${clause}${exclusion}
@@ -1374,9 +1402,7 @@ export class Catalogue {
          LIMIT ?`,
       ).all(
         match,
-        ...(narrowed ? sources : []),
-        ...(sized ? sized.params : []),
-        ...exclusionParams,
+        ...filters,
         bounded ? SHORT_QUERY_SCAN : RETRIEVE_N,
       ) as unknown as (Row & { score: number })[];
     // A bounded query is not ranked in SQL: ORDER BY would score every match (SHORT_QUERY_SCAN says why).
