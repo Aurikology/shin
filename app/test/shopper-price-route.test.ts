@@ -455,3 +455,13 @@ test('D-059: two device ids under one invite code count as one witness, on /api/
     assert.deepEqual([...witnessesFor(rows).values()], [1, 1], `${shop}: one invite is one witness`);
   }
 });
+
+test('a price queued offline is dated the day the phone read the tag, not the day it arrived', async () => {
+  const readOn = new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+  const res = await post('/api/correction', {
+    clientId: 'sp-seen-1', deviceId: 'sp-seen', code: CODE, seller: 'Metro', priceCents: 577, kind: 'regular', seenOn: readOn,
+  });
+  assert.equal(res.body.stored, true, JSON.stringify(res.body));
+  const rows = correctionsFor({ code: CODE }).filter((r) => r.device_id === 'sp-seen');
+  assert.deepEqual(rows.map((r) => r.seen_on), [readOn]);
+});

@@ -135,6 +135,20 @@ test('item 3: a stranger cannot overwrite the price on someone else\'s scan', as
   assert.equal(getScan(scan)?.typed_price_cents ?? null, null, 'the price was written');
 });
 
+test('item 3: a stranger asking for a price on someone else\'s typed scan is never given that scan', async () => {
+  await fetch(`${base()}/api/quota?deviceId=${OWNER_ID}`, { headers: OWNER });
+  const scan = recordScan({ deviceId: OWNER_ID, kind: 'text', query: 'oats', resolvedLabel: 'Oats', outcome: 'answered', source: 'catalogue' }) as number;
+  const before = JSON.stringify(getScan(scan));
+  const r = await post('/api/price', { text: 'oats', deviceId: 'stranger-phone-3', scanId: scan, askingCents: 1 });
+  const body = (await r.json()) as { scanId?: number };
+  assert.equal(r.status, 200);
+  assert.ok(typeof body.scanId === 'number', JSON.stringify(body).slice(0, 200));
+  assert.notEqual(body.scanId, scan, 'the stranger was handed the owner\'s scan');
+  assert.equal(JSON.stringify(getScan(scan)), before, 'the owner\'s scan was changed');
+  const own = (await (await post('/api/price', { text: 'oats', deviceId: OWNER_ID, scanId: scan }, OWNER)).json()) as { scanId?: number };
+  assert.equal(own.scanId, scan, 'the owner no longer reuses their own scan');
+});
+
 /* ------------------------------------------------------------------- item 5 */
 
 test('item 5: /api/identify refuses a bound device named without its secret', async () => {

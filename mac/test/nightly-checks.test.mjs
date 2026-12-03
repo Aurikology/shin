@@ -90,6 +90,14 @@ test('runNightly: low disk space writes disk.FAILED', () => {
   assert.ok(existsSync(join(health, 'disk.FAILED')));
 });
 
+test('runNightly: with no setting the disk floor is 10 GB, and an ordinary disk does not raise the alarm for nothing', () => {
+  const run = (extra) => runNightly({ files: [], dataDir: root, env: { SHIN_HEALTH_DIR: join(root, 'health-floor'), WORKER_STATEDIR: join(root, 'state3'), SHIN_HEALTH_MAIL: 'off', ...extra } });
+  const r = run({});
+  assert.equal(r.disk.minGb, 10);
+  assert.equal(r.disk.ok, r.disk.freeGb >= 10);
+  assert.equal(run({ SHIN_DISK_MIN_GB: '3' }).disk.minGb, 3);
+});
+
 test('CLI --dry-run opens nothing and writes no marker', () => {
   const health = join(root, 'health-dry');
   const p = makeDb('dry.db');

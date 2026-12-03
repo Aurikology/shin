@@ -10,7 +10,7 @@ globalThis.fetch = async (url, init = {}) => { calls.push({ url: String(url), in
 
 const { FLAGS } = await import('../public/js/flags.js');
 const { applyFlags, followStoreCountry, servedCountry } = await import('../public/js/flags-boot.js');
-const { resetPurchasesForTests } = await import('../public/js/purchases.js');
+const { resetPurchasesForTests, purchasesPlugin } = await import('../public/js/purchases.js');
 const store = await import('../public/js/store.js');
 const api = await import('../public/js/api.js');
 
@@ -61,4 +61,12 @@ test('with the market picker on, the store does not move a person\'s own choice'
   store.setMarket('France', 'EUR');
   assert.equal(await followStoreCountry(phone(async () => ({ countryCode: 'USA' })), { ...FLAGS, market: true }), null);
   assert.equal(store.market().country, 'France');
+});
+
+test('a phone build without the purchases plugin has none, and nothing is called on it', () => {
+  const asked = [];
+  const cap = (has) => ({ Capacitor: { getPlatform: () => 'ios', isPluginAvailable: (n) => { asked.push(n); return has; }, registerPlugin: () => ({ proxy: true }) } });
+  assert.equal(purchasesPlugin(cap(false)), null);
+  assert.deepEqual(asked, ['Purchases']);
+  assert.deepEqual(purchasesPlugin(cap(true)), { proxy: true });
 });
