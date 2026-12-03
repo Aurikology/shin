@@ -114,7 +114,8 @@ export async function sendAlert({ job, ok, detail = '', env = process.env, fetch
     if (sent.has('url') && !ok) writeFileSync(phoned, '');
     // Any route that took a failure has something to clear, so the flag is set even when the other route refused.
     if (!ok && sent.size) writeFileSync(flag, `${new Date().toISOString()} ${String(detail).slice(0, 500)}\n`);
-    if (ok && !bad.length) for (const f of [flag, phoned]) rmSync(f, { force: true });
+    // A recovery any route took is over: kept for a refusing phone, it was sent again at every later run.
+    if (ok && sent.size) for (const f of [flag, phoned]) rmSync(f, { force: true });
   } catch { /* the files are an optimisation; what was delivered was delivered */ }
   if (bad.length) {
     return { code: 1, message: `alert for ${job} not delivered on: ${bad.join('; ')}` };

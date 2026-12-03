@@ -230,3 +230,20 @@ test('a phone message that was refused is tried again at the next failure, and i
   await sendAlert({ job: 'usage', ok: true, env: env2, fetchFn: okFetch(calls) });
   assert.ok(tails(calls).includes('usage?create=1'), 'Healthchecks was turned red, so it must be turned green');
 });
+
+test('a recovery the phone refuses is sent once, not at every later run (2026-12-02: retried every minute while ntfy answered 429)', async () => {
+  const env = mkEnv(BOTH);
+  await sendAlert({ job: 'server-crash', ok: false, detail: 'd', env, fetchFn: okFetch([]) });
+  ageHours(join(env.SHIN_HEALTH_DIR, 'server-crash.alerted'), 7);
+  let asked = 0;
+  const refusing = async (url) => { asked++; return { status: url.includes('ntfy') ? 429 : 200 }; };
+  const first = await alerts.keepGreen({ env, retryMs: 0, fetchFn: refusing });
+  assert.equal(first.code, 1, 'the refusal is reported');
+  asked = 0;
+  await alerts.keepGreen({ env, retryMs: 0, fetchFn: refusing });
+  await sendAlert({ job: 'server-crash', ok: true, env, retryMs: 0, fetchFn: refusing });
+  assert.equal(asked, 0, 'Healthchecks took the recovery, so nothing is left to clear');
+  const calls = [];
+  await sendAlert({ job: 'server-crash', ok: false, detail: 'd', env, fetchFn: okFetch(calls) });
+  assert.ok(tails(calls).includes('phone'), 'a new failure still reaches the phone');
+});
