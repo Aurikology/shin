@@ -392,6 +392,12 @@ export async function storesNear(cell: CoarseCell, options: StoresOptions = {}):
     // cannot act on it is not an answer (this repo's D-011), and the caller's
     // honest surface is a short list.
     console.error('the shop lookup did not answer:', err instanceof Error ? err.message : err);
+    // A square looked up before keeps its shops (they do not move) and is asked again in EMPTY_CACHE_MS: the public
+    // service is "at capacity" some part of most days (six times in six, 2026-12-03, D-318).
+    if (hit && hit.stores.length > 0) {
+      cache.set(cell.text, { at: now - CACHE_MS + EMPTY_CACHE_MS, stores: hit.stores });
+      return hit.stores;
+    }
     stores = [];
   }
 

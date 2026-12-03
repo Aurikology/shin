@@ -669,7 +669,8 @@ async function main(): Promise<void> {
   const holdoutPath = dry ? null : (arg(argv, '--holdout-out') ?? join(dirname(arg(argv, '--db') ?? PRICES_DB_PATH), 'kroger-holdout.jsonl'));
 
   const client = new KrogerClient({
-    fetch: fetch as unknown as FetchLike,
+    // Kroger going silent mid-answer held the whole job for its three hours (D-316).
+    fetch: ((url: string, init?: RequestInit) => fetch(url, { ...init, signal: AbortSignal.timeout(60_000) })) as unknown as FetchLike,
     clientId,
     clientSecret,
     delayMs: intArg('--delay-ms', 250),

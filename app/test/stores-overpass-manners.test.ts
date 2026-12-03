@@ -68,3 +68,22 @@ test('a square that did get new data does not push another square out of the cac
   await storesNear(cellAt(2), { now: 1000 });
   assert.equal(calls, 3, 'square 2 was dropped when square 1 was refreshed');
 });
+
+test('a busy Overpass does not take away the shops a square already had, and is asked again in minutes', async () => {
+  const day = 24 * 60 * 60 * 1000;
+  let calls = 0;
+  let busy = false;
+  globalThis.fetch = (async () => {
+    calls += 1;
+    return busy ? new Response('at capacity', { status: 502 }) : new Response(OVERPASS_BODY, { status: 200 });
+  }) as typeof fetch;
+  const first = await storesNear(cellAt(1), { now: 0 });
+  assert.equal(first.length, 1);
+  busy = true;
+  assert.deepEqual(await storesNear(cellAt(1), { now: 8 * day }), first, 'the shops went when the refresh failed');
+  assert.deepEqual(await storesNear(cellAt(1), { now: 8 * day + 60_000 }), first);
+  assert.equal(calls, 2, 'asked again within a minute of a failure');
+  busy = false;
+  await storesNear(cellAt(1), { now: 8 * day + 6 * 60_000 });
+  assert.equal(calls, 3, 'not asked again five minutes later');
+});

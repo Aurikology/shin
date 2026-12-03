@@ -65,7 +65,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 import { ageDays, isFutureDated } from '../../spine/src/money.ts';
-import { departmentFromPath, departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, roomForTwo, standsIn, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
+import { departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, roomForTwo, standsIn, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
 import { flagWide, TARGET_WIDTH } from './width-flag.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
 import { breathe } from '../../catalogue/src/breathe.ts';
@@ -889,13 +889,72 @@ function productsOf(rows: readonly Row[], cat: ReadonlyMap<string, CatRow>, cate
   return products;
 }
 
-function buildProducts(
+/**
+ * The same products by leaf, by tag and by brand, in list order, so a scan reads its own shelf and not every priced
+ * product seven times (D-315: 10 ms with 2,000 prices was 151 ms with 400,000). Goes when its product list goes.
+ */
+interface Shelves {
+  readonly byLeaf: ReadonlyMap<string, readonly Product[]>;
+  readonly byTag: ReadonlyMap<string, readonly Product[]>;
+  /** By brandKey of the whole brand text (what productKey starts with), and of the first brand it lists. */
+  readonly byBrand: ReadonlyMap<string | null, readonly Product[]>;
+  readonly byFirstBrand: ReadonlyMap<string | null, readonly Product[]>;
+}
+
+const shelved = new WeakMap<readonly Product[], Shelves>();
+
+function shelvesOf(products: readonly Product[]): Shelves {
+  const held = shelved.get(products);
+  if (held) return held;
+  const steps = shelfSteps(products);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** Stops every 1,000 products, as productSteps does. */
+function* shelfSteps(products: readonly Product[]): Generator<void, Shelves> {
+  const byLeaf = new Map<string, Product[]>();
+  const byTag = new Map<string, Product[]>();
+  const byBrand = new Map<string | null, Product[]>();
+  const byFirstBrand = new Map<string | null, Product[]>();
+  const put = <K>(m: Map<K, Product[]>, k: K, p: Product) => {
+    const have = m.get(k);
+    if (have) have.push(p);
+    else m.set(k, [p]);
+  };
+  let done = 0;
+  for (const p of products) {
+    if (++done % 1_000 === 0) yield;
+    if (p.leaf !== null) put(byLeaf, p.leaf, p);
+    for (const tag of new Set(p.path)) put(byTag, tag, p);
+    put(byBrand, brandKey(p.brand), p);
+    put(byFirstBrand, brandKey(firstBrand(p.brand)), p);
+  }
+  const out: Shelves = { byLeaf, byTag, byBrand, byFirstBrand };
+  shelved.set(products, out);
+  return out;
+}
+
+function buildProducts(rows: readonly Row[], cat: ReadonlyMap<string, CatRow>, categoryOfUnbarcoded: EstimateDeps['categoryOfUnbarcoded']): Product[] {
+  const steps = productSteps(rows, cat, categoryOfUnbarcoded);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** Stops every 1,000 rows or products, so a build aside lets other requests run. */
+function* productSteps(
   rows: readonly Row[],
   cat: ReadonlyMap<string, CatRow>,
   categoryOfUnbarcoded: EstimateDeps['categoryOfUnbarcoded'],
-): Product[] {
+): Generator<void, Product[]> {
   const groups = new Map<string, Row[]>();
+  let done = 0;
   for (const r of rows) {
+    if (++done % 1_000 === 0) yield;
     if (r.sale) continue;
     const k = groupOf(r);
     const g = groups.get(k);
@@ -904,6 +963,7 @@ function buildProducts(
   }
   const out: Product[] = [];
   for (const [k, g] of groups) {
+    if (++done % 1_000 === 0) yield;
     const barcoded = g[0]!.key !== null;
     const c = barcoded ? cat.get(k) ?? null : null;
     let leaf = c?.leaf ?? null;
@@ -1046,6 +1106,23 @@ function poolPoints(
 
 /* -------------------------------------------------------------- naming */
 
+/** Worked out when first asked for, and kept. */
+function once<T>(make: () => T): () => T {
+  let held: { readonly v: T } | null = null;
+  return () => (held ??= { v: make() }).v;
+}
+
+/** departmentFromPath (range.ts) read off the shelves: the one known department under the deepest priced tag. */
+function departmentFromShelves(shelves: Shelves, path: readonly string[], selfKey: string | null): string | null {
+  for (let i = path.length - 1; i >= 0; i -= 1) {
+    const found = new Set<string>();
+    for (const p of shelves.byTag.get(path[i]!) ?? []) if (p.department !== null && p.key !== selfKey) found.add(p.department);
+    if (found.size === 1) return [...found][0]!;
+    if (found.size > 1) return null;
+  }
+  return null;
+}
+
 const PACK_WORDS = new Set(['pack', 'pk', 'bottle', 'bottles', 'can', 'cans', 'x', 'size', 'format']);
 const SIZE_TOKENS = /(?:(\d+)\s*[x*]\s*)?(\d+(?:\.\d+)?|\.\d+)\s*(fl\.?\s*oz|[a-z]+)\b/g;
 
@@ -1118,7 +1195,8 @@ function middle(values: readonly number[]): number {
  * are whole-pack totals (pack-count.ts); a sibling that cannot be paired, or whose size is within 5%, gives none.
  */
 function siblingPrices(
-  products: readonly Product[],
+  /** The products of one first brand (the target's). */
+  ofBrand: (brand: string | null) => readonly Product[],
   target: { name: string | null; brand: string | null; sizeText: string | null; size: ComparisonQuantity | null },
 ): { prices: number[]; members: Product[] } {
   const out = { prices: [] as number[], members: [] as Product[] };
@@ -1127,8 +1205,8 @@ function siblingPrices(
   if (!key) return out;
   const mine = packSide(target.name, target.sizeText, target.size);
   if (!mine.total) return out;
-  for (const p of products) {
-    if (!p.barcoded || brandKey(firstBrand(p.brand)) !== brand) continue;
+  for (const p of ofBrand(brand)) {
+    if (!p.barcoded) continue;
     if (siblingKey(p.name, p.brand) !== key) continue;
     const theirs = packSide(p.name, p.sizeText, p.size);
     if (!pairable(mine, theirs)) continue;
@@ -1456,10 +1534,40 @@ async function readSnapshot(deps: EstimateDeps, currency: string, asOf: string, 
   }
   if (deps.catalogue) {
     try {
-      cat = readCatalogue(deps.catalogue, kept.keys);
+      // In slices, as the rows were: in one go the catalogue's share and the product list held every request 4.4 s at the
+      // day change (drill 2026-12-03). 80 keys are under one query's 500 spellings, so a key's spellings stay together.
+      let since = performance.now();
+      for (let i = 0; i < kept.keys.length; i += 80) {
+        for (const [k, v] of readCatalogue(deps.catalogue, kept.keys.slice(i, i + 80))) cat.set(k, v);
+        if (performance.now() - since <= READ_SLICE_MS) continue;
+        await breathe();
+        since = performance.now();
+      }
     } catch {
       ok = false;
       cat = new Map();
+    }
+  }
+  if (ok && deps.catalogue && version !== '' && !deps.categoryOfUnbarcoded) {
+    const steps = productSteps(kept.rows, cat, undefined);
+    let products: readonly Product[];
+    let since = performance.now();
+    for (;;) {
+      const step = steps.next();
+      if (step.done) {
+        products = step.value;
+        built.set(kept.rows, { products, keys: new Set(kept.rows.map(groupOf)) });
+        break;
+      }
+      if (performance.now() - since <= READ_SLICE_MS) continue;
+      await breathe();
+      since = performance.now();
+    }
+    const shelving = shelfSteps(products);
+    while (!shelving.next().done) {
+      if (performance.now() - since <= READ_SLICE_MS) continue;
+      await breathe();
+      since = performance.now();
     }
   }
   return { ...kept, cat, version, same, ok, readAt: performance.now(), readMs: performance.now() - t0 };
@@ -1697,19 +1805,22 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   const ownByNameOnly = ownAll.length > 0 && ownAll.every((r) => r.nameJoined);
 
   /* ---- products and category pools */
-  const products = productsOf(rows, cat, deps.categoryOfUnbarcoded).filter((p) => p.key !== selfKey);
+  const all = productsOf(rows, cat, deps.categoryOfUnbarcoded);
+  const shelves = shelvesOf(all);
   // The parent rung is the taxonomy parent of the leaf (B2); with no taxonomy, the tag before the leaf and the rung says parent_unchecked.
   const { parent, unchecked: parentUnchecked } = parentOf(leaf, path, deps.taxonomy ?? null);
   const parentFlag = parentUnchecked ? { flag: 'parent_unchecked' as const } : {};
 
   /* ---- 3.3: the item's department bounds every pool */
-  const itemDept = selfCat?.department ?? departmentFromPath(products, path);
-  const scoped = itemDept ? products.filter((p) => p.department === null || p.department === itemDept) : products;
+  const itemDept = selfCat?.department ?? departmentFromShelves(shelves, path, selfKey);
+  /** Never the item itself, never another department's product. */
+  const scope = (list: readonly Product[] | undefined): Product[] =>
+    (list ?? []).filter((p) => p.key !== selfKey && (!itemDept || p.department === null || p.department === itemDept));
   // Unknown department: a pool spanning two known departments is refused (null), never pooled.
   const oneDepartment = (members: Product[]): Product[] | null =>
     itemDept || new Set(members.map((p) => p.department).filter((d) => d !== null)).size <= 1 ? members : null;
-  const inLeaf = (tag: string) => oneDepartment(scoped.filter((p) => p.leaf === tag));
-  const inTree = (tag: string) => oneDepartment(scoped.filter((p) => p.path.includes(tag)));
+  const inLeaf = (tag: string) => oneDepartment(scope(shelves.byLeaf.get(tag)));
+  const inTree = (tag: string) => oneDepartment(scope(shelves.byTag.get(tag)));
   const categoryStats = (members: readonly Product[] | null): Stats | null => {
     if (!members) return null;
     const s = statsOf(poolPoints(members, target, target !== null && item.weighed !== true));
@@ -1791,7 +1902,7 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
 
   /* ---- same product, other sizes; the bigger pack is a side note only (design call 2) */
   const pKey = productKey(name, brand);
-  const sameProduct = pKey && target ? scoped.filter((p) => p.barcoded && p.size?.family === target!.family && productKey(p.name, p.brand) === pKey) : [];
+  const sameProduct = pKey && target ? scope(shelves.byBrand.get(brandKey(brand))).filter((p) => p.barcoded && p.size?.family === target!.family && productKey(p.name, p.brand) === pKey) : [];
   // D-270 A11: a price from another province than the shopper's (when known and the product has none from it).
   const elsewhere = (p: Product): boolean => wantRegion !== null && p.provinces.size > 0 && !p.provinces.has(wantRegion);
   let biggerPack: Verdict['biggerPack'] = null;
@@ -1813,7 +1924,7 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
   // Sibling sizes (probe B): the median of the siblings' prices at this size, shown as exactly [0.66, 1.51] x it.
   let otherSizeRange: { low: number; high: number } | null = null;
   if (basis === null) {
-    const sib = target ? siblingPrices(scoped, { name, brand, sizeText, size: target }) : { prices: [], members: [] };
+    const sib = target ? siblingPrices((b) => scope(shelves.byFirstBrand.get(b)), { name, brand, sizeText, size: target }) : { prices: [], members: [] };
     if (sib.prices.length > 0) {
       const m = middle(sib.prices);
       const low = Math.max(1, Math.round(m * OTHER_SIZE_RATIO_LOW));
@@ -1888,8 +1999,8 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
         return leafUnit.get(k)!;
       };
       const ratios: number[] = [];
-      for (const p of scoped) {
-        if (!p.size || !p.leaf || brandKey(p.brand) !== bk) continue;
+      for (const p of scope(shelves.byBrand.get(bk))) {
+        if (!p.size || !p.leaf) continue;
         const m = unitMedian(p.leaf, p.size.family);
         if (m !== null) ratios.push(Math.log(p.cents / p.size.baseValue) - m);
       }
@@ -2039,8 +2150,8 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
    * products to scale, it is per item at any size and says the size was assumed (and is wider for it).
    */
   const widest = path[0] ?? null;
-  const widestMembers = widest ? inTree(widest) : null;
-  const departmentMembers = itemDept ? scoped.filter((p) => p.department === itemDept) : null;
+  const widestMembers = once(() => (widest ? inTree(widest) : null));
+  const departmentMembers = once(() => (itemDept ? scope(all).filter((p) => p.department === itemDept) : null));
   const priorOf = (members: readonly Product[] | null): { stats: Stats | null; scaled: boolean } => {
     if (!members) return { stats: null, scaled: false };
     if (target) {
@@ -2049,32 +2160,33 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
     }
     return { stats: statsOf(poolPoints(members, null, false)), scaled: false };
   };
-  const categoryPriorOf = priorOf(widestMembers);
-  const categoryPrior = categoryPriorOf.stats;
+  // Read only when a step below needs one: the widest pool is most of the priced products.
+  const categoryPriorOf = once(() => priorOf(widestMembers()));
   // Only products the catalogue places in the department: one with no known department is never in it.
-  const departmentPriorOf = priorOf(departmentMembers);
-  const departmentPrior = departmentPriorOf.stats;
+  const departmentPriorOf = once(() => priorOf(departmentMembers()));
   if (basis === null) {
+    const categoryPrior = categoryPriorOf().stats;
     if (categoryPrior && categoryPrior.n >= MIN_PRIOR_PRODUCTS) {
       basis = 'category_prior';
       mu = categoryPrior.mu;
       n = categoryPrior.n;
       priorStats = categoryPrior;
-      basisMembers = widestMembers;
-      scaled = categoryPriorOf.scaled;
-      if (!categoryPriorOf.scaled) notes.add('size_assumed');
+      basisMembers = widestMembers();
+      scaled = categoryPriorOf().scaled;
+      if (!categoryPriorOf().scaled) notes.add('size_assumed');
       tried.push({ rung: 'category_prior', outcome: 'used', n, detail: widest! });
     } else {
-      const outcome = !widest ? 'not_applicable' : widestMembers === null ? 'mixed_departments' : 'too_few';
+      const outcome = !widest ? 'not_applicable' : widestMembers() === null ? 'mixed_departments' : 'too_few';
       tried.push({ rung: 'category_prior', outcome, n: categoryPrior?.n ?? 0 });
       basis = 'department_prior';
+      const departmentPrior = departmentPriorOf().stats;
       if (departmentPrior) {
         mu = departmentPrior.mu;
         n = departmentPrior.n;
         priorStats = departmentPrior;
-        basisMembers = departmentMembers;
-        scaled = departmentPriorOf.scaled;
-        if (!departmentPriorOf.scaled) notes.add('size_assumed');
+        basisMembers = departmentMembers();
+        scaled = departmentPriorOf().scaled;
+        if (!departmentPriorOf().scaled) notes.add('size_assumed');
       } else {
         mu = Math.log(EMPTY_PRIOR.centreCents);
         n = 0;
@@ -2156,7 +2268,7 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
     sigma = claudeSigma;
     spreadFrom = 'claude';
   } else {
-    const prior = priorStats ?? categoryPrior ?? departmentPrior;
+    const prior = priorStats ?? categoryPriorOf().stats ?? departmentPriorOf().stats;
     sigma = prior && prior.n >= 3 && prior.sigma > 0 ? prior.sigma : EMPTY_PRIOR.sigmaLog;
     spreadFrom = 'prior';
   }

@@ -10,6 +10,8 @@
 Description=Pexi deploy checker: pull main, test, restart only when green
 After=network-online.target
 Wants=network-online.target
+# A gate that is killed (90 minutes, memory) says nothing itself (D-316).
+OnFailure=pexi-alert@%n.service
 
 [Service]
 Type=oneshot

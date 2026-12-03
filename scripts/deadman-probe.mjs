@@ -50,7 +50,9 @@ export async function runDeadman({ pingUrl, base, fetchFn = fetch }) {
   }
   const d = decidePing(health, unreachable, pingUrl);
   try {
-    await fetchFn(d.url, { method: 'POST', body: d.body.slice(0, 10_000), signal: AbortSignal.timeout(15_000) });
+    const r = await fetchFn(d.url, { method: 'POST', body: d.body.slice(0, 10_000), signal: AbortSignal.timeout(15_000) });
+    // A refused ping (429, 401, 404 for a deleted check) is no ping: said here as a failure, not "pinged ok" (D-316).
+    if (r && r.ok === false) return { code: 1, message: `the dead-man ping was refused: HTTP ${r.status}` };
   } catch (err) {
     return { code: 1, message: `the dead-man ping could not be sent: ${err instanceof Error ? err.message : String(err)}` };
   }

@@ -21,10 +21,10 @@ const SMALL = 2_000;
 const LARGE = 400_000;
 /**
  * How many times longer the large table may make it, so the machine's own speed does not count. Measured 2026-12-03 on
- * the PC: preview 1.6 times now, 22 on 6a7c45a; scan 10 times now (its loops over every priced product, D-315, open),
- * 56 on 6a7c45a. Lower the scan's when D-315 is done; never raise one to let a change through.
+ * the PC: preview 1.6 times now, 22 on 6a7c45a; scan 2 times now (10 before D-315),
+ * 56 on 6a7c45a. Never raise one to let a change through.
  */
-const MAY_GROW = { preview: 6, scan: 25 } as const;
+const MAY_GROW = { preview: 6, scan: 5 } as const;
 const today = new Date().toISOString().slice(0, 10);
 
 function withCheck(body: string): string {

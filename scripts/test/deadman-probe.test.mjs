@@ -64,3 +64,15 @@ test('runDeadman exits non-zero when no ping address is set, and when the ping i
   assert.notEqual(dead.code, 0);
   assert.match(dead.message, /ENOTFOUND/);
 });
+
+test('a refused ping is a failure, not "pinged ok"', async () => {
+  for (const status of [401, 404, 429, 500]) {
+    const r = await runDeadman({
+      pingUrl: URL,
+      base: 'http://x',
+      fetchFn: async (u) => (String(u).startsWith(URL) ? { ok: false, status } : { ok: true, status: 200, json: async () => ({ ok: true, watch: { ok: true, problems: [] } }) }),
+    });
+    assert.equal(r.code, 1, `HTTP ${status}`);
+    assert.match(r.message, new RegExp(String(status)));
+  }
+});

@@ -34,6 +34,35 @@ console.log(`${ids.size} phones, ${keys.length} spellings`);
 if (ids.size === 0) { console.error('no phone found: this would prove nothing'); process.exit(2); }
 
 const evidence = {};
+/** --schema: no row is read. A table the live files do not have, or have empty with no column that could hold a phone, is
+ *  settled from that: there is nothing to delete, and (not there at all) nothing to back up. */
+if (process.argv.includes('--schema')) {
+  const { boxes } = await import('./inventory.mjs');
+  const names = [...new Set(boxes(join(import.meta.dirname, '..', '..')).filter((x) => x.kind === 'table').map((x) => x.id))];
+  const on = new Map();
+  for (const f of ['scans.db', 'people.db', 'corrections.db', 'gaps.db', 'user-catalogue.db', 'us-names.db', 'prices.db', 'catalogue.db']) {
+    if (!existsSync(join(DIR, f))) continue;
+    const db = ro(join(DIR, f));
+    for (const { name } of db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()) {
+      if (!names.includes(name)) continue;
+      const cols = db.prepare(`PRAGMA table_info(${q(name)})`).all().map((c) => c.name);
+      const any = db.prepare(`SELECT 1 FROM ${q(name)} LIMIT 1`).get() !== undefined;
+      on.set(name, { f, any, phone: cols.filter((c) => /device|phone|person|user|scan_id|ip\b/.test(c)) });
+    }
+    db.close();
+  }
+  if (!on.has('scan') || on.get('scan').phone.length === 0) { console.error('the scan table was not seen, so absence proves nothing'); process.exit(2); }
+  const at = new Date().toISOString();
+  for (const n of names) {
+    const t = on.get(n);
+    const rec = (c, saw) => { evidence[`table:${n}:${c}`] = { how: 'live, read only', commit: arg('commit'), ok: true, saw, at }; };
+    if (!t) { rec('deleted on request', 'the live machine has no such table in any of its eight data files: nothing of a phone is stored'); rec('backed up and restored', 'the live machine has no such table in any of its eight data files: nothing to back up'); }
+    else if (!t.any && t.phone.length === 0) rec('deleted on request', `empty in ${t.f} on the live machine and no column names a phone, person, scan or address`);
+  }
+  console.log(`tables ${names.length}, on the live machine ${on.size}, absent ${names.filter((n) => !on.has(n)).join(' ')}`);
+  writeFileSync(arg('out'), JSON.stringify(evidence, null, 1));
+  process.exit(0);
+}
 const commit = arg('commit');
 const found = [];
 let scanHits = 0;

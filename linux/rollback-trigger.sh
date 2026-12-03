@@ -11,7 +11,8 @@ set -u
 DROP=/srv/pexi-drop
 OUT=/srv/pexi-outbox
 ALERT="/usr/local/bin/node /opt/pexi/live/linux/alert.mjs"
-alert() { sudo -u pexi sh -c "set -a; . /etc/pexi/pexi.env; set +a; $ALERT $*" || true; }
+# The words are passed as arguments, not pasted into the command: a ";" in one ended it there (D-316).
+alert() { sudo -u pexi sh -c "set -a; . /etc/pexi/pexi.env; set +a; $ALERT \"\$@\"" alert "$@" || true; }
 
 if [ -e "$DROP/ROLLBACK-TEST" ]; then
   rm -f "$DROP/ROLLBACK-TEST"

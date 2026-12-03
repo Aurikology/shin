@@ -28,7 +28,8 @@ function files(root, dir, re, skip = /node_modules|[\\/]test[\\/]/) {
   return out.sort();
 }
 
-/** The services the live system calls. Kept by hand: the code also names hosts it only links to or no longer calls. */
+/** The services the live system calls. Kept by hand: the code also names hosts it only links to or no longer calls
+ * (www.bcliquorstores.com and api.cloudflare.com: only linux/probe-collectors.sh, run by hand, names them; 2026-12-03). */
 export const LIVE_SERVICES = Object.freeze({
   'api.anthropic.com': 'price estimates',
   'api.revenuecat.com': 'Plus subscriptions',
@@ -40,10 +41,9 @@ export const LIVE_SERVICES = Object.freeze({
   'hc-ping.com': 'dead-man alerts',
   'relay.anjiawenda.com': 'the public address (Cloudflare tunnel)',
   'jacobfilipp.com': 'weekly Canadian prices',
-  'www.bcliquorstores.com': 'BC liquor prices',
   'catalogue.data.gov.bc.ca': 'BC liquor prices',
-  'api.github.com': 'deploys',
-  'api.cloudflare.com': 'off-site backups and the tunnel',
+  'github.com': 'deploys',
+  'r2.cloudflarestorage.com': 'off-site backups',
 });
 
 /** What no extractor sees. Each is a section of its own in the report, never counted as covered. */
