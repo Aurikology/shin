@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { badEvidence, gateFault, score } from '../system-test/ledger.mjs';
+import { badEvidence, cannotReason, gateFault, score } from '../system-test/ledger.mjs';
 import { boxes, inventory } from '../system-test/inventory.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -33,4 +33,18 @@ test('the inventory reads the product: the kinds that bit us are in it, and ever
   for (const kind of ['route', 'setting', 'screen', 'button', 'job', 'permission', 'plugin', 'service', 'table']) assert.ok(inv.filter((t) => t.kind === kind).length >= 3, kind);
   const keys = boxes(ROOT).map((b) => b.key);
   assert.equal(new Set(keys).size, keys.length);
+});
+
+test('a box listed as impossible is counted apart, needs a real reason, and never hides a failing run', () => {
+  const b = { key: 'k', kind: 'job', id: 'x', risk: 'crash', condition: 'runs' };
+  const why = { why: 'a second copy of it would take real customers\' requests', on: '2026-12-03' };
+  const s = score([b], {}, [{ caught: true }], Date.now(), { k: why });
+  assert.deepEqual([s.proven, s.cannot, s.failing], [0, 1, 0]);
+  assert.equal(gateFault(s), null);
+  for (const bad of [{ why: 'no', on: '2026-12-03' }, { why: why.why }, {}, null]) {
+    assert.equal(cannotReason(bad), null);
+    assert.match(gateFault(score([b], {}, [{ caught: true }], Date.now(), { k: bad })), /not proven/);
+  }
+  const failed = { how: 'real phone', commit: 'abcdef1', ok: false, saw: 'it crashed on launch', at: new Date().toISOString() };
+  assert.equal(score([b], { k: failed }, [], Date.now(), { k: why }).failing, 1);
 });

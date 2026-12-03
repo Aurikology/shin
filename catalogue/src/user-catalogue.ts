@@ -50,6 +50,7 @@
 
 import * as settings from '../../settings/src/index.ts';
 import { DatabaseSync } from 'node:sqlite';
+import { noDiskWait } from './no-disk-wait.ts';
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -273,6 +274,7 @@ export function createUserCatalogue(path: string): UserCatalogue {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
     db = new DatabaseSync(path);
     db.exec('PRAGMA journal_mode = WAL');
+    noDiskWait(db, path);
     db.exec(DDL);
     addLateColumns(db);
     migrateCaptureMark(db);

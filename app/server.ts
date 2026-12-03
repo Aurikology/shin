@@ -122,6 +122,7 @@ import { dailyLatency } from './src/latency.ts';
 import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, type OwnMatch } from './src/own-prices.ts';
 import { checkPricesAtStart, notePricesOpened, pricesHealth } from './src/prices-health.ts';
 import { startFreezeWatch } from './src/freeze-watch.ts';
+import { startFolding } from './src/checkpoints.ts';
 import { admit, overloadStats, RETRY_SECONDS } from './src/overload.ts';
 import { startCacheWarming } from './src/warm-caches.ts';
 import { claudeOutcomes, clientCrashes, collectWatch, publicProblemCodes, readRevenueCat, retentionMarks } from './src/watch.ts';
@@ -4986,6 +4987,7 @@ server.listen(PORT, BIND_HOST !== '' ? BIND_HOST : '127.0.0.1', () => {
   checkPricesAtStart(PRICES_DB_PATH);
   // A frozen server is killed and started again by systemd; before this only an email followed (freeze-watch.ts).
   startFreezeWatch();
+  startFolding();
   // The price caches and the typed-name index, built before a shopper needs them (src/warm-caches.ts).
   // SHIN_WARM_CACHES=off leaves them to the first request, as before.
   // Ten minutes ahead of the list's own age limit, so the warm-up renews it and no shopper waits for it.

@@ -51,6 +51,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
+trap 'exit 143' TERM INT HUP
 
 die() {
   echo "15-restore-test.sh: $1" >&2
@@ -86,6 +87,8 @@ fi
 
 umask 077
 mkdir -p "$BASE"
+# A run that was killed leaves a whole copy of the stores here, people's rows included: taken away by the next (D-319).
+find "$BASE" -maxdepth 1 -type d -name 'shin-restore-test.*' -mmin "+${SHIN_RESTORE_TEST_STALE_MIN:-240}" -exec rm -rf {} + 2>/dev/null || true
 TMP=$(mktemp -d "$BASE/shin-restore-test.XXXXXX") || die "cannot create a temp folder under $BASE"
 
 echo "15-restore-test.sh: restoring the newest off-site snapshot into $TMP/raw"

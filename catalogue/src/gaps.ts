@@ -33,6 +33,7 @@
 
 import * as settings from '../../settings/src/index.ts';
 import { DatabaseSync } from 'node:sqlite';
+import { noDiskWait } from './no-disk-wait.ts';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createUserCatalogue, hasUserEntry, recordUserScan, type UserCatalogue, type UserScanInput } from './user-catalogue.ts';
@@ -182,6 +183,7 @@ export function openGapLog(path: string = settings.SHIN_GAPS() ?? 'data/gaps.db'
     // wait. Same value repeat-cache.ts (item 1) uses for the same reason.
     db.exec('PRAGMA busy_timeout = 5000');
     db.exec('PRAGMA journal_mode = WAL');
+    noDiskWait(db, path);
     db.exec(DDL);
     migrate(db);
   } catch (err) {

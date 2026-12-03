@@ -63,6 +63,7 @@
 
 import * as settings from '../../settings/src/index.ts';
 import { DatabaseSync } from 'node:sqlite';
+import { noDiskWait } from '../../catalogue/src/no-disk-wait.ts';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { runMigrations } from './migrations.ts';
@@ -207,6 +208,7 @@ export function openScanStore(path: string = settings.SHIN_SCANS() ?? 'data/scan
      */
     db.exec('PRAGMA busy_timeout = 5000');
     db.exec('PRAGMA journal_mode = WAL');
+    noDiskWait(db, path);
     db.exec(DDL);
     /*
      * Everything added after the first release, as a numbered list that this

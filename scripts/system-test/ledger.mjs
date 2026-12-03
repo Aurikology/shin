@@ -28,22 +28,29 @@ export function badEvidence(e, now = Date.now()) {
   return (now - at) / 86_400_000 > STALE_DAYS ? 'older than 30 days' : null;
 }
 
+/** A box nobody can run, with the reason: a sentence, a name and a date, never a blank. It is counted apart, never as proven. */
+export function cannotReason(c) {
+  return c && typeof c.why === 'string' && c.why.trim().length >= 30 && /^\d{4}-\d\d-\d\d$/.test(c.on ?? '') ? c.why.trim() : null;
+}
+
 /** The counts. Pure: `all` from inventory.boxes, `evidence` by box key, `planted` the planted-bug record. */
-export function score(all, evidence, planted = [], now = Date.now()) {
+export function score(all, evidence, planted = [], now = Date.now(), cannot = {}) {
   const rows = all.map((b) => {
     const e = evidence[b.key];
     const why = e ? badEvidence(e, now) : 'never run';
-    return { ...b, state: why ? 'unproven' : e.ok ? 'proven' : 'FAILING', why: why ?? e.saw };
+    // A failing run is a failure whatever the list says.
+    const listed = why ? cannotReason(cannot[b.key]) : null;
+    return { ...b, state: listed ? 'cannot' : why ? 'unproven' : e.ok ? 'proven' : 'FAILING', why: listed ?? why ?? e.saw };
   });
   const by = Object.fromEntries(RISKS.map((r) => [r, { total: 0, proven: 0, failing: 0 }]));
   for (const r of rows) { const b = by[r.risk]; b.total++; if (r.state === 'proven') b.proven++; if (r.state === 'FAILING') b.failing++; }
   const judged = planted.filter((p) => p.caught === true || p.caught === false);
-  return { rows, by, total: rows.length, proven: rows.filter((r) => r.state === 'proven').length, failing: rows.filter((r) => r.state === 'FAILING').length, plantedTried: judged.length, plantedCaught: judged.filter((p) => p.caught).length };
+  return { rows, by, total: rows.length, proven: rows.filter((r) => r.state === 'proven').length, cannot: rows.filter((r) => r.state === 'cannot').length, failing: rows.filter((r) => r.state === 'FAILING').length, plantedTried: judged.length, plantedCaught: judged.filter((p) => p.caught).length };
 }
 
 /** Why a build may not be submitted, or null. No planted bug tried is a reason: the test itself is then untested. */
 export function gateFault(s) {
-  const blocked = s.rows.filter((r) => r.risk !== 'experience' && r.state !== 'proven').length;
+  const blocked = s.rows.filter((r) => r.risk !== 'experience' && r.state !== 'proven' && r.state !== 'cannot').length;
   if (blocked) return `${blocked} money, data or crash boxes are not proven`;
   if (s.failing) return `${s.failing} boxes are failing`;
   if (s.plantedTried === 0) return 'no planted bug was tried: nothing shows this test catches anything';
@@ -53,8 +60,8 @@ export function gateFault(s) {
 if (import.meta.main) {
   const root = join(import.meta.dirname, '..', '..');
   const json = (f, none) => (existsSync(join(import.meta.dirname, f)) ? JSON.parse(readFileSync(join(import.meta.dirname, f), 'utf8')) : none);
-  const s = score(boxes(root), json('evidence.json', {}), json('planted.json', []));
-  console.log(`BOXES ${s.total}   PROVEN ${s.proven}   FAILING ${s.failing}   PLANTED BUGS CAUGHT ${s.plantedCaught} of ${s.plantedTried}`);
+  const s = score(boxes(root), json('evidence.json', {}), json('planted.json', []), Date.now(), json('cannot.json', {}));
+  console.log(`BOXES ${s.total}   PROVEN ${s.proven}   CANNOT BE RUN (reason listed) ${s.cannot}   FAILING ${s.failing}   PLANTED BUGS CAUGHT ${s.plantedCaught} of ${s.plantedTried}`);
   for (const r of RISKS) console.log(`  ${r.padEnd(14)} ${s.by[r].proven} of ${s.by[r].total} proven, ${s.by[r].failing} failing`);
   const kinds = new Map();
   for (const r of s.rows) { const k = kinds.get(r.kind) ?? { n: 0, p: 0 }; k.n++; if (r.state === 'proven') k.p++; kinds.set(r.kind, k); }

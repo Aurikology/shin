@@ -20,7 +20,7 @@
 //   disk on pace to reach the floor within 30 days.
 // Sources: Oracle "Always Free Resources" (docs.oracle.com .../freetier_topic-Always_Free_Resources.htm, read
 // 2026-11-27): "10 TB per month of outbound data"; "200 GB total of combined boot volume and block volume".
-import { existsSync, mkdirSync, readFileSync, readdirSync, statfsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statfsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const FREE_EGRESS_BYTES = 10 * 1e12;
@@ -102,7 +102,9 @@ function main() {
     const last = (state.disk || []).at(-1);
     if (!last || at - last.at >= DAY / 2) state.disk = [...(state.disk || []), { at, free }].slice(-60);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(file, JSON.stringify(state, null, 2));
+    // Beside it, then moved over it: a run killed inside the write left half a record, and every later run failed on it (D-321).
+    writeFileSync(`${file}.new`, JSON.stringify(state, null, 2));
+    renameSync(`${file}.new`, file);
   }
   const r = judge(state, at, { diskFloorBytes });
   console.log(`usage-check: outbound ${(state.monthTx / 1e9 || 0).toFixed(2)} GB this month (${(r.used * 100).toFixed(3)}% of free 10 TB, pace ${(r.pace * 100).toFixed(3)}%); disk days to floor: ${r.diskDays == null ? 'not shrinking / too little history' : r.diskDays.toFixed(0)}`);

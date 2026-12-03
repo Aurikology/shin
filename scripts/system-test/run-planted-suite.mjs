@@ -17,7 +17,7 @@ if (existsSync(join(ROOT, '.git'))) { console.error('this edits source files: ru
 const bugs = JSON.parse(readFileSync(arg('bugs'), 'utf8'));
 const out = [];
 const save = () => writeFileSync(arg('out'), JSON.stringify(out, null, 1));
-const sh = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: 25 * 60_000, maxBuffer: 256 * 1024 * 1024 });
+const sh = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, shell: process.platform === 'win32' && cmd === 'npm', encoding: 'utf8', timeout: 25 * 60_000, maxBuffer: 256 * 1024 * 1024 });
 
 const SUITES = ['app', 'price', 'spine', 'catalogue'];
 /** Every failing test as `suite > name`; a suite that could not run at all is one name of its own. */

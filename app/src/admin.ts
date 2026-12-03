@@ -33,6 +33,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, resolve, sep, extname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { noDiskWait } from '../../catalogue/src/no-disk-wait.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as settings from '../../settings/src/index.ts';
 import { accessLogPath } from './access-log.ts';
@@ -84,6 +85,8 @@ export function notePerson(deviceId: string | null, who: string | null, env: Nod
     if (!people || peopleAt !== path) {
       people?.close();
       people = new DatabaseSync(path);
+      people.exec('PRAGMA journal_mode = WAL');
+      noDiskWait(people, path);
       people.exec(`CREATE TABLE IF NOT EXISTS device_person (
         device_id TEXT NOT NULL, person TEXT NOT NULL,
         first_seen TEXT NOT NULL, last_seen TEXT NOT NULL,

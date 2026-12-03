@@ -115,6 +115,10 @@ fi
 # The snapshot names the machine that made it: the Mac keeps its old name (its history stays one group), any other
 # box (the Oracle server since 2026-11-28) uses its own host name, so a restore can tell the two apart.
 if [ "$(uname -s)" = Darwin ]; then SNAP_HOST=shin-mac; else SNAP_HOST=$(hostname -s 2>/dev/null || hostname); fi
+trap 'exit 143' TERM INT HUP # so the health mark above is written when the unit's time limit ends it
+# A copy that was killed leaves its lock, and every later night then failed at the check and called the repository damaged
+# (D-319). Only locks of processes that are gone are taken away.
+"$RESTIC" unlock --quiet || die "restic unlock failed (destination unreachable or wrong password file)"
 echo "14-offsite-backup.sh: copying $NEWEST (as host $SNAP_HOST)"
 (
   cd "$NEWEST"
@@ -122,10 +126,10 @@ echo "14-offsite-backup.sh: copying $NEWEST (as host $SNAP_HOST)"
 ) || die "restic backup failed (destination unreachable, wrong password file, or repository not initialised: run --init once)"
 
 echo "14-offsite-backup.sh: checking the repository"
-"$RESTIC" check || die "restic check failed: the off-site repository is damaged; do not prune, investigate"
+"$RESTIC" check --retry-lock 20m || die "restic check failed: the off-site repository is damaged; do not prune, investigate"
 
 echo "14-offsite-backup.sh: pruning old snapshots"
-"$RESTIC" forget --tag shin-nightly --keep-within 15d --prune --quiet || die "restic forget/prune failed (the new copy IS stored; only the clean-up failed)"
+"$RESTIC" forget --retry-lock 20m --tag shin-nightly --keep-within 15d --prune --quiet || die "restic forget/prune failed (the new copy IS stored; only the clean-up failed)"
 
 DONE=1
 health_ok offsite "copied $(basename "$NEWEST") to $RESTIC_REPOSITORY"

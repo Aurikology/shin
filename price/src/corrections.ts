@@ -39,6 +39,7 @@
 
 import * as settings from '../../settings/src/index.ts';
 import { DatabaseSync } from 'node:sqlite';
+import { noDiskWait } from '../../catalogue/src/no-disk-wait.ts';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -208,6 +209,7 @@ export function openCorrectionStore(path: string = CORRECTIONS_DB_PATH): Correct
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
     db = new DatabaseSync(path);
     db.exec('PRAGMA journal_mode = WAL');
+    noDiskWait(db, path);
     db.exec(DDL);
     addReportColumns(db);
   } catch (err) {

@@ -37,4 +37,15 @@ one() { # name signal limit
 }
 one crash ALRM 30
 one freeze USR2 120
+# The server as a job: killed outright, and a second one started on the same port while the first answers.
+one killed KILL 30
+P0=$(systemctl show $UNIT -p MainPID --value)
+SECOND=$(cd "$CODE/app" && sudo -u pexi env PORT=$PORT SHIN_DATA_DIR="$D/data" SHIN_SCANS="$D/data/scans.db" SHIN_CATALOGUE="$CAT" SHIN_PRICES="$PRICES" SHIN_WARM_CACHES=off NODE_NO_WARNINGS=1 timeout 60 /usr/local/bin/node server.ts 2>&1 | tr -d '"' | grep -i -m1 -E 'in use|EADDRINUSE|port')
+P1=$(systemctl show $UNIT -p MainPID --value)
+if [ "$P0" = "$P1" ] && up && [ -n "$SECOND" ]; then ok=true; else ok=false; fi
+echo "twice: ok=$ok, the second said: $(echo "$SECOND" | cut -c1-200)"
+Q=$(sudo -u pexi /usr/local/bin/node --no-warnings -e "console.log(new (require('node:sqlite').DatabaseSync)('$D/data/scans.db').prepare('pragma quick_check').get().quick_check)")
+[ "$Q" = ok ] || ok=false
+RES="$RES\"job:pexi-server:run twice at once\": {\"how\": \"full copy of the server\", \"commit\": \"$SHA\", \"ok\": $ok, \"saw\": \"a second server on the same port and stores ended by itself ($(echo "$SECOND" | tr -cd 'A-Za-z0-9 .:,' | cut -c1-120)); the first kept its process $P1 and answered; scan store check $Q\", \"at\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"},"
+RES=$(echo "$RES" | sed 's/server:killed:restarted/job:pexi-server:killed half way/')
 echo "{${RES%,}}" > "$OUT"; chmod 644 "$OUT"
