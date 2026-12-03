@@ -31,6 +31,7 @@ import * as store from './store.js';
 import { escapeHtml } from './lib/dom.js';
 import { t } from './ui-strings.js';
 import { refreshCell } from './geocell.js';
+import { askPosition, canAskPosition } from './lib/position.js';
 
 /**
  * The phone's own camera prompt, asked on the owner's word for screen 24, and
@@ -55,16 +56,14 @@ export async function askCamera() {
  * on (D-277). 'denied' only for a real refusal (PERMISSION_DENIED, code 1): a
  * slow or missing fix indoors is not a no, and the switch stays on for it.
  */
-export function askLocation() {
-  const geo = typeof navigator !== 'undefined' ? navigator.geolocation : null;
-  if (!geo?.getCurrentPosition) return Promise.resolve('unavailable');
-  return new Promise((resolve) => {
-    geo.getCurrentPosition(
-      () => resolve('granted'),
-      (err) => resolve(err && err.code === 1 ? 'denied' : 'unavailable'),
-      { maximumAge: 15 * 60 * 1000, timeout: 8000 },
-    );
-  });
+export async function askLocation() {
+  if (!canAskPosition()) return 'unavailable';
+  try {
+    await askPosition({ maximumAge: 15 * 60 * 1000, timeout: 8000 });
+    return 'granted';
+  } catch (err) {
+    return err?.code === 1 ? 'denied' : 'unavailable';
+  }
 }
 
 /**

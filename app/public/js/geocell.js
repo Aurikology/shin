@@ -63,6 +63,7 @@
  * than square. Both are "about a kilometre", both are coarser than a street,
  * and agreeing with the server is worth more than the aspect ratio.
  */
+import { askPosition, canAskPosition } from './lib/position.js';
 
 /** The server's grid, from `app/src/stores.ts`. Never make this smaller. */
 const CELL_DEGREES = 0.01;
@@ -108,31 +109,28 @@ let cached = null; // { cell, lat, lon, accuracy, at } | null
  * position is itself the thing consent is about.
  *
  * Resolves to the cell on success and to `null` on any failure (permission
- * denied, no `navigator.geolocation`, a timeout) -- never throws, because a
+ * denied, nothing to ask, a timeout) -- never throws, because a
  * scan must never wait on, or break over, a location read that was always
  * secondary to what Pexi is being pointed at (priority 1: always answer).
  */
-export function refreshCell() {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) return Promise.resolve(null);
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const cell = cellFor(pos.coords.latitude, pos.coords.longitude);
-        cached = cell
-          ? {
-              cell,
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              accuracy: Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : null,
-              at: Date.now(),
-            }
-          : null;
-        resolve(cell);
-      },
-      () => resolve(null),
-      { maximumAge: STALE_MS, timeout: 5000 },
-    );
-  });
+export async function refreshCell() {
+  if (!canAskPosition()) return null;
+  try {
+    const pos = await askPosition({ maximumAge: STALE_MS, timeout: 5000 });
+    const cell = cellFor(pos.coords.latitude, pos.coords.longitude);
+    cached = cell
+      ? {
+          cell,
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          accuracy: Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : null,
+          at: Date.now(),
+        }
+      : null;
+    return cell;
+  } catch {
+    return null;
+  }
 }
 
 /**
