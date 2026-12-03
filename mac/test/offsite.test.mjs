@@ -120,7 +120,11 @@ test('offsite: copies the newest nightly backup, checks it, prunes to 15 days, a
   assert.equal(r.status, 0, r.out);
   const calls = t.calls();
   assert.ok(calls.some((c) => c.startsWith('backup . ') && /--tag shin-nightly/.test(c)), calls.join('\n'));
-  assert.ok(calls.some((c) => c === 'check'));
+  assert.ok(calls.some((c) => /^check( |$)/.test(c) && /--retry-lock/.test(c)), calls.join('\n'));
+  // D-319: a killed run's lock is taken away before anything else, only locks of dead processes (never --remove-all).
+  const unlock = calls.findIndex((c) => /^unlock/.test(c));
+  assert.ok(unlock >= 0 && unlock < calls.findIndex((c) => c.startsWith('backup ')), calls.join('\n'));
+  assert.doesNotMatch(calls[unlock], /remove-all/);
   // off-site retention: the privacy policy says about 15 days, so the off-site repository keeps 15 days and nothing longer
   const forget = calls.find((c) => /^forget /.test(c));
   assert.ok(forget && /--keep-within 15d\b/.test(forget) && /--prune/.test(forget), forget);
@@ -128,6 +132,27 @@ test('offsite: copies the newest nightly backup, checks it, prunes to 15 days, a
   assert.ok(existsSync(join(t.repo, 'snap', 'scans.db')), 'the snapshot holds the database');
   assert.equal(t.marker('offsite').json.ok, true);
   assert.equal(t.marker('offsite').failed, false);
+});
+
+test('offsite: an unlock that fails stops the run before anything is copied, loudly (D-319)', () => {
+  const t = setup();
+  const r = t.sh('14-offsite-backup.sh', [], { FAKE_RESTIC_FAIL: 'unlock' });
+  assert.notEqual(r.status, 0);
+  assert.match(r.out, /restic unlock failed/);
+  assert.equal(t.marker('offsite').failed, true);
+  assert.ok(!t.calls().some((c) => c.startsWith('backup')));
+});
+
+test('restore-test: a half-restored folder a killed run left is taken away by the next, a fresh one is not (D-319)', () => {
+  const t = setup();
+  assert.equal(t.sh('14-offsite-backup.sh', ['--init']).status, 0);
+  assert.equal(t.sh('14-offsite-backup.sh').status, 0);
+  const left = join(t.dir, 'scratch', 'shin-restore-test.OLDONE'); const fresh = join(t.dir, 'scratch', 'shin-restore-test.RUNNING');
+  for (const d of [left, fresh]) { mkdirSync(d, { recursive: true }); writeFileSync(join(d, 'scans.db'), 'people'); }
+  const old = new Date(Date.now() - 5 * 3600_000); utimesSync(left, old, old);
+  const r = t.sh('15-restore-test.sh');
+  assert.equal(existsSync(left), false, r.out);
+  assert.equal(existsSync(fresh), true, 'a run going on beside this one keeps its folder');
 });
 
 test('offsite: restic backup failing leaves offsite.FAILED and does NOT prune', () => {
