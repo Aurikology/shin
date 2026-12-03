@@ -16,6 +16,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import * as sof from '../src/saveonfoods.ts';
 import {
@@ -30,6 +32,7 @@ import {
   type Target,
 } from '../src/saveonfoods-run.ts';
 import { openPrices } from '../src/store.ts';
+import { registerSource } from '../src/registry.ts';
 import { joinToProduct } from '../src/sources.ts';
 
 const FIX = new URL('./fixtures/saveonfoods/', import.meta.url);
@@ -45,6 +48,10 @@ const JSON_CT = 'application/json; charset=utf-8';
 const TEXT_CT = 'text/plain; charset=utf-8';
 const HTML_CT = 'text/html; charset=UTF-8';
 const DAY = '2026-09-30';
+
+const ENTRY = {
+  seller: 'Save-On-Foods', access: 'automated', basis: 'licence', evidence: 'exists only in this test', evidenceUrl: null, readOn: null, automated: 'not_recorded', cite: 'price/test/saveonfoods.test.ts',
+} as const;
 
 const tempDir = () => mkdtempSync(join(tmpdir(), 'shin-saveon-'));
 const store = (id: string) => STORES.find((s) => s.retailerStoreId === id)!;
@@ -361,4 +368,22 @@ test('the re-read sheet puts the raw price fields beside what was stored', async
   assert.equal(at('stored_wasCents'), '829');
   assert.equal(at('stored_kind'), 'promotional');
   assert.match(lines[2]!, /^2241,0012345678905,absent,/);
+});
+
+test('the command line ends with 3 when the shop blocks it, so a job that runs it fails loudly', () => {
+  const dir = tempDir();
+  const preload = join(dir, 'blocked.mjs');
+  writeFileSync(preload, `globalThis.fetch = async () => new Response('<html>blocked</html>', { status: 403, headers: { 'content-type': 'text/html' } });`);
+  // The shop's terms forbid the reader, so the registry refuses it; a permission is written in this throwaway file only.
+  const permitted = openPrices(join(dir, 'p.db'), { enforceSources: true });
+  registerSource(permitted, ENTRY);
+  permitted.close();
+  const codes = join(dir, 'codes.txt');
+  writeFileSync(codes, '0064100143135\n');
+  const r = spawnSync(process.execPath, ['--no-warnings', '--import', pathToFileURL(preload).href,
+    fileURLToPath(new URL('../src/saveonfoods-run.ts', import.meta.url)),
+    '--barcodes', codes, '--stores', '1', '--stores-file', fileURLToPath(new URL('stores-trimmed.json', FIX)), '--db', join(dir, 'p.db')],
+  { encoding: 'utf8', timeout: 60_000 });
+  assert.match(r.stdout, /STOPPED: blocked at store/, r.stdout + r.stderr);
+  assert.equal(r.status, 3, r.stdout + r.stderr);
 });
