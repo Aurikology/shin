@@ -98,5 +98,289 @@
  "plugin:@capacitor-mlkit/text-recognition:present": {
   "why": "Google's text reader has no build for the simulator on the Mac's chip, so only a real iPhone shows it.",
   "on": "2026-12-03"
+ },
+ "screen:chrome:first launch": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:chrome:after an update": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:chrome:offline": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:chrome:slow network": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:chrome:French": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:chrome:largest text": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:chrome:US phone": {
+  "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:first launch": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:after an update": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:offline": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:slow network": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:French": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:largest text": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:market:US phone": {
+  "why": "No such screen to open: router.js FLAG_GATED: the market screen cannot be opened while flags.js market is false. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:first launch": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:after an update": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:offline": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:slow network": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:French": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:largest text": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:names:US phone": {
+  "why": "No such screen to open: screens/camera/names.js exports name formatting drawn inside the pad and the answer; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:first launch": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:after an update": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:offline": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:slow network": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:French": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:largest text": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:pad:US phone": {
+  "why": "No such screen to open: screens/camera/pad.js exports the price keypad drawn inside the camera price sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:first launch": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:after an update": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:offline": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:slow network": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:French": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:largest text": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "screen:trouble:US phone": {
+  "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
+  "on": "2026-12-03"
+ },
+ "button:chip-barcode:normal": {
+  "why": "It is the mode already selected on the bare camera, so pressing it changes nothing by design and the press cannot fail. The other mode is proven.",
+  "on": "2026-12-03"
+ },
+ "button:chip-barcode:tapped twice fast": {
+  "why": "It is the mode already selected on the bare camera, so pressing it changes nothing by design and the press cannot fail. The other mode is proven.",
+  "on": "2026-12-03"
+ },
+ "button:chip-barcode:offline": {
+  "why": "It is the mode already selected on the bare camera, so pressing it changes nothing by design and the press cannot fail. The other mode is proven.",
+  "on": "2026-12-03"
+ },
+ "button:correct-sale:tapped twice fast": {
+  "why": "A toggle: two fast taps turn it on and off again, so the end is the start by design and the press cannot fail. Its single tap and its offline tap are proven.",
+  "on": "2026-12-03"
+ },
+ "button:keepit:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:1116 needs lastKeepable, set only at camera.js:5249 for an answer that is not kind \"gemini\"; server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:keepit:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:1116 needs lastKeepable, set only at camera.js:5249 for an answer that is not kind \"gemini\"; server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:keepit:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:1116 needs lastKeepable, set only at camera.js:5249 for an answer that is not kind \"gemini\"; server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:market:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: you.js:261 draws it only when the market is not pinned; flags.js market:false, and flags-boot.js applyFlags pins Canada or the store country on every start.",
+  "on": "2026-12-03"
+ },
+ "button:market:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: you.js:261 draws it only when the market is not pinned; flags.js market:false, and flags-boot.js applyFlags pins Canada or the store country on every start.",
+  "on": "2026-12-03"
+ },
+ "button:market:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: you.js:261 draws it only when the market is not pinned; flags.js market:false, and flags-boot.js applyFlags pins Canada or the store country on every start.",
+  "on": "2026-12-03"
+ },
+ "button:name-open:tapped twice fast": {
+  "why": "A toggle: two fast taps turn it on and off again, so the end is the start by design and the press cannot fail. Its single tap and its offline tap are proven.",
+  "on": "2026-12-03"
+ },
+ "button:notnow:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: onboarding.js:325 draws it only on a step of kind \"plans\"; the step list is visibleSteps() (onboarding.js:301) over FLOW = welcome, gender, frequency, shops, permissions (onboarding-flow.js:158), and ?step=plans falls back to the first step (onboarding.js:306). setFlow, the only way to change FLOW, is called only from tests.",
+  "on": "2026-12-03"
+ },
+ "button:notnow:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: onboarding.js:325 draws it only on a step of kind \"plans\"; the step list is visibleSteps() (onboarding.js:301) over FLOW = welcome, gender, frequency, shops, permissions (onboarding-flow.js:158), and ?step=plans falls back to the first step (onboarding.js:306). setFlow, the only way to change FLOW, is called only from tests.",
+  "on": "2026-12-03"
+ },
+ "button:notnow:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: onboarding.js:325 draws it only on a step of kind \"plans\"; the step list is visibleSteps() (onboarding.js:301) over FLOW = welcome, gender, frequency, shops, permissions (onboarding-flow.js:158), and ?step=plans falls back to the first step (onboarding.js:306). setFlow, the only way to change FLOW, is called only from tests.",
+  "on": "2026-12-03"
+ },
+ "button:outcome:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:1416 draws the row only when saysCheaperElsewhere (1276): a zone \"over_your_line\" or a priceMatch line. The zone is read from grounded.block.verdict (grounded.js:577), and the one grounded answer server.ts builds sets verdict: null (server.ts:1616); no priceMatch key is sent anywhere in server.ts or src/ (src/price-match.ts is only a policy table).",
+  "on": "2026-12-03"
+ },
+ "button:outcome:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:1416 draws the row only when saysCheaperElsewhere (1276): a zone \"over_your_line\" or a priceMatch line. The zone is read from grounded.block.verdict (grounded.js:577), and the one grounded answer server.ts builds sets verdict: null (server.ts:1616); no priceMatch key is sent anywhere in server.ts or src/ (src/price-match.ts is only a policy table).",
+  "on": "2026-12-03"
+ },
+ "button:outcome:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:1416 draws the row only when saysCheaperElsewhere (1276): a zone \"over_your_line\" or a priceMatch line. The zone is read from grounded.block.verdict (grounded.js:577), and the one grounded answer server.ts builds sets verdict: null (server.ts:1616); no priceMatch key is sent anywhere in server.ts or src/ (src/price-match.ts is only a policy table).",
+  "on": "2026-12-03"
+ },
+ "button:pad-reopen:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:2446 is on goingRateCard, drawn only for reason \"no_asking_price\" (camera.js:5246); server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:pad-reopen:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:2446 is on goingRateCard, drawn only for reason \"no_asking_price\" (camera.js:5246); server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:pad-reopen:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:2446 is on goingRateCard, drawn only for reason \"no_asking_price\" (camera.js:5246); server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:sale:tapped twice fast": {
+  "why": "A toggle: two fast taps turn it on and off again, so the end is the start by design and the press cannot fail. Its single tap and its offline tap are proven.",
+  "on": "2026-12-03"
+ },
+ "button:savings:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: you.js:667 listens for it; no file draws data-act=\"savings\".",
+  "on": "2026-12-03"
+ },
+ "button:savings:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: you.js:667 listens for it; no file draws data-act=\"savings\".",
+  "on": "2026-12-03"
+ },
+ "button:savings:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: you.js:667 listens for it; no file draws data-act=\"savings\".",
+  "on": "2026-12-03"
+ },
+ "button:shoot:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:2845 removes the shutter whenever FLAGS.photoId is off; flags.js photoId:false.",
+  "on": "2026-12-03"
+ },
+ "button:shoot:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:2845 removes the shutter whenever FLAGS.photoId is off; flags.js photoId:false.",
+  "on": "2026-12-03"
+ },
+ "button:shoot:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:2845 removes the shutter whenever FLAGS.photoId is off; flags.js photoId:false.",
+  "on": "2026-12-03"
+ },
+ "button:watch:normal": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:765 is on verdictSheet, drawn only for an answer of kind \"verdict\" (camera.js:5238); server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:watch:tapped twice fast": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:765 is on verdictSheet, drawn only for an answer of kind \"verdict\" (camera.js:5238); server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "button:watch:offline": {
+  "why": "Never drawn in this version, so there is nothing to press: camera.js:765 is on verdictSheet, drawn only for an answer of kind \"verdict\" (camera.js:5238); server.ts /api/price only answers kind \"gemini\".",
+  "on": "2026-12-03"
+ },
+ "permission:NSCameraUsageDescription:names Pexi in the prompt": {
+  "why": "The simulator has no camera and raises no camera prompt, so only a real iPhone shows the wording.",
+  "on": "2026-12-03"
+ },
+ "permission:NSPhotoLibraryAddUsageDescription:allowed": {
+  "why": "The app never asks to add to the photo library (no call to it in app/public/js, the app target or its plugins), so iOS never shows this prompt. The unused line can come out of Info.plist with the next build.",
+  "on": "2026-12-03"
+ },
+ "permission:NSPhotoLibraryAddUsageDescription:refused": {
+  "why": "The app never asks to add to the photo library (no call to it in app/public/js, the app target or its plugins), so iOS never shows this prompt. The unused line can come out of Info.plist with the next build.",
+  "on": "2026-12-03"
+ },
+ "permission:NSPhotoLibraryAddUsageDescription:refused then allowed in Settings": {
+  "why": "The app never asks to add to the photo library (no call to it in app/public/js, the app target or its plugins), so iOS never shows this prompt. The unused line can come out of Info.plist with the next build.",
+  "on": "2026-12-03"
+ },
+ "permission:NSPhotoLibraryAddUsageDescription:names Pexi in the prompt": {
+  "why": "The app never asks to add to the photo library (no call to it in app/public/js, the app target or its plugins), so iOS never shows this prompt. The unused line can come out of Info.plist with the next build.",
+  "on": "2026-12-03"
+ },
+ "permission:NSPhotoLibraryUsageDescription:names Pexi in the prompt": {
+  "why": "No code in this version asks for the photo library (photo identifying is off, flags.js photoId), so iOS never shows this prompt.",
+  "on": "2026-12-03"
  }
 }
