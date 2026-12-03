@@ -34,7 +34,7 @@ while (at() < Number(arg('for', '560'))) {
 console.log(JSON.stringify(worst), rss());
 console.log(out().split('\n').filter((l) => /\[warm|dayshift|heap|FATAL/.test(l)).join('\n').slice(0, 1500));
 const ok = turned !== null && worst.after > 0 && worst.after < 2000 && worst.health < 1000 && scans.bad === 0;
-const peak = /VmHWM:s+(d+)/.exec(readFileSync(`/proc/${s.child.pid}/status`, 'utf8'));
+const peak = /VmHWM:[^0-9]+([0-9]+)/.exec(readFileSync(`/proc/${s.child.pid}/status`, 'utf8'));
 if (arg('out')) writeFileSync(arg('out'), JSON.stringify({ 'server:day change:answers through it': { how: 'full copy of the server', commit: arg('commit'), ok, saw: `the clock turned at ${turned} s: ${scans.n} scans, ${scans.bad} not answered, worst before ${worst.before} ms, worst after ${worst.after} ms, health worst ${worst.health} ms, memory peak ${peak ? Math.round(peak[1] / 1024) : '?'} MB`, at: new Date().toISOString() } }, null, 1));
 await stop(s);
 rmSync(shift, { force: true });
