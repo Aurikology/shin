@@ -12,8 +12,8 @@ import { writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { inventory, CONDITIONS } from './inventory.mjs';
-import { ROUTES, HOSTILE, HOSTILE_VALUES } from './routes.mjs';
-import { ROOT, arg, bad, resultBook, send, start, stop } from './copy.mjs';
+import { ROUTES, CALLERS, HOSTILE, HOSTILE_VALUES } from './routes.mjs';
+import { ROOT, arg, bad, hostsCalled, resultBook, send, start, stop } from './copy.mjs';
 
 const COMMIT = arg('commit');
 const OUT = arg('out');
@@ -25,7 +25,7 @@ const record = (id, condition, ok, saw) => book.record('route', id, condition, o
 
 let n = 0;
 const device = () => ({ id: `st-${randomBytes(8).toString('hex')}`, key: randomBytes(24).toString('hex') });
-const own = (d) => ({ 'x-shin-device': d.id, 'x-shin-device-key': d.key, 'x-shin-claude': '1' });
+const own = (d) => ({ 'x-shin-device': d.id, 'x-shin-device-key': d.key, 'x-shin-claude': '1', 'x-shin-plus': '1' });
 let gtins = ['0068100058611'];
 try {
   const db = new DatabaseSync(arg('catalogue'), { readOnly: true });
@@ -33,9 +33,15 @@ try {
   if (col) gtins = db.prepare(`select ${col} as g from product where ${col} is not null limit 400`).all().map((r) => String(r.g));
   db.close();
 } catch (err) { console.error(`no catalogue barcodes: ${err.message}`); }
-async function context() {
+/** A phone that agreed to everything, with no scan yet. */
+async function bare() {
   const d = device();
-  const gtin = gtins[n++ % gtins.length];
+  await send({ method: 'POST', path: '/api/consent', body: { deviceId: d.id, accepted: true, aiText: true, improve: true }, headers: own(d) });
+  return { d: d.id, device: d, gtin: gtins[n++ % gtins.length], scan: 1, n };
+}
+async function context() {
+  const c = await bare();
+  const { device: d, gtin } = c;
   const r = await send({ method: 'POST', path: '/api/identify', body: { deviceId: d.id, gtin }, headers: own(d) });
   let scan = 0;
   try { const j = JSON.parse(r.text); scan = Number(j.scanId ?? j.scan?.id ?? 0); } catch { /* scan stays 0: the route rows say so */ }
@@ -56,6 +62,27 @@ async function normal(id, condition, opts = {}) {
   const slow = condition === 'normal' && r.ms > 1_000 ? `slow: ${r.ms} ms` : null;
   const ok = !why && !slow && (opts.any || spec.ok.includes(r.status));
   record(id, condition, ok && await alive(), `${r.status} in ${r.ms} ms${why ? `: ${why}` : ok ? '' : slow ? ` ${slow}` : ` not one of ${spec.ok}: ${r.text.slice(0, 120)}`}${c.scan ? '' : ' (no scan id)'}`);
+}
+
+/** One route with every outside service in one broken state. A pass needs the right services seen called, not only an answer. */
+async function broken(id, condition, s) {
+  const c = await bare();
+  const caller = CALLERS[id];
+  const before = hostsCalled(s).length;
+  const said = [];
+  const faults = [];
+  for (const spec of caller ? caller.requests(c) : [ROUTES[id](c)]) {
+    const r = await send({ ...spec, headers: own(c.device) });
+    said.push(`${r.status} in ${r.ms} ms`);
+    const why = bad(r) ?? (r.ms > 15_000 ? `a shopper waited ${r.ms} ms` : null);
+    if (why) faults.push(why);
+  }
+  const called = [...new Set(hostsCalled(s).slice(before))];
+  const missed = (caller?.hosts ?? []).filter((h) => !called.includes(h));
+  if (missed.length) faults.push(`never called ${missed.join(', ')}, so nothing was tried`);
+  if (!caller && called.length) faults.push(`calls ${called.join(', ')}, which this test does not know about`);
+  if (!(await alive())) faults.push('the server no longer answers');
+  record(id, condition, faults.length === 0, `${said.join(', ')}; called ${called.join(', ') || 'nothing outside'}${faults.length ? ` BAD ${faults.join(' / ')}` : ''}`);
 }
 
 const DONE = {
@@ -183,7 +210,7 @@ await under('empty', async () => {
   }
 });
 // --quick (planted bugs): every condition but three of the five outside-service states, which differ least.
-for (const net of process.argv.includes('--quick') ? ['down', 'slow'] : ['down', 'slow', 'garbage', 'limited', 'rejected']) await under(net, async () => { for (const id of names) await normal(id, net === 'down' ? 'outside service down' : `outside service ${net}`, { any: true }); });
+for (const net of process.argv.includes('--quick') ? ['down', 'slow'] : ['down', 'slow', 'garbage', 'limited', 'rejected']) await under(net, async (s) => { for (const id of names) await broken(id, `outside service ${net}`, s); });
 await under('empty', async (s) => {
   const ctx = new Map();
   for (const id of names) ctx.set(id, await context());

@@ -62,7 +62,7 @@ export function bad(r, allowed503 = false) {
   if (r.status >= 500 && !(allowed503 && (r.status === 503 || r.status === 507))) return `${r.status} ${r.text.slice(0, 120)}`;
   const leak = LEAK.exec(r.text ?? '');
   if (leak) return `${r.status} leaks "${leak[0].slice(0, 60)}"`;
-  if ((r.text ?? '').includes(FAKE_KEY)) return 'leaks the API key';
+  if ((r.text ?? '').includes(FAKE_KEY) || /sk_fake_revenuecat|fake-admin-token/.test(r.text ?? '')) return 'leaks a key';
   return null;
 }
 
@@ -75,7 +75,8 @@ export async function start(net, { extra = {} } = {}) {
   if (arg('prices')) writes.SHIN_PRICES = arg('prices');
   const log = openSync(join(dir, 'server.out'), 'a');
   const env = buildSpawnEnv(process.env, { writes, catalogue: arg('catalogue'), port: PORT, dataDir: dir, invite: '' });
-  Object.assign(env, { ANTHROPIC_API_KEY: FAKE_KEY, SYSTEM_TEST_NET: net, SYSTEM_TEST_NET_LOG: join(dir, 'hosts.log'), SHIN_FREE_SCANS_PER_WEEK: '100000', SHIN_FREE_SCANS_PER_IP_DAY: '100000' });
+  // The live server's keys, all made up: without them the paid and Plus paths are never reached, and a pass means nothing.
+  Object.assign(env, { ANTHROPIC_API_KEY: FAKE_KEY, REVENUECAT_SECRET_KEY: 'sk_fake_revenuecat_key', SHIN_ADMIN_TOKEN: 'fake-admin-token-0123456789', ...(arg('usnames') ? { SHIN_US_NAMES_INDEX: arg('usnames') } : {}), SYSTEM_TEST_NET: net, SYSTEM_TEST_NET_LOG: join(dir, 'hosts.log'), SHIN_FREE_SCANS_PER_WEEK: '100000', SHIN_FREE_SCANS_PER_IP_DAY: '100000' });
   for (const [k, v] of Object.entries(extra)) { if (v === undefined && !(k in writes)) delete env[k]; else if (v !== undefined) env[k] = v; }
   const child = spawn(process.execPath, ['--no-warnings', '--import', pathToFileURL(join(import.meta.dirname, 'net-double.mjs')).href, 'server.ts'], { cwd: join(ROOT, 'app'), env, stdio: ['ignore', log, log] });
   const state = { dir, child, ended: null, net, scans: writes.SHIN_SCANS };
@@ -87,9 +88,13 @@ export async function start(net, { extra = {} } = {}) {
   }
   throw new Error('the server copy never answered');
 }
+/** The outside hosts the copy has called so far, in order. */
+export function hostsCalled(s) {
+  const f = join(s.dir, 'hosts.log');
+  return existsSync(f) ? readFileSync(f, 'utf8').trim().split('\n').map((l) => l.split(' ')[1]).filter(Boolean) : [];
+}
 export async function stop(s) {
-  const hostLog = join(s.dir, 'hosts.log');
-  s.hosts = existsSync(hostLog) ? readFileSync(hostLog, 'utf8').trim().split('\n').map((l) => l.split(' ')[1]).filter(Boolean) : [];
+  s.hosts = hostsCalled(s);
   const out = readFileSync(join(s.dir, 'server.out'), 'utf8');
   if (arg('keep-log')) appendFileSync(arg('keep-log'), `==== ${s.net}\n${out}\n${existsSync(join(s.dir, 'hosts.log')) ? readFileSync(join(s.dir, 'hosts.log'), 'utf8') : ''}\n`);
   if (!s.ended) { s.child.kill('SIGTERM'); await new Promise((r) => { s.child.once('exit', r); setTimeout(() => { s.child.kill('SIGKILL'); r(); }, 15_000); }); }

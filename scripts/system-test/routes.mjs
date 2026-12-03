@@ -45,6 +45,29 @@ export const ROUTES = Object.freeze({
   '/api/admin/': () => get('/api/admin/devices', [401, 403, 404]),
 });
 
+/** A barcode with a right check digit that no catalogue holds, a new one each time. */
+export function unknownGtin(n) {
+  const twelve = `8999${String(Date.now() % 1e6).padStart(6, '0')}${String(n % 100).padStart(2, '0')}`;
+  const sum = [...twelve].reduce((a, ch, i) => a + Number(ch) * (i % 2 ? 3 : 1), 0);
+  return twelve + String((10 - (sum % 10)) % 10);
+}
+
+/**
+ * The routes that call an outside service: the requests that make them do it, and the services that must be SEEN called in
+ * each broken state. Every other route must be seen calling nothing.
+ */
+const CA = { market: 'Canada', countryCode: 'CA', currency: 'CAD' };
+export const CALLERS = Object.freeze({
+  '/api/identify': { hosts: ['api.anthropic.com', 'api.revenuecat.com', 'world.openfoodfacts.org'], requests: (c) => [
+    post('/api/identify', { deviceId: c.d, gtin: '0068100058611', ...CA }),
+    post('/api/identify', { deviceId: c.d, gtin: unknownGtin(c.n), ...CA }),
+    post('/api/identify', { deviceId: c.d, text: `Zwilling espresso machine ${c.n}`, ...CA }),
+  ] },
+  '/api/price': { hosts: ['api.anthropic.com'], requests: (c) => [post('/api/price', { deviceId: c.d, text: `Zwilling espresso machine ${c.n}`, ...CA })] },
+  '/api/quota': { hosts: ['api.revenuecat.com'], requests: (c) => [get(`/api/quota?deviceId=${c.d}`)] },
+  '/api/stores': { hosts: ['overpass-api.de'], requests: (c) => [get(`/api/stores?cell=${(43 + (c.n % 90) / 10).toFixed(2)},${(-79 - (c.n % 7) / 10).toFixed(2)}`)] },
+});
+
 /** Values that break parsers, queries and renderers. Put in every field of a route's body and every query value. */
 export const HOSTILE = Object.freeze([
   '', ' ', '\u0000', '�\ud800', "' OR 1=1 --", '"; DROP TABLE scan; --', '<script>alert(1)</script>', '../../../../etc/passwd', '%00', '%s%n', '${7*7}',
