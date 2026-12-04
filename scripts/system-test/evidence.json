@@ -9868,5 +9868,75 @@
   "ok": true,
   "saw": "tapped sale twice fast on correct: false -> false, then one more press -> true; busy stuck false; back where it started, no fault",
   "at": "2026-12-04T07:21:34.198Z"
+ },
+ "setting:SHIN_BRIDGE:unset": {
+  "how": "full copy of the server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "undefined: five pages answered",
+  "at": "2026-12-04T17:21:29.492Z"
+ },
+ "setting:SHIN_BRIDGE:valid": {
+  "how": "full copy of the server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "1: five pages answered",
+  "at": "2026-12-04T17:21:31.157Z"
+ },
+ "setting:SHIN_BRIDGE:garbage value": {
+  "how": "full copy of the server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "😀not-a-valu: five pages answered; -1: five pages answered; 999999999999: five pages answered",
+  "at": "2026-12-04T17:21:41.284Z"
+ },
+ "setting:SHIN_REUSE_PORT:unset": {
+  "how": "full copy of the server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "undefined: five pages answered",
+  "at": "2026-12-04T17:22:04.311Z"
+ },
+ "setting:SHIN_REUSE_PORT:valid": {
+  "how": "full copy of the server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "1: five pages answered",
+  "at": "2026-12-04T17:22:05.565Z"
+ },
+ "setting:SHIN_REUSE_PORT:garbage value": {
+  "how": "full copy of the server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "😀not-a-valu: five pages answered; -1: five pages answered; 999999999999: five pages answered",
+  "at": "2026-12-04T17:22:10.690Z"
+ },
+ "job:pexi-bridge:runs": {
+  "how": "live server",
+  "commit": "7e2c19c",
+  "ok": true,
+  "saw": "deploy log 2026-12-04T17:16:35Z \"bridge warm in 106 s\", the server built its caches in 98.1 s behind it and opened; \"LIVE 7e2c19cf: healthy, catalogue search answered in 59 ms ... bridge warm in 106 s\"; no restarts, no failed units, public health 200",
+  "at": "2026-12-04T17:18:50.647Z"
+ },
+ "job:pexi-bridge:fails loudly": {
+  "how": "live server",
+  "commit": "b65e3d4",
+  "ok": true,
+  "saw": "bridge SIGKILLed 25 s into its warm-up: bridgeUp answered \"no bridge (it stopped (failed)), restarted the old way\"; deploy-bridge.FAILED written, marker detail \"the bridge did not take the restart: it stopped (failed); the server restarted the old way (cold)\" (FAILED markers show on health and send the outside alert); the next good bridge cleared it",
+  "at": "2026-12-04T17:23:32.977Z"
+ },
+ "job:pexi-bridge:killed half way": {
+  "how": "live server",
+  "commit": "b65e3d4",
+  "ok": true,
+  "saw": "SIGKILL 25 s into the warm-up (before it opened the port): the deploy step fell back, the unit was stopped and cleared (inactive, not failed); live port checked 4 times a second throughout: 533 checks, 0 failed, slowest 79 ms; server NRestarts 0, failed units 0",
+  "at": "2026-12-04T17:23:32.977Z"
+ },
+ "job:pexi-bridge:run twice at once": {
+  "how": "live server",
+  "commit": "b65e3d4",
+  "ok": true,
+  "saw": "two deploy bridge steps together: one process in the unit (one MainPID), both answered \"bridge warm in 106/109 s\", 4 listeners on the port (server and bridge, 127.0.0.1 and ::1), stopped cleanly after; live port 0 failed checks",
+  "at": "2026-12-04T17:27:30.000Z"
  }
 }
