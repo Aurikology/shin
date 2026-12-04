@@ -379,6 +379,9 @@ function paint(requestedId, params, restore = false) {
     </div>`;
     rootEl.querySelector('[data-act="screen-error-home"]')?.addEventListener('click', () => replace('camera'));
   }
+  /* A screen that sent itself elsewhere (share with nothing saved) was painted over already: finishing the abandoned one announced
+     "Share" to a screen reader on the camera and logged a visit to it (D-333). */
+  if (gen !== paintGen) return;
   /*
    * The first paint is a page load, not a navigation. The browser has already
    * put focus at the top of the document and a screen reader has already read

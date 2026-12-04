@@ -72,7 +72,8 @@ Object.defineProperty(globalThis, 'location', {
   },
 });
 window.addEventListener = (type, fn) => { if (type === 'popstate') hist.listeners.push(fn); };
-window.dispatchEvent = () => true;
+const navigated = [];
+window.dispatchEvent = (e) => { if (e?.type === 'shin:navigated') navigated.push(e.detail?.id); return true; };
 globalThis.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init?.detail; } };
 
 const router = await import('../public/js/router.js');
@@ -95,6 +96,7 @@ router.register({
   },
 });
 router.register({ id: 'watchlist', title: 'Saved', render() {} });
+router.register({ id: 'share', title: 'Share', render(root, ctx) { ctx.replace('watchlist'); } });
 
 const root = new MiniElement('div', doc);
 root.focus = () => {};
@@ -166,4 +168,11 @@ test('D-242: the camera opens and closes the entry from its one state switch', (
   assert.match(sync, /ctx\.sheet\.open\(/);
   assert.match(sync, /reset\(\)/, 'back must close the sheet the way its own close does');
   assert.match(sync, /ctx\.sheet\.close\(\)/);
+});
+
+test('D-333: a screen that sends itself elsewhere is not announced or counted as visited', () => {
+  navigated.length = 0;
+  router.go('share');
+  assert.equal(router.currentId(), 'watchlist');
+  assert.deepEqual(navigated, ['watchlist']);
 });
