@@ -25,6 +25,10 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-03 later (Aurik's PC):** Jamin's gap list, Aurik's lines: rating prompt asks after a second clear answer
+  (gap 103, 902b07a); Settings first pass (gap 106, 7a3d4b9: one language tick, price ranges fold into one row);
+  the glass look on every page behind the camera (0d768ad, glass.css). None seen on a phone; next build is Jamin's
+  call. Open: referrals (gap 104, needs a reward decision), D-329's dead buttons, the verdict sheet in glass.
 - **2026-12-03 (Aurik's PC):** four phone reports from Aurik. Three fixed in code and pushed, none seen on a
   phone, all waiting for the next build (Jamin holds builds): no-connection pill on every screen (D-323, af5ea55),
   verdict readable at arm's length (D-324, 7759524), a too-broad typed search ends at once with what to do
