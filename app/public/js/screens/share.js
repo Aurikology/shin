@@ -250,6 +250,8 @@ const SIZE = {
   priceLong: 56,
   wordmark: 42,
 };
+/** Baselines in the tier band (760 tall). With an estimate label the sentence makes room: at 552 and 588 it touched both neighbours (D-334). */
+export const BAND = { word: 520, estimate: 580, estimateSize: Math.max(32, Math.round(SIZE.line * 0.7)), line: 588, lineUnderEstimate: 636 };
 /*
  * The seller, and the range, under each price. NOT a constant: it is the label
  * size, because the label is this card's floor. It was 24px, which at the size
@@ -359,19 +361,19 @@ async function drawCard(canvas, card) {
   g.fillStyle = onBand;
   g.font = `${f.verdictWeight} ${SIZE.verdict}px ${f.display}`;
   track(g, f.verdictTrack(SIZE.verdict));
-  g.fillText(card.word, mid, 520);
+  g.fillText(card.word, mid, BAND.word);
   track(g, '0px');
   // Item 10: a verdict that leaves the app says whose estimate it is.
   if (card.estimate) {
-    g.font = `${f.bodyWeight} ${Math.max(32, Math.round(SIZE.line * 0.7))}px ${f.ui}`;
-    g.fillText(card.estimate, mid, 552);
+    g.font = `${f.bodyWeight} ${BAND.estimateSize}px ${f.ui}`;
+    g.fillText(card.estimate, mid, BAND.estimate);
   }
 
   // Pexi's own sentence, which is the part people quote. Body role: UI face,
   // 400, 1.45 leading, and section 2's two lines maximum.
   g.font = `${f.bodyWeight} ${SIZE.line}px ${f.ui}`;
   const lineStep = Math.round(SIZE.line * f.bodyLeading);
-  wrap(g, card.line, W - pad * 2, 2).forEach((l, i) => g.fillText(l, mid, 588 + i * lineStep));
+  wrap(g, card.line, W - pad * 2, 2).forEach((l, i) => g.fillText(l, mid, (card.estimate ? BAND.lineUnderEstimate : BAND.line) + i * lineStep));
 
   // The item. Row-title role -- UI face, 600. It was Bricolage 700, and section
   // 2 reserves Bricolage for the price numeral and the verdict word.

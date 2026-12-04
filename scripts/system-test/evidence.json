@@ -5289,7 +5289,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened agree: 32658 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:21.665Z"
+  "at": "2026-12-04T02:31:53.468Z"
  },
  "screen:agree:US phone": {
   "how": "installed app in a simulator",
@@ -5310,7 +5310,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:42:49.930Z"
+  "at": "2026-12-04T02:29:18.441Z"
  },
  "screen:agree:largest text": {
   "how": "installed app in a simulator",
@@ -5324,21 +5324,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:40.665Z"
+  "at": "2026-12-04T02:31:11.853Z"
  },
  "screen:agree:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:32.390Z"
+  "at": "2026-12-04T02:30:00.364Z"
  },
  "screen:camera:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened camera: 196 characters, 6 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:23.019Z"
+  "at": "2026-12-04T02:31:54.813Z"
  },
  "screen:camera:US phone": {
   "how": "installed app in a simulator",
@@ -5359,7 +5359,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:42:51.278Z"
+  "at": "2026-12-04T02:29:19.807Z"
  },
  "screen:camera:largest text": {
   "how": "installed app in a simulator",
@@ -5373,21 +5373,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:42.006Z"
+  "at": "2026-12-04T02:31:13.207Z"
  },
  "screen:camera:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:36.134Z"
+  "at": "2026-12-04T02:30:02.241Z"
  },
  "screen:correct:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened correct: 193 characters, 2 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:26.185Z"
+  "at": "2026-12-04T02:31:58.057Z"
  },
  "screen:correct:US phone": {
   "how": "installed app in a simulator",
@@ -5408,7 +5408,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:42:54.520Z"
+  "at": "2026-12-04T02:29:22.956Z"
  },
  "screen:correct:largest text": {
   "how": "installed app in a simulator",
@@ -5422,21 +5422,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:45.226Z"
+  "at": "2026-12-04T02:31:16.439Z"
  },
  "screen:correct:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:45.237Z"
+  "at": "2026-12-04T02:30:11.323Z"
  },
  "screen:guide:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened guide: 177 characters, 2 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:27.515Z"
+  "at": "2026-12-04T02:31:59.395Z"
  },
  "screen:guide:US phone": {
   "how": "installed app in a simulator",
@@ -5457,7 +5457,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:42:55.856Z"
+  "at": "2026-12-04T02:29:24.293Z"
  },
  "screen:guide:largest text": {
   "how": "installed app in a simulator",
@@ -5471,21 +5471,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:46.556Z"
+  "at": "2026-12-04T02:31:17.776Z"
  },
  "screen:guide:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:46.563Z"
+  "at": "2026-12-04T02:30:12.645Z"
  },
  "screen:onboarding:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened onboarding: 217 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:32.473Z"
+  "at": "2026-12-04T02:32:04.337Z"
  },
  "screen:onboarding:US phone": {
   "how": "installed app in a simulator",
@@ -5506,7 +5506,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:00.835Z"
+  "at": "2026-12-04T02:29:29.236Z"
  },
  "screen:onboarding:largest text": {
   "how": "installed app in a simulator",
@@ -5520,21 +5520,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:51.490Z"
+  "at": "2026-12-04T02:31:22.759Z"
  },
  "screen:onboarding:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:01.258Z"
+  "at": "2026-12-04T02:30:27.314Z"
  },
  "screen:pastscans:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened pastscans: 102 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:35.619Z"
+  "at": "2026-12-04T02:32:07.493Z"
  },
  "screen:pastscans:US phone": {
   "how": "installed app in a simulator",
@@ -5555,7 +5555,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:03.981Z"
+  "at": "2026-12-04T02:29:32.375Z"
  },
  "screen:pastscans:largest text": {
   "how": "installed app in a simulator",
@@ -5569,21 +5569,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:54.626Z"
+  "at": "2026-12-04T02:31:25.885Z"
  },
  "screen:pastscans:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:08.003Z"
+  "at": "2026-12-04T02:30:34.064Z"
  },
  "screen:paywall:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened paywall: 849 characters, 3 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:36.945Z"
+  "at": "2026-12-04T02:32:08.826Z"
  },
  "screen:paywall:US phone": {
   "how": "installed app in a simulator",
@@ -5604,7 +5604,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:05.320Z"
+  "at": "2026-12-04T02:29:33.709Z"
  },
  "screen:paywall:largest text": {
   "how": "installed app in a simulator",
@@ -5618,21 +5618,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:55.956Z"
+  "at": "2026-12-04T02:31:27.222Z"
  },
  "screen:paywall:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:09.342Z"
+  "at": "2026-12-04T02:30:35.397Z"
  },
  "screen:permissions:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened permissions: 221 characters, 2 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:38.270Z"
+  "at": "2026-12-04T02:32:10.160Z"
  },
  "screen:permissions:US phone": {
   "how": "installed app in a simulator",
@@ -5653,7 +5653,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:06.648Z"
+  "at": "2026-12-04T02:29:35.041Z"
  },
  "screen:permissions:largest text": {
   "how": "installed app in a simulator",
@@ -5667,21 +5667,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:57.287Z"
+  "at": "2026-12-04T02:31:28.555Z"
  },
  "screen:permissions:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:10.666Z"
+  "at": "2026-12-04T02:30:36.728Z"
  },
  "screen:progress:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened progress: 578 characters, 5 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:39.639Z"
+  "at": "2026-12-04T02:32:11.496Z"
  },
  "screen:progress:US phone": {
   "how": "installed app in a simulator",
@@ -5702,7 +5702,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:08.004Z"
+  "at": "2026-12-04T02:29:36.396Z"
  },
  "screen:progress:largest text": {
   "how": "installed app in a simulator",
@@ -5716,21 +5716,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:58.628Z"
+  "at": "2026-12-04T02:31:29.896Z"
  },
  "screen:progress:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:12.021Z"
+  "at": "2026-12-04T02:30:38.065Z"
  },
  "screen:removed:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened removed: 52 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:40.963Z"
+  "at": "2026-12-04T02:32:12.818Z"
  },
  "screen:removed:US phone": {
   "how": "installed app in a simulator",
@@ -5751,7 +5751,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:09.332Z"
+  "at": "2026-12-04T02:29:37.722Z"
  },
  "screen:removed:largest text": {
   "how": "installed app in a simulator",
@@ -5765,21 +5765,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:59.953Z"
+  "at": "2026-12-04T02:31:31.225Z"
  },
  "screen:removed:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:13.344Z"
+  "at": "2026-12-04T02:30:39.389Z"
  },
  "screen:savings:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened savings: 88 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:42.286Z"
+  "at": "2026-12-04T02:32:14.134Z"
  },
  "screen:savings:US phone": {
   "how": "installed app in a simulator",
@@ -5800,7 +5800,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:10.656Z"
+  "at": "2026-12-04T02:29:39.037Z"
  },
  "screen:savings:largest text": {
   "how": "installed app in a simulator",
@@ -5814,21 +5814,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:45:01.280Z"
+  "at": "2026-12-04T02:31:32.548Z"
  },
  "screen:savings:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:14.668Z"
+  "at": "2026-12-04T02:30:40.713Z"
  },
  "screen:setup:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened setup: 742 characters, 1 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:43.635Z"
+  "at": "2026-12-04T02:32:15.467Z"
  },
  "screen:setup:US phone": {
   "how": "installed app in a simulator",
@@ -5849,7 +5849,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:12.017Z"
+  "at": "2026-12-04T02:29:40.370Z"
  },
  "screen:setup:largest text": {
   "how": "installed app in a simulator",
@@ -5863,21 +5863,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:45:02.621Z"
+  "at": "2026-12-04T02:31:33.870Z"
  },
  "screen:setup:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:16.012Z"
+  "at": "2026-12-04T02:30:42.059Z"
  },
  "screen:watchlist:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened watchlist: 158 characters, 6 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:48.191Z"
+  "at": "2026-12-04T02:32:20.445Z"
  },
  "screen:watchlist:US phone": {
   "how": "installed app in a simulator",
@@ -5898,7 +5898,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:16.530Z"
+  "at": "2026-12-04T02:29:45.316Z"
  },
  "screen:watchlist:largest text": {
   "how": "installed app in a simulator",
@@ -5912,21 +5912,21 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:45:07.172Z"
+  "at": "2026-12-04T02:31:38.844Z"
  },
  "screen:watchlist:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:25.494Z"
+  "at": "2026-12-04T02:30:56.359Z"
  },
  "screen:you:French": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened you: 1294 characters, 12 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T01:45:49.555Z"
+  "at": "2026-12-04T02:32:21.808Z"
  },
  "screen:you:US phone": {
   "how": "installed app in a simulator",
@@ -5947,7 +5947,7 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened you: 1051 characters, 12 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:43:17.889Z"
+  "at": "2026-12-04T02:29:46.680Z"
  },
  "screen:you:largest text": {
   "how": "installed app in a simulator",
@@ -5961,14 +5961,14 @@
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened you: 1025 characters, 12 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:45:08.511Z"
+  "at": "2026-12-04T02:31:40.187Z"
  },
  "screen:you:slow network": {
   "how": "installed app in a simulator",
   "commit": "d690d0d",
   "ok": true,
   "saw": "opened you: 1025 characters, 12 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T01:44:26.873Z"
+  "at": "2026-12-04T02:30:58.121Z"
  },
  "server:crash:restarted": {
   "how": "full copy of the server",
@@ -9700,5 +9700,54 @@
   "ok": true,
   "saw": "before {\"expanded\":\"false\",\"shown\":false}, after {\"expanded\":\"true\",\"shown\":true}",
   "at": "2026-12-04T02:00:46.798Z"
+ },
+ "screen:share:largest text": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T02:36:10.233Z"
+ },
+ "screen:share:first launch": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T02:34:56.585Z"
+ },
+ "screen:share:slow network": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T02:35:12.154Z"
+ },
+ "screen:share:offline": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T02:35:26.530Z"
+ },
+ "screen:share:French": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Carte Pexi. Prix raisonnable. Frost0 Crinkle Fries Number 0 750 g. Sur l’étiquette 4,99 $.\", title \"Publie-le\", button share-sheet+save, no camera buttons, no error, language fr-CA, text 16px",
+  "at": "2026-12-04T02:35:41.045Z"
+ },
+ "screen:share:US phone": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T02:36:40.524Z"
+ },
+ "screen:share:after an update": {
+  "how": "installed app in a simulator",
+  "commit": "d690d0d",
+  "ok": true,
+  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T02:40:24.620Z"
  }
 }

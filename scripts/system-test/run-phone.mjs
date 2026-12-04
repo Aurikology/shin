@@ -27,11 +27,13 @@ import { parseArgs } from 'node:util';
 import { boxes } from './inventory.mjs';
 import { abPass } from './phone-ab.mjs';
 import { rangesPass } from './phone-ranges.mjs';
+import { sharePass, shareProbe } from './phone-share.mjs';
 import { answersPass, usPass, piecesPass, photoAddNote } from './phone-answers.mjs';
 
 const { values: args } = parseArgs({ options: {
   commit: { type: 'string' }, phases: { type: 'string', default: 'screens,buttons,plugins,update' }, break: { type: 'boolean', default: false },
   out: { type: 'string' }, prev: { type: 'string', default: 'b7cd94c' }, merge: { type: 'boolean', default: false }, breakperm: { type: 'boolean', default: false }, breakans: { type: 'boolean', default: false },
+  breakshare: { type: 'boolean', default: false },
 } });
 const HERE = import.meta.dirname;
 const ROOT = join(HERE, '..', '..');
@@ -429,7 +431,7 @@ async function plusPass() {
 
 // ---- the run ----------------------------------------------------------------------------------------------
 function save() {
-  if (args.break || args.breakperm || args.breakans) return;
+  if (args.break || args.breakperm || args.breakans || args.breakshare) return;
   for (const b of ALL) if (!evidence[b.key] && !notProven[b.key]) notProven[b.key] = b.kind === 'permission' ? (b.id.startsWith('android') ? 'Android: not run on this Mac' : 'not driven by this script (see the installed-iPhone gate for location)') : 'not reached by this run';
   writeFileSync(join(OUT, 'evidence-phone.json'), JSON.stringify(evidence, null, 1));
   writeFileSync(join(OUT, 'phone-not-proven.json'), JSON.stringify(notProven, null, 1));
@@ -485,10 +487,26 @@ if (phases.has('perms')) { await permsPass(false); save(); }
 if (phases.has('plus')) { await plusPass(); save(); }
 if (phases.has('textsize')) { await textSizePass(); save(); }
 const ctx = () => ({ out: OUT, ask, put, unproven, relaunch, say, sleep, fault, sim, UD, SCREENS, evidence, notProven, seenCalls, codes: CODES, broken: args.breakans, setMode: (m) => { mode = m; }, setRules: (r) => { rules = r; } });
-if (phases.has('ab') || phases.has('answers') || phases.has('pieces') || phases.has('us') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
+if (phases.has('ab') || phases.has('answers') || phases.has('pieces') || phases.has('us') || phases.has('share') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
 if (args.breakans) { const caught = await answersPass(ctx()); process.exit(caught ? 0 : 1); }
+// The probe: share with nothing saved. Alone, it exits after saying what the driver reports (no evidence written).
+if (phases.has('shareprobe')) { const p = await shareProbe(ctx()); if (phases.size === 1) { say(`PROBE done: ${p}`); process.exit(0); } }
 if (phases.has('ab')) { await abPass(ctx()); save(); }
 if (phases.has('ranges')) { await rangesPass(ctx(), SHA); save(); }
+if (phases.has('share')) {
+  // After an update: the previous build installed clean, `before` (the history) made on it, this build installed over it.
+  const update = async (before) => {
+    const old = appCopy(args.prev, false);
+    cleanInstall(old); say(`share: walk on the previous version ${args.prev} started`); walk('prev-share'); say('share: walk on the previous version ended');
+    if (!(await relaunch())) { say('share: the previous version did not answer'); return null; }
+    await before(); sim(`terminate ${UD} ${BUNDLE}`);
+    if (sim(`install ${UD} "${app}"`).status !== 0) die('install over the previous version');
+    return relaunch();
+  };
+  const r = await sharePass(ctx(), { breakIt: args.breakshare, update });
+  if (args.breakshare) { const n = Object.keys(r).length, red = Object.values(r).filter((v) => !v).length; say(`BREAK share: ${red} of ${n} conditions red`); process.exit(n === 7 && red === 7 ? 0 : 1); }
+  save();
+}
 if (phases.has('answers')) { await answersPass(ctx()); save(); }
 if (phases.has('pieces')) { await piecesPass(ctx()); save(); }
 if (phases.has('us')) { await usPass(ctx()); save(); }
