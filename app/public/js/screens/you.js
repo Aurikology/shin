@@ -686,7 +686,6 @@ export default {
       if (e.target.closest('[data-act="welcome"]')) { ctx.go('onboarding', { replay: 1 }); return; }
       if (e.target.closest('[data-act="guide"]')) { ctx.go('guide', { replay: 1 }); return; }
       if (e.target.closest('[data-act="plus"]')) { ctx.go('paywall'); return; }
-      if (e.target.closest('[data-act="savings"]')) { ctx.go('savings'); return; }
       if (e.target.closest('[data-act="legal"]')) { ctx.go('agree'); return; }
       if (e.target.closest('[data-act="report"]')) ctx.go('correct', {});
     }, ac.signal);

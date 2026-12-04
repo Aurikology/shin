@@ -3289,3 +3289,17 @@ raised and hairline tokens move from warm to cool at the same lightness. Untouch
 pink's two jobs, the camera.
 
 **Reverses if:** Aurik or Jamin prefers the warm look on a phone.
+
+## 2026-12-04 · "What did you do?" is asked after a Bad price (D-329)
+
+**Decided by:** Aurik ("start in order 1-4 and loop through to complete these").
+
+The one-tap outcome row (bought elsewhere, price matched, bought here, did not buy) was in the code since 2026-09-21
+and never drawn: it hung off the Gemini sheet's zone and a price-match line the server no longer sends. It moves to the
+answer shoppers actually get, the distribution sheet, in the half detent, on a Bad price Pexi is not unsure of: the one
+answer that tells the shopper to look elsewhere, so the one where what they did is the plan's "Acts on it" measure.
+Not on Good or Reasonable (nothing to act on) and not on a low-confidence Bad (it may be the estimate that is wrong).
+Each tap is a `scan_outcome` event; the per-scan server row waits for Jamin's route. The dead `savings` handler in
+you.js goes; the other six never-drawn buttons stay behind their flags and answer kinds.
+
+**Reverses if:** the row costs scans (shoppers stop at it) or nobody taps it in two weeks of events.

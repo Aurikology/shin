@@ -231,18 +231,6 @@
   "why": "Never drawn in this version, so there is nothing to press: onboarding.js:325 draws it only on a step of kind \"plans\"; the step list is visibleSteps() (onboarding.js:301) over FLOW = welcome, gender, frequency, shops, permissions (onboarding-flow.js:158), and ?step=plans falls back to the first step (onboarding.js:306). setFlow, the only way to change FLOW, is called only from tests.",
   "on": "2026-12-03"
  },
- "button:outcome:normal": {
-  "why": "Never drawn in this version, so there is nothing to press: camera.js:1416 draws the row only when saysCheaperElsewhere (1276): a zone \"over_your_line\" or a priceMatch line. The zone is read from grounded.block.verdict (grounded.js:577), and the one grounded answer server.ts builds sets verdict: null (server.ts:1616); no priceMatch key is sent anywhere in server.ts or src/ (src/price-match.ts is only a policy table).",
-  "on": "2026-12-03"
- },
- "button:outcome:tapped twice fast": {
-  "why": "Never drawn in this version, so there is nothing to press: camera.js:1416 draws the row only when saysCheaperElsewhere (1276): a zone \"over_your_line\" or a priceMatch line. The zone is read from grounded.block.verdict (grounded.js:577), and the one grounded answer server.ts builds sets verdict: null (server.ts:1616); no priceMatch key is sent anywhere in server.ts or src/ (src/price-match.ts is only a policy table).",
-  "on": "2026-12-03"
- },
- "button:outcome:offline": {
-  "why": "Never drawn in this version, so there is nothing to press: camera.js:1416 draws the row only when saysCheaperElsewhere (1276): a zone \"over_your_line\" or a priceMatch line. The zone is read from grounded.block.verdict (grounded.js:577), and the one grounded answer server.ts builds sets verdict: null (server.ts:1616); no priceMatch key is sent anywhere in server.ts or src/ (src/price-match.ts is only a policy table).",
-  "on": "2026-12-03"
- },
  "button:pad-reopen:normal": {
   "why": "Never drawn in this version, so there is nothing to press: camera.js:2446 is on goingRateCard, drawn only for reason \"no_asking_price\" (camera.js:5246); server.ts /api/price only answers kind \"gemini\".",
   "on": "2026-12-03"
@@ -253,18 +241,6 @@
  },
  "button:pad-reopen:offline": {
   "why": "Never drawn in this version, so there is nothing to press: camera.js:2446 is on goingRateCard, drawn only for reason \"no_asking_price\" (camera.js:5246); server.ts /api/price only answers kind \"gemini\".",
-  "on": "2026-12-03"
- },
- "button:savings:normal": {
-  "why": "Never drawn in this version, so there is nothing to press: you.js:667 listens for it; no file draws data-act=\"savings\".",
-  "on": "2026-12-03"
- },
- "button:savings:tapped twice fast": {
-  "why": "Never drawn in this version, so there is nothing to press: you.js:667 listens for it; no file draws data-act=\"savings\".",
-  "on": "2026-12-03"
- },
- "button:savings:offline": {
-  "why": "Never drawn in this version, so there is nothing to press: you.js:667 listens for it; no file draws data-act=\"savings\".",
   "on": "2026-12-03"
  },
  "button:shoot:normal": {
