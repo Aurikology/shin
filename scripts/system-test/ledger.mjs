@@ -13,7 +13,7 @@ import { boxes, NOT_EXTRACTED } from './inventory.mjs';
 
 export const STALE_DAYS = 30;
 /** What counts as running it. */
-export const HOW = Object.freeze(['full copy of the server', 'installed app in a simulator', 'real phone', 'live, read only', 'real outside service']);
+export const HOW = Object.freeze(['full copy of the server', 'installed app in a simulator', 'real phone', 'live, read only', 'live server', 'real outside service']);
 const RISKS = ['money-or-data', 'crash', 'experience'];
 
 /** One evidence entry's fault, or null when it can be believed. Pure. */

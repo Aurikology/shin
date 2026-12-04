@@ -237,14 +237,14 @@ async function systemctlShow(prop) {
  * a warm server. Any trouble with the bridge (cannot start, cannot bind, not warm in time) means the restart goes
  * the old way: a slow first scan, never a refused one. Only the deploy itself uses it; a rollback restarts plainly.
  */
-async function stopBridge() {
+export async function stopBridge() {
   await run('sudo', ['-n', '/usr/bin/systemctl', 'stop', BRIDGE_UNIT], { timeoutMs: 45e3 });
   // A bridge that exited on its own (port not shareable yet, warm-up crash) is a failed unit: cleared, so the
   // box's failed-units count is about the live services only.
   await run('sudo', ['-n', '/usr/bin/systemctl', 'reset-failed', BRIDGE_UNIT], { timeoutMs: 15e3 });
 }
 
-async function startBridge(local) {
+export async function startBridge(local) {
   const s = await run('sudo', ['-n', '/usr/bin/systemctl', 'start', BRIDGE_UNIT], { timeoutMs: 20e3 });
   if (s.code !== 0) return { ok: false, why: `could not start it: ${s.out.trim().slice(-120)}` };
   const t0 = Date.now();
@@ -259,17 +259,29 @@ async function startBridge(local) {
   return { ok: false, why: `not warm within ${T.bridgeWarm / 1000} s` };
 }
 
+/**
+ * The bridge up and warm, or the reason it is not. Loud when it fails (a FAILED marker on health and an outside
+ * alert), cleared by the next bridged deploy: the restart still happens, but shoppers meet a cold server again
+ * until somebody looks. A failed bridge is stopped and cleared here.
+ */
+export async function bridgeUp(local) {
+  const b = await startBridge(local);
+  const note = b.ok ? `bridge warm in ${Math.round(b.ms / 1000)} s` : `no bridge (${b.why}), restarted the old way`;
+  log(note);
+  record({ job: 'deploy-bridge', ok: b.ok, detail: b.ok ? note : `the bridge did not take the restart: ${b.why}; the server restarted the old way (cold)` });
+  if (!b.ok) await stopBridge();
+  return { ok: b.ok, note };
+}
+
 async function restartAndCheck(cfg, sha, { bridge = false } = {}) {
   const local = `http://127.0.0.1:${cfg.PORT || 4173}/api/health`;
   const before = await getJson(local, 5e3);
   let bridged = false;
   let bridgeNote = '';
   if (bridge) {
-    const b = await startBridge(local);
+    const b = await bridgeUp(local);
     bridged = b.ok;
-    bridgeNote = b.ok ? `bridge warm in ${Math.round(b.ms / 1000)} s` : `no bridge (${b.why}), restarted the old way`;
-    log(bridgeNote);
-    if (!b.ok) await stopBridge();
+    bridgeNote = b.note;
   }
   try {
     const r = await restartAndCheckInner(cfg, sha, local, before, bridged);

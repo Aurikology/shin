@@ -3,7 +3,7 @@
  * Starts the server copy with each setting unset, valid and garbage. A bad value may be ignored or may refuse to start
  * with a line that names the setting; it may not crash later, freeze, or start a server that does not answer.
  *
- *   node scripts/system-test/run-settings.mjs --catalogue FILE --prices FILE --commit SHA --out FILE [--port 4198]
+ *   node scripts/system-test/run-settings.mjs --catalogue FILE --prices FILE --commit SHA --out FILE [--port 4198] [--only A,B]
  */
 import { writeFileSync } from 'node:fs';
 import { start, stop, send, arg, bad, resultBook } from './copy.mjs';
@@ -40,7 +40,8 @@ async function tryStart(extra) {
   } finally { await stop(s); }
 }
 
-for (const row of SETTINGS) {
+const ONLY = (arg('only') ?? '').split(',').filter(Boolean);
+for (const row of SETTINGS.filter((r) => ONLY.length === 0 || ONLY.includes(r.env))) {
   const cases = [['unset', [undefined]], ['valid', [valid(row)]], ['garbage value', GARBAGE]];
   for (const [condition, values] of cases) {
     const said = [];

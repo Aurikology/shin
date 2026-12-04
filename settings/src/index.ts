@@ -112,7 +112,7 @@ export const SETTINGS: readonly SettingKey[] = [
   { env: 'SHIN_FREE_SCANS_PER_IP_DAY', default: '2000 (raised from 150 on 2026-11-21; an IPv6 address counted as its /64; phones new today also share a fixed 300 and get 3 free scans on an address where 3 phones used up their week today), only while the free scan limit is on', ruling: 'Server-side guards and limits' },
   { env: 'SHIN_SHOPPER_VOICE', default: "unset -> on; 'off' stops typed prices and learned picks from changing any shown answer (they are still stored)", ruling: 'operational' },
   { env: 'SHIN_BRIDGE', default: "unset -> the live server; '1' only in pexi-bridge.service: the warm copy a deploy runs while the live server restarts (app/src/handoff.ts, D-313)", ruling: 'operational' },
-  { env: 'SHIN_REUSE_PORT', default: "unset -> the port is this process's alone; '1' only in the pexi-server and pexi-bridge unit files, never pexi.env: the two share the port during a deploy (Linux only)", ruling: 'operational' },
+  { env: 'SHIN_REUSE_PORT', default: "unset -> the port belongs to this process alone; '1' only in the pexi-server and pexi-bridge unit files, never pexi.env: the two share the port during a deploy (Linux only)", ruling: 'operational' },
   { env: 'SHIN_WARM_CACHES', default: "unset -> on; 'off' leaves the price caches and the typed-name index to the first request that needs them (app/src/warm-caches.ts)", ruling: 'operational' },
   { env: 'SHIN_NETWORK_SALT', default: 'unset -> a random salt made once and kept in <SHIN_DATA_DIR>/network-salt', ruling: 'operational', secret: true },
   { env: 'SHIN_BACKUP_DIR', default: 'unset -> the newest backup is not looked for and health says the backup age is not checked', ruling: 'operational' },
