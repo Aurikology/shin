@@ -725,6 +725,10 @@ const EN = {
   ranges_amt: (f) => `$${f.n}`,
   ranges_note: 'A starting range, until you change it. Changeable any time in Settings.',
   ranges_note_amount: 'Each amount is per item, against the middle price for the same size. Changeable any time in Settings.',
+  ranges_note_amount_you: 'Each amount is per item, against the middle price for the same size.',
+  ranges_row: 'Price ranges',
+  ranges_summary: (f) => `Great ${f.great} · Good ${f.good} · Bad ${f.bad}`,
+  you_plus_row: 'See Pexi Plus',
 
   /* --------------------------------------------------------------- the share */
   share_on_the_tag_caps: 'ON THE TAG',
@@ -1443,6 +1447,10 @@ const FR = {
   ranges_amt: (f) => `${f.n} $`,
   ranges_note: 'Une fourchette de départ, jusqu’à ce que tu la changes. Modifiable n’importe quand dans Réglages.',
   ranges_note_amount: 'Chaque montant est par article, comparé au prix du milieu pour le même format. Modifiable n’importe quand dans Réglages.',
+  ranges_note_amount_you: 'Chaque montant est par article, comparé au prix du milieu pour le même format.',
+  ranges_row: 'Fourchettes de prix',
+  ranges_summary: (f) => `Excellent ${f.great} · Intéressant ${f.good} · Mauvais ${f.bad}`,
+  you_plus_row: 'Voir Pexi Plus',
   setup_lines_percent: (f) => `${f.n} %`,
 
   /* ----------------------------------------------------------- le partage */

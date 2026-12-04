@@ -533,6 +533,12 @@ settings screen is unintuitive"*. What each line adds in brackets was checked th
 105. **[Jamin]** Ads are not set up. (Checked: no ad network or install-tracking piece in the app or its iPhone settings. The
     ad accounts themselves were not looked at. Spending is Jamin's call.)
 106. **[Aurik]** The settings screen is unintuitive. (Not looked into yet.)
+    **2026-12-03 (Aurik's PC): first pass done**, needs the next build. Looked at in the Safari engine at 390 and 360 px:
+    both languages carried a tick (only the chosen one does now); the page opened on 21 percentage chips (now one
+    "Price ranges" row saying "Great 30% · Good 20% · Bad 20%" that opens the same picker); inside Settings the caption
+    said "Changeable any time in Settings" (gone there); "Pexi Plus" was the heading and its only row (the row is
+    "See Pexi Plus"); "No scan limit." sat under Terms (now under Plus). Not seen on a phone. Still open for a ruling:
+    "How Pexi works" and "Watch the welcome again" are two rows for close to one thing.
 
 ## Not covered yet (this list grows when these run)
 

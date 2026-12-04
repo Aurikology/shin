@@ -3267,3 +3267,13 @@ good verdict from Pexi's own shop prices, on two days, never in the first visit)
 Still only the platform's prompt: no Pexi-drawn question, nothing given for rating.
 
 **Reverses if:** ratings come in low after asks, or the platform reports the prompt is shown too early.
+
+## Settings folds the price ranges into one row
+**Date:** 2026-12-03 · **Status:** active · **Who:** Aurik (gap 106, Jamin's list)
+
+Settings opened on 21 percentage chips. They now sit behind one "Price ranges" row that shows the three values and opens
+the same picker in place. Changing all three costs 5 taps, not 4 (J10 amended): ranges are set once in the welcome and
+rarely after, and everything else on the page moved up by a screen. The Plus row reads "See Pexi Plus" under the
+"Pexi Plus" heading (R-35 keeps the name on the row).
+
+**Reverses if:** shoppers are seen hunting for the ranges, or a phone test finds the closed row is missed.

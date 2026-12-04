@@ -180,17 +180,20 @@ test('J8 keep: Saved list to the last verdict of an item is 3 taps to see it and
 /* ---------------------------------------------------------------- J10 */
 
 // Amended 2026-11-22: Aurik's Cal AI camera: X (to Progress) and ? on top; a chip row (Barcode, Type name) over torch | barcode | (shutter) | a balancing gap; Saved and Settings left the camera. Settings is reached through Progress: +1 tap.
-test('J10 keep: changing the three thresholds is 4 taps: the gear, great, good, bad (pass: 4)', async () => {
+// Amended 2026-12-03 (gap 106, "the settings screen is unintuitive"): the 21 range chips fold into one "Price ranges"
+// row that opens them, so changing all three costs one more tap; the page no longer opens on them. decisions.md.
+test('J10 keep: changing the three thresholds is 5 taps: the gear, Price ranges, great, good, bad (pass: 5)', async () => {
   const app = await launchReturning();
   const base = app.taps;
   await app.tap('[data-act="you"]', 'the gear, to Settings'); // Amended 2026-11-25: the gear opens Settings, -1 tap
   assert.equal(app.screen, 'you');
+  await app.tap('[data-act="ranges-open"]', 'Price ranges, to open the picker');
   const pick = (kind, val) => app.find(`[data-range-row="${kind}"] [data-range-val="${val}"]`);
   const before = app.all('[data-range-row] [aria-checked="true"]').map((e) => `${e.dataset.rangeKind}=${e.dataset.rangeVal}`);
   await app.tap(pick('great', 25), 'great 25');
   await app.tap(pick('good', 15), 'good 15');
   await app.tap(pick('bad', 25), 'bad 25');
-  assert.equal(app.taps - base, 4);
+  assert.equal(app.taps - base, 5);
   const after = app.all('[data-range-row] [aria-checked="true"]').map((e) => `${e.dataset.rangeKind}=${e.dataset.rangeVal}`);
   assert.deepEqual(after.sort(), ['bad=25', 'good=15', 'great=25'], `the three thresholds did not change as chosen (before ${before.join(',')})`);
   const { rangesOf } = await app.mod('lib/ranges.js');

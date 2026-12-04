@@ -44,7 +44,7 @@ import { getDeviceId } from '../device.js';
 import { t } from '../ui-strings.js';
 import { LOCALES, locale, setLocale, localePinned } from '../lib/locale.js';
 import { countryLabel, regionText } from './market.js';
-import { rangePickerHtml, handleRangeClick } from '../lib/range-picker.js';
+import { rangePickerHtml, handleRangeClick, rangesSummary } from '../lib/range-picker.js';
 import { tagsOn, setTagsOn } from '../screen-tag-badge.js';
 import { devOn, packReadOn, setPackReadOn } from '../dev-mode.js';
 import { FLAGS } from '../flags.js';
@@ -252,8 +252,16 @@ export default {
           <!-- Now three ranges (great, good, bad) and a Percentage or Dollar
                Amount toggle, 2026-09-19. lib/range-picker.js draws them, the
                same control setup uses. -->
-          <div class="setting">
-            <span class="setting-t">${escapeHtml(t('ranges_heading'))}</span>
+          ${/* Gap 106 (Jamin, 2026-12-03, "the settings screen is unintuitive"): the page opened on 21 percentage
+               chips. Now one row says the three ranges and opens the same picker in place. */ ''}
+          <div class="ilist">
+            <button type="button" class="ilist-row" data-act="ranges-open" aria-expanded="false" aria-controls="you-ranges">
+              <span class="ilist-l">${escapeHtml(t('ranges_row'))}</span>
+              <span class="ilist-v" data-ranges-summary>${escapeHtml(rangesSummary(store.get()))}</span>
+              ${rowChevron()}
+            </button>
+          </div>
+          <div class="setting ranges-panel" id="you-ranges" hidden>
             ${rangePickerHtml(store.get(), 'you')}
           </div>
 
@@ -365,7 +373,7 @@ export default {
           <div class="ilist">
             ${/* R-35: the paywall is one tap from here and two from the camera, with Restore purchases on it. */ ''}
             <button type="button" class="ilist-row" data-act="plus">
-              <span class="ilist-l">${escapeHtml(t('paywall_title'))}</span>
+              <span class="ilist-l">${escapeHtml(t('you_plus_row'))}</span>
               ${rowChevron()}
             </button>
             ${/* 2026-11-22: no Savings overview row; Progress is where the shopper's record grows (screens/progress.js). */ ''}
@@ -375,6 +383,10 @@ export default {
               ${rowChevron()}
             </a>` : ''}
           </div>
+          ${/* 2026-11-21: "No scan limit." is true only when the server sets none, so it is drawn hidden and
+               shown by the /api/quota answer below when that answer says there is no limit. Gap 106: it sat under
+               "Terms, Privacy and Data"; it is about scans, so it is here. */ ''}
+          <p class="fineprint" data-no-meter hidden>${escapeHtml(t('you_no_meter'))}</p>
         </section>
 
 
@@ -412,9 +424,6 @@ export default {
             </button>
           </div>
 
-          ${/* 2026-11-21: "No scan limit." is true only when the server sets none, so it is drawn hidden and
-               shown by the /api/quota answer below when that answer says there is no limit. */ ''}
-          <p class="fineprint" data-no-meter hidden>${escapeHtml(t('you_no_meter'))}</p>
           <!--
             What used to be three rows here -- "Privacy policy / not written yet",
             "Terms of use / not written yet", "Pricing / not decided yet" -- is now
@@ -585,7 +594,20 @@ export default {
       // re-render a page the user is in the middle of scrolling.
       /* No `track` here: track.js already records every tap, and importing it
          needs a real `screen`, which test/locale.test.mjs's stub does not have. */
-      if (handleRangeClick(e, root, { store }, 'you')) return;
+      const rangesOpen = e.target.closest('[data-act="ranges-open"]');
+      if (rangesOpen) {
+        const panel = root.querySelector('#you-ranges');
+        const open = rangesOpen.getAttribute('aria-expanded') !== 'true';
+        rangesOpen.setAttribute('aria-expanded', String(open));
+        rangesOpen.classList.toggle('open', open);
+        if (panel) panel.hidden = !open;
+        return;
+      }
+      if (handleRangeClick(e, root, { store }, 'you')) {
+        const summary = root.querySelector('[data-ranges-summary]');
+        if (summary) summary.textContent = rangesSummary(store.get());
+        return;
+      }
       const who = e.target.closest('[data-who]');
       if (who) {
         setPersonality(who.dataset.who);
