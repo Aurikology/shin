@@ -526,11 +526,19 @@ settings screen is unintuitive"*. What each line adds in brackets was checked th
     (`app/public/js/review-prompt.js`), but the live server has 0 `review_asked` among 12,140 events from 155 phones, so it
     has never once asked. It waits for three great or good verdicts from Pexi's own prices on two days, and most answers
     carry no verdict: the conditions are too strict for what the app gives today.)
+    **2026-12-03 (Aurik's PC): loosened**, needs the next build: asks after the second clear answer (decisions.md "The rating
+    prompt asks after a second clear answer"). Not seen on a phone; TestFlight never shows the prompt.
 104. **[Jamin and Aurik]** We can't give referrals. (Checked: no referral code, invite reward or referral count anywhere in the
     app or the server; there is only a plain share screen.)
 105. **[Jamin]** Ads are not set up. (Checked: no ad network or install-tracking piece in the app or its iPhone settings. The
     ad accounts themselves were not looked at. Spending is Jamin's call.)
 106. **[Aurik]** The settings screen is unintuitive. (Not looked into yet.)
+    **2026-12-03 (Aurik's PC): first pass done**, needs the next build. Looked at in the Safari engine at 390 and 360 px:
+    both languages carried a tick (only the chosen one does now); the page opened on 21 percentage chips (now one
+    "Price ranges" row saying "Great 30% · Good 20% · Bad 20%" that opens the same picker); inside Settings the caption
+    said "Changeable any time in Settings" (gone there); "Pexi Plus" was the heading and its only row (the row is
+    "See Pexi Plus"); "No scan limit." sat under Terms (now under Plus). Not seen on a phone. Still open for a ruling:
+    "How Pexi works" and "Watch the welcome again" are two rows for close to one thing.
 
 ## Not covered yet (this list grows when these run)
 

@@ -1,0 +1,133 @@
+/*
+ * The glass look, first pass (2026-12-03). Aurik: "the interface is too ai like and the colors are not clean and
+ * slick", with a Liquid Glass reference: a cool grey-blue ground, frosted cards with a bright edge, one clean face,
+ * colour kept for what it means.
+ *
+ * Loaded LAST (index.html), so it restyles the shared pieces every page uses without touching what they do:
+ * pages, grouped cards, segmented choices, switches, the page bar and its shutter. What it does not touch, on purpose:
+ * the verdict sheet's tier colours (hue is the verdict, tokens.css), the brand pink's two jobs (wordmark, shutter),
+ * the camera's own glass over the feed. RULINGS "UI rebuilds": the features stay, the look changes.
+ */
+
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+  /* Dark: near-black with a cool cast, cards a lit pane of glass. */
+  --g-ground: radial-gradient(120% 60% at 50% -10%, #1B2330 0%, rgba(27, 35, 48, 0) 60%), linear-gradient(180deg, #0C0F14 0%, #08090C 100%);
+  --g-card: rgba(255, 255, 255, .065);
+  --g-card-strong: rgba(255, 255, 255, .1);
+  --g-edge: rgba(255, 255, 255, .11);
+  --g-sheen: inset 0 1px 0 rgba(255, 255, 255, .08);
+  --g-shadow: 0 1px 1px rgba(0, 0, 0, .25), 0 12px 32px -16px rgba(0, 0, 0, .7);
+  --g-blur: blur(24px) saturate(160%);
+  --g-divider: rgba(255, 255, 255, .08);
+  --g-switch-on: #F4F6F9;
+  --g-switch-knob-on: #0D1117;
+  --g-bar: rgba(16, 19, 24, .88);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --g-ground: radial-gradient(120% 55% at 50% -8%, #FFFFFF 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, #EEF2F6 0%, #E3E9EF 100%);
+    --g-card: rgba(255, 255, 255, .62);
+    --g-card-strong: rgba(255, 255, 255, .85);
+    --g-edge: rgba(255, 255, 255, .9);
+    --g-sheen: inset 0 1px 0 rgba(255, 255, 255, .95);
+    --g-shadow: 0 1px 2px rgba(23, 37, 56, .05), 0 14px 34px -18px rgba(23, 37, 56, .22);
+    --g-divider: rgba(16, 24, 36, .08);
+        --g-switch-on: #0E131A;
+    --g-switch-knob-on: #FFFFFF;
+    --g-bar: rgba(244, 247, 250, .9);
+  }
+}
+:root[data-theme="light"] {
+  --g-ground: radial-gradient(120% 55% at 50% -8%, #FFFFFF 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(180deg, #EEF2F6 0%, #E3E9EF 100%);
+  --g-card: rgba(255, 255, 255, .62);
+  --g-card-strong: rgba(255, 255, 255, .85);
+  --g-edge: rgba(255, 255, 255, .9);
+  --g-sheen: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --g-shadow: 0 1px 2px rgba(23, 37, 56, .05), 0 14px 34px -18px rgba(23, 37, 56, .22);
+  --g-divider: rgba(16, 24, 36, .08);
+  --g-switch-on: #0E131A;
+  --g-switch-knob-on: #FFFFFF;
+  --g-bar: rgba(244, 247, 250, .9);
+}
+
+/* ------------------------------------------------------------------- pages */
+
+/* The warm cream and the pink wash at the top gave way to a cool ground with a soft light from above. */
+.page {
+  background: var(--g-ground);
+  background-attachment: local;
+}
+
+/* ------------------------------------------------------------- the cards */
+
+.ilist,
+.rowbtn {
+  background: var(--g-card);
+  border: 1px solid var(--g-edge);
+  box-shadow: var(--g-sheen), var(--g-shadow);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border-radius: 22px;
+}
+.ilist-row + .ilist-row::before { background: var(--g-divider); }
+
+/* Values beside a row: the interface face with even-width digits, not a typewriter face. */
+.ilist-v,
+.rowbtn-v {
+  font-family: var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------------- segmented choices */
+
+/* Each option a quiet glass pill. The chosen one keeps its ruling (you.css: an ink border and an ink change, no
+   solid fill, so it reads as chosen rather than pressed) on a brighter pane. */
+.seg-o {
+  background: var(--g-card);
+  border: 1px solid var(--g-edge);
+  box-shadow: var(--g-sheen);
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+.seg-o.on {
+  background: var(--g-card-strong);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: var(--g-sheen), var(--g-shadow);
+}
+
+/* -------------------------------------------------------------- switches */
+
+/* A switch that is on is ink, not brand pink: pink stays the wordmark and the shutter. */
+.switch.on,
+.switch[aria-checked="true"] {
+  background: var(--g-switch-on);
+  border-color: var(--g-switch-on);
+}
+.switch.on::after,
+.switch[aria-checked="true"]::after { background: var(--g-switch-knob-on); }
+
+/* ------------------------------------------------------ the page bar */
+
+/* A floating frosted bar in place of a ruled strip across the bottom. */
+.page-bar {
+  background: var(--g-bar);
+  border-top: 1px solid var(--g-edge);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+}
+.pbar-i.on .pbar-ic { background: var(--g-card-strong); box-shadow: var(--g-sheen); }
+
+/* The shutter: a solid disc with the barcode in white, in place of a white disc with a thin pink ring. */
+.mini-shutter {
+  background: var(--brand);
+  box-shadow: 0 8px 22px -10px rgba(229, 22, 94, .7), inset 0 1px 0 rgba(255, 255, 255, .25);
+  color: #fff;
+}
+.mini-shutter:active { box-shadow: 0 0 0 6px rgba(229, 22, 94, .18), inset 0 1px 0 rgba(255, 255, 255, .25); }

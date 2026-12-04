@@ -213,10 +213,10 @@
    either way, so only the panelled screens change. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --ground: #F3F1EC;
+    --ground: #EEF2F6;
     --surface: #FFFFFF;
-    --raised: #E9E5DE;
-    --hairline: #E2DDD5;
+    --raised: #E8ECF1;
+    --hairline: #DCE2E9;
     --scrim: rgba(11, 12, 14, .35);
 
     --ink: #14161A;
@@ -238,7 +238,7 @@
 /* Added 2026-09-06. Until now light theme re-themed the four -bright
        variants and never the bases, and the bases are what [data-tier] binds
        --tier to, so every piece of tier chrome in light theme was painted a
-       colour chosen for a near-black ground. Measured against --ground #F3F1EC:
+       colour chosen for a near-black ground. Measured against --ground #F3F1EC (cooled to #EEF2F6 on 2026-12-03, same luminance):
        good 2.32, fair 1.96, against the 3.0 a non-text graphic needs. Law 2 is
        "hue is the verdict"; for the two most common non-refusal outcomes the hue
        was not readable as a signal at all.
@@ -278,10 +278,10 @@
 }
 
 :root[data-theme="light"] {
-  --ground: #F3F1EC;
+  --ground: #EEF2F6;
   --surface: #FFFFFF;
-  --raised: #E9E5DE;
-  --hairline: #E2DDD5;
+  --raised: #E8ECF1;
+  --hairline: #DCE2E9;
   --scrim: rgba(11, 12, 14, .35);
 
   --ink: #14161A;
@@ -294,7 +294,7 @@
 /* Added 2026-09-06. Until now light theme re-themed the four -bright
      variants and never the bases, and the bases are what [data-tier] binds
      --tier to, so every piece of tier chrome in light theme was painted a
-     colour chosen for a near-black ground. Measured against --ground #F3F1EC:
+     colour chosen for a near-black ground. Measured against --ground #F3F1EC (cooled to #EEF2F6 on 2026-12-03, same luminance):
      good 2.32, fair 1.96, against the 3.0 a non-text graphic needs. Law 2 is
      "hue is the verdict"; for the two most common non-refusal outcomes the hue
      was not readable as a signal at all.

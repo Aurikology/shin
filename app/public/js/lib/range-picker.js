@@ -22,6 +22,21 @@ const CLASSES = {
   you: { row: 'seg', opt: 'btn seg-o', sel: '.seg-o' },
 };
 
+/**
+ * The caption under the ranges. In Settings (gap 106, 2026-12-03) it never says "Changeable any time in
+ * Settings", and a percentage needs no caption there; the dollar caption keeps its first sentence.
+ */
+function noteText(unit, variant) {
+  if (variant === 'you') return unit === 'amount' ? t('ranges_note_amount_you') : '';
+  return t(unit === 'amount' ? 'ranges_note_amount' : 'ranges_note');
+}
+
+/** The three ranges in one line, for the closed "Price ranges" row in Settings: "Great 30% · Good 20% · Bad 20%". */
+export function rangesSummary(state) {
+  const r = rangesOf(state);
+  return t('ranges_summary', { great: valueLabel(r.unit, r.great), good: valueLabel(r.unit, r.good), bad: valueLabel(r.unit, r.bad) });
+}
+
 function valueLabel(unit, n) {
   return t(unit === 'amount' ? 'ranges_amt' : 'ranges_pct', { n: String(n) });
 }
@@ -59,7 +74,7 @@ export function rangePickerHtml(state, variant = 'setup') {
   return `
     <div data-ranges="${variant}">${unitBlock}
       ${rows}
-      <p class="fineprint" data-range-note>${escapeHtml(t(r.unit === 'amount' ? 'ranges_note_amount' : 'ranges_note'))}</p>
+      ${noteText(r.unit, variant) ? `<p class="fineprint" data-range-note>${escapeHtml(noteText(r.unit, variant))}</p>` : ''}
     </div>`;
 }
 
@@ -89,7 +104,7 @@ export function paintRanges(root, state, variant = 'setup') {
     }
   }
   const note = box.querySelector('[data-range-note]');
-  if (note) note.textContent = t(r.unit === 'amount' ? 'ranges_note_amount' : 'ranges_note');
+  if (note) note.textContent = noteText(r.unit, variant);
 }
 
 /**

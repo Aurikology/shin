@@ -12,12 +12,17 @@
  * in or tied to the prompt, and lives in screens/you.js.
  *
  * WHEN IT ASKS (every line must hold; `shouldAskForReview` is the one place that says so):
- *   - the answer's basis is own_prices (real shop prices) and its zone is great or good;
+ *   - the sheet was a clear answer: a price Pexi is confident in (any source but a low-confidence one), and
+ *     not a bad price (great, good, reasonable, or the typical price with no shelf price to judge);
  *   - no thumbs-down on that scan, and no correction opened on it;
- *   - at least the third such win, on at least two different local days;
- *   - not the first session;
- *   - the last two scans were not misses (no price, or not in the catalogue);
+ *   - at least the second clear answer (the same visit and the same day are fine);
+ *   - the scan just before was not a miss (no price, or not in the catalogue);
  *   - at least 120 days since the last ask (the app version plays no part: it can sit unchanged for months).
+ *
+ * Gap 103 (Jamin, 2026-12-03, "the app doesn't ask users for a rating"): until then it took a third great or
+ * good verdict from Pexi's own shop prices, on two days, never in the first session. The live server had 0
+ * review_asked among 12,140 events from 155 phones: most answers are not built on own prices or carry no shelf
+ * price, and most shoppers have one visit. The platform still rations the prompt itself (iPhone: three a year).
  * The ask goes about a second AFTER the shopper closes that answer sheet, and only if the camera is
  * back at rest: never over the camera mid-scan, the price pad, a sheet or the keyboard.
  *
@@ -33,17 +38,14 @@ import { readSetting, writeSetting } from './lib/persistence.js';
 import { usableVerdict, asShown, shopperFor, shopperOf } from './lib/verdict-chart.js';
 
 export const REVIEW_KEY = 'pexi.review.v1';
-/** A third win, and the wins on two different days. */
-export const MIN_WINS = 3;
-export const MIN_WIN_DAYS = 2;
+/** A second clear answer. */
+export const MIN_WINS = 2;
 /** At least this many days between two asks (the platforms ration it as well). */
 export const MIN_DAYS_BETWEEN_ASKS = 120;
 /** How long after the sheet closes the ask goes out. */
 export const ASK_DELAY_MS = 1000;
-/** The zones that count as a win. */
-export const WIN_ZONES = Object.freeze(['great', 'good']);
-/** The only basis that counts: real shop prices. */
-export const WIN_BASIS = 'own_prices';
+/** The zones that count as a clear answer; 'none' is the typical price with no shelf price to judge. */
+export const WIN_ZONES = Object.freeze(['great', 'good', 'reasonable', 'none']);
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KEEP_DAYS = 8;
@@ -81,17 +83,19 @@ export function writeState(state, write = writeSetting) {
 }
 
 /**
- * Whether an answer is a win, and which one: `{ basis, zone }` when the verdict is built on own_prices and
- * the shopper's price lands in great or good, else null. Worked out the way the sheet draws it (the price
- * typed on the sheet, else the server's reading of the tag), so the word the shopper saw is the word counted.
+ * Whether an answer is a clear one, and which: `{ basis, zone }` when Pexi is confident in the price and the
+ * shopper's price is not bad (zone 'none' when there is no shopper price), else null. Worked out the way the
+ * sheet draws it (the price typed on the sheet, else the server's reading of the tag), so the word the shopper
+ * saw is the word counted.
  */
 export function winOf(rawVerdict, typedCents = null) {
   const v = usableVerdict(rawVerdict);
   if (!v) return null;
   const base = asShown(v);
   const s = typedCents ? shopperFor(typedCents, base) : base.shopper ? shopperOf(base) : null;
-  const zone = s?.zone ?? null;
-  if (base.basis !== WIN_BASIS || !WIN_ZONES.includes(zone)) return null;
+  if (base.confidence === 'low') return null;
+  const zone = s ? s.zone ?? null : 'none';
+  if (!WIN_ZONES.includes(zone)) return null;
   return { basis: base.basis, zone };
 }
 
@@ -107,14 +111,12 @@ export function winOf(rawVerdict, typedCents = null) {
  */
 export function shouldAskForReview({ state, win, thumbDown = false, corrected = false, now }) {
   const blocked = (blockedBy) => ({ ask: false, blockedBy });
-  if (!win || win.basis !== WIN_BASIS) return blocked('not_own_prices');
+  if (!win) return blocked('no_answer');
   if (!WIN_ZONES.includes(win.zone)) return blocked('zone');
   if (thumbDown) return blocked('thumb_down');
   if (corrected) return blocked('corrected');
   if (state.wins < MIN_WINS) return blocked('few_wins');
-  if (new Set(state.winDays).size < MIN_WIN_DAYS) return blocked('one_day');
-  if (state.sessions < 2) return blocked('first_session');
-  if (state.recent.length < 2 || state.recent.some((missed) => missed !== false)) return blocked('recent_miss');
+  if (state.recent.length < 1 || state.recent[state.recent.length - 1] !== false) return blocked('recent_miss');
   if (state.lastAskedAt !== null && now - state.lastAskedAt < MIN_DAYS_BETWEEN_ASKS * DAY_MS) return blocked('too_soon');
   return { ask: true, blockedBy: null };
 }

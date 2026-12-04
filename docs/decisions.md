@@ -3256,3 +3256,36 @@ A subscriber whose renewal payment fails keeps Plus while Apple retries. Apple r
 reads the grace date as well as the expiry date (D-297).
 
 **Reverses if:** Jamin says so.
+
+## The rating prompt asks after a second clear answer
+**Date:** 2026-12-03 · **Status:** active · **Who:** Aurik (gap 103, Jamin's list)
+
+The phone's own rating prompt now asks after the second answer Pexi is confident in that did not call the price bad
+(great, good, reasonable, or the typical price with no shelf price), with no thumbs-down or correction on it and the
+scan before not a miss. Same visit and same day are fine; 120 days between asks stays. The old rule (a third great or
+good verdict from Pexi's own shop prices, on two days, never in the first visit) asked 0 of 155 phones.
+Still only the platform's prompt: no Pexi-drawn question, nothing given for rating.
+
+**Reverses if:** ratings come in low after asks, or the platform reports the prompt is shown too early.
+
+## Settings folds the price ranges into one row
+**Date:** 2026-12-03 · **Status:** active · **Who:** Aurik (gap 106, Jamin's list)
+
+Settings opened on 21 percentage chips. They now sit behind one "Price ranges" row that shows the three values and opens
+the same picker in place. Changing all three costs 5 taps, not 4 (J10 amended): ranges are set once in the welcome and
+rarely after, and everything else on the page moved up by a screen. The Plus row reads "See Pexi Plus" under the
+"Pexi Plus" heading (R-35 keeps the name on the row).
+
+**Reverses if:** shoppers are seen hunting for the ranges, or a phone test finds the closed row is missed.
+
+## The pages behind the camera go glass
+**Date:** 2026-12-03 · **Status:** active · **Who:** Aurik
+
+Aurik, 2026-12-03: *"the interface is too ai like and the colors are not clean and slick"*, with a Liquid Glass
+reference. First pass, `app/public/css/glass.css`, loaded last: a cool grey-blue ground in place of the warm cream and
+its pink wash; frosted cards with a bright edge; values beside a row in the interface face with even digits, not the
+typewriter face; switches in ink, not pink; the page bar frosted; the + a solid pink disc. Light theme's ground,
+raised and hairline tokens move from warm to cool at the same lightness. Untouched: the verdict sheet's tier colours,
+pink's two jobs, the camera.
+
+**Reverses if:** Aurik or Jamin prefers the warm look on a phone.

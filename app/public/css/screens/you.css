@@ -355,3 +355,14 @@
 }
 .prog-bought.on { background: var(--ink); border-color: var(--ink); color: var(--ground); }
 .prog-links { margin-bottom: 8px; }
+
+/* Gap 106 (2026-12-03): the language list ticks only the chosen language (both rows carried one). */
+[data-locale] .ilist-k { visibility: hidden; }
+[data-locale].on .ilist-k { visibility: visible; }
+
+/* The closed "Price ranges" row: its chevron turns down while the picker under it is open. */
+[data-act="ranges-open"] .ilist-c { transition: transform 160ms ease-out; }
+[data-act="ranges-open"].open .ilist-c { transform: rotate(90deg); }
+[data-act="ranges-open"] .ilist-l { flex: 0 0 auto; white-space: nowrap; }
+[data-act="ranges-open"] .ilist-v { font-family: inherit; font-size: 14px; flex: 1 1 auto; min-width: 0; text-align: right; }
+.ranges-panel { margin-top: 12px; }
