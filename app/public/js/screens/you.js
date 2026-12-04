@@ -587,6 +587,8 @@ export default {
         root.querySelector('[data-ref-form]')?.remove();
       }
       block.hidden = false;
+      // Arrived from the spent-week paywall's "invite a friend": the section is what they came for.
+      if (ctx.params?.focus === 'invite') block.scrollIntoView?.({ block: 'start' });
     }
     void Promise.resolve(ctx.api?.referral?.()).then((r) => {
       if (!ac.signal.aborted) paintReferral(r);

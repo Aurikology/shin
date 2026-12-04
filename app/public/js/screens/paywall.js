@@ -274,7 +274,10 @@ export function spentLines(params = {}) {
   const way = [t('paywall_still_works'), when ? t('paywall_more_scans', { when }) : ''].filter(Boolean).join(' ');
   return `${count}
         <p class="pw-way" data-pw-way>${escapeHtml(way)}</p>
-        <p class="pw-buys" data-pw-buys>${escapeHtml(t('paywall_buys'))}</p>`;
+        <p class="pw-buys" data-pw-buys>${escapeHtml(t('paywall_buys'))}</p>
+        ${/* Gap 104 (2026-12-04): the week is spent, which is when an invite is worth the most. One quiet way
+             out to Settings' invite section; the subscribe button stays the screen's one primary action. */ ''}
+        <button type="button" class="pw-invite" data-act="invite">${escapeHtml(t('paywall_invite'))}</button>`;
 }
 
 /**
@@ -455,6 +458,7 @@ export default {
         return;
       }
       if (e.target.closest('[data-act="type-name"]')) { ctx.go('camera', { open: 'type-name' }); return; }
+      if (e.target.closest('[data-act="invite"]')) { ctx.go('you', { focus: 'invite' }); return; }
       if (e.target.closest('[data-act="subscribe"]')) { void buy(); return; }
       if (e.target.closest('[data-act="restore"]')) { void restore(); return; }
       if (e.target.closest('[data-act="retry"]')) void load();

@@ -65,3 +65,16 @@ test('an invite shares as text with the link, and falls back to the clipboard', 
   assert.match(copied[0], /ABC234 https:\/\/x/);
   await assert.rejects(shareInvite({ text: 'a', url: 'b', win: { navigator: {} } }));
 });
+
+test('a spent week offers the invite on the paywall, and it leads to the invite section', async () => {
+  setLocale('en');
+  const pw = await import('../public/js/screens/paywall.js');
+  const spent = pw.spentLines({ limit: 10, used: 10, resetsAt: new Date(Date.now() + 86_400_000).toISOString() });
+  assert.match(spent, /data-act="invite"/);
+  assert.match(spent, /invite a friend/i);
+  const src = readFileSync(new URL('../public/js/screens/paywall.js', import.meta.url), 'utf8');
+  assert.match(src, /ctx\.go\('you', \{ focus: 'invite' \}\)/);
+  setLocale('fr');
+  assert.doesNotMatch(t('paywall_invite'), /\bvous\b/);
+  setLocale('en');
+});
