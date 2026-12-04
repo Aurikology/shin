@@ -211,7 +211,8 @@ export const RANGE_ASK_BREAKER: RangeBreaker = rangeBreaker();
 export const DEFAULT_MONTHLY_CAP = 10_000;
 export const DEFAULT_CEILING_CENTS = 2_000_000;
 export const CACHE_TTL_MS = 90 * 24 * 60 * 60 * 1000;
-const DEFAULT_TIMEOUT_MS = 30_000;
+/** 15 s (30 until 2026-12-03): with the catalogue's 5 and the own-price scan's 20 a typed answer stays inside the app's 45 (D-332). */
+const DEFAULT_TIMEOUT_MS = 15_000;
 /**
  * The Claude model asked. No setting names one yet; a caller may pass `deps.model`. Claude Haiku 5.5 since
  * 2026-11-21 (Jamin), from Haiku 4.5: US$0.10 in / US$0.50 out per million tokens against US$1 / US$5

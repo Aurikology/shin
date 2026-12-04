@@ -134,6 +134,62 @@ test('offsite: copies the newest nightly backup, checks it, prunes to 15 days, a
   assert.equal(t.marker('offsite').failed, false);
 });
 
+/** The catalogue beside the nightly backup (D-302). */
+function withCatalogue(t) {
+  const cat = join(t.data, 'catalogue.db');
+  const db = new DatabaseSync(cat);
+  db.exec("CREATE TABLE product (code TEXT); INSERT INTO product VALUES ('1'), ('2'), ('3')");
+  db.close();
+  writeFileSync(t.cfg, readFileSync(t.cfg, 'utf8') + `SHIN_CATALOGUE='${posix(cat)}'\n`);
+  t.sh('14-offsite-backup.sh', ['--init']);
+  return { cat, mark: join(t.backups, '.catalogue-offsite'), tmp: join(t.backups, '.catalogue-copy') };
+}
+const catCalls = (t) => t.calls().filter((c) => c.startsWith('backup') && /--tag pexi-catalogue/.test(c)).length;
+const daysAgo = (f, d) => { const at = new Date(Date.now() - d * 86_400_000); utimesSync(f, at, at); };
+const notMac = { skip: process.platform === 'darwin' };
+
+test('offsite: the catalogue goes off-site once, whole, with two copies kept, and leaves nothing behind (D-302)', notMac, () => {
+  const t = setup(); const c = withCatalogue(t);
+  const r = t.sh('14-offsite-backup.sh');
+  assert.equal(r.status, 0, r.out);
+  assert.equal(catCalls(t), 1);
+  const copy = new DatabaseSync(join(t.repo, 'snap', 'catalogue.db'), { readOnly: true });
+  assert.equal(copy.prepare('SELECT count(*) n FROM product').get().n, 3);
+  copy.close();
+  assert.ok(t.calls().some((x) => x.startsWith('forget') && /--tag pexi-catalogue/.test(x) && /--keep-last 2/.test(x)), t.calls().join('\n'));
+  assert.equal(existsSync(c.tmp), false, 'the 4.5 GB copy is left on the disk');
+  assert.equal(existsSync(c.mark), true);
+  // The next night: nothing changed and it is not six days yet.
+  assert.equal(t.sh('14-offsite-backup.sh').status, 0);
+  assert.equal(catCalls(t), 1);
+});
+
+test('offsite: the catalogue is copied again only when six days have passed and it has changed (D-302)', notMac, () => {
+  const t = setup(); const c = withCatalogue(t);
+  assert.equal(t.sh('14-offsite-backup.sh').status, 0);
+  daysAgo(c.mark, 2); daysAgo(c.cat, 1);
+  assert.equal(t.sh('14-offsite-backup.sh').status, 0);
+  assert.equal(catCalls(t), 1, 'copied after two days');
+  daysAgo(c.mark, 7); daysAgo(c.cat, 8);
+  assert.equal(t.sh('14-offsite-backup.sh').status, 0);
+  assert.equal(catCalls(t), 1, 'copied though unchanged');
+  daysAgo(c.cat, 1);
+  assert.equal(t.sh('14-offsite-backup.sh').status, 0);
+  assert.equal(catCalls(t), 2, 'a changed catalogue was not copied');
+});
+
+test('offsite: a catalogue that cannot be copied fails loudly, keeps its copy due, and the night is stored all the same (D-302)', notMac, () => {
+  const t = setup(); const c = withCatalogue(t);
+  writeFileSync(c.cat, 'not a database, and long enough to look like one '.repeat(40));
+  const r = t.sh('14-offsite-backup.sh');
+  assert.notEqual(r.status, 0);
+  assert.match(r.out, /catalogue copy failed/);
+  assert.equal(t.marker('offsite').failed, true);
+  assert.equal(existsSync(c.mark), false);
+  assert.equal(existsSync(c.tmp), false);
+  assert.ok(t.calls().some((x) => x.startsWith('backup . ') && /shin-nightly/.test(x)));
+});
+
 test('offsite: an unlock that fails stops the run before anything is copied, loudly (D-319)', () => {
   const t = setup();
   const r = t.sh('14-offsite-backup.sh', [], { FAKE_RESTIC_FAIL: 'unlock' });

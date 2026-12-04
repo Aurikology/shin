@@ -9749,5 +9749,82 @@
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
   "at": "2026-12-04T02:40:24.620Z"
+ },
+ "job:pexi-tunnel:killed half way": {
+  "how": "full copy of the server",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "the live unit with its program replaced by a sleep: kill -9, 9 s later active again with a new process, 1 restart; broken on purpose (Restart=no): stayed failed, 0 restarts. The live tunnel was not touched; Cloudflare's own reconnect is not shown",
+  "at": "2026-12-04T04:11:39.242Z"
+ },
+ "permission:android.permission.CAMERA:names Pexi in the prompt": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: the camera switch on the permissions screen raised \"Allow Pexi to take pictures and record video?\" (While using the app / Only this time / Don’t allow)",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.CAMERA:refused": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: Don’t allow: Android granted=false; the app shows \"Camera access was not allowed on this device.\", the switch stays off, no error screen",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.CAMERA:refused then allowed in Settings": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: after the refusal, switched on as Settings does (pm grant), app reopened: the camera switch reads on, the note is hidden, no error",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.CAMERA:allowed": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: fresh (revoked, flags cleared): While using the app: Android granted=true; the app’s own camera request answered \"granted\"",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.ACCESS_COARSE_LOCATION:names Pexi in the prompt": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: \"Allow Pexi to access this device’s approximate location?\"",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.ACCESS_COARSE_LOCATION:allowed": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: fresh: While using the app: granted=true; the app’s own location request answered \"granted\" with a position",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.ACCESS_COARSE_LOCATION:refused": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: Don’t allow twice: granted=false, Android will not ask again; the app’s own location request answered \"denied\", no error",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.ACCESS_COARSE_LOCATION:refused then allowed in Settings": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: after that, switched on as Settings does (pm grant), app reopened: its location request answered \"granted\"",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.INTERNET:allowed": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: granted=true at install, as Android grants it to every app that declares it",
+  "at": "2026-12-04T04:42:39.030Z"
+ },
+ "permission:android.permission.VIBRATE:allowed": {
+  "how": "installed app in a simulator",
+  "commit": "db2dd4d",
+  "ok": true,
+  "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: granted=true at install; the app’s Haptics plugin vibrated with no error",
+  "at": "2026-12-04T04:42:39.030Z"
  }
 }

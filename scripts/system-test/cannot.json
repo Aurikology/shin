@@ -1,87 +1,43 @@
 {
- "permission:android.permission.ACCESS_COARSE_LOCATION:allowed": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.ACCESS_COARSE_LOCATION:refused": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.ACCESS_COARSE_LOCATION:refused then allowed in Settings": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.ACCESS_COARSE_LOCATION:names Pexi in the prompt": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
  "permission:android.permission.ACCESS_FINE_LOCATION:allowed": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:refused": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:refused then allowed in Settings": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:names Pexi in the prompt": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.CAMERA:allowed": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.CAMERA:refused": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.CAMERA:refused then allowed in Settings": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.CAMERA:names Pexi in the prompt": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.INTERNET:allowed": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.INTERNET:refused": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Android grants INTERNET at install and never asks: no prompt exists and it cannot be refused. Seen on the Android 16 emulator, 2026-12-04: pm revoke was refused with an error and dumpsys still said granted=true.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.INTERNET:refused then allowed in Settings": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Android grants INTERNET at install and never asks: no prompt exists and it cannot be refused. Seen on the Android 16 emulator, 2026-12-04: pm revoke was refused with an error and dumpsys still said granted=true.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.INTERNET:names Pexi in the prompt": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "permission:android.permission.VIBRATE:allowed": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Android grants INTERNET at install and never asks: no prompt exists and it cannot be refused. Seen on the Android 16 emulator, 2026-12-04: pm revoke was refused with an error and dumpsys still said granted=true.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.VIBRATE:refused": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Android grants VIBRATE at install and never asks: no prompt exists and it cannot be refused. Seen on the Android 16 emulator, 2026-12-04: pm revoke was refused with an error and dumpsys still said granted=true.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.VIBRATE:refused then allowed in Settings": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
+  "why": "Android grants VIBRATE at install and never asks: no prompt exists and it cannot be refused. Seen on the Android 16 emulator, 2026-12-04: pm revoke was refused with an error and dumpsys still said granted=true.",
+  "on": "2026-12-04"
  },
  "permission:android.permission.VIBRATE:names Pexi in the prompt": {
-  "why": "Pexi 1.0 is iPhone only and Google Play starts after Apple approves it (docs/decisions.md, 2026-11-14): no Android build is in anyone's hands. Comes off this list with the first Android build.",
-  "on": "2026-12-03"
- },
- "job:pexi-tunnel:killed half way": {
-  "why": "The only tunnel carries every customer's traffic and killing it drops their requests; no copy of it exists without a second public address. systemd starts it again (Restart= is on the unit).",
-  "on": "2026-12-03"
+  "why": "Android grants VIBRATE at install and never asks: no prompt exists and it cannot be refused. Seen on the Android 16 emulator, 2026-12-04: pm revoke was refused with an error and dumpsys still said granted=true.",
+  "on": "2026-12-04"
  },
  "job:pexi-tunnel:run twice at once": {
   "why": "A second connector on the one tunnel would be given customers' traffic by Cloudflare, so trying it is trying it on customers.",

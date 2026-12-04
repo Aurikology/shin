@@ -366,7 +366,8 @@ async function attachCatalogue(): Promise<void> {
     catalogueDb = db;
     // The embedder handed to this one is never used: byGtin does no embedding,
     // and it loads its model lazily, so constructing it costs nothing here.
-    fastLookup = new Catalogue(db, defaultEmbedder()) as unknown as { byGtin(code: string): unknown };
+    // null: only byGtin is asked of it, which reads no taxonomy (D-305).
+    fastLookup = new Catalogue(db, defaultEmbedder(), null) as unknown as { byGtin(code: string): unknown };
     const n = db.prepare('SELECT count(*) AS n FROM product').get() as { n: number };
     const ca = db
       .prepare('SELECT count(*) AS n FROM product WHERE sold_in_canada = 1')

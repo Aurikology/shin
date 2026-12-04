@@ -131,6 +131,38 @@ echo "14-offsite-backup.sh: checking the repository"
 echo "14-offsite-backup.sh: pruning old snapshots"
 "$RESTIC" forget --retry-lock 20m --tag shin-nightly --keep-within 15d --prune --quiet || die "restic forget/prune failed (the new copy IS stored; only the clean-up failed)"
 
+# THE CATALOGUE (D-302). It is in no nightly backup (4.5 GB) and changes about once a week, so it goes off-site when it has
+# changed since the last copy that worked, at most every six days, two copies kept. Restore:
+#   restic restore latest --tag pexi-catalogue --target DIR
+CATMARK="$SHIN_BACKUP_DIR/.catalogue-offsite"
+if [ "$(uname -s)" != Darwin ] && [ -n "${SHIN_CATALOGUE:-}" ] && [ -f "$SHIN_CATALOGUE" ] \
+  && { [ ! -f "$CATMARK" ] || { [ -n "$(find "$CATMARK" -mmin +8640)" ] && { [ "$SHIN_CATALOGUE" -nt "$CATMARK" ] || [ "$SHIN_CATALOGUE-wal" -nt "$CATMARK" ]; }; }; }; then
+  CATDIR="$SHIN_BACKUP_DIR/.catalogue-copy"
+  rm -rf "$CATDIR"
+  mkdir -p "$CATDIR"
+  trap '_rc=$?; rm -rf "$CATDIR"; if [ "$DONE" != 1 ]; then health_fail offsite "14-offsite-backup.sh stopped before it finished (exit $_rc); see mac/logs/offsite.err.log"; fi' EXIT
+  # Twice the file must be free: the copy, and as much again left for the live data.
+  FREE_KB=$(df -Pk "$SHIN_BACKUP_DIR" | awk 'NR==2{print $4}')
+  NEED_KB=$(( $(wc -c < "$SHIN_CATALOGUE") / 512 ))
+  [ "$FREE_KB" -gt "$NEED_KB" ] || die "no room to copy the catalogue ($FREE_KB KB free, $NEED_KB wanted; tonight's backup IS stored)"
+  echo "14-offsite-backup.sh: copying the catalogue"
+  touch "$CATDIR/started"
+  CATFROM="$SHIN_CATALOGUE" CATTO="$CATDIR/catalogue.db" "${NODE_BIN:-node}" --no-warnings -e '
+    const { DatabaseSync } = require("node:sqlite");
+    const from = new DatabaseSync(process.env.CATFROM, { readOnly: true });
+    const n = from.prepare("SELECT count(*) n FROM product").get().n;
+    from.exec("VACUUM INTO \x27" + process.env.CATTO.replace(/\x27/g, "\x27\x27") + "\x27");
+    const to = new DatabaseSync(process.env.CATTO, { readOnly: true });
+    const m = to.prepare("SELECT count(*) n FROM product").get().n;
+    const ok = to.prepare("PRAGMA quick_check(1)").get().quick_check;
+    if (m < n || m === 0 || ok !== "ok") { console.error("catalogue copy is wrong: " + m + " of " + n + " rows, " + ok); process.exit(1); }
+  ' || die "the catalogue copy failed (tonight's backup IS stored)"
+  ( cd "$CATDIR" && "$RESTIC" backup catalogue.db --tag pexi-catalogue --host "$SNAP_HOST" --quiet ) || die "restic backup of the catalogue failed (tonight's backup IS stored)"
+  mv "$CATDIR/started" "$CATMARK"
+  "$RESTIC" forget --retry-lock 20m --tag pexi-catalogue --group-by tags --keep-last 2 --prune --quiet || die "restic forget of old catalogues failed (the new copy IS stored)"
+  rm -rf "$CATDIR"
+fi
+
 DONE=1
 health_ok offsite "copied $(basename "$NEWEST") to $RESTIC_REPOSITORY"
 echo "14-offsite-backup.sh: OK"
