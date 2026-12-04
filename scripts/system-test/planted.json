@@ -236,5 +236,179 @@
    "caught": true,
    "by": "the command line ends with 3 when the shop blocks it (red with the bug, green with the code put back; scratchpad replant.mjs)"
   }
+ },
+ {
+  "id": "N01",
+  "area": "server",
+  "batch": 2,
+  "what": "The per-phone daily cap is skipped for typed-price submissions, so only the per-address cap applies to them.",
+  "harm": "One phone can submit up to the address cap (300 a day) instead of 60, letting a single user flood the shared price pool with bad prices.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": true,
+  "by": "the class: a refused use is not counted, keys are separate, and the trip is logged once a day per key / typed prices: corrections past the per-phone cap are a 429 with Retry-After and one log line (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)"
+ },
+ {
+  "id": "N02",
+  "area": "server",
+  "batch": 2,
+  "what": "The request-log sweep's early exit compares the wrong way round, so a log whose first line is older than 90 days is never swept.",
+  "harm": "Request logs with device and address data are kept past the 90 days the privacy policy promises (legal and App Store exposure).",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": true,
+  "by": "item 8: request-log lines go at 90 days, newer ones and unreadable ones stay (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)"
+ },
+ {
+  "id": "N03",
+  "area": "server",
+  "batch": 2,
+  "what": "An invite entry with a name but an empty code (or the reverse) is now accepted instead of skipped.",
+  "harm": "A half-typed SHIN_INVITES entry creates an empty invite code, so a request with an empty invite header passes the door and can spend the Claude budget.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test failed (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N03: a named invite with no code is ignored, so an empty code never opens the door (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N04",
+  "area": "server",
+  "batch": 2,
+  "what": "The per-phone Claude call limit per 10 minutes is ten times too high (120 instead of 12).",
+  "harm": "A single phone can burn the monthly Claude budget about ten times faster before any limit trips.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test failed (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N04: one phone gets 12 paid answer asks in ten minutes, and the 13th is refused (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N05",
+  "area": "server",
+  "batch": 2,
+  "what": "A disk whose free space cannot be read now counts as having room, instead of none.",
+  "harm": "When the disk is unreadable or full the server keeps writing photos until the disk fills, taking the whole server down.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test file names disk-guard (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N05: a disk that cannot be read has no room; a disk at the floor has (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N06",
+  "area": "price",
+  "batch": 2,
+  "what": "The same-size test accepts sizes up to 10 percent larger instead of 5 percent, so the upper bound is asymmetric.",
+  "harm": "Different pack sizes (e.g. 225 g vs 245 g) are merged as one size, so a shopper is shown a price for a different-sized pack.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test failed (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N06: sizes within 5% are one size, and 6% apart are two, either way round (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N07",
+  "area": "price",
+  "batch": 2,
+  "what": "The ten-times-move check counts only price rises, no longer prices that fell to a tenth or less.",
+  "harm": "A weekly price file with a dollars-to-cents unit slip downward passes the sanity gate and replaces good prices with wrong ones.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test failed (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N07: a price that falls to a tenth counts as a wild move, as one that rises ten times does (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N08",
+  "area": "phone",
+  "batch": 2,
+  "what": "Off-by-one lets the price pad take 8 digits instead of 7.",
+  "harm": "A slip of the thumb produces a price ten times too large ($999,999.99) that reaches a verdict or is submitted to the shared pool.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": true,
+  "by": "a leading zero is not stored, and a price longer than the limit is not extended (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)"
+ },
+ {
+  "id": "N09",
+  "area": "phone",
+  "batch": 2,
+  "what": "UPC-E expansion no longer handles a last digit of 2 with the right pattern, so those codes expand to the wrong UPC-A.",
+  "harm": "Valid short barcodes ending in 2 fail the check digit and are refused, so the shopper gets no price for those products.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test failed (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N09: every UPC-E the catalogue writes is a valid code on the phone, for each last digit (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N10",
+  "area": "phone",
+  "batch": 2,
+  "what": "A plain HTTP 500 is no longer treated as retryable, so the post is dropped instead of queued.",
+  "harm": "Ratings and events posted during a server hiccup are silently lost instead of retried, losing shopper data.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": false,
+  "by": "no test failed (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)",
+  "replanted": {
+   "at": "2026-12-04T09:56:09Z",
+   "commit": "a219356+",
+   "caught": true,
+   "by": "N10: every server error is tried again, a refused request is not (app/test or price/test planted-batch-2; red with the bug, green without)"
+  }
+ },
+ {
+  "id": "N11",
+  "area": "job",
+  "batch": 2,
+  "what": "The 90-day ceiling on how long rotated request logs are kept is effectively removed (it only clamps above 900 days).",
+  "harm": "A SHIN_LOG_KEEP_DAYS of, say, 365 keeps request logs far past the 90 days promised in the privacy policy.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": true,
+  "by": "legal 2026-11-26: no setting keeps an archive past the 90 days the privacy document promises (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)"
+ },
+ {
+  "id": "N12",
+  "area": "job",
+  "batch": 2,
+  "what": "Items within the warning window (status warn) no longer count as bad, so only already-expired items fail the check.",
+  "harm": "A certificate, profile or Tailscale key about to expire raises no alert and the first sign is a broken App Store upload or the Mac dropping off the network.",
+  "at": "2026-12-04T09:56:09Z",
+  "commit": "a219356",
+  "caught": true,
+  "by": "runChecks: a profile 10 days from expiry writes certs.FAILED; healthy ones clear it / runChecks: tailscale key 12 days out is loud; things it could not read are listed as unknown, not silently ok (run: only the test files naming the changed file, two at a time, after the whole-suite run was stopped for low PC memory; can only undercount)"
  }
 ]

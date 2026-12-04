@@ -68,6 +68,12 @@ export function limiterRefusalsSinceStart(): Record<string, number> {
   return { ...refusalsSinceStart };
 }
 
+/**
+ * One phone's paid answer asks: 12 in ten minutes (app/server.ts claudeAskRefusal). A cost limit, written once so the
+ * server and its test reset read the same number (planted bug N04, 2026-12-04: raised tenfold in one copy, no test saw).
+ */
+export const CLAUDE_DEVICE_WINDOWS: readonly Window[] = Object.freeze([{ ms: 10 * 60_000, limit: 12 }]);
+
 export class KeyedLimiter {
   readonly #windows: readonly Window[];
   readonly #name: string;

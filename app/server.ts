@@ -100,7 +100,7 @@ import { keptChains, parseCell, storesNear, type StoreFetcher } from './src/stor
 import { fileTypedReport, recordShelfPrice, shopperReportField } from './src/shopper-report.ts';
 import { PRICE_MATCH_POLICIES } from './src/price-match.ts';
 import { INVITE_EXEMPT, INVITE_HEADER, INVITE_REFUSAL, inviteAllows, inviteRequired, inviteWho, reportWitness } from './src/invite.ts';
-import { countRefusal, DailyBudget, FRESH_ID_FREE_SCANS, FRESH_ID_SPENT_PHONES, FRESH_ID_WINDOW_MS, KeyedLimiter, SpentPhones, addressKey, addressWindows, clientAddress, codeWindows, doorDeviceWindows, doorWindows, freeScanAddressWindows, freeScanNewPhoneWindows, isLocalRequest, limiterRefusals, limiterRefusalsSinceStart, networkOf, phoneIdOf } from './src/rate-limit.ts';
+import { CLAUDE_DEVICE_WINDOWS, countRefusal, DailyBudget, FRESH_ID_FREE_SCANS, FRESH_ID_SPENT_PHONES, FRESH_ID_WINDOW_MS, KeyedLimiter, SpentPhones, addressKey, addressWindows, clientAddress, codeWindows, doorDeviceWindows, doorWindows, freeScanAddressWindows, freeScanNewPhoneWindows, isLocalRequest, limiterRefusals, limiterRefusalsSinceStart, networkOf, phoneIdOf } from './src/rate-limit.ts';
 import { logError } from './src/errlog.ts';
 import { cleanClientError, ClientErrorBudget } from './src/client-errors.ts';
 import { listenProblem, startupProblems } from './src/startup.ts';
@@ -982,7 +982,7 @@ function wrongGuessRefusal(req: IncomingMessage, what: 'invite' | 'admin'): { re
   return null;
 }
 export function resetPaidCallLimitersForTests(env: NodeJS.ProcessEnv = process.env): void {
-  claudeDeviceLimiter = new KeyedLimiter([{ ms: 10 * 60_000, limit: 12 }], 'claude-device');
+  claudeDeviceLimiter = new KeyedLimiter(CLAUDE_DEVICE_WINDOWS, 'claude-device');
   claudeNetworkLimiter = new KeyedLimiter([{ ms: 10 * 60_000, limit: 100 }, { ms: 24 * 60 * 60_000, limit: 250 }], 'claude-network');
   claudeWeeklyLimiters.clear();
   dailyCaps = new DailyCaps(env);
@@ -1780,7 +1780,7 @@ const MAX_NAME_CHARS_TO_CLAUDE = 160;
  * Then the address and invite-code buckets as before. Not a security boundary and in memory, like the
  * rest of rate-limit.ts: the monthly cap is what the bill follows.
  */
-let claudeDeviceLimiter = new KeyedLimiter([{ ms: 10 * 60_000, limit: 12 }], 'claude-device');
+let claudeDeviceLimiter = new KeyedLimiter(CLAUDE_DEVICE_WINDOWS, 'claude-device');
 let claudeNetworkLimiter = new KeyedLimiter([{ ms: 10 * 60_000, limit: 100 }, { ms: 24 * 60 * 60_000, limit: 250 }], 'claude-network');
 /*
  * Per address (IPv4 address, IPv6 /64), a day (abuse review 2026-11-21, finding 5; gap 56): a shopper asks
