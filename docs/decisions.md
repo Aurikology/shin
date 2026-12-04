@@ -3256,3 +3256,14 @@ A subscriber whose renewal payment fails keeps Plus while Apple retries. Apple r
 reads the grace date as well as the expiry date (D-297).
 
 **Reverses if:** Jamin says so.
+
+## The rating prompt asks after a second clear answer
+**Date:** 2026-12-03 · **Status:** active · **Who:** Aurik (gap 103, Jamin's list)
+
+The phone's own rating prompt now asks after the second answer Pexi is confident in that did not call the price bad
+(great, good, reasonable, or the typical price with no shelf price), with no thumbs-down or correction on it and the
+scan before not a miss. Same visit and same day are fine; 120 days between asks stays. The old rule (a third great or
+good verdict from Pexi's own shop prices, on two days, never in the first visit) asked 0 of 155 phones.
+Still only the platform's prompt: no Pexi-drawn question, nothing given for rating.
+
+**Reverses if:** ratings come in low after asks, or the platform reports the prompt is shown too early.

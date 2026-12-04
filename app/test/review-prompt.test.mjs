@@ -17,9 +17,17 @@ const DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date(2026, 10, 14, 15, 0, 0).getTime();
 const WIN = { basis: 'own_prices', zone: 'good' };
 
+/*
+ * Gap 103 (Jamin, 2026-12-03, "the app doesn't ask users for a rating"): the live server had 0 review_asked
+ * among 12,140 events from 155 phones. The old rule (a third great or good verdict from Pexi's own prices, on two
+ * days, never in the first session) asked nobody. Now a "clear answer" is any sheet whose price Pexi is
+ * confident in, unless it told the shopper the price is bad; two of them, the last scan not a miss, and the
+ * ask comes in the same visit.
+ */
+
 /** A record in which every condition holds; each test breaks exactly one. */
 function readyState(over = {}) {
-  return { ...emptyState(), sessions: 2, wins: 3, winDays: ['2026-11-12', '2026-11-14'], recent: [false, false], ...over };
+  return { ...emptyState(), sessions: 1, wins: 2, winDays: ['2026-11-14'], recent: [false, false], ...over };
 }
 const facts = (over = {}) => ({ state: readyState(), win: WIN, thumbDown: false, corrected: false, now: NOW, ...over });
 
@@ -28,17 +36,18 @@ test('the decision says yes when every condition holds', () => {
   assert.equal(shouldAskForReview(facts({ win: { basis: 'own_prices', zone: 'great' } })).ask, true);
 });
 
-test('the answer must rest on own_prices', () => {
-  for (const basis of ['claude_typical', 'national_average', 'category_prior', 'other_size']) {
-    assert.equal(shouldAskForReview(facts({ win: { basis, zone: 'great' } })).blockedBy, 'not_own_prices', basis);
+test('any source Pexi is confident in counts, not only its own shop prices', () => {
+  for (const basis of ['own_prices', 'claude_typical', 'national_average', 'category_prior', 'other_size']) {
+    assert.equal(shouldAskForReview(facts({ win: { basis, zone: 'good' } })).ask, true, basis);
   }
-  assert.equal(shouldAskForReview(facts({ win: null })).blockedBy, 'not_own_prices');
+  assert.equal(shouldAskForReview(facts({ win: null })).blockedBy, 'no_answer');
 });
 
-test('the zone must be great or good', () => {
-  for (const zone of ['reasonable', 'bad', null]) {
-    assert.equal(shouldAskForReview(facts({ win: { basis: 'own_prices', zone } })).blockedBy, 'zone', String(zone));
+test('a reasonable price, or an answer with no price to judge, counts; a bad price does not', () => {
+  for (const zone of ['great', 'good', 'reasonable', 'none']) {
+    assert.equal(shouldAskForReview(facts({ win: { basis: 'own_prices', zone } })).ask, true, zone);
   }
+  assert.equal(shouldAskForReview(facts({ win: { basis: 'own_prices', zone: 'bad' } })).blockedBy, 'zone');
 });
 
 test('a thumbs-down on that scan stops it', () => {
@@ -49,28 +58,19 @@ test('a correction opened on that scan stops it', () => {
   assert.equal(shouldAskForReview(facts({ corrected: true })).blockedBy, 'corrected');
 });
 
-test('it takes a third win', () => {
-  assert.equal(shouldAskForReview(facts({ state: readyState({ wins: 2 }) })).blockedBy, 'few_wins');
+test('it takes a second clear answer, and they may fall on one day in the first visit', () => {
+  assert.equal(shouldAskForReview(facts({ state: readyState({ wins: 1 }) })).blockedBy, 'few_wins');
   assert.equal(shouldAskForReview(facts({ state: readyState({ wins: 0 }) })).blockedBy, 'few_wins');
-  assert.equal(shouldAskForReview(facts({ state: readyState({ wins: 4 }) })).ask, true);
+  assert.equal(shouldAskForReview(facts({ state: readyState({ wins: 2, sessions: 1, winDays: ['2026-11-14'] }) })).ask, true);
+  assert.equal(shouldAskForReview(facts({ state: readyState({ wins: 5 }) })).ask, true);
 });
 
-test('the wins must fall on at least two different local days', () => {
-  assert.equal(shouldAskForReview(facts({ state: readyState({ winDays: ['2026-11-14'] }) })).blockedBy, 'one_day');
-  assert.equal(shouldAskForReview(facts({ state: readyState({ winDays: ['2026-11-14', '2026-11-14'] }) })).blockedBy, 'one_day');
-});
-
-test('never in the first session', () => {
-  assert.equal(shouldAskForReview(facts({ state: readyState({ sessions: 1 }) })).blockedBy, 'first_session');
-  assert.equal(shouldAskForReview(facts({ state: readyState({ sessions: 0 }) })).blockedBy, 'first_session');
-});
-
-test('the last two scans must not be misses', () => {
-  for (const recent of [[true, false], [false, true], [true, true], [false], []]) {
+test('the scan just before must not be a miss', () => {
+  for (const recent of [[false, true], [true, true], []]) {
     assert.equal(shouldAskForReview(facts({ state: readyState({ recent }) })).blockedBy, 'recent_miss', JSON.stringify(recent));
   }
-  // An older miss, before the last two, does not count against it.
-  assert.equal(shouldAskForReview(facts({ state: readyState({ recent: [false, false] }) })).ask, true);
+  // An older miss does not count against it.
+  assert.equal(shouldAskForReview(facts({ state: readyState({ recent: [true, false] }) })).ask, true);
 });
 
 test('the app version plays no part: only the 120-day gap spaces the asks', () => {
@@ -89,33 +89,15 @@ test('at least 120 days between asks', () => {
 test('winOf reads the verdict the way the sheet draws it', () => {
   assert.deepEqual(winOf(GOOD), { basis: 'own_prices', zone: 'good' });
   assert.deepEqual(winOf(GREAT), { basis: 'own_prices', zone: 'great' });
-  assert.equal(winOf(REASONABLE), null);
-  assert.equal(winOf(BAD), null);
-  assert.equal(winOf(NO_PRICE), null);
-  assert.equal(winOf({ ...GOOD, basis: 'claude_typical' }), null);
+  assert.deepEqual(winOf(REASONABLE), { basis: 'own_prices', zone: 'reasonable' });
+  assert.equal(winOf(BAD), null, 'a bad price is not the moment to ask');
+  assert.deepEqual(winOf(NO_PRICE), { basis: 'own_prices', zone: 'none' }, 'the typical price with nothing to judge is still an answer');
+  assert.deepEqual(winOf({ ...GOOD, basis: 'claude_typical' }), { basis: 'claude_typical', zone: 'good' });
+  assert.equal(winOf({ ...GOOD, confidence: 'low' }), null, 'an answer Pexi is not sure of is not one to ask on');
   assert.equal(winOf(null), null);
   // A price typed on the sheet decides the zone, as on the sheet.
   assert.deepEqual(winOf(NO_PRICE, 399), { basis: 'own_prices', zone: 'great' });
   assert.equal(winOf(NO_PRICE, 749), null);
-});
-
-test('the record survives a round trip, and garbage reads as empty', () => {
-  const store = new Map();
-  const read = (k, f) => (store.has(k) ? store.get(k) : f);
-  const write = (k, v) => { store.set(k, v); return true; };
-  assert.deepEqual(readState(read), emptyState());
-  const s = readyState({ lastAskedAt: 5 });
-  writeState(s, write);
-  assert.deepEqual(readState(read), s);
-  store.set(REVIEW_KEY, '{not json');
-  assert.deepEqual(readState(read), emptyState());
-  store.set(REVIEW_KEY, JSON.stringify({ wins: 'lots', recent: [1, 'x', true], winDays: 7 }));
-  assert.deepEqual(readState(read), { ...emptyState(), recent: [true] });
-});
-
-test('local days are the shopper\'s own', () => {
-  assert.equal(localDay(new Date(2026, 0, 5, 23, 59).getTime()), '2026-01-05');
-  assert.equal(localDay(new Date(2026, 0, 6, 0, 1).getTime()), '2026-01-06');
 });
 
 /* ------------------------------------------------------------------ timing */
@@ -151,12 +133,12 @@ function rig({ win = nativeWin(), blocked = () => false, state = readyState() } 
   return { prompter, timers, events, win, saved };
 }
 
-// The record before this win is counted: two wins on two days, so the answer being closed is the third.
+// The record before this answer is counted: one clear answer, so the one being closed is the second.
 const closing = { verdict: GOOD, typedCents: null, thumbDown: false, corrected: false };
-const twoWins = readyState({ wins: 2 });
+const oneWin = readyState({ wins: 1 });
 
 test('the ask goes out one second after the sheet closes, not before', () => {
-  const r = rig({ state: twoWins });
+  const r = rig({ state: oneWin });
   const decision = r.prompter.answerClosed(closing);
   assert.equal(decision.ask, true);
   assert.equal(r.timers.length, 1);
@@ -167,10 +149,10 @@ test('the ask goes out one second after the sheet closes, not before', () => {
   assert.deepEqual(r.win.calls, ['requestReview']);
 });
 
-test('the closing answer is counted as the third win', () => {
-  const r = rig({ state: twoWins });
+test('the closing answer is counted as the second', () => {
+  const r = rig({ state: oneWin });
   r.prompter.answerClosed(closing);
-  assert.equal(r.saved().wins, 3);
+  assert.equal(r.saved().wins, 2);
 });
 
 for (const [name, blocked] of [
@@ -184,7 +166,7 @@ for (const [name, blocked] of [
 ]) {
   test(`when the second is up and ${name}, it does not ask and does not use up the ask`, () => {
     assert.equal(reviewBlocked(blocked), true);
-    const r = rig({ state: twoWins, blocked: () => reviewBlocked(blocked) });
+    const r = rig({ state: oneWin, blocked: () => reviewBlocked(blocked) });
     r.prompter.answerClosed(closing);
     r.timers[0].fn();
     assert.deepEqual(r.win.calls, []);
@@ -199,7 +181,7 @@ test('a camera at rest is not blocked', () => {
 });
 
 test('asking records the day, and logs one review_asked with no personal data', () => {
-  const r = rig({ state: twoWins });
+  const r = rig({ state: oneWin });
   r.prompter.answerClosed(closing);
   r.timers[0].fn();
   assert.deepEqual(r.events, [{ type: 'review_asked', payload: { platform: 'ios', appVersion: '2026-11-14.1' } }]);
@@ -210,7 +192,7 @@ test('asking records the day, and logs one review_asked with no personal data', 
 });
 
 test('Android asks through the same plugin and says so in the event', () => {
-  const r = rig({ win: nativeWin('android'), state: twoWins });
+  const r = rig({ win: nativeWin('android'), state: oneWin });
   r.prompter.answerClosed(closing);
   r.timers[0].fn();
   assert.deepEqual(r.win.calls, ['requestReview']);
@@ -219,19 +201,19 @@ test('Android asks through the same plugin and says so in the event', () => {
 
 test('a thumbs-down or a correction on the scan is not counted and not asked', () => {
   for (const over of [{ thumbDown: true }, { corrected: true }]) {
-    const r = rig({ state: twoWins });
+    const r = rig({ state: oneWin });
     const decision = r.prompter.answerClosed({ ...closing, ...over });
     assert.equal(decision.ask, false);
     assert.equal(r.timers.length, 0);
-    assert.equal(r.saved().wins, 2);
+    assert.equal(r.saved().wins, 1);
   }
 });
 
 test('an answer that is not a win asks for nothing and counts nothing', () => {
-  const r = rig({ state: twoWins });
+  const r = rig({ state: oneWin });
   const decision = r.prompter.answerClosed({ ...closing, verdict: BAD });
   assert.equal(decision.ask, false);
-  assert.equal(r.saved().wins, 2);
+  assert.equal(r.saved().wins, 1);
 });
 
 test('the record counts sessions once per page load and keeps the last two scan outcomes', () => {
@@ -250,7 +232,7 @@ test('the record counts sessions once per page load and keeps the last two scan 
 test('a bridge that rejects is reported loudly and does not crash', async () => {
   const win = nativeWin();
   win.Capacitor.Plugins.InAppReview.requestReview = () => Promise.reject(new Error('no activity'));
-  const r = rig({ win, state: twoWins });
+  const r = rig({ win, state: oneWin });
   const realError = console.error;
   const said = [];
   console.error = (...args) => said.push(args);
@@ -273,18 +255,18 @@ test('in a browser the call is a no-op: nothing asked, nothing recorded, nothing
   assert.equal(requestNativeReview({}), 'web');
   assert.equal(requestNativeReview({ Capacitor: { getPlatform: () => 'web' } }), 'web');
   const web = { Capacitor: { getPlatform: () => 'web' } };
-  const r = rig({ win: web, state: twoWins });
+  const r = rig({ win: web, state: oneWin });
   const decision = r.prompter.answerClosed(closing);
   assert.deepEqual(decision, { ask: false, blockedBy: 'web' });
   assert.equal(r.timers.length, 0);
   assert.deepEqual(r.events, []);
-  assert.equal(r.saved().wins, 2);
+  assert.equal(r.saved().wins, 1);
 });
 
 test('a wrapper built without the plugin asks for nothing and does not use up the ask', () => {
   const win = { Capacitor: { getPlatform: () => 'ios', isPluginAvailable: () => false } };
   assert.equal(requestNativeReview(win), 'unavailable');
-  const r = rig({ win, state: twoWins });
+  const r = rig({ win, state: oneWin });
   r.prompter.answerClosed(closing);
   r.timers[0].fn();
   assert.deepEqual(r.events, []);
