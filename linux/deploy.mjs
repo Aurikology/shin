@@ -206,9 +206,11 @@ async function gateIn(tmp, runDir) {
 }
 
 // ---- restart and verify (twin of restartAndCheck in mac/deploy/deployer.mjs) -------------------------------------
+// A new connection every time (D-313): with the bridge and the server sharing the port, a kept connection always
+// meets the same copy, and the deploy never saw the new server (b9010c2 rolled back for it).
 async function getJson(url, ms = 8e3, headers = {}) {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'cache-control': 'no-cache', ...headers } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'cache-control': 'no-cache', connection: 'close', ...headers } });
     if (!res.ok) return null;
     return await res.json();
   } catch { return null; }

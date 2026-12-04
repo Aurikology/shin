@@ -4979,6 +4979,12 @@ function listenOnLoopback6(port: number): void {
 const drainServers: (typeof server)[] = [server];
 
 const BRIDGE = isBridge();
+/*
+ * The bridge closes every connection after one answer (live deploy b9010c2, 2026-12-04: the deploy's health check kept
+ * one connection open to the bridge, never met the new server and rolled back). So any caller, the deploy, the tunnel
+ * or a phone, opens a fresh connection for its next request, and the kernel can hand that to the new server.
+ */
+if (BRIDGE) server.prependListener('request', (_req, res) => res.setHeader('connection', 'close'));
 const warmDeps = { pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => storeChains(Date.now() + 10 * 60_000) };
 /*
  * D-313: WARM BEFORE OPENING, WHEN SOMEBODY ELSE IS ANSWERING (src/handoff.ts). The bridge always builds its caches
