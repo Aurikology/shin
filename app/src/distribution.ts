@@ -87,24 +87,43 @@ export function readThresholdsRaw(raw: unknown): unknown {
   return raw && typeof raw === 'object' ? raw : undefined;
 }
 
+type Sorted = { leafCategory: string | null; categoryPath: readonly string[] } | null;
+
+/**
+ * KEPT SORTS (D-309, 2026-12-04). A catalogue product with no category is sorted by its name on every scan, and the
+ * search costs about 1.2 s on the live server (0665081004400, a granola bar with no category: 1.2 s every scan, measured
+ * on a throwaway server over the live files). The same words against the same search give the same answer, so the last
+ * SORTS_KEPT answers per search are kept, a miss included; a search that throws is not kept, so the next scan asks again.
+ * Memory: a few hundred bytes an answer, under 1 MB. Kept per search, so a new search (a test's, or a reloaded
+ * catalogue's) starts empty.
+ */
+export const SORTS_KEPT = 2_000;
+const sortsKept = new WeakMap<object, Map<string, Sorted>>();
+
 /**
  * The existing catalogue search as a category sorter: the top candidate's
  * leaf and path, when the search found anything. Never records a miss.
  */
 export function sortByName(searcher: { search(q: unknown): Promise<unknown> } | null): EstimateDeps['sortName'] {
   if (!searcher) return undefined;
+  let kept = sortsKept.get(searcher);
+  if (!kept) sortsKept.set(searcher, (kept = new Map()));
+  const memo = kept;
   return async (name: string) => {
     // The size is not a sorting word ("Vodka 750 ml" sorts as "Vodka"), and a unit left in the
     // text makes the word arm miss and hand the search to the vector arm.
     const words = name.replace(/(?:\d+\s*[x*]\s*)?(?:\d+(?:[.,]\d+)?|\.\d+)\s*(?:fl\.?\s*oz|[a-zA-Z]+)\b/g, ' ').replace(/\s+/g, ' ').trim();
-    const result = (await searcher.search({ text: words || name, vectors: false, limit: 5, recordMiss: false })) as {
+    const text = words || name;
+    if (memo.has(text)) return memo.get(text)!;
+    const result = (await searcher.search({ text, vectors: false, limit: 5, recordMiss: false })) as {
       band?: string;
       candidates?: readonly { leafCategory?: string | null; categoryPath?: readonly string[] }[];
     } | null;
-    if (!result || result.band === 'miss') return null;
-    const top = result.candidates?.find((c) => (c.categoryPath?.length ?? 0) > 0 || c.leafCategory);
-    if (!top) return null;
-    return { leafCategory: top.leafCategory ?? null, categoryPath: top.categoryPath ?? [] };
+    const top = !result || result.band === 'miss' ? null : result.candidates?.find((c) => (c.categoryPath?.length ?? 0) > 0 || c.leafCategory) ?? null;
+    const sorted: Sorted = top ? { leafCategory: top.leafCategory ?? null, categoryPath: top.categoryPath ?? [] } : null;
+    memo.set(text, sorted);
+    if (memo.size > SORTS_KEPT) memo.delete(memo.keys().next().value!);
+    return sorted;
   };
 }
 
