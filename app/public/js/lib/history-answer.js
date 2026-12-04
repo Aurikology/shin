@@ -141,7 +141,8 @@ export function answerEstimateLabel(a) {
 export function answerLine(a) {
   const centre = money(a.centreCents, a.currency);
   if (a.zone && typeof a.askingCents === 'number') {
-    return t('vd_off', { where: distWhere({ cents: a.askingCents, offByPct: a.offByPct }, a), centre });
+    // A zone means answerEstimateLabel already says "Pexi's estimate" above the word (D-334's leftover).
+    return t('vd_off_labelled', { where: distWhere({ cents: a.askingCents, offByPct: a.offByPct }, a), centre });
   }
   return t('vd_typical', { centre });
 }

@@ -357,6 +357,8 @@ const EN = {
   vd_where_over_amt: (f) => `${f.amount} over the typical price`,
   vd_where_about: 'about the typical price',
   vd_off: (f) => `${f.where}, Pexi's estimate ${f.centre}`,
+  // Under the "Pexi's estimate" label (share card, Saved, Past scans): the typical price once, the label not again.
+  vd_off_labelled: (f) => `${f.where} (${f.centre})`,
   vd_typical: (f) => `Typical price, Pexi's estimate: ${f.centre}`,
   /* Build 6 (docs/design/ux-evidence-2026-10-09.md section 13). R-52: the market is named; `where` is "in Canada". */
   vd_typical_in: (f) => `Typical price ${f.where}, Pexi's estimate: ${f.centre}`,
@@ -1172,6 +1174,7 @@ const FR = {
   vd_where_over_amt: (f) => `${f.amount} au-dessus du prix habituel`,
   vd_where_about: 'à peu près le prix habituel',
   vd_off: (f) => `${f.where}, estimation de Pexi ${f.centre}`,
+  vd_off_labelled: (f) => `${f.where} (${f.centre})`,
   vd_typical: (f) => `Prix habituel, estimation de Pexi : ${f.centre}`,
   vd_typical_in: (f) => `Prix habituel ${f.where}, estimation de Pexi : ${f.centre}`,
   vd_on_tag: 'Sur l’étiquette',

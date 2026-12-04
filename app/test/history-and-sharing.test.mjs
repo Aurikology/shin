@@ -137,7 +137,9 @@ test('D07: Past scans draws a bell row and reopens it with its zone word', () =>
   assert.match(row, /5\.49/);
   const detail = pastscans.detail(entry);
   assert.match(detail, /Reasonable price/);
-  assert.match(detail, /Pexi&#39;s estimate \$5\.55|Pexi's estimate \$5\.55/);
+  // 2026-12-04: the label says "Pexi's estimate" once and the line gives the typical price ($5.55) without repeating it.
+  assert.match(detail, /\(\$5\.55\)/);
+  assert.equal((detail.match(/Pexi(&#39;|'|’)s estimate/g) ?? []).length, 1, 'said once');
   assert.ok(!/refus|No verdict on file/i.test(detail), 'a bell answer reopened as a refusal');
 });
 
