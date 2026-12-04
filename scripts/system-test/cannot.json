@@ -48,12 +48,12 @@
   "on": "2026-12-04"
  },
  "plugin:@capacitor-mlkit/barcode-scanning:present": {
-  "why": "Google's barcode reader has no build for the simulator on the Mac's chip, so only a real iPhone shows it.",
-  "on": "2026-12-03"
+  "why": "Google's ML Kit ships no build for the iOS simulator on the Mac's chip, so only a real iPhone runs it. Tried 2026-12-04 (Mac pass 10): the x86_64 simulator build with both ML Kit parts succeeded, but the only simulator system installed (iOS 27.0) is arm64-only: 'Requested architecture (x86_64) is not one of the devices supported architectures: (arm64)'. An older x86_64-capable system is about 7.5 GB of the Mac's 12 GB free. The check itself was seen to work: on a build without ML Kit it went red for both (available=false, still-image calls UNIMPLEMENTED).",
+  "on": "2026-12-04"
  },
  "plugin:@capacitor-mlkit/text-recognition:present": {
-  "why": "Google's text reader has no build for the simulator on the Mac's chip, so only a real iPhone shows it.",
-  "on": "2026-12-03"
+  "why": "Google's ML Kit ships no build for the iOS simulator on the Mac's chip, so only a real iPhone runs it. Tried 2026-12-04 (Mac pass 10): the x86_64 simulator build with both ML Kit parts succeeded, but the only simulator system installed (iOS 27.0) is arm64-only: 'Requested architecture (x86_64) is not one of the devices supported architectures: (arm64)'. An older x86_64-capable system is about 7.5 GB of the Mac's 12 GB free. The check itself was seen to work: on a build without ML Kit it went red for both (available=false, still-image calls UNIMPLEMENTED).",
+  "on": "2026-12-04"
  },
  "screen:chrome:first launch": {
   "why": "No such screen to open: screens/camera/chrome.js exports pieces (photo, back button, grabber) drawn inside every camera sheet; it registers no screen. The pieces are driven inside the sheets that draw them.",

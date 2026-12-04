@@ -100,7 +100,9 @@ function ask(op, more = {}, ms = 30000) {
 }
 
 // ---- the simulator, the app copy, the test server ---------------------------------------------------------
-const UD = sh(`xcrun simctl list devices available | sed -n "s/^ *pexi-iphone-gate (\\([0-9A-F-]*\\)).*/\\1/p" | head -1`).stdout.trim() || die('no simulator named pexi-iphone-gate (run scripts/iphone-run/run.sh once)');
+// PHONE_SIM: another simulator by name (the ML Kit x86_64 one under Rosetta, pexi-phonetest-10); pexi-iphone-gate otherwise.
+const SIMNAME = process.env.PHONE_SIM || 'pexi-iphone-gate';
+const UD = sh(`xcrun simctl list devices available | sed -n "s/^ *${SIMNAME} (\\([0-9A-F-]*\\)).*/\\1/p" | head -1`).stdout.trim() || die('no simulator named pexi-iphone-gate (run scripts/iphone-run/run.sh once)');
 const builtApp = (sha) => join(WORK, sha, 'dd', 'Build', 'Products', 'Debug-iphonesimulator', 'App.app');
 function appCopy(sha, broken) {
   // PHONE_APP: another build of this same commit (the ML Kit x86_64 try, pexi-phonetest-9).
@@ -447,7 +449,8 @@ await new Promise((r) => double.listen(PORT, '127.0.0.1', r).on('error', () => d
 await startServer();
 const app = appCopy(SHA, args.break);
 cleanInstall(app);
-say('first-run walk started'); walk('new'); say('first-run walk ended');
+// PHONE_NO_WALK: the gate's XCUITest walk is built for the arm64 simulator; the x86_64 ML Kit check skips it.
+if (process.env.PHONE_NO_WALK) say('first-run walk skipped (PHONE_NO_WALK)'); else { say('first-run walk started'); walk('new'); say('first-run walk ended'); }
 let s = await relaunch();
 if (!s) die('the driver inside the app never answered');
 const baseFont = s.fontPx;
@@ -480,6 +483,28 @@ if (phases.has('buttons')) {
   mode = 'down'; await relaunch(); await buttonsPass('offline'); mode = 'up'; await relaunch(); save();
 }
 if (phases.has('plugins')) { await pluginsPass(); save(); }
+// ML Kit on an x86_64 build under Rosetta (pexi-phonetest-10): the plugins phase's present check, plus one real call each
+// on a still image copied into the app's Documents. PHONE_MLKIT_IMG: a folder holding barcode.png and pricetag.png.
+if (phases.has('mlkit')) {
+  const docs = join(sh(`xcrun simctl get_app_container ${UD} ${BUNDLE} data`).stdout.trim(), 'Documents');
+  mkdirSync(docs, { recursive: true });
+  for (const f of ['barcode.png', 'pricetag.png']) cpSync(join(process.env.PHONE_MLKIT_IMG ?? '', f), join(docs, f));
+  const calls = { '@capacitor-mlkit/barcode-scanning': ['readBarcodesFromImage', 'barcode.png'], '@capacitor-mlkit/text-recognition': ['processImage', 'pricetag.png'] };
+  for (const [pkg, [method, file]] of Object.entries(calls)) {
+    const [name] = PLUGINS[pkg]; const key = `plugin:${pkg}:present`;
+    const p = await ask('plugin', { name });
+    if (!p) { unproven(key, 'the app stopped answering'); await relaunch(); continue; }
+    say(`MLKIT present ${name}: available=${p.available}; registered ${p.headers.join(', ')}`);
+    const seen = [];
+    for (const path of [join(docs, file), `file://${join(docs, file)}`]) {
+      const r = await ask('plugin', { name, method, arg: { path } }, 20000);
+      const line = `${method}(${file}, ${path.startsWith('file') ? 'file URL' : 'plain path'}): ${r?.threw ? 'threw ' + r.threw : r?.result ?? 'no answer'}`;
+      say(`MLKIT ${name}.${line}`); seen.push(line);
+    }
+    put(key, p.available, p.available ? `${name} is registered in the installed x86_64 build on a Rosetta simulator; ${seen.join('; ')}` : `${name} is not registered in the installed app (registered: ${p.headers.join(', ')})`);
+  }
+  save();
+}
 if (args.breakperm) { const caught = await permsPass(true); sim(`privacy ${UD} grant location ${BUNDLE}`); process.exit(caught ? 0 : 1); }
 if (phases.has('plugfix')) { await plugFixPass(); save(); }
 if (phases.has('cambuttons')) { await camButtonsPass(); save(); }

@@ -1,24 +1,24 @@
 {
  "button:agree-go:normal": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed agree-go on agree: went to camera; calls POST /api/consent, POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-03T20:29:28.154Z"
+  "at": "2026-12-04T08:22:21.936Z"
  },
  "button:agree-go:offline": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed agree-go on agree with no network: went to camera; calls POST /api/events/batch; no error",
-  "at": "2026-12-03T20:30:23.935Z"
+  "at": "2026-12-04T08:23:17.765Z"
  },
  "button:agree-go:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed agree-go twice on agree: went to camera; calls POST /api/consent, POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-03T20:29:55.990Z"
+  "at": "2026-12-04T08:22:49.904Z"
  },
  "button:ai-text:normal": {
   "how": "installed app in a simulator",
@@ -288,24 +288,24 @@
  },
  "button:correct:normal": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed correct on camera: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T06:32:45.574Z"
+  "saw": "pressed correct on camera: the thing it is for happened; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T08:19:50.684Z"
  },
  "button:correct:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed correct on camera with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:44:40.670Z"
+  "at": "2026-12-04T08:20:40.078Z"
  },
  "button:correct:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed correct twice on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T06:33:11.151Z"
+  "at": "2026-12-04T08:20:15.359Z"
  },
  "button:detent-step:normal": {
   "how": "installed app in a simulator",
@@ -330,24 +330,24 @@
  },
  "button:dist-price:normal": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed dist-price on camera: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T06:30:02.664Z"
+  "at": "2026-12-04T08:18:44.157Z"
  },
  "button:dist-price:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed dist-price on camera with no network: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:42:21.820Z"
+  "at": "2026-12-04T08:19:25.970Z"
  },
  "button:dist-price:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed dist-price twice on camera: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T06:30:24.925Z"
+  "at": "2026-12-04T08:19:05.055Z"
  },
  "button:dist-save:normal": {
   "how": "installed app in a simulator",
@@ -603,17 +603,17 @@
  },
  "button:name-open:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed name-open on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:39:53.262Z"
+  "saw": "pressed name-open on camera: the thing it is for happened; calls POST /api/event, POST /api/event, POST /api/events/batch, POST /api/event; no error",
+  "at": "2026-12-04T08:18:01.785Z"
  },
  "button:name-open:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed name-open on camera with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:40:14.639Z"
+  "at": "2026-12-04T08:18:23.147Z"
  },
  "button:next:normal": {
   "how": "installed app in a simulator",
@@ -722,45 +722,45 @@
  },
  "button:pad-clear:normal": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed pad-clear on camera: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T06:20:43.008Z"
+  "at": "2026-12-04T08:16:02.481Z"
  },
  "button:pad-clear:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed pad-clear on camera with no network: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T00:33:33.109Z"
+  "at": "2026-12-04T08:16:41.554Z"
  },
  "button:pad-clear:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed pad-clear twice on camera: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T06:21:02.498Z"
+  "at": "2026-12-04T08:16:22.098Z"
  },
  "button:pad-confirm:normal": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed pad-confirm on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T06:21:59.716Z"
+  "saw": "pressed pad-confirm on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price; no error",
+  "at": "2026-12-04T08:17:01.135Z"
  },
  "button:pad-confirm:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed pad-confirm on camera with no network: sheet became sheet refusal sheet-fits|||peek; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:34:32.016Z"
+  "saw": "pressed pad-confirm on camera with no network: sheet became sheet refusal sheet-fits|||peek; calls none; no error",
+  "at": "2026-12-04T08:17:40.482Z"
  },
  "button:pad-confirm:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "709364c",
+  "commit": "23525e1",
   "ok": true,
   "saw": "pressed pad-confirm twice on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price; no error",
-  "at": "2026-12-04T06:22:20.041Z"
+  "at": "2026-12-04T08:17:20.768Z"
  },
  "button:pad-shop:normal": {
   "how": "installed app in a simulator",
@@ -1303,24 +1303,24 @@
  },
  "button:typed-pick-none:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed typed-pick-none on camera: sheet became sheet catalogue sheet-fits|catalogue||peek; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:05:36.195Z"
+  "saw": "pressed typed-pick-none on camera: sheet became sheet catalogue sheet-fits|catalogue||peek; calls none; no error",
+  "at": "2026-12-04T08:21:04.797Z"
  },
  "button:typed-pick-none:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed typed-pick-none on camera with no network: sheet became sheet refusal sheet-fits|||peek; calls none; no error",
-  "at": "2026-12-04T01:06:25.640Z"
+  "saw": "pressed typed-pick-none on camera with no network: sheet became sheet refusal sheet-fits|||peek; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T08:21:54.085Z"
  },
  "button:typed-pick-none:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "23525e1",
   "ok": true,
-  "saw": "pressed typed-pick-none twice on camera: sheet became sheet catalogue sheet-fits|catalogue||peek; calls none; no error",
-  "at": "2026-12-04T01:06:00.974Z"
+  "saw": "pressed typed-pick-none twice on camera: sheet became sheet catalogue sheet-fits|catalogue||peek; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T08:21:29.399Z"
  },
  "button:typeit:normal": {
   "how": "installed app in a simulator",
