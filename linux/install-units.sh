@@ -41,9 +41,9 @@ if [ "$DRY" = 0 ]; then
   systemd-analyze verify "$DEST"/pexi-*.service "$DEST"/pexi-*.timer 2>&1 | grep -v 'pexi-alert@' || true
 fi
 
-echo "== sudoers: pexi may restart the server unit and nothing else"
+echo "== sudoers: pexi may restart the server unit and start or stop the deploy bridge, nothing else"
 SUDOERS_TMP=$(mktemp)
-printf 'pexi ALL=(root) NOPASSWD: /usr/bin/systemctl restart pexi-server.service, /usr/bin/systemctl is-active pexi-server.service\n' > "$SUDOERS_TMP"
+printf 'pexi ALL=(root) NOPASSWD: /usr/bin/systemctl restart pexi-server.service, /usr/bin/systemctl is-active pexi-server.service, /usr/bin/systemctl start pexi-bridge.service, /usr/bin/systemctl stop pexi-bridge.service, /usr/bin/systemctl reset-failed pexi-bridge.service\n' > "$SUDOERS_TMP"
 if [ "$DRY" = 0 ]; then
   visudo -cf "$SUDOERS_TMP" >/dev/null
   install -m 0440 -o root -g root "$SUDOERS_TMP" /etc/sudoers.d/pexi-deploy

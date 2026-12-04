@@ -1,0 +1,38 @@
+# The deploy's bridge (D-313, app/src/handoff.ts): a second copy of the live server that builds its price caches,
+# then shares port 4173 with pexi-server while that restarts, so no shopper meets a cold server. linux/deploy.mjs
+# starts it before the restart and stops it after; it is never enabled and never restarts itself.
+#
+# Safe by construction: a bridge that fails to warm or bind means the deploy restarts the server the old way. The
+# kernel kills it before the live server under memory pressure (OOMScoreAdjust), and it stops itself after ten
+# minutes whatever the deploy does (RuntimeMaxSec). No ExecStopPost: its stop is not a crash of the live server.
+
+[Unit]
+Description=Pexi deploy bridge (warm copy during a restart)
+After=network-online.target
+ConditionPathExists=/opt/pexi/live/app/server.ts
+
+[Service]
+Type=simple
+User=pexi
+Group=pexi
+UMask=0077
+WorkingDirectory=/opt/pexi/live/app
+EnvironmentFile=/etc/pexi/pexi.env
+Environment=NODE_NO_WARNINGS=1
+Environment=SHIN_BRIDGE=1
+Environment=SHIN_REUSE_PORT=1
+ExecStart=/bin/sh /opt/pexi/live/linux/run-server.sh
+Restart=no
+RuntimeMaxSec=600
+KillSignal=SIGTERM
+TimeoutStopSec=30
+LimitCORE=0
+LimitNOFILE=65536
+OOMScoreAdjust=500
+NoNewPrivileges=yes
+ProtectSystem=full
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+StandardOutput=journal
+StandardError=journal

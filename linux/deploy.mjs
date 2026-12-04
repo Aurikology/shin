@@ -38,6 +38,7 @@ const STATE = join(ROOT, 'state');
 const DATA = process.env.PEXI_DATA || '/var/lib/pexi';
 const OVERLAY = join(DATA, 'deploy', 'repo-overlay');
 const UNIT = 'pexi-server.service';
+const BRIDGE_UNIT = 'pexi-bridge.service';
 const UNIT_DIR = process.env.PEXI_UNIT_DIR || '/etc/systemd/system';
 
 /** Unit files in `src` (what install-units.sh installs) that are missing from `dest` or differ from it. */
@@ -51,7 +52,7 @@ export function unitDrift(src, dest) {
 const PACKAGES = ['spine', 'catalogue', 'identify', 'price', 'app'];
 
 // The Mac's timeouts (mac/deploy/deployer.mjs), unchanged.
-const T = { fetch: 120e3, npmCi: 15 * 60e3, eye: 6 * 60e3, test: 30 * 60e3, typecheck: 5 * 60e3, pkgTest: 12 * 60e3, scriptTest: 12 * 60e3, restart: 30e3, localHealth: 120e3, tunnelHealth: 60e3, settle: 30e3, warmSearch: 240e3 };
+const T = { fetch: 120e3, npmCi: 15 * 60e3, eye: 6 * 60e3, test: 30 * 60e3, typecheck: 5 * 60e3, pkgTest: 12 * 60e3, scriptTest: 12 * 60e3, restart: 30e3, localHealth: 120e3, bridgeWarm: 300e3, warmMain: 240e3, tunnelHealth: 60e3, settle: 30e3, warmSearch: 240e3 };
 // The Oracle box has 2 cores and 12 GB: the app suite (2,755 tests) needs about 18 min here, two jobs at a time, so
 // test allows 30 min (8 cut it off halfway on 2026-11-28). Live keeps serving while stage tests, so slow is harmless.
 const GATE_PARALLEL = Number(process.env.PEXI_GATE_PARALLEL || 2);
@@ -228,14 +229,62 @@ async function systemctlShow(prop) {
   return r.out.trim();
 }
 
-async function restartAndCheck(cfg, sha) {
+/*
+ * D-313: THE BRIDGE (linux/systemd/pexi-bridge.service, app/src/handoff.ts). A second copy of the server builds its
+ * caches and then shares the port, so while the live server restarts and builds its own, every new connection meets
+ * a warm server. Any trouble with the bridge (cannot start, cannot bind, not warm in time) means the restart goes
+ * the old way: a slow first scan, never a refused one. Only the deploy itself uses it; a rollback restarts plainly.
+ */
+async function stopBridge() {
+  await run('sudo', ['-n', '/usr/bin/systemctl', 'stop', BRIDGE_UNIT], { timeoutMs: 45e3 });
+  // A bridge that exited on its own (port not shareable yet, warm-up crash) is a failed unit: cleared, so the
+  // box's failed-units count is about the live services only.
+  await run('sudo', ['-n', '/usr/bin/systemctl', 'reset-failed', BRIDGE_UNIT], { timeoutMs: 15e3 });
+}
+
+async function startBridge(local) {
+  const s = await run('sudo', ['-n', '/usr/bin/systemctl', 'start', BRIDGE_UNIT], { timeoutMs: 20e3 });
+  if (s.code !== 0) return { ok: false, why: `could not start it: ${s.out.trim().slice(-120)}` };
+  const t0 = Date.now();
+  while (Date.now() - t0 < T.bridgeWarm) {
+    await sleep(3000);
+    const state = (await run('systemctl', ['is-active', BRIDGE_UNIT], { timeoutMs: 10e3 })).out.trim();
+    if (state !== 'active' && state !== 'activating') return { ok: false, why: `it stopped (${state})` };
+    // Answers come from either copy once both listen; only the bridge's own says it is ready.
+    const b = await getJson(local, 5e3);
+    if (b && b.bridge === true && b.warm === true) return { ok: true, ms: Date.now() - t0 };
+  }
+  return { ok: false, why: `not warm within ${T.bridgeWarm / 1000} s` };
+}
+
+async function restartAndCheck(cfg, sha, { bridge = false } = {}) {
   const local = `http://127.0.0.1:${cfg.PORT || 4173}/api/health`;
   const before = await getJson(local, 5e3);
+  let bridged = false;
+  let bridgeNote = '';
+  if (bridge) {
+    const b = await startBridge(local);
+    bridged = b.ok;
+    bridgeNote = b.ok ? `bridge warm in ${Math.round(b.ms / 1000)} s` : `no bridge (${b.why}), restarted the old way`;
+    log(bridgeNote);
+    if (!b.ok) await stopBridge();
+  }
+  try {
+    const r = await restartAndCheckInner(cfg, sha, local, before, bridged);
+    return r.ok && bridgeNote ? { ...r, detail: `${r.detail}, ${bridgeNote}` } : r;
+  } finally {
+    if (bridged) await stopBridge();
+  }
+}
+
+async function restartAndCheckInner(cfg, sha, local, before, bridged) {
   const restartAt = Date.now();
   const k = await run('sudo', ['-n', '/usr/bin/systemctl', 'restart', UNIT], { timeoutMs: T.restart + 10e3 });
   if (k.code !== 0) return { ok: false, reason: `systemctl restart failed: ${k.out.trim().slice(-150)}` };
+  // With a bridge answering, the new process builds its caches before it opens the port (app/src/handoff.ts).
+  const healthMs = T.localHealth + (bridged ? T.warmMain : 0);
   const waitHealthy = async () => {
-    const until = Date.now() + T.localHealth;
+    const until = Date.now() + healthMs;
     while (Date.now() < until) {
       await sleep(2000);
       const b = await getJson(local);
@@ -244,7 +293,9 @@ async function restartAndCheck(cfg, sha) {
     return null;
   };
   const first = await waitHealthy();
-  if (!first) return { ok: false, reason: 'local health not good within 120 s' };
+  if (!first) return { ok: false, reason: `local health not good within ${healthMs / 1000} s` };
+  // The new process is open and warm: the bridge goes now, so every later check (30 s, search, public) meets it alone.
+  if (bridged) await stopBridge();
   // Healthy once, then crashed seconds later has happened (2026-09-14): the same process must still answer 30 s on.
   await sleep(T.settle);
   let s = null;
@@ -317,7 +368,7 @@ async function deploy(cfg, sha) {
     await git(LIVE, ['checkout', '--force', '--detach', sha], T.fetch);
     await prepare(LIVE, 'live', runDir);
     linkPhotos();
-    const r = await restartAndCheck(cfg, sha);
+    const r = await restartAndCheck(cfg, sha, { bridge: true });
     if (!r.ok) throw new Error(r.reason);
     if (prev && prev !== sha) writeState('previous', prev);
     writeState('last-good', sha);

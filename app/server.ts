@@ -124,7 +124,8 @@ import { checkPricesAtStart, notePricesOpened, pricesHealth } from './src/prices
 import { startFreezeWatch } from './src/freeze-watch.ts';
 import { startFolding } from './src/checkpoints.ts';
 import { admit, overloadStats, RETRY_SECONDS } from './src/overload.ts';
-import { startCacheWarming } from './src/warm-caches.ts';
+import { firstWarmDone, startCacheWarming } from './src/warm-caches.ts';
+import { HANDOFF_WARM_CAP_MS, isBridge, reusePortHere, warmBeforeListening } from './src/handoff.ts';
 import { claudeOutcomes, clientCrashes, collectWatch, publicProblemCodes, readRevenueCat, retentionMarks } from './src/watch.ts';
 import * as scanQuotaForWatch from './src/scan-quota.ts';
 
@@ -352,7 +353,13 @@ const VECTOR_ROW_CEILING = 90_000;
 let embeddedRows = 0;
 let vectorsOn = false;
 
-async function attachCatalogue(): Promise<void> {
+let catalogueAttaching: Promise<void> | null = null;
+/** Once per process: the warm-before-listening path (src/handoff.ts) attaches it early, the listen callback again. */
+function attachCatalogue(): Promise<void> {
+  catalogueAttaching ??= attachCatalogueNow();
+  return catalogueAttaching;
+}
+async function attachCatalogueNow(): Promise<void> {
   try {
     const [{ openCatalogueReadOnly }, { Catalogue }, { defaultEmbedder }, { startCatalogueService }] =
       await Promise.all([
@@ -4698,6 +4705,9 @@ export const server = createServer(async (req, res) => {
         ok: true,
         uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
         startedAt: new Date(STARTED_AT).toISOString(),
+        // D-313: which copy answered, and whether its caches are built (linux/deploy.mjs waits on both).
+        bridge: BRIDGE,
+        warm: firstWarmDone(),
         scanLog: scans.db !== null,
         catalogueUp: fastLookup !== null,
         // A2 and A5: "on", or exactly "category check off"; faults counted by kind.
@@ -4963,12 +4973,34 @@ function listenOnLoopback6(port: number): void {
   });
   server.once('close', () => server6.close());
   drainServers.push(server6);
-  server6.listen(port, '::1');
+  server6.listen({ port, host: '::1', reusePort: reusePortHere() });
 }
 /** Every listener the drain at shutdown stops (src/shutdown.ts): the main one, plus ::1 once it is open. */
 const drainServers: (typeof server)[] = [server];
 
-server.listen(PORT, BIND_HOST !== '' ? BIND_HOST : '127.0.0.1', () => {
+const BRIDGE = isBridge();
+const warmDeps = { pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => storeChains(Date.now() + 10 * 60_000) };
+/*
+ * D-313: WARM BEFORE OPENING, WHEN SOMEBODY ELSE IS ANSWERING (src/handoff.ts). The bridge always builds its caches
+ * first; the live server does only when a bridge is on the port. With nobody else answering it opens at once, as
+ * before. Nothing is awaited on the plain path, so the port opens in the same tick it always did.
+ */
+async function openThePort(): Promise<void> {
+  const host = BIND_HOST !== '' ? BIND_HOST : '127.0.0.1';
+  const reusePort = reusePortHere();
+  if (reusePort && (await warmBeforeListening(PORT))) {
+    const t0 = Date.now();
+    console.log(`[handoff] ${BRIDGE ? 'bridge' : 'a bridge is answering'}: building the caches before opening port ${PORT}`);
+    await attachCatalogue();
+    const capped = new Promise<'cap'>((r) => setTimeout(() => r('cap'), HANDOFF_WARM_CAP_MS).unref());
+    const how = await Promise.race([startCacheWarming(warmDeps).then(() => 'warm' as const), capped]);
+    console.log(`[handoff] ${how === 'warm' ? 'caches built' : 'warm-up past its cap, opening anyway'} after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  server.listen({ port: PORT, host, reusePort }, onListening);
+}
+void openThePort();
+
+function onListening(): void {
   if (BIND_HOST === '') {
     const bound = server.address();
     if (bound !== null && typeof bound === 'object') listenOnLoopback6(bound.port);
@@ -4987,12 +5019,15 @@ server.listen(PORT, BIND_HOST !== '' ? BIND_HOST : '127.0.0.1', () => {
   // D-231: a prices file with no observation table is said here once, not only as one failure per scan.
   checkPricesAtStart(PRICES_DB_PATH);
   // A frozen server is killed and started again by systemd; before this only an email followed (freeze-watch.ts).
-  startFreezeWatch();
-  startFolding();
+  // The bridge lives a few minutes beside the live server, which keeps doing these.
+  if (!BRIDGE) {
+    startFreezeWatch();
+    startFolding();
+  }
   // The price caches and the typed-name index, built before a shopper needs them (src/warm-caches.ts).
   // SHIN_WARM_CACHES=off leaves them to the first request, as before.
   // Ten minutes ahead of the list's own age limit, so the warm-up renews it and no shopper waits for it.
-  startCacheWarming({ pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => storeChains(Date.now() + 10 * 60_000) });
+  void startCacheWarming(warmDeps);
   const plusWarning = entitlementStartupWarning();
   if (plusWarning) console.warn(plusWarning);
 
@@ -5061,13 +5096,15 @@ server.listen(PORT, BIND_HOST !== '' ? BIND_HOST : '127.0.0.1', () => {
       retentionMarks.note('request_log', log.failed ?? null);
     });
   };
-  sweep();
-  setInterval(sweep, 24 * 60 * 60 * 1000).unref();
+  if (!BRIDGE) {
+    sweep();
+    setInterval(sweep, 24 * 60 * 60 * 1000).unref();
+  }
 
   // Attached after the port is open, never before: the screens have to come up
   // whether or not a 3.47 GB file is sitting where this expects it.
   void attachCatalogue();
-});
+}
 
 /*
  * DRAIN, DON'T KILL (src/shutdown.ts). Every deploy is `launchctl kickstart -k`, which sends SIGTERM.

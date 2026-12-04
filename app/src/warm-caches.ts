@@ -89,8 +89,25 @@ export function cacheWarmingOff(env: NodeJS.ProcessEnv = process.env): boolean {
   return (settings.SHIN_WARM_CACHES(env) ?? '').trim().toLowerCase() === 'off';
 }
 
-export function startCacheWarming(deps: WarmDeps): void {
-  if (cacheWarmingOff()) return;
+let firstPass: Promise<void> | null = null;
+let firstPassDone = false;
+
+/** Has the first warm-up pass finished (built or failed)? Health says it, so a deploy knows when a bridge is ready. */
+export function firstWarmDone(): boolean {
+  return firstPassDone;
+}
+
+/**
+ * Starts the warm-up once: the first pass after WARM_FIRST_MS, then every WARM_EVERY_MS. Returns the first pass, so a
+ * server that must be warm before it opens the port (src/handoff.ts) can wait for it. A second call returns the same.
+ */
+export function startCacheWarming(deps: WarmDeps): Promise<void> {
+  if (firstPass) return firstPass;
+  if (cacheWarmingOff()) {
+    firstPassDone = true;
+    firstPass = Promise.resolve();
+    return firstPass;
+  }
   allowStandIns(true); // only where this warm-up reads the new version
   let running = false;
   const pass = async () => {
@@ -105,6 +122,9 @@ export function startCacheWarming(deps: WarmDeps): void {
       running = false;
     }
   };
-  setTimeout(pass, WARM_FIRST_MS).unref();
+  firstPass = new Promise<void>((done) => {
+    setTimeout(() => void pass().finally(() => { firstPassDone = true; done(); }), WARM_FIRST_MS).unref();
+  });
   setInterval(pass, WARM_EVERY_MS).unref();
+  return firstPass;
 }

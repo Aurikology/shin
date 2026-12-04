@@ -19,6 +19,8 @@ UMask=0077
 WorkingDirectory=/opt/pexi/live/app
 EnvironmentFile=/etc/pexi/pexi.env
 Environment=NODE_NO_WARNINGS=1
+# D-313: shares the port with pexi-bridge.service during a deploy (app/src/handoff.ts). Here, never in pexi.env.
+Environment=SHIN_REUSE_PORT=1
 ExecStart=/bin/sh /opt/pexi/live/linux/run-server.sh
 ExecStopPost=/bin/sh /opt/pexi/live/linux/notify-stop.sh
 Restart=always
