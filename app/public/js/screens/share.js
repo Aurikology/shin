@@ -50,9 +50,9 @@ const H = 1350;
  * the test fails and the table is what gets fixed.
  */
 const TOKENS = {
-  '--ground':     { dark: '#0B0C0E', light: '#F3F1EC' },
+  '--ground':     { dark: '#0B0C0E', light: '#EEF2F6' },
   '--surface':    { dark: '#16181C', light: '#FFFFFF' },
-  '--hairline':   { dark: '#2E333A', light: '#E2DDD5' },
+  '--hairline':   { dark: '#2E333A', light: '#DCE2E9' },
   '--ink':        { dark: '#F7F5F2', light: '#14161A' },
   '--ink-muted':  { dark: '#A5ADB8', light: '#5E6570' },
   '--ink-faint':  { dark: '#848D99', light: '#606771' },

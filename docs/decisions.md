@@ -3277,3 +3277,15 @@ rarely after, and everything else on the page moved up by a screen. The Plus row
 "Pexi Plus" heading (R-35 keeps the name on the row).
 
 **Reverses if:** shoppers are seen hunting for the ranges, or a phone test finds the closed row is missed.
+
+## The pages behind the camera go glass
+**Date:** 2026-12-03 · **Status:** active · **Who:** Aurik
+
+Aurik, 2026-12-03: *"the interface is too ai like and the colors are not clean and slick"*, with a Liquid Glass
+reference. First pass, `app/public/css/glass.css`, loaded last: a cool grey-blue ground in place of the warm cream and
+its pink wash; frosted cards with a bright edge; values beside a row in the interface face with even digits, not the
+typewriter face; switches in ink, not pink; the page bar frosted; the + a solid pink disc. Light theme's ground,
+raised and hairline tokens move from warm to cool at the same lightness. Untouched: the verdict sheet's tier colours,
+pink's two jobs, the camera.
+
+**Reverses if:** Aurik or Jamin prefers the warm look on a phone.

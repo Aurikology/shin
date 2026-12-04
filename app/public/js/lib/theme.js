@@ -21,7 +21,7 @@
 
 import { syncSystemBars } from './system-bars.js';
 
-const FALLBACK = { dark: '#0B0C0E', light: '#F3F1EC' };
+const FALLBACK = { dark: '#0B0C0E', light: '#EEF2F6' };
 
 /** The native status bar's icons, for the screen now painted (AND-8, lib/system-bars.js). */
 function applyBars() {
