@@ -32,6 +32,7 @@ case "$cmd" in
     [ -d "$FAKE_REPO" ] || { echo "fake restic: no repository" >&2; exit 1; }
     rm -rf "$FAKE_REPO/snap"; mkdir -p "$FAKE_REPO/snap"; cp -Rp . "$FAKE_REPO/snap/"; exit 0 ;;
   check|forget) exit 0 ;;
+  stats) echo '{"total_size":'"\${FAKE_STORED_BYTES:-1000}"',"total_file_count":3}'; exit 0 ;;
   restore)
     T=''
     while [ $# -gt 0 ]; do
@@ -218,6 +219,23 @@ test('offsite: restic backup failing leaves offsite.FAILED and does NOT prune', 
   assert.match(r.out, /restic backup failed/);
   assert.equal(t.marker('offsite').failed, true);
   assert.ok(!t.calls().some((c) => c.startsWith('forget')), 'never prune after a failed copy');
+});
+
+test('offsite: a repository over its size line fails loudly, under it passes, and an unreadable size is a failure (free allowance)', () => {
+  const t = setup();
+  t.sh('14-offsite-backup.sh', ['--init']);
+  const under = t.sh('14-offsite-backup.sh', [], { FAKE_STORED_BYTES: '6900000000' });
+  assert.equal(under.status, 0, under.out);
+  assert.match(under.out, /repository 6900000000 bytes of a 7 GB line/);
+  const over = t.sh('14-offsite-backup.sh', [], { FAKE_STORED_BYTES: '7000000001' });
+  assert.notEqual(over.status, 0);
+  assert.match(over.out, /over its 7 GB line/);
+  assert.equal(t.marker('offsite').failed, true);
+  const unread = t.sh('14-offsite-backup.sh', [], { FAKE_RESTIC_FAIL: 'stats' });
+  assert.notEqual(unread.status, 0);
+  assert.match(unread.out, /could not read the repository's size/);
+  const lower = t.sh('14-offsite-backup.sh', [], { FAKE_STORED_BYTES: '2500000000', SHIN_OFFSITE_MAX_GB: '2' });
+  assert.notEqual(lower.status, 0, 'the line is his to move');
 });
 
 test('offsite: a failed repository check stops before pruning', () => {

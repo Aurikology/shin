@@ -163,6 +163,17 @@ if [ "$(uname -s)" != Darwin ] && [ -n "${SHIN_CATALOGUE:-}" ] && [ -f "$SHIN_CA
   rm -rf "$CATDIR"
 fi
 
+# HOW FULL THE REPOSITORY IS (2026-12-04). The repository is a Cloudflare R2 bucket on its free allowance (10 GB stored,
+# from memory of Cloudflare's pricing page, not re-read that day); past it, storage is billed. It held 1.1 GB before the
+# weekly catalogue copy joined it. Past SHIN_OFFSITE_MAX_GB (default 7) this run fails loudly, so there are weeks to act
+# before any bill. The copy above IS stored either way.
+MAX_GB=${SHIN_OFFSITE_MAX_GB:-7}
+STATS=$("$RESTIC" stats --mode raw-data --json 2>/dev/null) || die "could not read the repository's size (tonight's copy IS stored)"
+STORED=$(printf '%s' "$STATS" | sed -n 's/.*"total_size":\([0-9][0-9]*\).*/\1/p')
+[ -n "$STORED" ] || die "the repository's size was not in restic's answer (tonight's copy IS stored)"
+[ "$STORED" -le $((MAX_GB * 1000000000)) ] || die "the off-site repository holds $STORED bytes, over its ${MAX_GB} GB line (free allowance 10 GB): shrink it before it bills (tonight's copy IS stored)"
+echo "14-offsite-backup.sh: repository $STORED bytes of a ${MAX_GB} GB line"
+
 DONE=1
 health_ok offsite "copied $(basename "$NEWEST") to $RESTIC_REPOSITORY"
 echo "14-offsite-backup.sh: OK"
