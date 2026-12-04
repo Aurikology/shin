@@ -44,8 +44,8 @@
   "on": "2026-12-03"
  },
  "permission:NSCameraUsageDescription:refused": {
-  "why": "The simulator has no camera and hands the app a made-up picture even when access is refused, so only a real iPhone shows this.",
-  "on": "2026-12-03"
+  "why": "The simulator has no camera and hands the app a made-up picture even when access is refused, so only a real iPhone shows iOS's own refusal. Tried 2026-12-04 (Mac pass 9 on 709364c): making the page's camera request fail with NotAllowedError in the driver did not reach the camera (the camera stayed live), so the app's side was not shown on iOS either. The app's refused state itself (the same web code) is proven on Android: permission:android.permission.CAMERA:refused.",
+  "on": "2026-12-04"
  },
  "plugin:@capacitor-mlkit/barcode-scanning:present": {
   "why": "Google's barcode reader has no build for the simulator on the Mac's chip, so only a real iPhone shows it.",
