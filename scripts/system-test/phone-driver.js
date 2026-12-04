@@ -91,7 +91,13 @@
   };
   if (navigator.mediaDevices?.getUserMedia) {
     const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = async (k) => (localStorage.getItem('systest.feed') ? feed() : real(k));
+    // systest.gumDeny (pexi-phonetest-9): the page's camera request fails with that error name, the way a refused camera
+    // reaches the app. It proves how the app handles a refusal, not what iOS does.
+    navigator.mediaDevices.getUserMedia = async (k) => {
+      const deny = localStorage.getItem('systest.gumDeny');
+      if (deny) throw new DOMException('systest: the camera was refused', deny);
+      return localStorage.getItem('systest.feed') ? feed() : real(k);
+    };
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

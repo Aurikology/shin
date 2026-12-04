@@ -1,18 +1,18 @@
 {
  "permission:android.permission.ACCESS_FINE_LOCATION:allowed": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
   "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:refused": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
   "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:refused then allowed in Settings": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
   "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:names Pexi in the prompt": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's 10 GB of free disk without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
   "on": "2026-12-04"
  },
  "permission:android.permission.INTERNET:refused": {
@@ -195,22 +195,6 @@
   "why": "No such screen to open: screens/camera/trouble.js exports the no-connection, busy and server-fault sheets drawn on the camera; it registers no screen. The pieces are driven inside the sheets that draw them.",
   "on": "2026-12-03"
  },
- "button:chip-barcode:normal": {
-  "why": "It is the mode already selected on the bare camera, so pressing it changes nothing by design and the press cannot fail. The other mode is proven.",
-  "on": "2026-12-03"
- },
- "button:chip-barcode:tapped twice fast": {
-  "why": "It is the mode already selected on the bare camera, so pressing it changes nothing by design and the press cannot fail. The other mode is proven.",
-  "on": "2026-12-03"
- },
- "button:chip-barcode:offline": {
-  "why": "It is the mode already selected on the bare camera, so pressing it changes nothing by design and the press cannot fail. The other mode is proven.",
-  "on": "2026-12-03"
- },
- "button:correct-sale:tapped twice fast": {
-  "why": "A toggle: two fast taps turn it on and off again, so the end is the start by design and the press cannot fail. Its single tap and its offline tap are proven.",
-  "on": "2026-12-03"
- },
  "button:keepit:normal": {
   "why": "Never drawn in this version, so there is nothing to press: camera.js:1116 needs lastKeepable, set only at camera.js:5249 for an answer that is not kind \"gemini\"; server.ts /api/price only answers kind \"gemini\".",
   "on": "2026-12-03"
@@ -233,10 +217,6 @@
  },
  "button:market:offline": {
   "why": "Never drawn in this version, so there is nothing to press: you.js:261 draws it only when the market is not pinned; flags.js market:false, and flags-boot.js applyFlags pins Canada or the store country on every start.",
-  "on": "2026-12-03"
- },
- "button:name-open:tapped twice fast": {
-  "why": "A toggle: two fast taps turn it on and off again, so the end is the start by design and the press cannot fail. Its single tap and its offline tap are proven.",
   "on": "2026-12-03"
  },
  "button:notnow:normal": {
@@ -273,10 +253,6 @@
  },
  "button:pad-reopen:offline": {
   "why": "Never drawn in this version, so there is nothing to press: camera.js:2446 is on goingRateCard, drawn only for reason \"no_asking_price\" (camera.js:5246); server.ts /api/price only answers kind \"gemini\".",
-  "on": "2026-12-03"
- },
- "button:sale:tapped twice fast": {
-  "why": "A toggle: two fast taps turn it on and off again, so the end is the start by design and the press cannot fail. Its single tap and its offline tap are proven.",
   "on": "2026-12-03"
  },
  "button:savings:normal": {

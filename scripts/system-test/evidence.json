@@ -22,276 +22,276 @@
  },
  "button:ai-text:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed ai-text on you: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:04.384Z"
+  "at": "2026-12-04T05:15:31.412Z"
  },
  "button:ai-text:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed ai-text on you: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:31.484Z"
+  "at": "2026-12-04T05:18:56.046Z"
  },
  "button:ai-text:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed ai-text twice on you: it responded (2 calls, 0 native calls), no error; the double press sent POST /api/consent, POST /api/consent",
-  "at": "2026-12-04T01:49:48.993Z"
+  "at": "2026-12-04T05:17:13.584Z"
  },
  "button:amount-step:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed amount-step on camera: the thing it is for happened; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:06:47.140Z"
+  "at": "2026-12-04T06:55:15.394Z"
  },
  "button:amount-step:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed amount-step on camera with no network: the thing it is for happened; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:07:29.620Z"
+  "at": "2026-12-04T06:55:57.776Z"
  },
  "button:amount-step:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed amount-step twice on camera: the thing it is for happened; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:07:08.358Z"
+  "at": "2026-12-04T06:55:36.596Z"
  },
  "button:amount-unit:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed amount-unit on camera: the thing it is for happened; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:07:50.824Z"
+  "at": "2026-12-04T06:56:18.956Z"
  },
  "button:amount-unit:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed amount-unit on camera with no network: the thing it is for happened; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:08:33.292Z"
+  "at": "2026-12-04T06:57:01.312Z"
  },
  "button:amount-unit:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed amount-unit twice on camera: the thing it is for happened; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:08:12.085Z"
+  "at": "2026-12-04T06:56:40.155Z"
  },
  "button:back:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed back on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:45.675Z"
+  "at": "2026-12-04T05:15:12.636Z"
  },
  "button:back:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed back on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:12.758Z"
+  "at": "2026-12-04T05:18:37.354Z"
  },
  "button:back:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed back twice on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:30.200Z"
+  "at": "2026-12-04T05:16:54.742Z"
  },
  "button:buzz:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed buzz on you: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:01.021Z"
+  "at": "2026-12-04T05:15:28.047Z"
  },
  "button:buzz:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed buzz on you: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:28.134Z"
+  "saw": "pressed buzz on you: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:52.689Z"
  },
  "button:buzz:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed buzz twice on you: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:45.642Z"
+  "at": "2026-12-04T05:17:10.214Z"
  },
  "button:camera:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed camera on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:14.575Z"
+  "at": "2026-12-04T05:15:41.606Z"
  },
  "button:camera:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed camera on camera: it responded (4 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:41.665Z"
+  "at": "2026-12-04T05:19:06.201Z"
  },
  "button:camera:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed camera twice on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:59.175Z"
+  "at": "2026-12-04T05:17:23.802Z"
  },
  "button:cancel-scan:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed cancel-scan on camera: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:55.950Z"
+  "at": "2026-12-04T05:15:22.932Z"
  },
  "button:cancel-scan:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed cancel-scan on camera: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:23.021Z"
+  "saw": "pressed cancel-scan on camera: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:47.604Z"
  },
  "button:cancel-scan:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed cancel-scan twice on camera: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:40.512Z"
+  "at": "2026-12-04T05:17:05.033Z"
  },
  "button:close-detail:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed close-detail on pastscans: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:13:12.803Z"
+  "at": "2026-12-04T07:01:41.023Z"
  },
  "button:close-detail:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed close-detail on pastscans with no network: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:14:29.732Z"
+  "at": "2026-12-04T07:03:00.544Z"
  },
  "button:close-detail:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed close-detail twice on pastscans: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:13:51.226Z"
+  "at": "2026-12-04T07:02:19.714Z"
  },
  "button:close:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed close on you: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:07.754Z"
+  "at": "2026-12-04T05:15:34.786Z"
  },
  "button:close:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed close on you: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:34.852Z"
+  "saw": "pressed close on you: it responded (2 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:59.418Z"
  },
  "button:close:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed close twice on you: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:52.370Z"
+  "at": "2026-12-04T05:17:16.945Z"
  },
  "button:copy:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed copy on share: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:52:32.184Z"
+  "at": "2026-12-04T06:41:43.141Z"
  },
  "button:copy:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed copy on share with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:53:25.390Z"
+  "at": "2026-12-04T06:42:35.858Z"
  },
  "button:copy:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed copy twice on share: the saved data moved; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:52:58.771Z"
+  "at": "2026-12-04T06:42:09.496Z"
  },
  "button:correct-cancel:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-cancel on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:45:07.091Z"
+  "at": "2026-12-04T06:34:15.663Z"
  },
  "button:correct-cancel:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-cancel on camera with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:45:59.822Z"
+  "at": "2026-12-04T06:35:09.433Z"
  },
  "button:correct-cancel:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-cancel twice on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:45:33.472Z"
+  "at": "2026-12-04T06:34:42.530Z"
  },
  "button:correct-sale:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-sale on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:46:26.117Z"
+  "at": "2026-12-04T06:35:36.032Z"
  },
  "button:correct-sale:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed correct-sale on camera with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:46:52.485Z"
+  "saw": "pressed correct-sale on camera with no network: the thing it is for happened; calls none; no error",
+  "at": "2026-12-04T06:36:02.550Z"
  },
  "button:correct-save:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-save on camera: sheet became ; calls POST /api/correction, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:47:19.244Z"
+  "at": "2026-12-04T06:36:29.476Z"
  },
  "button:correct-save:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-save on camera with no network: the saved data moved; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:48:12.910Z"
+  "at": "2026-12-04T06:37:23.024Z"
  },
  "button:correct-save:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct-save twice on camera: sheet became ; calls POST /api/correction, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:47:46.220Z"
+  "at": "2026-12-04T06:36:56.212Z"
  },
  "button:correct:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed correct on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:43:51.284Z"
+  "saw": "pressed correct on camera: the thing it is for happened; calls none; no error",
+  "at": "2026-12-04T06:32:45.574Z"
  },
  "button:correct:offline": {
   "how": "installed app in a simulator",
@@ -302,38 +302,38 @@
  },
  "button:correct:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed correct twice on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:44:15.973Z"
+  "at": "2026-12-04T06:33:11.151Z"
  },
  "button:detent-step:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed detent-step on camera: sheet became sheet verdict dist sheet-fits|distribution|reasona; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:38:49.326Z"
+  "at": "2026-12-04T06:27:21.584Z"
  },
  "button:detent-step:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed detent-step on camera with no network: sheet became sheet verdict dist sheet-fits|distribution|reasona; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:39:31.903Z"
+  "at": "2026-12-04T06:28:04.123Z"
  },
  "button:detent-step:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed detent-step twice on camera: sheet became sheet verdict dist sheet-fits|distribution|reasona; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:39:10.613Z"
+  "at": "2026-12-04T06:27:42.861Z"
  },
  "button:dist-price:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed dist-price on camera: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:41:39.814Z"
+  "at": "2026-12-04T06:30:02.664Z"
  },
  "button:dist-price:offline": {
   "how": "installed app in a simulator",
@@ -344,262 +344,262 @@
  },
  "button:dist-price:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed dist-price twice on camera: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:42:00.850Z"
+  "at": "2026-12-04T06:30:24.925Z"
  },
  "button:dist-save:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed dist-save on camera: sheet became ; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:40:36.030Z"
+  "saw": "pressed dist-save on camera: the saved data moved; calls none; no error",
+  "at": "2026-12-04T06:28:59.107Z"
  },
  "button:dist-save:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed dist-save on camera with no network: sheet became ; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:41:18.860Z"
+  "saw": "pressed dist-save on camera with no network: the saved data moved; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T06:29:41.786Z"
  },
  "button:dist-save:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed dist-save twice on camera: the saved data moved; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:40:57.346Z"
+  "saw": "pressed dist-save twice on camera: sheet became ; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T06:29:20.492Z"
  },
  "button:dist-suspect:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed dist-suspect on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:42:43.419Z"
+  "at": "2026-12-04T06:31:32.531Z"
  },
  "button:dist-suspect:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed dist-suspect on camera with no network: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:43:26.556Z"
+  "saw": "pressed dist-suspect on camera with no network: sheet became sheet verdict dist|distribution|reasonable|peek; calls none; no error",
+  "at": "2026-12-04T06:32:19.985Z"
  },
  "button:dist-suspect:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed dist-suspect twice on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:43:05.014Z"
+  "saw": "pressed dist-suspect twice on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls none; no error",
+  "at": "2026-12-04T06:31:57.591Z"
  },
  "button:early-access-ok:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed early-access-ok on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:09:02.772Z"
+  "at": "2026-12-04T06:57:30.728Z"
  },
  "button:early-access-ok:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed early-access-ok on camera with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:10:01.680Z"
+  "at": "2026-12-04T06:58:29.749Z"
  },
  "button:early-access-ok:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed early-access-ok twice on camera: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:09:32.229Z"
+  "at": "2026-12-04T06:58:00.225Z"
  },
  "button:gem-retry:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed gem-retry on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:03:23.691Z"
+  "at": "2026-12-04T06:52:30.856Z"
  },
  "button:gem-retry:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed gem-retry on camera with no network: the thing it is for happened; calls POST /api/price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:04:06.825Z"
+  "at": "2026-12-04T06:53:14.521Z"
  },
  "button:gem-retry:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed gem-retry twice on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/price, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:03:45.464Z"
+  "at": "2026-12-04T06:52:52.842Z"
  },
  "button:go:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed go on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:40.619Z"
+  "at": "2026-12-04T05:16:07.810Z"
  },
  "button:go:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed go on camera: it responded (4 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:07.840Z"
+  "at": "2026-12-04T05:19:32.283Z"
  },
  "button:go:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed go twice on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:25.313Z"
+  "at": "2026-12-04T05:17:49.866Z"
  },
  "button:guide-help:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed guide-help on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:42.308Z"
+  "at": "2026-12-04T05:15:09.270Z"
  },
  "button:guide-help:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed guide-help on guide: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:09.407Z"
+  "at": "2026-12-04T05:18:33.993Z"
  },
  "button:guide-help:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed guide-help twice on guide: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:26.850Z"
+  "saw": "pressed guide-help twice on guide: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:16:51.388Z"
  },
  "button:guide:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed guide on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:01.613Z"
+  "at": "2026-12-04T05:16:29.072Z"
  },
  "button:guide:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed guide on guide: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:28.803Z"
+  "at": "2026-12-04T05:19:53.453Z"
  },
  "button:guide:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed guide twice on guide: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:46.314Z"
+  "saw": "pressed guide twice on guide: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:11.176Z"
  },
  "button:improve:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed improve on you: it responded (2 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:02.700Z"
+  "at": "2026-12-04T05:15:29.729Z"
  },
  "button:improve:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed improve on you: it responded (2 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:29.811Z"
+  "saw": "pressed improve on you: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:54.366Z"
  },
  "button:improve:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed improve twice on you: it responded (3 calls, 0 native calls), no error; the double press sent POST /api/consent, POST /api/consent, POST /api/events/batch",
-  "at": "2026-12-04T01:49:47.318Z"
+  "at": "2026-12-04T05:17:11.899Z"
  },
  "button:legal:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed legal on agree: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:09.462Z"
+  "at": "2026-12-04T05:15:36.493Z"
  },
  "button:legal:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed legal on agree: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:36.579Z"
+  "at": "2026-12-04T05:19:01.133Z"
  },
  "button:legal:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed legal twice on agree: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:54.093Z"
+  "at": "2026-12-04T05:17:18.692Z"
  },
  "button:lookup-retry:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed lookup-retry on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price, POST /api/events/batch, POST /api/scan-rating, POST /api/event; no error",
-  "at": "2026-12-04T00:57:35.603Z"
+  "at": "2026-12-04T06:46:46.784Z"
  },
  "button:lookup-retry:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed lookup-retry on camera with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:58:18.527Z"
+  "at": "2026-12-04T06:47:29.356Z"
  },
  "button:lookup-retry:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed lookup-retry twice on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:57:56.917Z"
+  "at": "2026-12-04T06:47:08.071Z"
  },
  "button:manual-search:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed manual-search on camera: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:50.917Z"
+  "at": "2026-12-04T05:15:17.904Z"
  },
  "button:manual-search:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed manual-search on camera: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:17.995Z"
+  "saw": "pressed manual-search on camera: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:42.575Z"
  },
  "button:manual-search:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed manual-search twice on camera: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:35.467Z"
+  "at": "2026-12-04T05:17:00.000Z"
  },
  "button:modal:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed modal on pastscans: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:15:08.258Z"
+  "saw": "pressed modal on pastscans: the thing it is for happened; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T07:03:42.046Z"
  },
  "button:modal:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed modal on pastscans with no network: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:16:25.822Z"
+  "saw": "pressed modal on pastscans with no network: the thing it is for happened; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T07:04:59.881Z"
  },
  "button:modal:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed modal twice on pastscans: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:15:47.264Z"
+  "saw": "pressed modal twice on pastscans: the thing it is for happened; calls none; no error",
+  "at": "2026-12-04T07:04:20.975Z"
  },
  "button:name-open:normal": {
   "how": "installed app in a simulator",
@@ -617,115 +617,115 @@
  },
  "button:next:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed next on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:43.992Z"
+  "at": "2026-12-04T05:15:10.953Z"
  },
  "button:next:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed next on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:11.079Z"
+  "at": "2026-12-04T05:18:35.678Z"
  },
  "button:next:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed next twice on guide: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:28.527Z"
+  "saw": "pressed next twice on guide: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:16:53.068Z"
  },
  "button:notthis-back:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed notthis-back on camera: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:37:46.117Z"
+  "at": "2026-12-04T06:26:18.203Z"
  },
  "button:notthis-back:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed notthis-back on camera with no network: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:38:28.012Z"
+  "saw": "pressed notthis-back on camera with no network: sheet became sheet padsheet sheet-fits|||; calls none; no error",
+  "at": "2026-12-04T06:27:00.334Z"
  },
  "button:notthis-back:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed notthis-back twice on camera: sheet became sheet padsheet sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:38:07.082Z"
+  "saw": "pressed notthis-back twice on camera: sheet became sheet padsheet sheet-fits|||; calls none; no error",
+  "at": "2026-12-04T06:26:39.372Z"
  },
  "button:notthis:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed notthis on camera: sheet became sheet candidates sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T00:36:46.748Z"
+  "at": "2026-12-04T06:25:18.691Z"
  },
  "button:notthis:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed notthis on camera with no network: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T00:37:25.226Z"
+  "at": "2026-12-04T06:25:57.002Z"
  },
  "button:notthis:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed notthis twice on camera: sheet became sheet candidates sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T00:37:05.996Z"
+  "at": "2026-12-04T06:25:37.835Z"
  },
  "button:obs-retry:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed obs-retry on camera: the saved data moved; calls POST /api/correction, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:02:02.370Z"
+  "at": "2026-12-04T06:51:13.176Z"
  },
  "button:obs-retry:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed obs-retry on camera with no network: the thing it is for happened; calls POST /api/events/batch, POST /api/correction; no error",
-  "at": "2026-12-04T01:02:57.588Z"
+  "saw": "pressed obs-retry on camera with no network: the thing it is for happened; calls POST /api/correction, POST /api/events/batch; no error",
+  "at": "2026-12-04T06:52:08.842Z"
  },
  "button:obs-retry:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed obs-retry twice on camera: the saved data moved; calls POST /api/correction, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:02:29.793Z"
+  "at": "2026-12-04T06:51:41.064Z"
  },
  "button:open-camera:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed open-camera on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:22.350Z"
+  "saw": "pressed open-camera on camera: it responded (6 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:15:49.466Z"
  },
  "button:open-camera:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed open-camera on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:49.470Z"
+  "at": "2026-12-04T05:19:13.986Z"
  },
  "button:open-camera:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed open-camera twice on camera: it responded (6 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:06.991Z"
+  "saw": "pressed open-camera twice on camera: it responded (5 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:17:31.587Z"
  },
  "button:pad-clear:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-clear on camera: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T00:32:54.034Z"
+  "at": "2026-12-04T06:20:43.008Z"
  },
  "button:pad-clear:offline": {
   "how": "installed app in a simulator",
@@ -736,17 +736,17 @@
  },
  "button:pad-clear:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-clear twice on camera: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T00:33:13.551Z"
+  "at": "2026-12-04T06:21:02.498Z"
  },
  "button:pad-confirm:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-confirm on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:33:52.755Z"
+  "at": "2026-12-04T06:21:59.716Z"
  },
  "button:pad-confirm:offline": {
   "how": "installed app in a simulator",
@@ -757,549 +757,549 @@
  },
  "button:pad-confirm:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-confirm twice on camera: sheet became sheet verdict dist|distribution|reasonable|peek; calls POST /api/scan-price; no error",
-  "at": "2026-12-04T00:34:12.359Z"
+  "at": "2026-12-04T06:22:20.041Z"
  },
  "button:pad-shop:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-shop on camera: sheet became sheet shopsheet sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T00:35:49.042Z"
+  "at": "2026-12-04T06:24:21.047Z"
  },
  "button:pad-shop:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-shop on camera with no network: sheet became sheet shopsheet sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T00:36:27.506Z"
+  "at": "2026-12-04T06:24:59.488Z"
  },
  "button:pad-shop:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-shop twice on camera: sheet became sheet shopsheet sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T00:36:08.325Z"
+  "at": "2026-12-04T06:24:40.279Z"
  },
  "button:pad-skip:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed pad-skip on camera: sheet became sheet verdict dist sheet-fits|distribution||peek; calls none; no error",
-  "at": "2026-12-04T00:34:51.270Z"
+  "saw": "pressed pad-skip on camera: sheet became sheet verdict dist sheet-fits|distribution||peek; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T06:23:21.405Z"
  },
  "button:pad-skip:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed pad-skip on camera with no network: sheet became sheet refusal sheet-fits|||peek; calls none; no error",
-  "at": "2026-12-04T00:35:29.818Z"
+  "saw": "pressed pad-skip on camera with no network: sheet became sheet refusal sheet-fits|||peek; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T06:24:01.767Z"
  },
  "button:pad-skip:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pad-skip twice on camera: sheet became sheet verdict dist sheet-fits|distribution||peek; calls none; no error",
-  "at": "2026-12-04T00:35:10.528Z"
+  "at": "2026-12-04T06:23:41.048Z"
  },
  "button:pastscans:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pastscans on pastscans: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:12.841Z"
+  "at": "2026-12-04T05:15:39.870Z"
  },
  "button:pastscans:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed pastscans on pastscans: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:39.958Z"
+  "at": "2026-12-04T05:19:04.494Z"
  },
  "button:pastscans:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed pastscans twice on pastscans: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:57.477Z"
+  "saw": "pressed pastscans twice on pastscans: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:17:22.097Z"
  },
  "button:plus:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed plus on paywall: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:06.072Z"
+  "at": "2026-12-04T05:15:33.103Z"
  },
  "button:plus:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed plus on paywall: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:33.168Z"
+  "saw": "pressed plus on paywall: it responded (2 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:57.736Z"
  },
  "button:plus:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed plus twice on paywall: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:50.685Z"
+  "at": "2026-12-04T05:17:15.267Z"
  },
  "button:priceonly:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed priceonly on camera: sheet became sheet padsheet sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T01:00:48.007Z"
+  "at": "2026-12-04T06:49:58.584Z"
  },
  "button:priceonly:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed priceonly on camera with no network: sheet became sheet padsheet sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T01:01:34.971Z"
+  "at": "2026-12-04T06:50:45.662Z"
  },
  "button:priceonly:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed priceonly twice on camera: sheet became sheet padsheet sheet-fits|||; calls none; no error",
-  "at": "2026-12-04T01:01:11.520Z"
+  "at": "2026-12-04T06:50:22.157Z"
  },
  "button:progress:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed progress on progress: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:11.151Z"
+  "at": "2026-12-04T05:15:38.184Z"
  },
  "button:progress:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed progress on progress: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:38.277Z"
+  "saw": "pressed progress on progress: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:19:02.814Z"
  },
  "button:progress:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed progress twice on progress: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:55.791Z"
+  "at": "2026-12-04T05:17:20.410Z"
  },
  "button:range-save:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed range-save on camera: sheet became ; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:04:28.125Z"
+  "at": "2026-12-04T06:53:36.137Z"
  },
  "button:range-save:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed range-save on camera with no network: sheet became ; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:05:10.983Z"
+  "at": "2026-12-04T06:54:19.121Z"
  },
  "button:range-save:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed range-save twice on camera: the saved data moved; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:04:49.510Z"
+  "at": "2026-12-04T06:53:57.530Z"
  },
  "button:removed:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed removed on removed: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:48.396Z"
+  "at": "2026-12-04T05:16:15.592Z"
  },
  "button:removed:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed removed on removed: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:15.559Z"
+  "at": "2026-12-04T05:19:40.053Z"
  },
  "button:removed:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed removed twice on removed: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:33.080Z"
+  "saw": "pressed removed twice on removed: it responded (1 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:17:57.686Z"
  },
  "button:report:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed report on correct: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:07.696Z"
+  "at": "2026-12-04T05:16:35.134Z"
  },
  "button:report:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed report on correct: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:34.868Z"
+  "saw": "pressed report on correct: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:19:59.523Z"
  },
  "button:report:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed report twice on correct: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:52.368Z"
+  "at": "2026-12-04T05:18:17.232Z"
  },
  "button:restore:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed restore on paywall: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:22:03.739Z"
+  "at": "2026-12-04T07:10:39.120Z"
  },
  "button:restore:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed restore on paywall with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:23:07.287Z"
+  "at": "2026-12-04T07:11:42.597Z"
  },
  "button:restore:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed restore twice on paywall: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:22:35.508Z"
+  "at": "2026-12-04T07:11:10.885Z"
  },
  "button:retry:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed retry on paywall: the thing it is for happened; calls POST /api/events/batch, POST /api/event; no error",
-  "at": "2026-12-04T01:18:53.285Z"
+  "at": "2026-12-04T07:07:28.155Z"
  },
  "button:retry:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed retry on paywall with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:19:56.848Z"
+  "at": "2026-12-04T07:08:31.802Z"
  },
  "button:retry:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed retry twice on paywall: the thing it is for happened; calls POST /api/events/batch, POST /api/event; no error",
-  "at": "2026-12-04T01:19:25.086Z"
+  "at": "2026-12-04T07:08:00.015Z"
  },
  "button:sale:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed sale on correct: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:25:06.120Z"
+  "at": "2026-12-04T07:13:41.801Z"
  },
  "button:sale:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed sale on correct with no network: the thing it is for happened; calls none; no error",
-  "at": "2026-12-04T01:25:44.227Z"
+  "at": "2026-12-04T07:14:19.996Z"
  },
  "button:save:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed save on share: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:51:12.833Z"
+  "at": "2026-12-04T06:40:23.989Z"
  },
  "button:save:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed save on share with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:52:05.687Z"
+  "at": "2026-12-04T06:41:16.728Z"
  },
  "button:save:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed save twice on share: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:51:39.300Z"
+  "at": "2026-12-04T06:40:50.354Z"
  },
  "button:scan-barcode:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed scan-barcode on the bare camera, no sheet open, aria-pressed null -> null: the button went from class \"scan-code-btn\", busy null to class \"scan-code-btn is-looking\", busy true (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:53:17.455Z"
+  "at": "2026-12-04T06:02:03.789Z"
  },
  "button:scan-barcode:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed scan-barcode on the bare camera, no sheet open, aria-pressed null -> null: the button went from class \"scan-code-btn\", busy null to class \"scan-code-btn is-looking\", busy true (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:54:39.931Z"
+  "at": "2026-12-04T06:03:26.224Z"
  },
  "button:scan-barcode:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed scan-barcode twice on the bare camera, no sheet open, aria-pressed null -> null: the button went from class \"scan-code-btn\", busy null to class \"scan-code-btn is-looking\", busy true (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:53:58.660Z"
+  "at": "2026-12-04T06:02:44.954Z"
  },
  "button:scan-meter:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed scan-meter on camera: went to paywall; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:10:31.147Z"
+  "at": "2026-12-04T06:58:59.191Z"
  },
  "button:scan-meter:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed scan-meter on camera with no network: went to paywall; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:11:29.847Z"
+  "at": "2026-12-04T06:59:58.117Z"
  },
  "button:scan-meter:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed scan-meter twice on camera: went to paywall; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:11:00.411Z"
+  "at": "2026-12-04T06:59:28.704Z"
  },
  "button:screen-error-home:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed screen-error-home on systest-broken: went to camera; calls POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:23:24.189Z"
+  "at": "2026-12-04T07:11:59.591Z"
  },
  "button:screen-error-home:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed screen-error-home on systest-broken with no network: went to camera; calls POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:23:58.080Z"
+  "at": "2026-12-04T07:12:33.487Z"
  },
  "button:screen-error-home:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed screen-error-home twice on systest-broken: went to camera; calls POST /api/event, POST /api/event, POST /api/events/batch; the double press repeated POST /api/event; no error",
-  "at": "2026-12-04T01:23:41.141Z"
+  "at": "2026-12-04T07:12:16.562Z"
  },
  "button:see-demo:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed see-demo on onboarding: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:31.734Z"
+  "at": "2026-12-04T05:15:58.885Z"
  },
  "button:see-demo:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed see-demo on onboarding: it responded (2 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:58.883Z"
+  "at": "2026-12-04T05:19:23.391Z"
  },
  "button:see-demo:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed see-demo twice on onboarding: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:16.387Z"
+  "saw": "pressed see-demo twice on onboarding: it responded (2 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:17:40.977Z"
  },
  "button:share-sheet:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed share-sheet on share: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:49:53.627Z"
+  "at": "2026-12-04T06:39:03.704Z"
  },
  "button:share-sheet:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed share-sheet on share with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:50:46.461Z"
+  "saw": "pressed share-sheet on share with no network: the thing it is for happened; calls none; no error",
+  "at": "2026-12-04T06:39:57.445Z"
  },
  "button:share-sheet:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed share-sheet twice on share: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:50:20.044Z"
+  "at": "2026-12-04T06:39:30.269Z"
  },
  "button:share:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed share on camera: went to share; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:48:37.662Z"
+  "at": "2026-12-04T06:37:47.787Z"
  },
  "button:share:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed share on camera with no network: went to share; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:49:27.149Z"
+  "at": "2026-12-04T06:38:37.248Z"
  },
  "button:share:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed share twice on camera: went to share; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:49:02.404Z"
+  "at": "2026-12-04T06:38:12.502Z"
  },
  "button:skip:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed skip on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:47.378Z"
+  "saw": "pressed skip on camera: it responded (6 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:15:14.327Z"
  },
  "button:skip:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed skip on camera: it responded (5 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:14.483Z"
+  "saw": "pressed skip on camera: it responded (6 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:39.040Z"
  },
  "button:skip:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed skip twice on camera: it responded (6 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:31.894Z"
+  "saw": "pressed skip twice on camera: it responded (5 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:16:56.435Z"
  },
  "button:subscribe:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed subscribe on paywall: the thing it is for happened; calls POST /api/events/batch, POST /api/event, POST /api/event, POST /api/event; no error",
-  "at": "2026-12-04T01:20:28.528Z"
+  "at": "2026-12-04T07:09:03.557Z"
  },
  "button:subscribe:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed subscribe on paywall with no network: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:21:32.012Z"
+  "at": "2026-12-04T07:10:07.317Z"
  },
  "button:subscribe:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed subscribe twice on paywall: the thing it is for happened; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:21:00.311Z"
+  "at": "2026-12-04T07:09:35.551Z"
  },
  "button:thumbs-down:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed thumbs-down on camera: the saved data moved; calls POST /api/scan-rating, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:55:05.167Z"
+  "saw": "pressed thumbs-down on camera: the saved data moved; calls POST /api/scan-rating; no error",
+  "at": "2026-12-04T06:44:14.668Z"
  },
  "button:thumbs-down:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed thumbs-down on camera with no network: the saved data moved; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:55:55.102Z"
+  "saw": "pressed thumbs-down on camera with no network: the saved data moved; calls none; no error",
+  "at": "2026-12-04T06:45:04.171Z"
  },
  "button:thumbs-down:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed thumbs-down twice on camera: the saved data moved; calls POST /api/scan-rating, POST /api/scan-rating; the double press repeated POST /api/scan-rating; no error",
-  "at": "2026-12-04T00:55:30.385Z"
+  "at": "2026-12-04T06:44:39.379Z"
  },
  "button:thumbs-reason:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed thumbs-reason on camera: the thing it is for happened; calls POST /api/scan-rating, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:56:21.518Z"
+  "at": "2026-12-04T06:45:30.741Z"
  },
  "button:thumbs-reason:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed thumbs-reason on camera with no network: the thing it is for happened; calls POST /api/scan-rating, POST /api/events/batch; no error",
-  "at": "2026-12-04T00:57:14.254Z"
+  "at": "2026-12-04T06:46:25.046Z"
  },
  "button:thumbs-reason:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed thumbs-reason twice on camera: the thing it is for happened; calls POST /api/scan-rating, POST /api/scan-rating, POST /api/events/batch; the double press repeated POST /api/scan-rating; no error",
-  "at": "2026-12-04T00:56:47.874Z"
+  "saw": "pressed thumbs-reason twice on camera: the thing it is for happened; calls POST /api/scan-rating, POST /api/scan-rating; the double press repeated POST /api/scan-rating; no error",
+  "at": "2026-12-04T06:45:58.278Z"
  },
  "button:thumbs-up:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed thumbs-up on camera: the saved data moved; calls POST /api/scan-rating; no error",
-  "at": "2026-12-04T00:53:50.200Z"
+  "saw": "pressed thumbs-up on camera: the saved data moved; calls POST /api/scan-rating, POST /api/events/batch; no error",
+  "at": "2026-12-04T06:43:00.552Z"
  },
  "button:thumbs-up:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed thumbs-up on camera with no network: the saved data moved; calls none; no error",
-  "at": "2026-12-04T00:54:39.849Z"
+  "saw": "pressed thumbs-up on camera with no network: the saved data moved; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T06:43:49.999Z"
  },
  "button:thumbs-up:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed thumbs-up twice on camera: the saved data moved; calls POST /api/scan-rating, POST /api/scan-rating; the double press repeated POST /api/scan-rating; no error",
-  "at": "2026-12-04T00:54:15.055Z"
+  "at": "2026-12-04T06:43:25.292Z"
  },
  "button:torch:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed torch on the bare camera, no sheet open, aria-pressed false -> true: the button went from class \"torch-btn\", busy null to class \"torch-btn\", busy null (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:53:03.021Z"
+  "at": "2026-12-04T06:01:49.318Z"
  },
  "button:torch:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed torch on the bare camera, no sheet open, aria-pressed false -> true: the button went from class \"torch-btn\", busy null to class \"torch-btn\", busy null (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:54:25.397Z"
+  "at": "2026-12-04T06:03:11.789Z"
  },
  "button:torch:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed torch twice on the bare camera, no sheet open, aria-pressed false -> true: the button went from class \"torch-btn\", busy null to class \"torch-btn\", busy null (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:53:44.155Z"
+  "at": "2026-12-04T06:02:30.541Z"
  },
  "button:type-name:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed type-name on paywall: went to camera; calls POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:11:51.309Z"
+  "at": "2026-12-04T07:00:19.605Z"
  },
  "button:type-name:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed type-name on paywall with no network: went to camera; calls POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:12:34.256Z"
+  "at": "2026-12-04T07:01:02.333Z"
  },
  "button:type-name:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed type-name twice on paywall: went to camera; calls POST /api/event, POST /api/events/batch; no error",
-  "at": "2026-12-04T01:12:12.715Z"
+  "at": "2026-12-04T07:00:40.967Z"
  },
  "button:typed-pick-none:normal": {
   "how": "installed app in a simulator",
@@ -1324,150 +1324,150 @@
  },
  "button:typeit:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed typeit on camera: sheet became sheet textroute sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:59:41.806Z"
+  "at": "2026-12-04T06:48:52.394Z"
  },
  "button:typeit:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed typeit on camera with no network: sheet became sheet textroute sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:00:24.477Z"
+  "at": "2026-12-04T06:49:35.019Z"
  },
  "button:typeit:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed typeit twice on camera: sheet became sheet textroute sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T01:00:03.156Z"
+  "at": "2026-12-04T06:49:13.718Z"
  },
  "button:undo-remove:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed undo-remove on pastscans: the saved data moved; calls none; no error",
-  "at": "2026-12-04T01:17:04.386Z"
+  "at": "2026-12-04T07:05:38.530Z"
  },
  "button:undo-remove:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed undo-remove on pastscans with no network: the saved data moved; calls none; no error",
-  "at": "2026-12-04T01:18:21.570Z"
+  "at": "2026-12-04T07:06:56.460Z"
  },
  "button:undo-remove:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed undo-remove twice on pastscans: the saved data moved; calls none; no error",
-  "at": "2026-12-04T01:17:42.967Z"
+  "saw": "pressed undo-remove twice on pastscans: the saved data moved; calls POST /api/events/batch; no error",
+  "at": "2026-12-04T07:06:17.829Z"
  },
  "button:unreadable-typeit:normal": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed unreadable-typeit on camera: sheet became sheet textroute sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:58:39.315Z"
+  "at": "2026-12-04T06:47:49.866Z"
  },
  "button:unreadable-typeit:offline": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed unreadable-typeit on camera with no network: sheet became sheet textroute sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:59:20.387Z"
+  "at": "2026-12-04T06:48:31.014Z"
  },
  "button:unreadable-typeit:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed unreadable-typeit twice on camera: sheet became sheet textroute sheet-fits|||; calls POST /api/events/batch; no error",
-  "at": "2026-12-04T00:59:00.072Z"
+  "at": "2026-12-04T06:48:10.619Z"
  },
  "button:wake-empty:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed wake-empty on watchlist: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:46.719Z"
+  "at": "2026-12-04T05:16:13.905Z"
  },
  "button:wake-empty:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed wake-empty on watchlist: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:13.881Z"
+  "at": "2026-12-04T05:19:38.366Z"
  },
  "button:wake-empty:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed wake-empty twice on watchlist: it responded (1 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:31.396Z"
+  "saw": "pressed wake-empty twice on watchlist: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:17:56.000Z"
  },
  "button:watchlist:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed watchlist on watchlist: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:48:45.053Z"
+  "at": "2026-12-04T05:16:12.225Z"
  },
  "button:watchlist:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed watchlist on watchlist: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:12.211Z"
+  "at": "2026-12-04T05:19:36.682Z"
  },
  "button:watchlist:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed watchlist twice on watchlist: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:29.721Z"
+  "at": "2026-12-04T05:17:54.315Z"
  },
  "button:welcome:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed welcome on onboarding: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:04.645Z"
+  "at": "2026-12-04T05:16:32.098Z"
  },
  "button:welcome:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed welcome on onboarding: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:52:31.835Z"
+  "at": "2026-12-04T05:19:56.471Z"
  },
  "button:welcome:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed welcome twice on onboarding: it responded (0 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:50:49.319Z"
+  "at": "2026-12-04T05:18:14.190Z"
  },
  "button:you:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed you on you: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:47:57.676Z"
+  "at": "2026-12-04T05:15:24.675Z"
  },
  "button:you:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "pressed you on you: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:51:24.769Z"
+  "saw": "pressed you on you: it responded (2 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:49.333Z"
  },
  "button:you:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "pressed you twice on you: it responded (3 calls, 0 native calls), no error",
-  "at": "2026-12-04T01:49:42.279Z"
+  "at": "2026-12-04T05:17:06.848Z"
  },
  "job:pexi-alert@:fails loudly": {
   "how": "full copy of the server",
@@ -1744,10 +1744,10 @@
  },
  "job:pexi-offsite:runs": {
   "how": "live, read only",
-  "commit": "d0d3201",
+  "commit": "2c6d2a3",
   "ok": true,
-  "saw": "live journal: finished 2026-12-03T04:45:17-05:00; its output: \"pexi-offsite[578081]: 14-offsite-backup.sh: OK\"",
-  "at": "2026-12-03T15:39:53.444Z"
+  "saw": "started by hand on the live server 2026-12-04 01:48 Toronto (its timer runs it at 04:45): the night's backup copied and checked, then the catalogue copied for the first time (D-302), repository 2,112,170,882 bytes of a 7 GB line, OK; the catalogue then restored from the bucket into a temp folder: quick_check ok, 5,704,041 products, equal to the live file; health 200 throughout. Earlier proof: live journal: finished 2026-12-03T04:45:17-05:00; its output: \"pexi-offsite[578081]: 14-offsite-backup.sh: OK\"",
+  "at": "2026-12-04T06:57:36.332Z"
  },
  "job:pexi-openprices:fails loudly": {
   "how": "full copy of the server",
@@ -1933,262 +1933,262 @@
  },
  "permission:NSCameraUsageDescription:allowed": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "camera switched on, app reopened on camera: the installed app reports \"granted\"; the page's own camera request answered stream; no error",
-  "at": "2026-12-03T20:01:11.510Z"
+  "at": "2026-12-04T06:04:26.545Z"
  },
  "permission:NSCameraUsageDescription:refused then allowed in Settings": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "refused (\"denied\"), then switched back on (by simctl, the switch Settings flips; the Settings screen itself was not tapped), app reopened: reports \"granted\"; the page's own camera request answered stream",
-  "at": "2026-12-03T20:01:11.510Z"
+  "at": "2026-12-04T06:04:26.545Z"
  },
  "permission:NSLocationWhenInUseUsageDescription:allowed": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "location switched on, app reopened on camera: the installed app reports \"granted\"; asking for a position answered {\"lat\":43.26,\"lon\":-79.87}; no error",
-  "at": "2026-12-03T20:01:46.935Z"
+  "at": "2026-12-04T06:05:02.058Z"
  },
  "permission:NSLocationWhenInUseUsageDescription:names Pexi in the prompt": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "the system prompt read: Allow “Pexi” to use your location? / Pexi uses your rough area, only if you allow it, to tell you what an item usually costs near you.",
-  "at": "2026-12-03T20:01:46.935Z"
+  "at": "2026-12-04T06:05:02.058Z"
  },
  "permission:NSLocationWhenInUseUsageDescription:refused": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "location switched off, app reopened on camera: the installed app reports \"denied\"; asking for a position answered {\"threw\":\"OS-PLUG-GLOC-0003 Location permission request was denied.\"}; no error, screen not empty",
-  "at": "2026-12-03T20:01:46.935Z"
+  "at": "2026-12-04T06:05:02.058Z"
  },
  "permission:NSLocationWhenInUseUsageDescription:refused then allowed in Settings": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "refused (\"denied\"), then switched back on (by simctl, the switch Settings flips; the Settings screen itself was not tapped), app reopened: reports \"granted\"; asking for a position answered {\"lat\":43.26,\"lon\":-79.87}",
-  "at": "2026-12-03T20:01:46.935Z"
+  "at": "2026-12-04T06:05:02.058Z"
  },
  "permission:NSPhotoLibraryUsageDescription:allowed": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "photos switched on, app reopened on camera: the installed app reports \"granted\"; no error",
-  "at": "2026-12-03T20:02:22.154Z"
+  "at": "2026-12-04T06:05:37.313Z"
  },
  "permission:NSPhotoLibraryUsageDescription:refused": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "photos switched off, app reopened on camera: the installed app reports \"denied\"; no error, screen not empty",
-  "at": "2026-12-03T20:02:22.154Z"
+  "at": "2026-12-04T06:05:37.313Z"
  },
  "permission:NSPhotoLibraryUsageDescription:refused then allowed in Settings": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "refused (\"denied\"), then switched back on (by simctl, the switch Settings flips; the Settings screen itself was not tapped), app reopened: reports \"granted\"",
-  "at": "2026-12-03T20:02:22.154Z"
+  "at": "2026-12-04T06:05:37.313Z"
  },
  "plugin:@capacitor-community/in-app-review:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every InAppReview call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-03T23:49:35.964Z"
+  "saw": "with every InAppReview call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:22:16.988Z"
  },
  "plugin:@capacitor-community/in-app-review:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "InAppReview is registered in the installed app",
-  "at": "2026-12-03T23:47:32.936Z"
+  "at": "2026-12-04T05:20:12.725Z"
  },
  "plugin:@capacitor-community/in-app-review:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every InAppReview call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-03T23:51:36.896Z"
+  "saw": "with every InAppReview call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:24:20.455Z"
  },
  "plugin:@capacitor-mlkit/barcode-scanning:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every BarcodeScanner call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-03T23:53:38.208Z"
+  "saw": "with every BarcodeScanner call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:26:23.807Z"
  },
  "plugin:@capacitor-mlkit/barcode-scanning:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every BarcodeScanner call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-03T23:55:39.567Z"
+  "saw": "with every BarcodeScanner call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:28:27.311Z"
  },
  "plugin:@capacitor-mlkit/text-recognition:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every TextRecognition call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-03T23:57:40.616Z"
+  "saw": "with every TextRecognition call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:30:30.608Z"
  },
  "plugin:@capacitor-mlkit/text-recognition:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every TextRecognition call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-03T23:59:41.723Z"
+  "saw": "with every TextRecognition call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:32:33.802Z"
  },
  "plugin:@capacitor/camera:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Camera call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:01:42.721Z"
+  "saw": "with every Camera call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:34:37.210Z"
  },
  "plugin:@capacitor/camera:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "Camera is registered in the installed app and Camera.checkPermissions() answered {\"camera\":\"prompt\",\"photos\":\"prompt\"}",
-  "at": "2026-12-03T23:47:33.208Z"
+  "at": "2026-12-04T05:20:12.986Z"
  },
  "plugin:@capacitor/camera:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Camera call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:03:43.526Z"
+  "saw": "with every Camera call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:36:40.726Z"
  },
  "plugin:@capacitor/filesystem:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Filesystem call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:05:44.541Z"
+  "saw": "with every Filesystem call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:38:44.263Z"
  },
  "plugin:@capacitor/filesystem:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "Filesystem is registered in the installed app and Filesystem.checkPermissions() answered {\"publicStorage\":\"granted\"}",
-  "at": "2026-12-03T23:47:33.264Z"
+  "at": "2026-12-04T05:20:13.063Z"
  },
  "plugin:@capacitor/filesystem:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Filesystem call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:07:45.489Z"
+  "saw": "with every Filesystem call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:40:47.481Z"
  },
  "plugin:@capacitor/geolocation:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Geolocation call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:09:46.342Z"
+  "saw": "with every Geolocation call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:42:51.001Z"
  },
  "plugin:@capacitor/geolocation:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "Geolocation is registered in the installed app and Geolocation.checkPermissions() answered {\"coarseLocation\":\"granted\",\"location\":\"granted\"}",
-  "at": "2026-12-03T23:47:33.313Z"
+  "at": "2026-12-04T05:20:13.163Z"
  },
  "plugin:@capacitor/geolocation:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Geolocation call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:11:47.258Z"
+  "saw": "with every Geolocation call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:44:54.327Z"
  },
  "plugin:@capacitor/haptics:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Haptics call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:13:48.099Z"
+  "saw": "with every Haptics call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:46:57.714Z"
  },
  "plugin:@capacitor/haptics:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "Haptics is registered in the installed app and Haptics.selectionStart() answered nothing (the call resolved)",
-  "at": "2026-12-04T00:28:05.178Z"
+  "at": "2026-12-04T06:01:33.033Z"
  },
  "plugin:@capacitor/haptics:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Haptics call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:15:48.978Z"
+  "saw": "with every Haptics call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:49:01.132Z"
  },
  "plugin:@capacitor/text-zoom:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every TextZoom call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:17:49.793Z"
+  "saw": "with every TextZoom call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:51:04.621Z"
  },
  "plugin:@capacitor/text-zoom:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "TextZoom is registered in the installed app and TextZoom.getPreferred() answered {\"value\":1}",
-  "at": "2026-12-04T00:28:05.206Z"
+  "at": "2026-12-04T06:01:33.114Z"
  },
  "plugin:@capacitor/text-zoom:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every TextZoom call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:19:50.679Z"
+  "saw": "with every TextZoom call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:53:08.259Z"
  },
  "plugin:@revenuecat/purchases-capacitor:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Purchases call answering \"not implemented\": all 20 screens opened and 30 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:21:55.120Z"
+  "saw": "with every Purchases call answering \"not implemented\": all 20 screens opened and 31 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:55:15.275Z"
  },
  "plugin:@revenuecat/purchases-capacitor:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "Purchases is registered in the installed app and Purchases.isConfigured() answered {\"isConfigured\":true}",
-  "at": "2026-12-03T23:47:33.525Z"
+  "at": "2026-12-04T05:20:13.447Z"
  },
  "plugin:@revenuecat/purchases-capacitor:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every Purchases call throwing: all 20 screens opened and 30 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:23:59.374Z"
+  "saw": "with every Purchases call throwing: all 20 screens opened and 31 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:57:22.028Z"
  },
  "plugin:capacitor-secure-storage-plugin:missing": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every SecureStoragePlugin call answering \"not implemented\": all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:26:00.220Z"
+  "saw": "with every SecureStoragePlugin call answering \"not implemented\": all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T05:59:25.573Z"
  },
  "plugin:capacitor-secure-storage-plugin:present": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
   "saw": "SecureStoragePlugin is registered in the installed app and SecureStoragePlugin.keys() answered {\"value\":[\"shin.deviceSecret\",\"shin.setupBackup\",\"shin.deviceId\"]}",
-  "at": "2026-12-03T23:47:33.579Z"
+  "at": "2026-12-04T05:20:13.523Z"
  },
  "plugin:capacitor-secure-storage-plugin:throws": {
   "how": "installed app in a simulator",
-  "commit": "63c584d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "with every SecureStoragePlugin call throwing: all 20 screens opened and 28 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
-  "at": "2026-12-04T00:28:01.099Z"
+  "saw": "with every SecureStoragePlugin call throwing: all 20 screens opened and 29 buttons were pressed with no JavaScript error, no failed-screen page and no empty screen",
+  "at": "2026-12-04T06:01:28.987Z"
  },
  "route:/api/admin/:50 at once": {
   "how": "full copy of the server",
@@ -5286,689 +5286,689 @@
  },
  "screen:agree:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree: 32658 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:31:53.468Z"
+  "at": "2026-12-04T05:13:44.880Z"
  },
  "screen:agree:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:29.320Z"
+  "at": "2026-12-04T07:17:12.872Z"
  },
  "screen:agree:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:23.210Z"
+  "at": "2026-12-04T07:25:25.785Z"
  },
  "screen:agree:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:18.441Z"
+  "at": "2026-12-04T05:11:08.950Z"
  },
  "screen:agree:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Terms, Privacy and Data\" is 90.9px tall (normal \"Terms, Privacy and Data\" 32px); no error",
-  "at": "2026-12-04T01:55:59.300Z"
+  "at": "2026-12-04T06:09:15.522Z"
  },
  "screen:agree:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:11.853Z"
+  "at": "2026-12-04T05:13:03.649Z"
  },
  "screen:agree:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened agree: 28326 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:00.364Z"
+  "at": "2026-12-04T05:11:50.902Z"
  },
  "screen:camera:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera: 196 characters, 6 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:31:54.813Z"
+  "at": "2026-12-04T05:13:46.218Z"
  },
  "screen:camera:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:30.747Z"
+  "at": "2026-12-04T07:17:14.287Z"
  },
  "screen:camera:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:24.562Z"
+  "at": "2026-12-04T07:25:27.137Z"
  },
  "screen:camera:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:19.807Z"
+  "at": "2026-12-04T05:11:10.301Z"
  },
  "screen:camera:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Barcode\" is 24px tall (normal \"Barcode\" 17px); no error",
-  "at": "2026-12-04T01:56:00.719Z"
+  "at": "2026-12-04T06:09:16.897Z"
  },
  "screen:camera:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:13.207Z"
+  "at": "2026-12-04T05:13:04.980Z"
  },
  "screen:camera:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened camera: 170 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:02.241Z"
+  "at": "2026-12-04T05:11:54.392Z"
  },
  "screen:correct:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct: 193 characters, 2 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:31:58.057Z"
+  "at": "2026-12-04T05:13:49.431Z"
  },
  "screen:correct:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:32.160Z"
+  "at": "2026-12-04T07:17:15.703Z"
  },
  "screen:correct:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:27.776Z"
+  "at": "2026-12-04T07:25:30.368Z"
  },
  "screen:correct:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:22.956Z"
+  "at": "2026-12-04T05:11:13.560Z"
  },
  "screen:correct:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"TEACH PEXI\" is 22px tall (normal \"TEACH PEXI\" 16px); no error",
-  "at": "2026-12-04T01:56:03.942Z"
+  "at": "2026-12-04T06:09:20.148Z"
  },
  "screen:correct:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:16.439Z"
+  "at": "2026-12-04T05:13:08.189Z"
  },
  "screen:correct:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened correct: 154 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:11.323Z"
+  "at": "2026-12-04T05:12:03.597Z"
  },
  "screen:guide:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide: 177 characters, 2 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:31:59.395Z"
+  "at": "2026-12-04T05:13:50.753Z"
  },
  "screen:guide:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:33.493Z"
+  "at": "2026-12-04T07:17:17.073Z"
  },
  "screen:guide:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:29.111Z"
+  "at": "2026-12-04T07:25:31.704Z"
  },
  "screen:guide:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:24.293Z"
+  "at": "2026-12-04T05:11:14.893Z"
  },
  "screen:guide:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"HOW PEXI WORKS\" is 22px tall (normal \"HOW PEXI WORKS\" 16px); no error",
-  "at": "2026-12-04T01:56:05.300Z"
+  "at": "2026-12-04T06:09:21.503Z"
  },
  "screen:guide:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:17.776Z"
+  "at": "2026-12-04T05:13:09.514Z"
  },
  "screen:guide:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened guide: 147 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:12.645Z"
+  "at": "2026-12-04T05:12:04.934Z"
  },
  "screen:onboarding:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding: 217 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:04.337Z"
+  "at": "2026-12-04T05:13:55.725Z"
  },
  "screen:onboarding:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:34.828Z"
+  "at": "2026-12-04T07:17:18.433Z"
  },
  "screen:onboarding:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:34.031Z"
+  "at": "2026-12-04T07:25:36.681Z"
  },
  "screen:onboarding:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:29.236Z"
+  "at": "2026-12-04T05:11:19.894Z"
  },
  "screen:onboarding:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Skip the rest\" is 26px tall (normal \"Skip the rest\" 18px); no error",
-  "at": "2026-12-04T01:56:10.241Z"
+  "at": "2026-12-04T06:09:26.481Z"
  },
  "screen:onboarding:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:22.759Z"
+  "at": "2026-12-04T05:13:14.485Z"
  },
  "screen:onboarding:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened onboarding: 172 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:27.314Z"
+  "at": "2026-12-04T05:12:19.541Z"
  },
  "screen:pastscans:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans: 102 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:07.493Z"
+  "at": "2026-12-04T05:13:58.878Z"
  },
  "screen:pastscans:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:36.190Z"
+  "at": "2026-12-04T07:17:19.850Z"
  },
  "screen:pastscans:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:37.134Z"
+  "at": "2026-12-04T07:25:39.845Z"
  },
  "screen:pastscans:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:32.375Z"
+  "at": "2026-12-04T05:11:23.030Z"
  },
  "screen:pastscans:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"PAST SCANS · 0\" is 22px tall (normal \"PAST SCANS · 0\" 16px); no error",
-  "at": "2026-12-04T01:56:13.404Z"
+  "at": "2026-12-04T06:09:29.624Z"
  },
  "screen:pastscans:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:25.885Z"
+  "at": "2026-12-04T05:13:17.606Z"
  },
  "screen:pastscans:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened pastscans: 82 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:34.064Z"
+  "at": "2026-12-04T05:12:26.381Z"
  },
  "screen:paywall:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall: 849 characters, 3 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:08.826Z"
+  "at": "2026-12-04T05:14:00.211Z"
  },
  "screen:paywall:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:37.527Z"
+  "at": "2026-12-04T07:17:21.201Z"
  },
  "screen:paywall:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:38.471Z"
+  "at": "2026-12-04T07:25:41.167Z"
  },
  "screen:paywall:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:33.709Z"
+  "at": "2026-12-04T05:11:24.367Z"
  },
  "screen:paywall:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"10 barcode scans every week.\" is 26px tall (normal \"10 barcode scans every week.\" 18px); no error",
-  "at": "2026-12-04T01:56:14.762Z"
+  "at": "2026-12-04T06:09:30.962Z"
  },
  "screen:paywall:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:27.222Z"
+  "at": "2026-12-04T05:13:18.930Z"
  },
  "screen:paywall:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened paywall: 682 characters, 3 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:35.397Z"
+  "at": "2026-12-04T05:12:27.715Z"
  },
  "screen:permissions:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions: 221 characters, 2 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:10.160Z"
+  "at": "2026-12-04T05:14:01.537Z"
  },
  "screen:permissions:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:38.855Z"
+  "at": "2026-12-04T07:17:22.535Z"
  },
  "screen:permissions:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:39.803Z"
+  "at": "2026-12-04T07:25:42.491Z"
  },
  "screen:permissions:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:35.041Z"
+  "at": "2026-12-04T05:11:25.702Z"
  },
  "screen:permissions:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"BEFORE YOUR FIRST SCAN\" is 22px tall (normal \"BEFORE YOUR FIRST SCAN\" 16px); no error",
-  "at": "2026-12-04T01:56:16.115Z"
+  "at": "2026-12-04T06:09:32.305Z"
  },
  "screen:permissions:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:28.555Z"
+  "at": "2026-12-04T05:13:20.259Z"
  },
  "screen:permissions:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened permissions: 177 characters, 2 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:36.728Z"
+  "at": "2026-12-04T05:12:29.044Z"
  },
  "screen:progress:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress: 578 characters, 5 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:11.496Z"
+  "at": "2026-12-04T05:14:02.858Z"
  },
  "screen:progress:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:40.213Z"
+  "at": "2026-12-04T07:17:23.877Z"
  },
  "screen:progress:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:41.156Z"
+  "at": "2026-12-04T07:25:43.837Z"
  },
  "screen:progress:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:36.396Z"
+  "at": "2026-12-04T05:11:27.054Z"
  },
  "screen:progress:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Progress\" is 48px tall (normal \"Progress\" 32px); no error",
-  "at": "2026-12-04T01:56:17.471Z"
+  "at": "2026-12-04T06:09:33.663Z"
  },
  "screen:progress:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:29.896Z"
+  "at": "2026-12-04T05:13:21.587Z"
  },
  "screen:progress:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened progress: 502 characters, 5 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:38.065Z"
+  "at": "2026-12-04T05:12:30.380Z"
  },
  "screen:removed:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed: 52 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:12.818Z"
+  "at": "2026-12-04T05:14:04.181Z"
  },
  "screen:removed:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:41.565Z"
+  "at": "2026-12-04T07:17:25.229Z"
  },
  "screen:removed:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:42.484Z"
+  "at": "2026-12-04T07:25:45.168Z"
  },
  "screen:removed:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:37.722Z"
+  "at": "2026-12-04T05:11:28.385Z"
  },
  "screen:removed:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Recently removed\" is 48px tall (normal \"Recently removed\" 32px); no error",
-  "at": "2026-12-04T01:56:18.803Z"
+  "at": "2026-12-04T06:09:35.009Z"
  },
  "screen:removed:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:31.225Z"
+  "at": "2026-12-04T05:13:22.910Z"
  },
  "screen:removed:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened removed: 53 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:39.389Z"
+  "at": "2026-12-04T05:12:31.712Z"
  },
  "screen:savings:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings: 88 characters, 4 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:14.134Z"
+  "at": "2026-12-04T05:14:05.509Z"
  },
  "screen:savings:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:42.908Z"
+  "at": "2026-12-04T07:17:26.563Z"
  },
  "screen:savings:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:43.812Z"
+  "at": "2026-12-04T07:25:46.493Z"
  },
  "screen:savings:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:39.037Z"
+  "at": "2026-12-04T05:11:29.707Z"
  },
  "screen:savings:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Savings overview\" is 48px tall (normal \"Savings overview\" 32px); no error",
-  "at": "2026-12-04T01:56:20.144Z"
+  "at": "2026-12-04T06:09:36.360Z"
  },
  "screen:savings:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:32.548Z"
+  "at": "2026-12-04T05:13:24.236Z"
  },
  "screen:savings:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened savings: 74 characters, 4 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:40.713Z"
+  "at": "2026-12-04T05:12:33.037Z"
  },
  "screen:setup:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup: 742 characters, 1 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:15.467Z"
+  "at": "2026-12-04T05:14:06.844Z"
  },
  "screen:setup:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:44.270Z"
+  "at": "2026-12-04T07:17:27.925Z"
  },
  "screen:setup:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:45.158Z"
+  "at": "2026-12-04T07:25:47.866Z"
  },
  "screen:setup:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:40.370Z"
+  "at": "2026-12-04T05:11:31.046Z"
  },
  "screen:setup:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Which Pexi do you want?\" is 90.9px tall (normal \"Which Pexi do you want?\" 32px); no error",
-  "at": "2026-12-04T01:56:21.505Z"
+  "at": "2026-12-04T06:09:37.721Z"
  },
  "screen:setup:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:33.870Z"
+  "at": "2026-12-04T05:13:25.567Z"
  },
  "screen:setup:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened setup: 632 characters, 1 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:42.059Z"
+  "at": "2026-12-04T05:12:34.369Z"
  },
  "screen:watchlist:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist: 158 characters, 6 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:20.445Z"
+  "at": "2026-12-04T05:14:11.804Z"
  },
  "screen:watchlist:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:47.005Z"
+  "at": "2026-12-04T07:17:30.635Z"
  },
  "screen:watchlist:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:49.739Z"
+  "at": "2026-12-04T07:25:52.806Z"
  },
  "screen:watchlist:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:45.316Z"
+  "at": "2026-12-04T05:11:35.997Z"
  },
  "screen:watchlist:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Saved\" is 48px tall (normal \"Saved\" 32px); no error",
-  "at": "2026-12-04T01:56:26.137Z"
+  "at": "2026-12-04T06:09:42.681Z"
  },
  "screen:watchlist:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:38.844Z"
+  "at": "2026-12-04T05:13:30.532Z"
  },
  "screen:watchlist:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened watchlist: 128 characters, 6 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:56.359Z"
+  "at": "2026-12-04T05:12:48.529Z"
  },
  "screen:you:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened you: 1294 characters, 12 buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:32:21.808Z"
+  "at": "2026-12-04T05:14:13.143Z"
  },
  "screen:you:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened you with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
-  "at": "2026-12-03T20:09:48.384Z"
+  "at": "2026-12-04T07:17:31.991Z"
  },
  "screen:you:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d0d3201",
+  "commit": "709364c",
   "ok": true,
-  "saw": "opened you: 1336 characters, 11 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-03T20:12:51.092Z"
+  "saw": "opened you: 1051 characters, 12 buttons, no error, language en-CA, text 16px",
+  "at": "2026-12-04T07:25:54.175Z"
  },
  "screen:you:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened you: 1051 characters, 12 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:29:46.680Z"
+  "at": "2026-12-04T05:11:37.372Z"
  },
  "screen:you:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened you at the largest text: style on the page 150% (normal: 100%); a one-line 16px text box is 29px tall (normal 20px); the screen's own \"Settings\" is 48px tall (normal \"Settings\" 32px); no error",
-  "at": "2026-12-04T01:56:27.492Z"
+  "at": "2026-12-04T06:09:44.045Z"
  },
  "screen:you:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened you: 1025 characters, 12 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:31:40.187Z"
+  "at": "2026-12-04T05:13:31.861Z"
  },
  "screen:you:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened you: 1025 characters, 12 buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:30:58.121Z"
+  "at": "2026-12-04T05:12:50.410Z"
  },
  "server:crash:restarted": {
   "how": "full copy of the server",
@@ -9682,73 +9682,73 @@
  },
  "button:ranges-open:normal": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "before {\"expanded\":\"false\",\"shown\":false}, after {\"expanded\":\"true\",\"shown\":true}",
-  "at": "2026-12-04T02:00:07.607Z"
+  "saw": "pressed ranges-open on you: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:15:26.359Z"
  },
  "button:ranges-open:tapped twice fast": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "before {\"expanded\":\"false\",\"shown\":false}, after {\"expanded\":\"false\",\"shown\":false}, a third press opens: true",
-  "at": "2026-12-04T02:00:29.290Z"
+  "saw": "pressed ranges-open twice on you: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:17:08.528Z"
  },
  "button:ranges-open:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "before {\"expanded\":\"false\",\"shown\":false}, after {\"expanded\":\"true\",\"shown\":true}",
-  "at": "2026-12-04T02:00:46.798Z"
+  "saw": "pressed ranges-open on you: it responded (0 calls, 0 native calls), no error",
+  "at": "2026-12-04T05:18:51.016Z"
  },
  "screen:share:largest text": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:36:10.233Z"
+  "at": "2026-12-04T06:15:51.938Z"
  },
  "screen:share:first launch": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:34:56.585Z"
+  "at": "2026-12-04T06:14:38.797Z"
  },
  "screen:share:slow network": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:35:12.154Z"
+  "at": "2026-12-04T06:14:53.763Z"
  },
  "screen:share:offline": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:35:26.530Z"
+  "at": "2026-12-04T06:15:08.169Z"
  },
  "screen:share:French": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Carte Pexi. Prix raisonnable. Frost0 Crinkle Fries Number 0 750 g. Sur l’étiquette 4,99 $.\", title \"Publie-le\", button share-sheet+save, no camera buttons, no error, language fr-CA, text 16px",
-  "at": "2026-12-04T02:35:41.045Z"
+  "at": "2026-12-04T06:15:22.769Z"
  },
  "screen:share:US phone": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
-  "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:36:40.524Z"
+  "saw": "opened share with the store (replaced plugin) answering USA: the app holds market US in USD; no error",
+  "at": "2026-12-04T07:17:29.285Z"
  },
  "screen:share:after an update": {
   "how": "installed app in a simulator",
-  "commit": "d690d0d",
+  "commit": "709364c",
   "ok": true,
   "saw": "opened share with a saved answer: painted share, card \"Pexi card. Reasonable price. Frost0 Crinkle Fries Number 0 750 g. On the tag $4.99. Elsewh\", title \"Post it\", button share-sheet+save, no camera buttons, no error, language en-CA, text 16px",
-  "at": "2026-12-04T02:40:24.620Z"
+  "at": "2026-12-04T06:19:47.043Z"
  },
  "job:pexi-tunnel:killed half way": {
   "how": "full copy of the server",
@@ -9826,5 +9826,47 @@
   "ok": true,
   "saw": "Android 16 emulator on the PC (API 36), the app built from db2dd4d plus this commit's web code, network cut: granted=true at install; the app’s Haptics plugin vibrated with no error",
   "at": "2026-12-04T04:42:39.030Z"
+ },
+ "button:chip-barcode:normal": {
+  "how": "installed app in a simulator",
+  "commit": "709364c",
+  "ok": true,
+  "saw": "pressed chip-barcode on the bare camera: aria-pressed true -> true, screen camera, no fault, no sheet opened",
+  "at": "2026-12-04T07:18:00.939Z"
+ },
+ "button:chip-barcode:tapped twice fast": {
+  "how": "installed app in a simulator",
+  "commit": "709364c",
+  "ok": true,
+  "saw": "pressed chip-barcode twice fast on the bare camera: aria-pressed true -> true, screen camera, no fault, no sheet opened",
+  "at": "2026-12-04T07:18:29.554Z"
+ },
+ "button:chip-barcode:offline": {
+  "how": "installed app in a simulator",
+  "commit": "709364c",
+  "ok": true,
+  "saw": "pressed chip-barcode on the bare camera with no network: aria-pressed true -> true, screen camera, no fault, no sheet opened",
+  "at": "2026-12-04T07:18:58.065Z"
+ },
+ "button:correct-sale:tapped twice fast": {
+  "how": "installed app in a simulator",
+  "commit": "709364c",
+  "ok": true,
+  "saw": "tapped correct-sale twice fast on camera: false -> false, then one more press -> true; busy stuck false; back where it started, no fault",
+  "at": "2026-12-04T07:19:40.624Z"
+ },
+ "button:name-open:tapped twice fast": {
+  "how": "installed app in a simulator",
+  "commit": "709364c",
+  "ok": true,
+  "saw": "tapped name-open twice fast on camera: false -> false, then one more press -> true; busy stuck false; back where it started, no fault",
+  "at": "2026-12-04T07:20:31.464Z"
+ },
+ "button:sale:tapped twice fast": {
+  "how": "installed app in a simulator",
+  "commit": "709364c",
+  "ok": true,
+  "saw": "tapped sale twice fast on correct: false -> false, then one more press -> true; busy stuck false; back where it started, no fault",
+  "at": "2026-12-04T07:21:34.198Z"
  }
 }

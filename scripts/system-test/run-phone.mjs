@@ -27,6 +27,7 @@ import { parseArgs } from 'node:util';
 import { boxes } from './inventory.mjs';
 import { abPass } from './phone-ab.mjs';
 import { rangesPass } from './phone-ranges.mjs';
+import { sixPass } from './phone-six.mjs';
 import { sharePass, shareProbe } from './phone-share.mjs';
 import { answersPass, usPass, piecesPass, photoAddNote } from './phone-answers.mjs';
 
@@ -102,8 +103,9 @@ function ask(op, more = {}, ms = 30000) {
 const UD = sh(`xcrun simctl list devices available | sed -n "s/^ *pexi-iphone-gate (\\([0-9A-F-]*\\)).*/\\1/p" | head -1`).stdout.trim() || die('no simulator named pexi-iphone-gate (run scripts/iphone-run/run.sh once)');
 const builtApp = (sha) => join(WORK, sha, 'dd', 'Build', 'Products', 'Debug-iphonesimulator', 'App.app');
 function appCopy(sha, broken) {
-  const from = builtApp(sha);
-  if (!existsSync(join(WORK, sha, 'built'))) die(`commit ${sha} is not built: scripts/iphone-run/run.sh build ${sha}`);
+  // PHONE_APP: another build of this same commit (the ML Kit x86_64 try, pexi-phonetest-9).
+  const from = sha === SHA && process.env.PHONE_APP ? process.env.PHONE_APP : builtApp(sha);
+  if (!existsSync(from) || !existsSync(join(WORK, sha, 'built'))) die(`commit ${sha} is not built: scripts/iphone-run/run.sh build ${sha}`);
   const to = join(OUT, `App-${sha}.app`);
   cpSync(from, to, { recursive: true });
   cpSync(join(HERE, 'phone-driver.js'), join(to, 'public', 'js', 'systest-driver.js'));
@@ -485,7 +487,7 @@ if (phases.has('perms')) { await permsPass(false); save(); }
 if (phases.has('plus')) { await plusPass(); save(); }
 if (phases.has('textsize')) { await textSizePass(); save(); }
 const ctx = () => ({ out: OUT, ask, put, unproven, relaunch, say, sleep, fault, sim, UD, SCREENS, evidence, notProven, seenCalls, codes: CODES, broken: args.breakans, setMode: (m) => { mode = m; }, setRules: (r) => { rules = r; } });
-if (phases.has('ab') || phases.has('answers') || phases.has('pieces') || phases.has('us') || phases.has('share') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
+if (phases.has('ab') || phases.has('answers') || phases.has('pieces') || phases.has('us') || phases.has('share') || phases.has('six') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
 if (args.breakans) { const caught = await answersPass(ctx()); process.exit(caught ? 0 : 1); }
 // The probe: share with nothing saved. Alone, it exits after saying what the driver reports (no evidence written).
 if (phases.has('shareprobe')) { const p = await shareProbe(ctx()); if (phases.size === 1) { say(`PROBE done: ${p}`); process.exit(0); } }
@@ -509,6 +511,7 @@ if (phases.has('answers')) { await answersPass(ctx()); save(); }
 if (phases.has('pieces')) { await piecesPass(ctx()); save(); }
 if (phases.has('us')) { await usPass(ctx()); save(); }
 if (phases.has('photoadd')) { photoAddNote(ctx()); save(); }
+if (phases.has('six')) { await sixPass(ctx(), SHA); save(); }
 backPort = 0; rules = [];
 if (phases.has('update')) {
   const old = appCopy(args.prev, false);

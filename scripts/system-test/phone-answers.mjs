@@ -91,7 +91,7 @@ const grew = (a, b) => b.lens !== a.lens || b.store !== a.store;
 const posted = (calls, re) => calls.some((x) => /^(POST|PUT|DELETE)/.test(x) && re.test(x));
 
 /** One row a button: how to reach it, what must have happened, and (when a press needs the network) what offline must show. */
-function rows(c, H) {
+export function rows(c, H) {
   const ans = (d) => () => H.answer(d);
   const history = async () => (await H.answer()) && Boolean(await H.press('dist-save')) && (await H.fresh());
   const replaced = (match, status, body) => c.setRules([{ match, status, body }]);
