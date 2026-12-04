@@ -1,8 +1,10 @@
 // App Store screenshots of the live Pexi app, at Apple's exact pixel sizes, in the order and with the
 // frames docs/store/listing.md's caption table names (rewritten 2026-11-24 for build 10+ screens:
 // the five-screen welcome, the Type name chip, Settings in place of You).
-// Usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [scene ...]   (no scenes = all)
+// Usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [--lang fr] [scene ...]   (no scenes = all)
 // Output: docs/store/screenshots/<slot>/<nn>-<scene>.png, each checked for the store's exact pixel size.
+// --lang fr runs the same scenes in Canadian French (the app's own Settings choice, stored as shin.locale,
+// set after the English setup so the walkthrough buttons stay findable) and writes to <slot>-fr/.
 // android writes the Google Play phone set to docs/store/play-screenshots/ (no paywall shot: Play
 // asks for no purchase review screenshot, and the stand-in store plugin below is the iOS one).
 // Needs Playwright with Chromium: require('playwright') through NODE_PATH, or a global install.
@@ -46,9 +48,12 @@ const DEVICES = {
     ua: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' },
 };
 const BASE = 'https://relay.anjiawenda.com';
+let LANG = 'en';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const PRODUCT = { query: 'lactantia salted butter 454g', pick: /^Lactantia Butter 454 g/, price: '4.99' };
+const SEARCH = { en: { query: 'kraft peanut butter', match: /peanut butter/i }, fr: { query: 'beurre d’arachide kraft', match: /arachide|peanut/i } };
+// query_fr: the French list ranks a different butter first; this one finds the same product (gtin 0066096123306), so the real $4.99 stays on its own product.
+const PRODUCT = { query: 'lactantia salted butter 454g', query_fr: 'lactantia butter 454 g', pick: /^Lactantia (Butter|Beurre \(salé\)) 454 g/, price: '4.99' };
 const SAVED = [
   PRODUCT,
   { query: 'cheerios', pick: /^Cheerios 570 g/ },
@@ -120,6 +125,13 @@ async function onboard(page) {
   await sleep(1500);
   const on = await page.evaluate(() => document.querySelector('#screen')?.dataset.screen);
   if (on !== 'camera') throw new Error('setup did not reach the camera (on ' + on + ')');
+  if (LANG !== 'en') { // the person's own choice, stored; a reload speaks it from the first string
+    await page.evaluate((l) => localStorage.setItem('shin.locale', l), LANG);
+    await page.goto(BASE + '/', { waitUntil: 'load' });
+    await sleep(3000);
+    const spoken = await page.evaluate(() => document.documentElement.lang);
+    if (!spoken.startsWith(LANG)) throw new Error('the app is not speaking ' + LANG + ' (html lang ' + spoken + ')');
+  }
 }
 
 async function search(page, query) {
@@ -130,7 +142,7 @@ async function search(page, query) {
 }
 
 async function pick(page, item) {
-  await search(page, item.query);
+  await search(page, item['query_' + LANG] ?? item.query);
   await page.getByRole('button', { name: item.pick }).first().click();
   await sleep(3500);
 }
@@ -153,7 +165,7 @@ async function answered(page) {
 
 async function skipped(page, item) {
   await pick(page, item);
-  await page.locator('.sheet button:visible', { hasText: /^\s*Skip\s*$/ }).first().click();
+  await page.locator('.sheet button:visible', { hasText: /^\s*(Skip|Passer)\s*$/ }).first().click();
   await answered(page);
 }
 
@@ -161,22 +173,22 @@ const SCENES = {
   async verdict(page) { await verdict(page, PRODUCT); },
   async chart(page) {
     await verdict(page, PRODUCT);
-    await page.getByRole('button', { name: 'Show more' }).first().click().catch(() => {});
+    await page.getByRole('button', { name: /^(Show more|Voir plus)$/ }).first().click().catch(() => {});
     await sleep(2500);
   },
   async search(page) {
-    await search(page, 'kraft peanut butter');
-    await page.locator('.sheet button:visible', { hasText: /peanut butter/i }).nth(2).waitFor({ timeout: 20000 });
+    await search(page, SEARCH[LANG].query);
+    await page.locator('.sheet button:visible', { hasText: SEARCH[LANG].match }).nth(2).waitFor({ timeout: 20000 });
+    // The first-use tip ("Works best on...") covers the scan-count pill for 9 s: wait it out, no DOM edits.
+    await page.waitForFunction(() => !document.querySelector('.scan-note'), null, { timeout: 15000 }).catch(() => {});
     await sleep(800);
   },
   async ranges(page) {
     // The camera redesign (build 11) dropped the close button: Settings is the gear on the camera.
     await page.locator('[data-act="you"]:visible').first().click(); await sleep(2000);
-    await page.locator('.setting', { hasText: 'Set your price ranges' }).first().scrollIntoViewIfNeeded();
-    await page.evaluate(() => {
-      const el = [...document.querySelectorAll('.setting')].find((e) => /Set your price ranges/.test(e.textContent));
-      el?.scrollIntoView({ block: 'center' });
-    });
+    // Since 2026-12-03 Settings shows one Price ranges row; it opens the great / good / bad picker in place.
+    await page.locator('[data-act="ranges-open"]').first().click(); await sleep(1500);
+    await page.evaluate(() => document.querySelector('#you-ranges')?.scrollIntoView({ block: 'center' }));
     await sleep(1200);
   },
   async saved(page) {
@@ -229,11 +241,15 @@ const SCENES = {
 const ORDER = ['verdict', 'chart', 'search', 'ranges', 'saved', 'paywall'];
 
 (async () => {
-  const [device, ...wanted] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const li = args.indexOf('--lang');
+  if (li >= 0) { LANG = args[li + 1]; args.splice(li, 2); }
+  if (!['en', 'fr'].includes(LANG)) { console.error('--lang takes en or fr'); process.exit(2); }
+  const [device, ...wanted] = args;
   const d = DEVICES[device];
   if (!d) { console.error('usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [scene ...]'); process.exit(2); }
   const scenes = wanted.length ? wanted : ORDER.filter((n) => !(d.skip || []).includes(n));
-  const outDir = path.join(SHOTS, SLOT_DIR[device]);
+  const outDir = path.join(SHOTS, SLOT_DIR[device] + (LANG === 'en' ? '' : '-' + LANG));
   fs.mkdirSync(outDir, { recursive: true });
   let failed = 0;
   for (const name of scenes) {

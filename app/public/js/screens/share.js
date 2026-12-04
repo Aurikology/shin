@@ -34,6 +34,7 @@ import { money } from '../lib/money.js';
 import { wordFor, say } from '../voice.js';
 import { on } from '../lib/dom.js';
 import { t } from '../ui-strings.js';
+import { track as trackEvent } from '../track.js';
 import { canShareCard, shareCard } from '../lib/native-share.js';
 import { answerOf, answerLook, answerWord, answerEstimateLabel, answerLine, rangeOf, rangeWord, rangeFigure } from '../lib/history-answer.js';
 import { roundEstimateCents } from '../lib/verdict-chart.js';
@@ -248,7 +249,8 @@ const SIZE = {
   item: 46,       // the product name
   price: 76,      // both price columns; the short size below when the figure is long
   priceLong: 56,
-  wordmark: 42,
+  wordmark: 56,   // 2026-12-04 (APP-SPECS S4): was 42, about 4% of the card's height; a stranger has to be able to read it
+  what: 32,       // the line beside it that says what Pexi is (32 px, the card's smallest text, R-59)
 };
 /** Baselines in the tier band (760 tall). With an estimate label the sentence makes room: at 552 and 588 it touched both neighbours (D-334). */
 export const BAND = { word: 520, estimate: 580, estimateSize: Math.max(32, Math.round(SIZE.line * 0.7)), line: 588, lineUnderEstimate: 636 };
@@ -452,13 +454,24 @@ async function drawCard(canvas, card) {
   g.fillText(card.confidence, mid, boxTop + boxH + 44);
   track(g, '0px');
 
-  // The wordmark, small, in the corner. No link, on purpose.
+  // The wordmark in the corner, and beside it what Pexi is (APP-SPECS S4), so a stranger scrolling past can find
+  // it in the App Store. No link, on purpose (decisions.md "Share exports carry no download link").
   g.textAlign = 'left';
   g.font = `${f.priceWeight} ${SIZE.wordmark}px ${f.display}`;
   g.fillStyle = pal.ink;
   g.fillText('pexi', pad, H - 62);
+  const markW = g.measureText('pexi').width;
   g.fillStyle = pal.brand;
-  g.fillText('.', pad + g.measureText('pexi').width, H - 62);
+  g.fillText('.', pad + markW, H - 62);
+  const whatX = pad + markW + g.measureText('.').width + 18;
+  g.font = `${f.labelWeight} ${f.labelSize}px ${f.mono}`;
+  track(g, f.labelTrack(f.labelSize));
+  const dateW = g.measureText(card.stamp).width;
+  track(g, '0px');
+  g.fillStyle = pal.faint;
+  g.font = `${f.labelWeight} ${SIZE.what}px ${f.ui}`;
+  const roomForWhat = (W - pad) - dateW - 28 - whatX;
+  g.fillText(fitText(g, t('share_card_what'), roomForWhat), whatX, H - 66);
 
   // The date: the third of the card's three label-role strings. Provenance is
   // what section 2 reserves the mono face for, and a date is provenance.
@@ -479,7 +492,18 @@ function cardText(card) {
     `${t('share_elsewhere')} ${card.elsewhereText}${card.elsewhereSub ? ` (${card.elsewhereSub})` : ''}`,
     '',
     card.line,
+    '',
+    t('share_text_sign'),
   ].join('\n');
+}
+
+/** The text cut to fit `room` pixels at the context's current font, ending in an ellipsis when it had to be cut. */
+export function fitText(g, text, room) {
+  if (!(room > 0)) return '';
+  if (g.measureText(text).width <= room) return text;
+  let s = text;
+  while (s.length > 1 && g.measureText(`${s}…`).width > room) s = s.slice(0, -1);
+  return `${s.trimEnd()}…`;
 }
 
 /** The card for a verdict-bell answer (D08): the zone word and the two prices the sheet showed. */
@@ -637,6 +661,17 @@ export default {
     const listeners = new AbortController();
     const gone = () => listeners.signal.aborted;
 
+    /*
+     * A share that happened, counted on the phone (shareCount) and sent as an event (APP-SPECS S4), so the weekly
+     * numbers can say how many answers were shared and the no-link ruling's own reversal test ("measured shares are
+     * high and installs from them are near zero") can be run. A dismissed share sheet is sent too, as dismissed, and
+     * not counted on the phone. `method`: sheet, save or copy; `how`: what the phone said happened.
+     */
+    function counted(method, how) {
+      if (how !== 'dismissed') ctx.store.update((s) => ({ ...s, shareCount: (s.shareCount ?? 0) + 1 }));
+      trackEvent('share_done', { method, how: String(how ?? 'unknown'), tier: card.tierId ?? null });
+    }
+
     /* Drawing failed, so show the text version rather than a card that might be
        drawn in a palette the app no longer uses. `why` is only surfaced in
        development: in production the user gets the outcome and the console gets
@@ -672,7 +707,7 @@ export default {
         try {
           await navigator.clipboard.writeText(cardText(card));
           if (gone()) return;
-          ctx.store.update((s) => ({ ...s, shareCount: (s.shareCount ?? 0) + 1 }));
+          counted('copy', 'copied');
           status.textContent = t('share_copied');
         } catch {
           if (gone()) return;
@@ -706,7 +741,7 @@ export default {
           const how = await shareCard({ blob, name: fileName, title: card.label, text: cardText(card) });
           if (gone()) return;
           status.textContent = '';
-          if (how !== 'dismissed') ctx.store.update((s) => ({ ...s, shareCount: (s.shareCount ?? 0) + 1 }));
+          counted('sheet', how);
         } catch (err) {
           if (!gone()) status.textContent = t('share_export_failed');
           throw err;
@@ -730,7 +765,7 @@ export default {
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          ctx.store.update((s) => ({ ...s, shareCount: (s.shareCount ?? 0) + 1 }));
+          counted('save', 'saved');
           status.textContent = t('share_saved_to_downloads');
         } catch (err) {
           if (gone()) return;

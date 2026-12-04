@@ -66,6 +66,7 @@ import { sessionMisses, readPreview, firstRunTipPending, markFirstRunTipSeen } f
 import { earlyAccessPending, dismissEarlyAccess } from '../early-access.js';
 import { refreshMeter } from '../scans-left.js';
 import { createReviewPrompter, reviewBlocked } from '../review-prompt.js';
+import { nextFollowUp, mountFollowUp } from '../follow-up.js';
 import { APP_VERSION } from '../version.js';
 import { applyCentsKey, centsOfDigits, centsParts } from '../lib/pad-cents.js';
 import { pricePadDisplay, centsPadDisplay, padSeparator, padAmountHtml, keypadHtml, padCents, parsePadPrice } from './camera/pad.js';
@@ -2942,6 +2943,9 @@ export default {
         typing: /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') || document.activeElement?.isContentEditable === true,
       }),
     });
+    /* The after-answer question card's timer (scheduleFollowUp, by reset). Declared here, before anything can call reset(). */
+    const FOLLOW_UP_DELAY_MS = 900;
+    let followUpTimer = null;
     if (!reviewSessionNoted) {
       reviewSessionNoted = true;
       reviewPrompter.noteSession();
@@ -5541,19 +5545,53 @@ export default {
      */
     function reviewNoteClose() {
       try {
-        if (cam.dataset.state !== 'result' || !dist || !slot.querySelector('.sheet.dist')) return;
+        if (cam.dataset.state !== 'result') return null;
+        if (!dist || !slot.querySelector('.sheet.dist')) {
+          /* 2026-12-04 (browser check of 1.0.2): an answer with a price range but no verdict (an estimate, the
+             catalogue sheet) also lets the follow-up question rise, or a shopper whose first answers are estimates
+             is never asked. It does not feed the review prompt, which is about verdicts. A refusal is neither. */
+          const answer = slot.querySelector('.sheet.catalogue[data-outcome="catalogue_hit"], .sheet.verdict');
+          return answer ? { verdictClosed: true, reviewAsking: false } : null;
+        }
         const scanId = Number.isInteger(last?.result?.scanId) ? last.result.scanId : (Number.isInteger(lastScanId) ? lastScanId : null);
-        reviewPrompter.answerClosed({
+        const decision = reviewPrompter.answerClosed({
           verdict: dist.raw,
           typedCents: dist.typedCents,
           thumbDown: lastThumb?.rating === 'down' && lastThumb.scanId === scanId,
           corrected: corr !== null,
         });
+        return { verdictClosed: true, reviewAsking: decision?.ask === true };
       } catch (err) {
         // Never in the way of closing a sheet, never silent (RULINGS.md "Errors never go unnoticed").
         console.error('review prompt fault:', err);
         track('review_fault', { message: String(err instanceof Error ? err.message : err).slice(0, 200) });
+        return { verdictClosed: true, reviewAsking: false };
       }
+    }
+
+    /*
+     * The questions the first run no longer asks (follow-up.js; distribution plan APP-SPECS S1 and S2): after a
+     * verdict sheet closes, and only when the phone's review prompt is not asking on the same close, one card
+     * rises once the camera is back at rest. It spends the unprompted budget like any line Pexi says on its own
+     * (store.canInterrupt), and a new scan clears it with the rest of the slot.
+     */
+    function scheduleFollowUp(closed) {
+      clearTimeout(followUpTimer);
+      followUpTimer = null;
+      if (!closed?.verdictClosed || closed.reviewAsking) return;
+      followUpTimer = setTimeout(() => {
+        followUpTimer = null;
+        try {
+          if (dead || document.hidden === true || cam.dataset.state !== 'idle') return;
+          if (slot.querySelector('.sheet, .padsheet, [data-pad], .fu')) return;
+          const step = nextFollowUp(store.get(), { verdictClosed: true, reviewAsking: false });
+          if (!step || !store.canInterrupt()) return;
+          if (mountFollowUp(slot, step, { store, track })) store.recordInterruption();
+        } catch (err) {
+          console.error('follow-up fault:', err);
+          track('follow_up_fault', { message: String(err instanceof Error ? err.message : err).slice(0, 200) });
+        }
+      }, FOLLOW_UP_DELAY_MS);
     }
 
     /**
@@ -5577,7 +5615,9 @@ export default {
       clearTimeout(saveCloseTimer);
       saveCloseTimer = null;
       typedAhead = null;
-      reviewNoteClose();
+      const closedAnswer = reviewNoteClose();
+      clearTimeout(followUpTimer);
+      followUpTimer = null;
       // Leaving the type-it route with nothing submitted is an abandoned typed
       // search. That it happened is kept; the words are not (Jamin's App Store
       // list, item 7: words a person deleted or never sent need consent).
@@ -5631,6 +5671,7 @@ export default {
       eye?.clearSelection?.();
       setState('idle');
       showInitialIdleContent();
+      scheduleFollowUp(closedAnswer);
       // The sheet that had focus has just been deleted. Back to the shutter,
       // which is where the viewfinder's own attention is and the one control
       // a returning user wants next. Otherwise focus falls to `body` and the
@@ -7232,6 +7273,7 @@ export default {
       clearTimeout(saveCloseTimer);
       dead = true;
       reviewPrompter.cancel();
+      clearTimeout(followUpTimer);
       listeners.abort();
       textMatch?.stop();
       unsub();

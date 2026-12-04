@@ -183,7 +183,14 @@ function categoryLineOf(c) {
   const leaf = c?.leafCategory ?? null;
   const path = Array.isArray(c?.categoryPath) ? c.categoryPath : [];
   const english = (tag) => typeof tag === 'string' && /^en:/i.test(tag);
-  if (locale() === 'fr') return humaniseTag(leaf ?? path[path.length - 1]);
+  /* 2026-12-04 (the French store screenshots showed FATS and PEANUT BUTTERS under French names): the same rule the
+     other way. A French reader gets the nearest French tag on the path, or no line, never English words. */
+  const french = (tag) => typeof tag === 'string' && /^fr:/i.test(tag);
+  if (locale() === 'fr') {
+    if (french(leaf)) return humaniseTag(leaf);
+    const upFr = [...path].reverse().find(french);
+    return upFr ? humaniseTag(upFr) : '';
+  }
   if (english(leaf)) return humaniseTag(leaf);
   const up = [...path].reverse().find(english);
   return up ? humaniseTag(up) : '';

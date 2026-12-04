@@ -48,7 +48,8 @@ import { rangePickerHtml, handleRangeClick, rangesSummary } from '../lib/range-p
 import { tagsOn, setTagsOn } from '../screen-tag-badge.js';
 import { devOn, packReadOn, setPackReadOn } from '../dev-mode.js';
 import { FLAGS } from '../flags.js';
-import { MANAGE_URLS, REVIEW_URLS } from '../plus-config.js';
+import { MANAGE_URLS, REVIEW_URLS, TELL_FRIEND_URL } from '../plus-config.js';
+import { shareLink } from '../lib/native-share.js';
 import { platformOf } from '../purchases.js';
 import { APP_VERSION } from '../version.js';
 
@@ -121,6 +122,28 @@ export function quotaText(q) {
  * everywhere: this one, and a test reads the policy to keep it so.
  */
 export const DELETE_MY_DATA_EMAIL = 'usepexiapp@gmail.com';
+
+/**
+ * "Tell a friend about Pexi" (APP-SPECS S5): the phone's share sheet with one line and the App Store link. With no
+ * share sheet the link is copied instead, and said so; anything else that fails is said on the page and logged,
+ * never swallowed. The tap itself is recorded by track.js like every tap. Exported for the test.
+ */
+export async function tellFriend(root, signal, { share = shareLink, clipboard = globalThis.navigator?.clipboard } = {}) {
+  const status = root.querySelector('[data-tell-status]');
+  const say = (key) => { if (status && !signal?.aborted) { status.textContent = t(key); status.hidden = false; } };
+  const text = t('tell_friend_text');
+  try {
+    const how = await share({ title: t('tell_friend_title'), text, url: TELL_FRIEND_URL });
+    if (how !== 'none') return how;
+    await clipboard.writeText(`${text} ${TELL_FRIEND_URL}`);
+    say('tell_friend_copied');
+    return 'copied';
+  } catch (err) {
+    console.error('tell a friend failed:', err);
+    say('tell_friend_failed');
+    return 'failed';
+  }
+}
 
 function deleteMyDataHref() {
   const device = getDeviceId();
@@ -235,89 +258,65 @@ export default {
              activity, privacy, then help. Every control and caption is the one it was; only the grouping and
              the order changed, and the haptics row became a switch. Later the same day (Aurik): the Deadpan / Warm / Blunt picker is gone ("remove the
              Deadpan,blunt, etc versions of pexi"), and the week line and your activity moved to Progress. */ ''}
-        <section class="block">
-          <h2 class="sect-h">${escapeHtml(t('you_prices_h'))}</h2>
-          <!--
-            The user's two lines, item added 2026-09-14. Setup asks them once;
-            this is where they get changed, which is what setup's own fineprint
-            promises ("Both changeable any time on the You page") and a promise
-            with no control behind it is a defect, not a caption.
-
-            Built as two more .seg radiogroups, the same control the theme row
-            one block up already uses. These are the numbers the price line's
-            three zones are NAMED after, and that is why they are the user's
-            setting rather than a constant: "under your line" is a statement
-            about a boundary this person chose. Nothing here grades a price.
-          -->
-          <!-- Now three ranges (great, good, bad) and a Percentage or Dollar
-               Amount toggle, 2026-09-19. lib/range-picker.js draws them, the
-               same control setup uses. -->
-          ${/* Gap 106 (Jamin, 2026-12-03, "the settings screen is unintuitive"): the page opened on 21 percentage
-               chips. Now one row says the three ranges and opens the same picker in place. */ ''}
+        ${/* 2026-12-04, Jamin on the distribution plan ("build these": Plus and your saved items first, rating and
+             "tell a friend" next, tune-ups last; APP-SPECS S5). The order is what people open Settings to do: their
+             plan, their saved things, telling someone, the look and language, help, privacy, and last the two
+             tune-ups (price ranges and the torch), which almost nobody changes. Every control is the one it was. */ ''}
+        ${/* Pexi Plus (2026-09-21): this week's free scans from /api/quota, filled
+             after the paint and shown only when the server sets a limit, and the
+             store's own subscription page, which is the only place a
+             subscription is changed or cancelled. */ ''}
+        <section class="block" data-plus-block>
+          <h2 class="sect-h">${escapeHtml(t('paywall_title'))}</h2>
           <div class="ilist">
-            <button type="button" class="ilist-row" data-act="ranges-open" aria-expanded="false" aria-controls="you-ranges">
-              <span class="ilist-l">${escapeHtml(t('ranges_row'))}</span>
-              <span class="ilist-v" data-ranges-summary>${escapeHtml(rangesSummary(store.get()))}</span>
+            ${/* R-35: the paywall is one tap from here and two from the camera, with Restore purchases on it. */ ''}
+            <button type="button" class="ilist-row" data-act="plus">
+              <span class="ilist-l">${escapeHtml(t('you_plus_row'))}</span>
               ${rowChevron()}
             </button>
-          </div>
-          <div class="setting ranges-panel" id="you-ranges" hidden>
-            ${rangePickerHtml(store.get(), 'you')}
-          </div>
-
-          ${/* FLAGS.market off pins Canada at boot, so no picker row and no caption. */ !store.marketPinned() ? `<div class="ilist">
-            <button type="button" class="ilist-row" data-act="market">
-              <span class="ilist-l">${escapeHtml(t('you_market'))}</span>
-              <span class="ilist-v">${escapeHtml((market.country ? countryLabel(market.country) : t('you_market_unset')) + (regionText(market) ? `, ${regionText(market)}` : ''))}</span>
+            ${/* 2026-11-22: no Savings overview row; Progress is where the shopper's record grows (screens/progress.js). */ ''}
+            <div class="ilist-row" data-quota-row hidden><span class="ilist-l" data-quota-text></span></div>
+            ${/* D29: the store page is a dead end anywhere but the Android store build, so no row. */ manageUrl ? `<a class="ilist-row" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer" data-manage-sub>
+              <span class="ilist-l">${escapeHtml(t('you_manage_sub'))}</span>
               ${rowChevron()}
-            </button>
+            </a>` : ''}
           </div>
-          <p class="fineprint">${escapeHtml(t('you_market_caption'))}</p>` : ''}
+          ${/* 2026-11-21: "No scan limit." is true only when the server sets none, so it is drawn hidden and
+               shown by the /api/quota answer below when that answer says there is no limit. Gap 106: it sat under
+               "Terms, Privacy and Data"; it is about scans, so it is here. */ ''}
+          <p class="fineprint" data-no-meter hidden>${escapeHtml(t('you_no_meter'))}</p>
         </section>
 
         <section class="block">
-          <h2 class="sect-h">${escapeHtml(t('you_scanning_h'))}</h2>
-          <!--
-            The torch (item 11, 2026-09-17), in his words: "This should be a
-            setting the user can do. They should have the option to set the
-            torch to automatically turn on at a certain brightness level (we
-            can give a slider and the slide starts at our default brightness
-            level). Or, they can have it not automatically turn on which in that
-            case, we will give prompts on screen for when its too dark".
-            Two modes and a slider that only means something in the first. The
-            camera reads both when it mounts.
-          -->
-          <div class="setting">
-            <span class="setting-t" id="you-torch-l">${escapeHtml(t('you_torch_group'))}</span>
-            <div class="seg" role="radiogroup" aria-labelledby="you-torch-l">
-              ${['auto', 'off'].map(
-                (m) => `<button type="button" class="btn seg-o${m === torchMode ? ' on' : ''}"
-                          role="radio" aria-checked="${m === torchMode}" data-torch="${m}"
-                          >${escapeHtml(t(m === 'auto' ? 'you_torch_auto' : 'you_torch_off'))}</button>`,
-              ).join('')}
-            </div>
+          <h2 class="sect-h">${escapeHtml(t('you_scans_h'))}</h2>
+          <div class="ilist">
+            ${/* The same two screens Progress opens; a shopper looks for their saved list in Settings too. */ ''}
+            <button type="button" class="ilist-row" data-act="watchlist">
+              <span class="ilist-l">${escapeHtml(t('prog_saved_items'))}</span>
+              ${rowChevron()}
+            </button>
+            <button type="button" class="ilist-row" data-act="pastscans">
+              <span class="ilist-l">${escapeHtml(t('prog_all_scans'))}</span>
+              ${rowChevron()}
+            </button>
           </div>
-          <div class="setting setting-stack" data-torch-slider${torchMode === 'auto' ? '' : ' hidden'}>
-            <label class="setting-t" for="you-torch-level">${escapeHtml(t('you_torch_level'))}</label>
-            <input type="range" id="you-torch-level" data-torch-level
-                   min="${store.TORCH_RANGE.min}" max="${store.TORCH_RANGE.max}" step="1" value="${torchLevel}"
-                   aria-describedby="you-torch-hint">
-            <p class="fineprint" id="you-torch-hint">${escapeHtml(t('you_torch_hint'))}</p>
-          </div>
-          <p class="fineprint" data-torch-offhint${torchMode === 'off' ? '' : ' hidden'}>${escapeHtml(t('you_torch_off_hint'))}</p>
+        </section>
 
-          ${/* 2026-11-22: a switch like the privacy switches, not a row with an On/Off word; it now covers every
-               press as well as the verdict (lib/haptics.js startPressHaptics). */ ''}
-          <div class="ilist consent-list">
-            <div class="ilist-row consent-row">
-              <div class="consent-text">
-                <span class="ilist-l" id="you-buzz-l">${escapeHtml(t('you_buzz'))}</span>
-                <p class="fineprint">${escapeHtml(t('you_buzz_caption'))}</p>
-              </div>
-              <button type="button" class="switch${store.buzzOn() ? ' on' : ''}" data-act="buzz" role="switch"
-                      aria-checked="${store.buzzOn()}" aria-labelledby="you-buzz-l"></button>
-            </div>
+        <section class="block">
+          <h2 class="sect-h">${escapeHtml(t('you_share_h'))}</h2>
+          <div class="ilist">
+            ${/* The phone's own share sheet with one line and the App Store link. Pexi never holds the friend's
+                 number or address, so nothing here is a message Pexi sends (CASL). */ ''}
+            <button type="button" class="ilist-row" data-act="tell-friend">
+              <span class="ilist-l">${escapeHtml(t('you_tell_friend'))}</span>
+              ${rowChevron()}
+            </button>
+            ${rate ? `<a class="ilist-row" href="${escapeHtml(rate)}" target="_blank" rel="noopener noreferrer" data-rate-pexi>
+              <span class="ilist-l">${escapeHtml(t('you_rate'))}</span>
+              ${rowChevron()}
+            </a>` : ''}
           </div>
+          <p class="fineprint" data-tell-status role="status" hidden></p>
         </section>
 
         <section class="block">
@@ -362,31 +361,17 @@ export default {
           </div>
           <p class="fineprint">${escapeHtml(t('you_language_caption'))}</p>` : ''}
 
-        </section>
-
-        ${/* Pexi Plus (2026-09-21): this week's free scans from /api/quota, filled
-             after the paint and shown only when the server sets a limit, and the
-             store's own subscription page, which is the only place a
-             subscription is changed or cancelled. */ ''}
-        <section class="block" data-plus-block>
-          <h2 class="sect-h">${escapeHtml(t('paywall_title'))}</h2>
-          <div class="ilist">
-            ${/* R-35: the paywall is one tap from here and two from the camera, with Restore purchases on it. */ ''}
-            <button type="button" class="ilist-row" data-act="plus">
-              <span class="ilist-l">${escapeHtml(t('you_plus_row'))}</span>
-              ${rowChevron()}
-            </button>
-            ${/* 2026-11-22: no Savings overview row; Progress is where the shopper's record grows (screens/progress.js). */ ''}
-            <div class="ilist-row" data-quota-row hidden><span class="ilist-l" data-quota-text></span></div>
-            ${/* D29: the store page is a dead end anywhere but the Android store build, so no row. */ manageUrl ? `<a class="ilist-row" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer" data-manage-sub>
-              <span class="ilist-l">${escapeHtml(t('you_manage_sub'))}</span>
-              ${rowChevron()}
-            </a>` : ''}
-          </div>
-          ${/* 2026-11-21: "No scan limit." is true only when the server sets none, so it is drawn hidden and
-               shown by the /api/quota answer below when that answer says there is no limit. Gap 106: it sat under
-               "Terms, Privacy and Data"; it is about scans, so it is here. */ ''}
-          <p class="fineprint" data-no-meter hidden>${escapeHtml(t('you_no_meter'))}</p>
+          ${/* 2026-11-22: a switch like the privacy switches, not a row with an On/Off word; it now covers every
+               press as well as the verdict (lib/haptics.js startPressHaptics). */ ''}
+          <div class="ilist consent-list">
+            <div class="ilist-row consent-row">
+              <div class="consent-text">
+                <span class="ilist-l" id="you-buzz-l">${escapeHtml(t('you_buzz'))}</span>
+                <p class="fineprint">${escapeHtml(t('you_buzz_caption'))}</p>
+              </div>
+              <button type="button" class="switch${store.buzzOn() ? ' on' : ''}" data-act="buzz" role="switch"
+                      aria-checked="${store.buzzOn()}" aria-labelledby="you-buzz-l"></button>
+            </div>
         </section>
 
 
@@ -476,10 +461,79 @@ export default {
               <span class="ilist-v">${escapeHtml(t('you_report_fastest'))}</span>
               ${rowChevron()}
             </button>
-            ${rate ? `<a class="ilist-row" href="${escapeHtml(rate)}" target="_blank" rel="noopener noreferrer" data-rate-pexi>
-              <span class="ilist-l">${escapeHtml(t('you_rate'))}</span>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="sect-h">${escapeHtml(t('you_prices_h'))}</h2>
+          <!--
+            The user's two lines, item added 2026-09-14. Setup asks them once;
+            this is where they get changed, which is what setup's own fineprint
+            promises ("Both changeable any time on the You page") and a promise
+            with no control behind it is a defect, not a caption.
+
+            Built as two more .seg radiogroups, the same control the theme row
+            one block up already uses. These are the numbers the price line's
+            three zones are NAMED after, and that is why they are the user's
+            setting rather than a constant: "under your line" is a statement
+            about a boundary this person chose. Nothing here grades a price.
+          -->
+          <!-- Now three ranges (great, good, bad) and a Percentage or Dollar
+               Amount toggle, 2026-09-19. lib/range-picker.js draws them, the
+               same control setup uses. -->
+          ${/* Gap 106 (Jamin, 2026-12-03, "the settings screen is unintuitive"): the page opened on 21 percentage
+               chips. Now one row says the three ranges and opens the same picker in place. */ ''}
+          <div class="ilist">
+            <button type="button" class="ilist-row" data-act="ranges-open" aria-expanded="false" aria-controls="you-ranges">
+              <span class="ilist-l">${escapeHtml(t('ranges_row'))}</span>
+              <span class="ilist-v" data-ranges-summary>${escapeHtml(rangesSummary(store.get()))}</span>
               ${rowChevron()}
-            </a>` : ''}
+            </button>
+          </div>
+          <div class="setting ranges-panel" id="you-ranges" hidden>
+            ${rangePickerHtml(store.get(), 'you')}
+          </div>
+
+          ${/* FLAGS.market off pins Canada at boot, so no picker row and no caption. */ !store.marketPinned() ? `<div class="ilist">
+            <button type="button" class="ilist-row" data-act="market">
+              <span class="ilist-l">${escapeHtml(t('you_market'))}</span>
+              <span class="ilist-v">${escapeHtml((market.country ? countryLabel(market.country) : t('you_market_unset')) + (regionText(market) ? `, ${regionText(market)}` : ''))}</span>
+              ${rowChevron()}
+            </button>
+          </div>
+          <p class="fineprint">${escapeHtml(t('you_market_caption'))}</p>` : ''}
+        </section>
+
+        <section class="block">
+          <h2 class="sect-h">${escapeHtml(t('you_scanning_h'))}</h2>
+          <!--
+            The torch (item 11, 2026-09-17), in his words: "This should be a
+            setting the user can do. They should have the option to set the
+            torch to automatically turn on at a certain brightness level (we
+            can give a slider and the slide starts at our default brightness
+            level). Or, they can have it not automatically turn on which in that
+            case, we will give prompts on screen for when its too dark".
+            Two modes and a slider that only means something in the first. The
+            camera reads both when it mounts.
+          -->
+          <div class="setting">
+            <span class="setting-t" id="you-torch-l">${escapeHtml(t('you_torch_group'))}</span>
+            <div class="seg" role="radiogroup" aria-labelledby="you-torch-l">
+              ${['auto', 'off'].map(
+                (m) => `<button type="button" class="btn seg-o${m === torchMode ? ' on' : ''}"
+                          role="radio" aria-checked="${m === torchMode}" data-torch="${m}"
+                          >${escapeHtml(t(m === 'auto' ? 'you_torch_auto' : 'you_torch_off'))}</button>`,
+              ).join('')}
+            </div>
+          </div>
+          <div class="setting setting-stack" data-torch-slider${torchMode === 'auto' ? '' : ' hidden'}>
+            <label class="setting-t" for="you-torch-level">${escapeHtml(t('you_torch_level'))}</label>
+            <input type="range" id="you-torch-level" data-torch-level
+                   min="${store.TORCH_RANGE.min}" max="${store.TORCH_RANGE.max}" step="1" value="${torchLevel}"
+                   aria-describedby="you-torch-hint">
+            <p class="fineprint" id="you-torch-hint">${escapeHtml(t('you_torch_hint'))}</p>
+          </div>
+          <p class="fineprint" data-torch-offhint${torchMode === 'off' ? '' : ' hidden'}>${escapeHtml(t('you_torch_off_hint'))}</p>
           </div>
         </section>
 
@@ -678,6 +732,8 @@ export default {
       if (e.target.closest('[data-act="camera"]')) { ctx.go('camera'); return; }
       if (e.target.closest('[data-act="progress"]')) { ctx.go('progress'); return; } // the bar, 2026-11-22
       if (e.target.closest('[data-act="watchlist"]')) { ctx.go('watchlist'); return; }
+      if (e.target.closest('[data-act="pastscans"]')) { ctx.go('pastscans'); return; }
+      if (e.target.closest('[data-act="tell-friend"]')) { void tellFriend(root, ac.signal); return; }
       // No branch for data-act="you": the bar marks it as the current page, and
       // pressing the page you are on must not push a second entry for it.
       if (e.target.closest('[data-act="market"]')) { ctx.go('market'); return; }

@@ -559,6 +559,8 @@ const NOT_SHOWN = [
   { file: 'camera/names.js', text: 'with a product that has no name', why: 'Second half of the Error message above.' },
   { file: 'camera.js', text: 'frame capture failed:', why: 'console.error prefix when the camera frame for the pack read could not be taken; the scan goes on and the next step says why (RULINGS "A scan never ends with no result").' },
   { file: 'camera.js', text: 'frame send failed:', why: 'console.error prefix when the frame could not reach the pack read; the fault is also tracked as frame_send_failed.' },
+  { file: 'camera.js', text: 'follow-up fault:', why: 'console.error prefix when the after-answer question card could not rise; the same fault is tracked as follow_up_fault. Developer-facing only.' },
+  { file: 'you.js', text: 'tell a friend failed:', why: 'console.error prefix when the Tell a friend share failed; the shopper is told on the page in their language (tell_friend_failed). Developer-facing only.' },
   { file: 'camera.js', text: 'review prompt fault:', why: 'console.error prefix when closing an answer sheet could not feed the platform review prompt; the same fault is tracked as review_fault. Developer-facing only.' },
   { file: 'camera.js', text: 'scan ended with no name:', why: 'console.error prefix for a scan that ended with typing the name after every naming step failed; the reasons are tracked as scan_no_name and the server logs them too.' },
   { file: 'camera.js', text: 'capture lookup failed:', why: 'console.error prefix for the item-name lookup at capture; the pad keeps the digits and the fault is also tracked (R-36).' },

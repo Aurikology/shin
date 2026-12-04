@@ -69,6 +69,10 @@ export function inventory(root) {
   add('screen', files(root, 'app/public/js/screens', /\.js$/).map((f) => f.split('/').pop().replace('.js', '')), 'experience');
   const web = files(root, 'app/public/js', /\.js$/).map((f) => read(root, f)).join('\n');
   add('button', all(web, /data-act="([a-z0-9-]+)"/g), (id) => (/buy|plus|restore|delete|consent|agree|subscribe/.test(id) ? 'money-or-data' : 'experience'));
+  // The after-answer question card (follow-up.js, 1.0.2) marks its buttons data-fu-act and its answers class fu-opt,
+  // which the data-act pattern above cannot see (found 2026-12-04, distribution plan build).
+  add('button', all(web, /data-fu-act="([a-z0-9-]+)"/g).map((a) => `follow-up-${a}`), 'experience');
+  if (/class="fu-opt"/.test(web)) add('button', ['follow-up-option'], 'experience');
   add('job', files(root, 'linux/systemd', /\.service$/).map((f) => f.split('/').pop().replace('.service', '')), 'crash');
   add('permission', all(read(root, 'native/ios/App/App/Info.plist'), /<key>(NS[A-Za-z]+UsageDescription)<\/key>/g), 'money-or-data');
   add('permission', all(read(root, 'native/android/app/src/main/AndroidManifest.xml'), /uses-permission[^>]*android:name="([^"]+)"/g), 'money-or-data');

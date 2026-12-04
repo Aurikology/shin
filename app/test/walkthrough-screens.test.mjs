@@ -166,7 +166,7 @@ test('D27: the Buzz caption sits directly under the Buzz row, before any other r
   // Amended 2026-11-22: the You regroup put Scanning (torch, haptics) before Pexi Plus, so the next row after the
   // caption is the theme; the rule is unchanged, the caption sits between its switch's row start and any other row.
   const row = html.lastIndexOf('consent-row', buzz);
-  const savings = html.indexOf('data-act="plus"'); // Amended 2026-11-22: the Savings row left Settings; Pexi Plus is the next group's row
+  const savings = html.indexOf('data-act="improve"'); // Amended 2026-12-04: Haptics moved to Look and language (APP-SPECS S5); Privacy is the next group's row
   assert.ok(buzz > 0 && caption > row && caption < buzz && savings > buzz, 'the caption is displaced from the row it explains');
   const between = html.slice(row, buzz);
   assert.ok(!/data-act="(savings|market|welcome|licences|report)"/.test(between), 'another row sits between Buzz and its caption');

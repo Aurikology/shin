@@ -835,9 +835,10 @@ test('R-76 (build 7): the spent line obeys the line limit in every voice', () =>
 /* ===================================================================== R-77 */
 
 // Amended 2026-11-22: Aurik switched the welcome flow back on as five screens (onboarding-flow.js FLOW), within R-77's ceiling: welcome, gender, how often, where, the ask; Skip on the first screen.
-test('R-77 (keep): the welcome flow is five screens with Skip on the first, then the walkthrough and the camera', () => {
+// Amended 2026-12-04 (distribution plan, about 8 taps from install to the camera): two screens; the questions follow the first answers (follow-up.js).
+test('R-77 (keep): the welcome flow is two screens with Skip on the first, then the walkthrough and the camera', () => {
   assert.equal(FLAGS.onboarding, true);
-  assert.deepEqual(flow.visibleSteps().map((s) => s.id), ['welcome', 'gender', 'frequency', 'shops', 'permissions']);
+  assert.deepEqual(flow.visibleSteps().map((s) => s.id), ['welcome', 'permissions']);
   assert.equal(flow.firstScreen({}), 'onboarding');
   assert.equal(flow.firstScreen({ onboarding: { doneAt: 'x' }, permissionsSeen: true }), 'camera');
   assert.equal(flow.firstScreen({ permissionsSeen: true }, { onboarding: false, photoId: false }), 'camera');

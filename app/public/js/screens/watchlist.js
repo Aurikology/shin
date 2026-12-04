@@ -78,7 +78,7 @@ export function row(w, history) {
         ${raw(faceSvg('idle', { size: 'face-row' }))}
         <span class="row-n">
           <b class="row-title">${cleanName(w.label || range.label)}</b>
-          <span class="row-sub">${rangeWord(range)} · saved ${savedOnR}</span>
+          <span class="row-sub">${rangeWord(range)} · ${t('wl_saved_on', { when: savedOnR })}</span>
         </span>
         <span class="wrow-p">
           ${typeof w.lastCents === 'number' ? money(w.lastCents, range.currency) : ''}
@@ -140,7 +140,7 @@ export function row(w, history) {
         ${raw(faceSvg(face, { size: 'face-row' }))}
         <span class="row-n">
           <b class="row-title">${cleanName(w.label)}</b>
-          <span class="row-sub">${w.askingSeller ? `${w.askingSeller} · ` : ''}saved ${savedOn}</span>
+          <span class="row-sub">${w.askingSeller ? `${w.askingSeller} · ` : ''}${t('wl_saved_on', { when: savedOn })}</span>
         </span>
         <span class="wrow-p${cheaper ? ' good' : ''}">
           ${lastCents !== null ? money(lastCents, answer?.currency) : ''}

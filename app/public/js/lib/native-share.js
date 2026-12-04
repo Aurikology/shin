@@ -80,6 +80,34 @@ async function base64Of(blob) {
  * @returns {Promise<'native'|'web'|'dismissed'>}
  */
 export async function shareCard({ blob, name, title, text, win = globalThis }) {
+  return shareCardImpl({ blob, name, title, text, win });
+}
+
+/**
+ * Opens the share sheet with a line and a link, no image ("Tell a friend about Pexi", Settings). The native Share
+ * plugin alone is enough here (no file to write). Returns 'native', 'web', 'dismissed', or 'none' when the phone has
+ * no share sheet at all, so the caller can offer the link another way; any other failure throws.
+ */
+export async function shareLink({ title, text, url, win = globalThis }) {
+  const share = pluginOf(win, SHARE_PLUGIN);
+  try {
+    if (share) {
+      await share.share({ title, text, url, dialogTitle: title });
+      return 'native';
+    }
+    const nav = win?.navigator;
+    if (typeof nav?.share === 'function') {
+      await nav.share({ title, text, url });
+      return 'web';
+    }
+  } catch (err) {
+    if (isDismissal(err)) return 'dismissed';
+    throw err;
+  }
+  return 'none';
+}
+
+async function shareCardImpl({ blob, name, title, text, win }) {
   if (!blob || typeof blob.size !== 'number' || blob.size === 0) {
     throw new Error('share: the card image is empty, so nothing was shared');
   }

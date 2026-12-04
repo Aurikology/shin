@@ -18,11 +18,18 @@ Pexi: Grocery Price Checker
 Scan it. Know if it's a deal.
 ```
 
-**Promotional text** (153 of 170):
+**What Pexi does that the other apps don't** (2026-12-04, from `docs/distribution/research/competitors-2026-12.md`, which read
+the listings of every grocery price app in the Canadian store): no other listing rates the price you are looking at on a
+four-step scale with the usual range beside it; most find the cheapest store for a list. The line, used as the
+promotional text, in the featuring nomination, and as the opening of outreach:
+
+**Promotional text** (145 of 170; French 159, in `listing-fr.md`):
 
 ```
-Scan a barcode, enter the shelf price, and know in seconds if it's a great, good, reasonable or bad price. Check every price in your cart before you pay.
+Most grocery apps find you the cheapest store. Pexi tells you if the price in front of you is great, good, reasonable or bad, right at the shelf.
 ```
+
+Do not claim "the only app that scans barcodes" (several do) or "free" without the 10 scans a week.
 
 **Description** (about 2,200 of 4,000):
 
@@ -60,21 +67,26 @@ The two links above are there because Apple asks an app with auto-renewing subsc
 
 Sources for the new lines: "new prices every week" is the weekly price refresh (`mac/hammer-refresh.sh`, the camera banner's own string `ea_body`); "labels it as an estimate" is the answer's basis line (`ui-strings.js` `vd_prov_claude_typical`, `range_word_ai`, `vd_note_claude_estimate`); "Typed searches are sent to Anthropic's Claude" and "You choose whether to help improve Pexi" are the 2026-11-26 consent model (document version 5: Accept covers typed searches to Claude, "Help improve Pexi" starts ticked on the same screen, both switchable in Settings); confirm both are in the build before pasting. The old "turn usage data off" switch (`usage-setting.js`) was removed 2026-11-25 and must not be claimed. "English and French" holds because French is switched on in the same release. "your own lines" is the You screen's price ranges (`lib/range-picker.js`).
 
-**Keywords** (98 of 100; no spaces after commas; none of the words already in the name or subtitle: pexi, grocery, price, checker, scan, it, know, if, deal):
+**Keywords** (95 of 100; no spaces after commas; none of the words already in the name or subtitle: pexi, grocery, price, checker, scan, it, know, if, deal). Rewritten 2026-12-04 from the competitor search (competitors-2026-12.md (c)): the in-store words where no grocery app ranks (barcode, scanner, shelf), the category's own words held only by small apps (compare, inflation, supermarket, budget), and none of the flyer words Flipp and reebee own (flyer, deals, sale, list), which bring people looking for a different app. "unit" is gone: Pexi does not do unit prices. "food" stays as the broad word.
 
 ```
-barcode,scanner,compare,groceries,deals,flyer,sale,cheap,food,shopping,list,cost,lookup,unit,store
+barcode,scanner,food,compare,shelf,inflation,canada,supermarket,save,budget,cheap,worth,history
 ```
+
+Replaced (1.0 and 1.0.1 as uploaded): `barcode,scanner,compare,groceries,deals,flyer,sale,cheap,food,shopping,list,cost,lookup,unit,store`.
+After release, read App Store Connect's search terms for a few weeks and re-run the competitor searches before changing again.
 
 **Screenshot captions** (business rank 1, gap 43; the images are recaptured later on build 10 or newer, in this order; the subscription screen is not in the store set, only in the in-app purchase review screenshot):
 
+Rewritten 2026-12-04: each caption says what the shopper gets, and the first is the question people search. The text lives in `captions.json`; `scripts/appstore-captions.cjs` draws it onto the captures (images in `screenshots-captioned/`).
+
 | # | What the frame shows | Caption (English) | Caption (French, for the French listing, gap 61) |
 |---|---|---|---|
-| 1 | A big Great price verdict on a familiar item (butter or cereal) at a real shelf price | Scan it. Know if it's a good price. | Scanne-le. Sache si c'est un bon prix. |
-| 2 | The range chart under a verdict, with the shopper's price placed on it | See the range of prices Pexi has seen. | Vois la fourchette de prix que Pexi a vue. |
-| 3 | Manual Search with a typed product name and its matches | No barcode? Type the name. | Pas de code-barres ? Tape le nom. |
-| 4 | The You screen's price ranges (great, good, bad) | Decide what a great price means to you. | Décide ce qu'est un excellent prix pour toi. |
-| 5 | The Saved list with a few products on it | Keep the products you buy often. | Garde les produits que tu achètes souvent. |
+| 1 | A big Great price verdict on a familiar item (butter or cereal) at a real shelf price | Is it a good price? Know at the shelf. | Bon prix ou pas ? Sache-le en magasin. |
+| 2 | The range chart under a verdict, with the shops' prices placed on it | See what it usually costs, and where. | Vois ce que ça coûte d’habitude, et où. |
+| 3 | Manual Search with a typed product name and its matches | No barcode? Just type the name. | Pas de code-barres ? Tape juste le nom. |
+| 4 | Settings' price ranges (great, good, bad) | You decide what counts as a great price. | C’est toi qui décides ce qu’est un excellent prix. |
+| 5 | The Saved list with a few products on it | Keep the things you buy every week. | Garde ce que tu achètes chaque semaine. |
 
 No caption carries a savings figure (hard rule 2) or a promise about every product or every province.
 

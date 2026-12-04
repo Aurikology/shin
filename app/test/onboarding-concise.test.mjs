@@ -51,15 +51,21 @@ function render(step, params = {}) {
   return { root, html: root.innerHTML, calls, cta, clickOpt, clickAct, stop };
 }
 
+/* The five-screen flow these question screens were built for (Aurik 2026-11-22); the first run is two screens since 2026-12-04. */
+const QUESTIONS_IN_FLOW = ['welcome', 'gender', 'frequency', 'shops', 'permissions'];
+
 function fresh() {
   store.reset();
   storage.removeItem('pexi.guide.seen');
 }
 
-test('1. the flag is on and the app walks five screens, inside R-77\'s ceiling', () => {
+// Amended 2026-12-04 (Jamin, distribution plan "build these": about 8 taps from install to the camera): the three
+// questions move after the first answers (follow-up.js, test/follow-up.test.mjs), so the first run is two screens.
+test('1. the flag is on and the app walks two screens, the questions wait until after the first answers', () => {
   assert.equal(FLAGS.onboarding, true);
-  assert.deepEqual(flow.visibleSteps().map((s) => s.id), ['welcome', 'gender', 'frequency', 'shops', 'permissions']);
-  assert.ok(flow.visibleSteps().length <= 5);
+  assert.deepEqual(flow.visibleSteps().map((s) => s.id), ['welcome', 'permissions']);
+  assert.deepEqual([...flow.FOLLOW_UPS], ['heard', 'frequency', 'shops', 'gender']);
+  for (const id of flow.FOLLOW_UPS) assert.ok(!flow.FLOW.includes(id), `${id} is still asked before the camera`);
 });
 
 test('2. the welcome: mascot, a line about Pexi, Get started and Skip, and no back, bar or top skip', () => {
@@ -74,6 +80,7 @@ test('2. the welcome: mascot, a line about Pexi, Get started and Skip, and no ba
 });
 
 test('3. each question says why it is asked, in both languages; gender can be declined', () => {
+  flow.setFlow(QUESTIONS_IN_FLOW); // the question screens stay built; since 2026-12-04 the first run does not walk them
   for (const lang of ['en', 'fr']) {
     for (const id of ['gender', 'frequency', 'shops']) {
       assert.ok(TABLES[lang][`onb_${id}_why`], `${lang}: no why line for ${id}`);
@@ -90,6 +97,7 @@ test('3. each question says why it is asked, in both languages; gender can be de
 });
 
 test('4. a question\'s Continue waits for an answer and opens on a pick; Skip the rest never waits', async () => {
+  flow.setFlow(QUESTIONS_IN_FLOW); // the question screens stay built; since 2026-12-04 the first run does not walk them
   fresh();
   const r = render('gender');
   assert.equal(r.cta.disabled, true, 'Continue is open before anything is chosen');
@@ -107,6 +115,7 @@ test('4. a question\'s Continue waits for an answer and opens on a pick; Skip th
 });
 
 test('4b. a replay never waits', () => {
+  flow.setFlow(QUESTIONS_IN_FLOW);
   fresh();
   store.update((s) => ({ ...s, onboarding: { doneAt: 'x', answers: {} } }));
   const r = render('gender', { replay: '1' });
@@ -115,6 +124,7 @@ test('4b. a replay never waits', () => {
 });
 
 test('5. the answers are saved the moment they are tapped: the user data', async () => {
+  flow.setFlow(QUESTIONS_IN_FLOW); // the question screens stay built; since 2026-12-04 the first run does not walk them
   fresh();
   const g = render('gender');
   await g.clickOpt('female');
@@ -128,6 +138,7 @@ test('5. the answers are saved the moment they are tapped: the user data', async
 });
 
 test('6. the end of the flow hands to the walkthrough, and skipping the welcome still asks for permissions', async () => {
+  flow.setFlow();
   fresh();
   const last = render('permissions');
   await last.clickAct('next');

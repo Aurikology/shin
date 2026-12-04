@@ -734,6 +734,10 @@ const EN = {
   share_on_the_tag_caps: 'ON THE TAG',
   share_elsewhere_caps: 'ELSEWHERE',
   share_shin_says: 'Pexi says:',
+  /* 2026-12-04, distribution plan APP-SPECS S4: the card and its text say what Pexi is, in the App Store's own name,
+     so a stranger who sees a share can find it. Still no link (decisions.md "Share exports carry no download link"). */
+  share_card_what: 'grocery price checker',
+  share_text_sign: 'Checked with Pexi: Grocery Price Checker',
   share_on_the_tag: 'On the tag:',
   share_elsewhere: 'Elsewhere:',
   share_title: 'Share',
@@ -859,6 +863,18 @@ const EN = {
   you_report_fastest: 'Fastest fix',
   /* Two rows the shopper starts (review-prompt.js's header says why they are separate from the phone's prompt). */
   you_rate: 'Rate Pexi',
+  /* 2026-12-04, distribution plan APP-SPECS S5: two new Settings sections, and the line a shopper sends a friend. The
+     line is the shopper's own words to a friend, so it is in their voice, and says only what is true for everyone:
+     Pexi checks a grocery price, and it is free to download. */
+  you_scans_h: 'Your scans',
+  /* A Saved row's date (watchlist.js). Was the English word written into the screen, so French read "saved il y a 0 min" (found 2026-12-04 by the French store screenshots). */
+  wl_saved_on: (f) => `saved ${f.when}`,
+  you_share_h: 'Share Pexi',
+  you_tell_friend: 'Tell a friend about Pexi',
+  tell_friend_title: 'Pexi: Grocery Price Checker',
+  tell_friend_text: 'I use Pexi to check if a grocery price is actually good before I buy. It’s free on the App Store:',
+  tell_friend_copied: 'Link copied. Paste it in a message to a friend.',
+  tell_friend_failed: 'Sharing did not work on this phone. Search Pexi in the App Store.',
   /* The Developer row at the bottom of You: the switch for the screen tag badge
      (js/screen-tag-badge.js). Chrome for the owner, so no attitude variants. */
   dev_heading: 'Developer',
@@ -1457,6 +1473,8 @@ const FR = {
   share_on_the_tag_caps: 'SUR L’ÉTIQUETTE',
   share_elsewhere_caps: 'AILLEURS',
   share_shin_says: 'Pexi dit :',
+  share_card_what: 'vérificateur de prix d’épicerie',
+  share_text_sign: 'Vérifié avec Pexi : Prix d’épicerie',
   share_on_the_tag: 'Sur l’étiquette :',
   share_elsewhere: 'Ailleurs :',
   share_title: 'Partager',
@@ -1575,6 +1593,14 @@ const FR = {
   you_report: 'Signaler un prix erroné',
   you_report_fastest: 'La correction la plus rapide',
   you_rate: 'Évaluer Pexi',
+  you_scans_h: 'Tes scans',
+  wl_saved_on: (f) => `enregistré ${f.when}`,
+  you_share_h: 'Partager Pexi',
+  you_tell_friend: 'Parler de Pexi à un ami',
+  tell_friend_title: 'Pexi : Prix d’épicerie',
+  tell_friend_text: 'J’utilise Pexi pour savoir si un prix d’épicerie est vraiment bon avant d’acheter. C’est gratuit dans l’App Store :',
+  tell_friend_copied: 'Lien copié. Colle-le dans un message à un ami.',
+  tell_friend_failed: 'Le partage n’a pas marché sur ce téléphone. Cherche Pexi dans l’App Store.',
   dev_heading: 'Développeur',
   dev_tags: 'Afficher les étiquettes d’écran',
   dev_tags_caption: 'Une petite étiquette comme a12 dans le coin de chaque écran, pour pouvoir nommer un écran dans un message. Désactivé pour tout le monde.',

@@ -53,6 +53,9 @@ test('D38 client: the French UI keeps the French leaf', () => {
   setLocale('fr');
   try {
     assert.equal(categoryLineOf({ leafCategory: 'fr:boisson-alcoolisee', categoryPath: PATH }), 'Boisson alcoolisee');
+    // 2026-12-04: an English leaf is never shown to a French reader; the nearest French tag, or nothing.
+    assert.equal(categoryLineOf({ leafCategory: 'en:fats', categoryPath: ['en:fats'] }), '');
+    assert.equal(categoryLineOf({ leafCategory: 'en:peanut-butters', categoryPath: ['fr:tartinables', 'en:peanut-butters'] }), 'Tartinables');
   } finally {
     setLocale('en');
   }

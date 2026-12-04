@@ -1,0 +1,17 @@
+{
+  "_note": "Caption text for the five store frames, in store order (verdict, chart, search, ranges, saved). scripts/appstore-captions.cjs wraps it to two lines and sizes it to fit. Rewritten 2026-12-04 (distribution plan, better captions): each one says what the shopper gets, and the first answers the question people search for.",
+  "en": [
+    "Is it a good price? Know at the shelf.",
+    "See what it usually costs, and where.",
+    "No barcode? Just type the name.",
+    "You decide what counts as a great price.",
+    "Keep the things you buy every week."
+  ],
+  "fr": [
+    "Bon prix ou pas ? Sache-le en magasin.",
+    "Vois ce que ça coûte d’habitude, et où.",
+    "Pas de code-barres ? Tape juste le nom.",
+    "C’est toi qui décides ce qu’est un excellent prix.",
+    "Garde ce que tu achètes chaque semaine."
+  ]
+}

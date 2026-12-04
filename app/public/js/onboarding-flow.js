@@ -109,8 +109,11 @@ export const STEPS = Object.freeze([
     options: ['occasional', 'regular', 'frequent'] },
   { n: 5, id: 'priority', kind: 'choice', key: 'priority',
     options: ['lowest', 'clearance', 'balance', 'quick'] },
+  /* 2026-12-04 (distribution plan, APP-SPECS S2): the channels a launch with no ad budget can actually come
+     from, in the order people are likeliest to pick, and "Somewhere else" so nobody is forced into a wrong
+     one. X and TV were never asked (the step was outside FLOW) and are gone. */
   { n: 6, id: 'heard', kind: 'choice', key: 'heardFrom',
-    options: ['appstore', 'tiktok', 'instagram', 'google', 'friend', 'facebook', 'x', 'tv'] },
+    options: ['appstore', 'friend', 'tiktok', 'instagram', 'youtube', 'reddit', 'google', 'facebook', 'news', 'school', 'store', 'other'] },
   { n: 7, id: 'tried', kind: 'choice', key: 'triedOtherApps', options: ['yes', 'no'] },
   { n: 8, id: 'trend', kind: 'figure', needs: ['savings_trend'] },
   { n: 9, id: 'mode', kind: 'choice', key: 'dealThresholdMode', options: ['percent', 'amount'] },
@@ -154,8 +157,21 @@ export const STEPS = Object.freeze([
  * ask. The how-it-works cards come right after, as the walkthrough (screens/guide.js), and then the
  * camera. The deal threshold keeps the founder's defaults (R-78) and is changed in You, Prices.
  * Everything else in STEPS stays built and out of the flow.
+ *
+ * 2026-12-04, Jamin on the distribution plan ("build these": about 8 taps from install to the camera instead of
+ * about 14): the three questions leave the first run and are asked after the shopper's first answers instead,
+ * one a launch, on a small card over the camera (follow-up.js, FOLLOW_UPS below). Nothing Aurik asked for is
+ * dropped; the order of asking changes so the first thing a new shopper does is scan. Install to camera is now
+ * Agree 1, Get started 1, the permission step 5 (two switches, the phone's two dialogs, Continue), the
+ * walkthrough's Skip 1: 8 taps (was 14).
  */
-export const FLOW = Object.freeze(['welcome', 'gender', 'frequency', 'shops', 'permissions']);
+export const FLOW = Object.freeze(['welcome', 'permissions']);
+
+/**
+ * The questions asked after the first answers, in the order they are asked (follow-up.js). How the shopper heard
+ * of Pexi first: with no ad budget it is the one way to tell which avenue brings people (distribution plan R1).
+ */
+export const FOLLOW_UPS = Object.freeze(['heard', 'frequency', 'shops', 'gender']);
 
 /* The list the app walks. Only a test changes it (setFlow), to hold the screens that stay built outside FLOW. */
 let activeFlow = FLOW;

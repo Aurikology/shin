@@ -104,6 +104,12 @@ export const ANDROID_PACKAGE_ID = 'com.getpexi.app';
  * "Rate Pexi" on the You page: each store's own review page, opened only when the shopper taps the row. Apple's
  * is the App Store write-review link for Pexi's app id; Google's is the Play listing, built from the package id.
  */
+/**
+ * "Tell a friend about Pexi" (Settings, 2026-12-04, distribution plan APP-SPECS S5): the App Store page in Canada,
+ * the only store Pexi is sold in. The same link from an Android phone, because Pexi is not on Google Play.
+ */
+export const TELL_FRIEND_URL = 'https://apps.apple.com/ca/app/id6821190920';
+
 export const REVIEW_URLS = Object.freeze({
   ios: 'https://apps.apple.com/app/id6821190920?action=write-review',
   android: ANDROID_PACKAGE_ID ? `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_ID}` : '',
