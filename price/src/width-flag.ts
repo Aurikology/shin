@@ -66,11 +66,34 @@ export function widthInterval(prices: readonly number[]): WidthInterval {
   const n = prices.length;
   const point = sampleWidth(prices);
   if (n < MIN_PRICES) return { n, point, upper: Infinity };
+  /*
+   * SORTED ONCE (D-309, 2026-12-04). Each resample was built and sorted whole: 500 sorts of every price in a category, 3 s of
+   * the server's one thread on every scan of 0665081004400. A resample is n picks of positions in the price list; each
+   * position has its place in the sorted list, and a resample's k-th smallest price is the price at its k-th smallest
+   * picked place, so counting the picks per place gives the same two prices with no sort. Same random sequence, same picks, the same answer to the last digit
+   * (price/test/width-flag-fast.test.ts compares it with the old way).
+   */
+  const order = Array.from({ length: n }, (_, i) => i).sort((x, y) => prices[x]! - prices[y]!);
+  const sorted = Float64Array.from(order, (i) => prices[i]!);
+  const place = new Uint32Array(n);
+  order.forEach((i, at) => { place[i] = at; });
+  const lo = nearestRankIndex(n, 10);
+  const hi = nearestRankIndex(n, 90);
+  const picks = new Uint32Array(n);
   const rnd = mulberry32(BOOTSTRAP_SEED);
   const widths: number[] = [];
   for (let b = 0; b < BOOTSTRAP_RESAMPLES; b++) {
-    const resample = Array.from({ length: n }, () => prices[Math.floor(rnd() * n)]!);
-    widths.push(sampleWidth(resample));
+    picks.fill(0);
+    for (let i = 0; i < n; i++) picks[place[Math.floor(rnd() * n)]!]! += 1;
+    let seen = 0;
+    let low = -1;
+    let high = -1;
+    for (let at = 0; at < n && high < 0; at++) {
+      seen += picks[at]!;
+      if (low < 0 && seen > lo) low = at;
+      if (seen > hi) high = at;
+    }
+    widths.push(sorted[high]! / sorted[low]!);
   }
   widths.sort((a, b) => a - b);
   return { n, point, upper: widths[nearestRankIndex(widths.length, UPPER_PERCENTILE)]! };
