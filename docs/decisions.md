@@ -3303,3 +3303,17 @@ Each tap is a `scan_outcome` event; the per-scan server row waits for Jamin's ro
 you.js goes; the other six never-drawn buttons stay behind their flags and answer kinds.
 
 **Reverses if:** the row costs scans (shoppers stop at it) or nobody taps it in two weeks of events.
+
+## 2026-12-04 · The verdict sheet goes glass around its field, not in it
+
+**Decided by:** Aurik (item 4 of his 2026-12-04 list; the glass look of 2026-12-03 carried onto the answer).
+
+The tier field is untouched: its hue is the verdict and its solid or hollow fill is the confidence ("same hue, four
+fills"), and test/tokens.test.mjs measures contrast against that flat fill, so a translucent field would break both.
+What changes (glass.css): the evidence panels under it are a frosted pane with a lit top edge and 26px corners; the
+buttons in them (Fix results, Share, the "What did you do?" answers) are quiet glass pills with a hairline edge instead
+of outlines in the text colour; the close button is a small frosted disc in the field's own text colour instead of a
+thin ring at half strength. Seen in the Safari engine, light and dark, on a solid Bad, a solid Reasonable and a hollow
+Reasonable. Not seen on a phone.
+
+**Reverses if:** the panels read as detached from the verdict on a phone, or the pills lose their tap affordance.
