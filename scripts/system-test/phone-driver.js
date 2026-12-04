@@ -14,7 +14,9 @@
 
   addEventListener('error', (e) => note('error', e?.message ?? e?.error?.message ?? 'unknown'));
   addEventListener('unhandledrejection', (e) => note('unhandled', e?.reason?.message ?? e?.reason));
-  addEventListener('shin:navigated', (e) => { screen = e.detail?.id ?? null; count.nav++; });
+  // The screen that is painted, not the one asked for: a screen that sends itself elsewhere (share with nothing saved) ends with its own
+  // event last, and seven share boxes were "proven" on the camera that way (2026-12-03).
+  addEventListener('shin:navigated', (e) => { screen = document.getElementById('screen')?.dataset.screen ?? e.detail?.id ?? null; count.nav++; });
   window.fetch = (...a) => {
     count.fetch++;
     return realFetch(...a).catch((err) => { count.fetchFail++; throw err; });

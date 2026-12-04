@@ -26,6 +26,7 @@ import { homedir } from 'node:os';
 import { parseArgs } from 'node:util';
 import { boxes } from './inventory.mjs';
 import { abPass } from './phone-ab.mjs';
+import { rangesPass } from './phone-ranges.mjs';
 import { answersPass, usPass, piecesPass, photoAddNote } from './phone-answers.mjs';
 
 const { values: args } = parseArgs({ options: {
@@ -487,6 +488,7 @@ const ctx = () => ({ out: OUT, ask, put, unproven, relaunch, say, sleep, fault, 
 if (phases.has('ab') || phases.has('answers') || phases.has('pieces') || phases.has('us') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
 if (args.breakans) { const caught = await answersPass(ctx()); process.exit(caught ? 0 : 1); }
 if (phases.has('ab')) { await abPass(ctx()); save(); }
+if (phases.has('ranges')) { await rangesPass(ctx(), SHA); save(); }
 if (phases.has('answers')) { await answersPass(ctx()); save(); }
 if (phases.has('pieces')) { await piecesPass(ctx()); save(); }
 if (phases.has('us')) { await usPass(ctx()); save(); }
