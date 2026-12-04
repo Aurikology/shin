@@ -1,18 +1,18 @@
 {
  "permission:android.permission.ACCESS_FINE_LOCATION:allowed": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on Android 12 and later it is not even requested (dumpsys on the Android 16 emulator, 2026-12-04). NOT RUN, not impossible. Tried 2026-12-04 03:15: the Android 11 image was installed and an emulator made, but it refuses to start with less than 7.4 GB free ('Not enough space to create userdata partition ... need 7372.80 MB', with the data area set to 800 MB); the PC had 3.9 GB. Room means wiping one of the two existing emulators' saved data: Jamin's call.",
   "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:refused": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on Android 12 and later it is not even requested (dumpsys on the Android 16 emulator, 2026-12-04). NOT RUN, not impossible. Tried 2026-12-04 03:15: the Android 11 image was installed and an emulator made, but it refuses to start with less than 7.4 GB free ('Not enough space to create userdata partition ... need 7372.80 MB', with the data area set to 800 MB); the PC had 3.9 GB. Room means wiping one of the two existing emulators' saved data: Jamin's call.",
   "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:refused then allowed in Settings": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on Android 12 and later it is not even requested (dumpsys on the Android 16 emulator, 2026-12-04). NOT RUN, not impossible. Tried 2026-12-04 03:15: the Android 11 image was installed and an emulator made, but it refuses to start with less than 7.4 GB free ('Not enough space to create userdata partition ... need 7372.80 MB', with the data area set to 800 MB); the PC had 3.9 GB. Room means wiping one of the two existing emulators' saved data: Jamin's call.",
   "on": "2026-12-04"
  },
  "permission:android.permission.ACCESS_FINE_LOCATION:names Pexi in the prompt": {
-  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on the Android 16 emulator it is not even requested (dumpsys, 2026-12-04). NOT RUN, not impossible: an Android 11 emulator image (about 4 GB) does not fit the PC's free disk (5.2 GB on 2026-12-04 01:30) without clearing room first.",
+  "why": "Declared only for Android 11 and older (maxSdkVersion 30, AndroidManifest.xml:58); on Android 12 and later it is not even requested (dumpsys on the Android 16 emulator, 2026-12-04). NOT RUN, not impossible. Tried 2026-12-04 03:15: the Android 11 image was installed and an emulator made, but it refuses to start with less than 7.4 GB free ('Not enough space to create userdata partition ... need 7372.80 MB', with the data area set to 800 MB); the PC had 3.9 GB. Room means wiping one of the two existing emulators' saved data: Jamin's call.",
   "on": "2026-12-04"
  },
  "permission:android.permission.INTERNET:refused": {

@@ -26,7 +26,13 @@
   "at": "2026-12-03T18:24:38.067Z",
   "caught": false,
   "by": "only failures that did not repeat: app > answer key: no typed form of any made-up product answers confidently with a different product",
-  "nowCaughtBy": "app/test/store-security.test.ts: a stranger asking for a price on someone else's typed scan is never given that scan"
+  "nowCaughtBy": "app/test/store-security.test.ts: a stranger asking for a price on someone else's typed scan is never given that scan",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "item 3: a stranger asking for a price on someone else's typed scan is never given that scan (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P05",
@@ -34,7 +40,13 @@
   "at": "2026-12-03T18:31:04.057Z",
   "caught": false,
   "by": "only failures that did not repeat: app > no price typed: contributed false, no reason, and the count is still there",
-  "nowCaughtBy": "app/test/shopper-price-route.test.ts: a price queued offline is dated the day the phone read the tag"
+  "nowCaughtBy": "app/test/shopper-price-route.test.ts: a price queued offline is dated the day the phone read the tag",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "a price queued offline is dated the day the phone read the tag, not the day it arrived (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P06",
@@ -49,7 +61,13 @@
   "at": "2026-12-03T19:32:09.169Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "app/test/security-cost.test.mjs: one address using up its shop lookups leaves everybody else theirs"
+  "nowCaughtBy": "app/test/security-cost.test.mjs: one address using up its shop lookups leaves everybody else theirs",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "d8: one address using up its shop lookups leaves everybody else theirs (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P08",
@@ -57,7 +75,13 @@
   "at": "2026-12-03T19:38:10.039Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "app/test/security-routes.test.mjs: a route that breaks answers one plain sentence"
+  "nowCaughtBy": "app/test/security-routes.test.mjs: a route that breaks answers one plain sentence",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "a route that breaks answers one plain sentence (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P09",
@@ -114,7 +138,13 @@
   "at": "2026-12-03T19:55:55.935Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "app/test/request-deadlines.test.mjs"
+  "nowCaughtBy": "app/test/request-deadlines.test.mjs",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "a picture being sent waits 75 s, a small background call 15 s, anything else 45 s (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P17",
@@ -129,7 +159,13 @@
   "at": "2026-12-03T18:41:46.491Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "app/test/store-country.test.mjs: a phone build without the purchases plugin has none"
+  "nowCaughtBy": "app/test/store-country.test.mjs: a phone build without the purchases plugin has none",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "a phone build without the purchases plugin has none, and nothing is called on it (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P19",
@@ -144,7 +180,13 @@
   "at": "2026-12-03T20:04:53.926Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "app/test/shops.test.mjs: the phone and the server put every place in the same square"
+  "nowCaughtBy": "app/test/shops.test.mjs: the phone and the server put every place in the same square",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "the phone and the server put every place in the same square (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P21",
@@ -152,7 +194,13 @@
   "at": "2026-12-03T18:53:22.081Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "mac/test/nightly-checks.test.mjs: with no setting the disk floor is 10 GB"
+  "nowCaughtBy": "mac/test/nightly-checks.test.mjs: with no setting the disk floor is 10 GB",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "runNightly: with no setting the disk floor is 10 GB (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P22",
@@ -167,7 +215,13 @@
   "at": "2026-12-03T20:10:24.811Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "scripts/test/data-freshness.test.mjs: a server that accepts the question and never answers is given up on"
+  "nowCaughtBy": "scripts/test/data-freshness.test.mjs: a server that accepts the question and never answers is given up on",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "a server that accepts the question and never answers is given up on (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  },
  {
   "id": "P24",
@@ -175,6 +229,12 @@
   "at": "2026-12-03T20:16:05.452Z",
   "caught": false,
   "by": "no test failed",
-  "nowCaughtBy": "price/test/saveonfoods.test.ts: the command line ends with 3 when the shop blocks it"
+  "nowCaughtBy": "price/test/saveonfoods.test.ts: the command line ends with 3 when the shop blocks it",
+  "replanted": {
+   "at": "2026-12-04T08:09:31Z",
+   "commit": "23525e1",
+   "caught": true,
+   "by": "the command line ends with 3 when the shop blocks it (red with the bug, green with the code put back; scratchpad replant.mjs)"
+  }
  }
 ]
