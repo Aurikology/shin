@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { parseArgs } from 'node:util';
 import { boxes } from './inventory.mjs';
+import { abPass } from './phone-ab.mjs';
 import { answersPass, usPass, piecesPass, photoAddNote } from './phone-answers.mjs';
 
 const { values: args } = parseArgs({ options: {
@@ -482,9 +483,10 @@ if (phases.has('cambuttons')) { await camButtonsPass(); save(); }
 if (phases.has('perms')) { await permsPass(false); save(); }
 if (phases.has('plus')) { await plusPass(); save(); }
 if (phases.has('textsize')) { await textSizePass(); save(); }
-const ctx = () => ({ ask, put, unproven, relaunch, say, sleep, fault, sim, UD, SCREENS, evidence, notProven, seenCalls, codes: CODES, broken: args.breakans, setMode: (m) => { mode = m; }, setRules: (r) => { rules = r; } });
-if (phases.has('answers') || phases.has('pieces') || phases.has('us') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
+const ctx = () => ({ out: OUT, ask, put, unproven, relaunch, say, sleep, fault, sim, UD, SCREENS, evidence, notProven, seenCalls, codes: CODES, broken: args.breakans, setMode: (m) => { mode = m; }, setRules: (r) => { rules = r; } });
+if (phases.has('ab') || phases.has('answers') || phases.has('pieces') || phases.has('us') || args.breakans) { await startSeeded(); say(`made-up-data server up (${CODES.taters}, priced ${CODES.fries[0]})`); }
 if (args.breakans) { const caught = await answersPass(ctx()); process.exit(caught ? 0 : 1); }
+if (phases.has('ab')) { await abPass(ctx()); save(); }
 if (phases.has('answers')) { await answersPass(ctx()); save(); }
 if (phases.has('pieces')) { await piecesPass(ctx()); save(); }
 if (phases.has('us')) { await usPass(ctx()); save(); }

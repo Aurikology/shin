@@ -39,7 +39,7 @@ const SNAP = `
     agreed: Boolean(st.agreement?.at), noConnection: h.shown('[data-needs-connection]') };`;
 
 /** The steps every state is built from. */
-function hands(c) {
+export function hands(c) {
   const js = async (code, ms = 30000) => c.ask('js', { code }, ms);
   const val = async (code) => (await js(code))?.value;
   const snap = async () => { const r = await js(SNAP); return r ? { ...r.value, screen: r.screen, acts: r.acts } : null; };
