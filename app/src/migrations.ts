@@ -981,6 +981,29 @@ export const SCAN_MIGRATIONS: readonly Migration[] = [
       addColumnIfMissing(db, 'consent', 'ai_text_at', 'TEXT');
     },
   },
+  {
+    version: 26,
+    name: 'referrals: one invite code per phone, who used whose code, and the free scans each has left (gap 104)',
+    apply(db) {
+      /* 2026-12-04, Aurik: "referrals get free scan". src/referral.ts reads and writes these three. */
+      db.exec(`CREATE TABLE IF NOT EXISTS referral_code (
+        device_id  TEXT PRIMARY KEY,
+        code       TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL
+      )`);
+      db.exec(`CREATE TABLE IF NOT EXISTS referral (
+        invitee    TEXT PRIMARY KEY,
+        referrer   TEXT NOT NULL,
+        rewarded   INTEGER NOT NULL CHECK (rewarded IN (0, 1)),
+        created_at TEXT NOT NULL
+      )`);
+      db.exec('CREATE INDEX IF NOT EXISTS referral_by_referrer ON referral(referrer)');
+      db.exec(`CREATE TABLE IF NOT EXISTS referral_credit (
+        device_id  TEXT PRIMARY KEY,
+        credits    INTEGER NOT NULL DEFAULT 0 CHECK (credits >= 0)
+      )`);
+    },
+  },
 ];
 
 /**

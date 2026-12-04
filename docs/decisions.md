@@ -3299,7 +3299,7 @@ and never drawn: it hung off the Gemini sheet's zone and a price-match line the 
 answer shoppers actually get, the distribution sheet, in the half detent, on a Bad price Pexi is not unsure of: the one
 answer that tells the shopper to look elsewhere, so the one where what they did is the plan's "Acts on it" measure.
 Not on Good or Reasonable (nothing to act on) and not on a low-confidence Bad (it may be the estimate that is wrong).
-Each tap is a `scan_outcome` event; the per-scan server row waits for Jamin's route. The dead `savings` handler in
+Each tap is a `scan_outcome` event and is stored with its scan (`/api/scan/:id/outcome`, already on the server). The dead `savings` handler in
 you.js goes; the other six never-drawn buttons stay behind their flags and answer kinds.
 
 **Reverses if:** the row costs scans (shoppers stop at it) or nobody taps it in two weeks of events.
@@ -3317,3 +3317,22 @@ thin ring at half strength. Seen in the Safari engine, light and dark, on a soli
 Reasonable. Not seen on a phone.
 
 **Reverses if:** the panels read as detached from the verdict on a phone, or the pills lose their tap affordance.
+
+## 2026-12-04 · Referrals give free scans: 5 each, the owner earns for 10 phones (gap 104)
+
+**Decided by:** Aurik ("yes referrals get free scan"), over three options (free scans; free Plus time, which would
+reverse "no free trial at launch"; a share link with no reward). Numbers are Aurik's session's call, logged here.
+
+Every phone has one six-character invite code (no 0, O, 1, I, L), shown under Settings, "Invite friends", with a share
+row (the phone's own share sheet, else the clipboard) and a field for a friend's code. A phone that enters someone
+else's code gets 5 free scans and so does the code's owner; the owner earns for the first 10 phones (50 scans), after
+which the code still gives the new phone its 5. Refused, each with its own sentence: an unknown or malformed code, your
+own code, a second code on one phone, and the code of a phone that already used yours. A free scan from an invite is
+spent only once the week's free limit is used up, one per scan, and does not expire; Plus never spends them; the quota's
+`remaining` includes them (`bonus` says how many). It is spent when the scan is let through, so a lookup that then fails
+costs that one scan: rare, not refunded. Server: app/src/referral.ts, migration 26, GET /api/referral and POST
+/api/referral/redeem (device id and secret, like the quota). Codes are a 31^6 space behind the device secret, so no
+separate guess limit.
+
+**Reverses if:** invites are gamed (one address behind many redeeming phones), or the reward proves too small to move
+anyone, or Jamin and Aurik rule the free scans should be Plus time instead.

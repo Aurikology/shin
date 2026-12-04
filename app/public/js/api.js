@@ -652,6 +652,33 @@ export function quota() {
 }
 
 /**
+ * Gap 104, referrals (2026-12-04): this phone's invite code, free scans left from invites, and how
+ * many phones used the code (server.ts /api/referral). Null when offline.
+ */
+export function referral() {
+  return getSoft('/api/referral', null);
+}
+
+/**
+ * Uses a friend's code. Resolves `{ ok: true, credits, reward, state }`, or `{ ok: false, reason }`
+ * with the server's reason (bad_code, unknown_code, own_code, already_used, mutual) or `offline`.
+ */
+export async function redeemReferral(code) {
+  try {
+    const res = await edgeFetch(`${BASE}/api/referral/redeem`, {
+      method: 'POST',
+      headers: headers({ 'content-type': 'application/json' }),
+      body: JSON.stringify({ code, deviceId: getDeviceId()?.id }),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.ok && body?.ok) return body;
+    return { ok: false, reason: typeof body?.reason === 'string' ? body.reason : 'offline' };
+  } catch {
+    return { ok: false, reason: 'offline' };
+  }
+}
+
+/**
  * The one-tap "What did you do?" after an answer that found it cheaper
  * elsewhere (docs/mvp-plan.md, "Acts on it"). Quiet on failure for the reason
  * the rating is: it is feedback about an answer already on screen.
