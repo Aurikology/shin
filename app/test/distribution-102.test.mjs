@@ -106,6 +106,8 @@ test('Settings order: Plus, your scans, share and rate, look and language, help,
   const pos = order.map(at);
   assert.ok(pos[0] < pos[1] && pos[1] < pos[2] && pos[2] < pos[3], 'Plus, scans, share, look are not in that order');
   assert.ok(Math.max(pos[4], pos[5]) < pos[6] && pos[6] < pos[7], 'the tune-ups are not last');
+  // Aurik's invite section (gap 104) sits with the sharing rows, before the look and language.
+  assert.ok(at("t('ref_heading')") > pos[2] && at("t('ref_heading')") < pos[3], 'Invite friends is not next to Share Pexi');
   assert.ok(at('data-rate-pexi') > pos[2] && at('data-rate-pexi') < pos[3], 'Rate Pexi is not in the share block');
   assert.ok(at('data-act="buzz"') > pos[3] && at('data-act="buzz"') < Math.min(pos[4], pos[5]), 'Haptics is not under Look and language');
   for (const act of ['watchlist', 'pastscans', 'tell-friend']) assert.match(src, new RegExp(`closest\\('\\[data-act="${act}"\\]'\\)`), `no click for ${act}`);

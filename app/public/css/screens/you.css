@@ -366,3 +366,21 @@
 [data-act="ranges-open"] .ilist-l { flex: 0 0 auto; white-space: nowrap; }
 [data-act="ranges-open"] .ilist-v { font-family: inherit; font-size: 14px; flex: 1 1 auto; min-width: 0; text-align: right; }
 .ranges-panel { margin-top: 12px; }
+
+/* Gap 104: the invite section. The code reads like a code: even letters, spaced, in ink. */
+.ref-lead { margin: 0 0 10px; }
+.ilist-v.ref-code { color: var(--ink); font-weight: 650; letter-spacing: .12em; font-size: 16px; }
+[data-act="ref-enter"] .ilist-c { transition: transform 160ms ease-out; }
+[data-act="ref-enter"].open .ilist-c { transform: rotate(90deg); }
+.ref-form { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ref-label { font: 600 13px/1.3 var(--f-ui); color: var(--ink-muted); }
+.ref-entry { display: flex; gap: 10px; align-items: stretch; }
+.ref-input {
+  flex: 1 1 auto; min-width: 0; min-height: var(--tap, 44px);
+  padding: 0 14px; border-radius: 14px;
+  font: 650 17px var(--f-ui); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink); background: var(--g-pill, var(--surface)); border: 1px solid var(--g-pill-edge, var(--hairline));
+}
+.ref-input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ref-status:empty { display: none; }
+.ref-status { margin-top: 10px; }

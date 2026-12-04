@@ -94,6 +94,7 @@ import { rangeFaults } from '../price/src/range.ts';
 import { summariseScans, summariseDeviceScans, UNATTRIBUTED } from './src/scan-summary.ts';
 import { CHOICE_EVENT_TYPES, keepLocation, keepPhoto, keepUsage, mayAskClaudeWithText, readConsent, writeChoices, writeConsent } from './src/consent.ts';
 import { deleteRating, isRating, isRatingReason, rateScan, ratingFor, scanExists } from './src/ratings.ts';
+import { redeem as redeemReferral, referralState } from './src/referral.ts';
 import { deviceFromHeaders, entitlementLookupHealth, entitlementStartupWarning, firstCountedScanAt, freeScanLimit, isPlus, plusScanLimit, isScanOutcome, quotaFor, recordScanOutcome, scanLimitRefusal, usageFor } from './src/scan-quota.ts';
 import { inEventTransaction, recordEvent, serialisePayload } from './src/events.ts';
 import { keptChains, parseCell, storesNear, type StoreFetcher } from './src/stores.ts';
@@ -3264,6 +3265,31 @@ export const server = createServer(async (req, res) => {
       if (!owns(quotaDevice) || !provesDevice(quotaDevice, req.headers)) return notYours();
       deviceForLog = quotaDevice;
       return json(200, await quotaFor(quotaDevice, req.headers, process.env, new Date(), plusAddressOf(req)));
+    }
+    /*
+     * Gap 104, referrals (Aurik 2026-12-04, "referrals get free scan"; src/referral.ts has the rule).
+     * GET /api/referral: this phone's invite code (made on first ask), free scans left, how many used it.
+     * POST /api/referral/redeem { deviceId, code }: use a friend's code; both phones get free scans.
+     * Both take the device's secret as well as its id, like the quota: the answer is about scans owed.
+     */
+    if (url.pathname === '/api/referral' || url.pathname === '/api/referral/redeem') {
+      const redeeming = url.pathname === '/api/referral/redeem';
+      if (req.method !== (redeeming ? 'POST' : 'GET')) return json(405, { error: redeeming ? 'POST only' : 'GET only' });
+      let body: Record<string, unknown> = {};
+      if (redeeming) {
+        const raw = await readBody(req);
+        if (raw === TOO_LARGE) return refuseTooLarge();
+        if (raw === null || typeof raw !== 'object') return json(400, { error: 'body did not parse as JSON' });
+        body = raw as Record<string, unknown>;
+      }
+      const refDevice = (typeof body.deviceId === 'string' ? body.deviceId.trim() : '') || url.searchParams.get('deviceId')?.trim() || deviceFromHeaders(req.headers) || '';
+      if (refDevice === '') return json(400, { error: 'deviceId is required' });
+      if (!owns(refDevice) || !provesDevice(refDevice, req.headers)) return notYours();
+      deviceForLog = refDevice;
+      if (!redeeming) return json(200, referralState(refDevice));
+      const done = redeemReferral(refDevice, body.code);
+      if (!done.ok) return json(done.reason === 'unavailable' ? 503 : 409, { error: 'referral_refused', reason: done.reason });
+      return json(200, { ...done, state: referralState(refDevice) });
     }
     const outcomePath = /^\/api\/scan\/(\d+)\/outcome$/.exec(url.pathname);
     if (outcomePath) {

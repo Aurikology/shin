@@ -25,6 +25,11 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-04 (Aurik's PC):** Aurik's four, in order. (1) D-329 settled: "What did you do?" drawn on a Bad
+  price (9c1c6af; its server route is Jamin's, comms note), savings handler out. (2) "Pexi's estimate" said once on the
+  share card, Saved, Past scans (f656719). (3) Referrals (gap 104) built on Aurik's ruling "referrals get free scan": 5 each, owner earns for 10 phones;
+  server half included (referral.ts, migration 26), comms note asks Jamin to look before deploying.
+  (4) The verdict sheet goes glass around its tier field (glass.css). None seen on a phone; next build is Jamin's call.
 - **2026-12-03 later (Aurik's PC):** Jamin's gap list, Aurik's lines: rating prompt asks after a second clear answer
   (gap 103, 902b07a); Settings first pass (gap 106, 7a3d4b9: one language tick, price ranges fold into one row);
   the glass look on every page behind the camera (0d768ad, glass.css). None seen on a phone; next build is Jamin's

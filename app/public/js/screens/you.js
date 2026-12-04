@@ -52,6 +52,7 @@ import { MANAGE_URLS, REVIEW_URLS, TELL_FRIEND_URL } from '../plus-config.js';
 import { shareLink } from '../lib/native-share.js';
 import { platformOf } from '../purchases.js';
 import { APP_VERSION } from '../version.js';
+import { shareInvite } from '../lib/native-share.js';
 
 /**
  * "Manage subscription": the store's own subscriptions page, or '' for no row.
@@ -319,6 +320,33 @@ export default {
           <p class="fineprint" data-tell-status role="status" hidden></p>
         </section>
 
+        ${/* Gap 104 (2026-12-04, Aurik: "referrals get free scan"). Drawn hidden and shown by the /api/referral
+             answer below: offline, or a server without the route, there is no code to show and no section. */ ''}
+        <section class="block" data-ref-block hidden>
+          <h2 class="sect-h">${escapeHtml(t('ref_heading'))}</h2>
+          <p class="fineprint ref-lead" data-ref-lead></p>
+          <div class="ilist">
+            <div class="ilist-row"><span class="ilist-l">${escapeHtml(t('ref_code_row'))}</span><span class="ilist-v ref-code" data-ref-code></span></div>
+            <button type="button" class="ilist-row" data-act="ref-share">
+              <span class="ilist-l">${escapeHtml(t('ref_share_row'))}</span>
+              ${rowChevron()}
+            </button>
+            <button type="button" class="ilist-row" data-act="ref-enter" aria-expanded="false" aria-controls="you-ref-form" data-ref-enter>
+              <span class="ilist-l">${escapeHtml(t('ref_enter_row'))}</span>
+              ${rowChevron()}
+            </button>
+            <div class="ilist-row" data-ref-credits hidden><span class="ilist-l" data-ref-credits-text></span></div>
+          </div>
+          <form class="setting ref-form" id="you-ref-form" data-ref-form hidden novalidate>
+            <label class="ref-label" for="you-ref-input">${escapeHtml(t('ref_input_label'))}</label>
+            <div class="ref-entry">
+              <input id="you-ref-input" class="ref-input" name="code" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="ABC234">
+              <button type="submit" class="pill solid" data-act="ref-use">${escapeHtml(t('ref_use'))}</button>
+            </div>
+          </form>
+          <p class="fineprint ref-status" data-ref-status role="status" aria-live="polite"></p>
+        </section>
+
         <section class="block">
           <h2 class="sect-h">${escapeHtml(t(localePinned() ? 'you_look_only_h' : 'you_look_h'))}</h2>
           <div class="setting">
@@ -373,7 +401,6 @@ export default {
                       aria-checked="${store.buzzOn()}" aria-labelledby="you-buzz-l"></button>
             </div>
         </section>
-
 
         <section class="block">
           <h2 class="sect-h">${escapeHtml(t('you_data_h'))}</h2>
@@ -593,6 +620,55 @@ export default {
       if (block) { block.hidden = false; block.style.display = ''; }
     }).catch(() => {});
 
+    /* Gap 104: the invite section, from the server's answer. Never awaited, like the quota. */
+    let refCode = null;
+    let refReward = 5;
+    function paintReferral(r) {
+      const block = root.querySelector('[data-ref-block]');
+      if (!block || !r || typeof r !== 'object' || typeof r.code !== 'string') return;
+      refCode = r.code;
+      if (Number.isInteger(r.reward)) refReward = r.reward;
+      root.querySelector('[data-ref-lead]').textContent = t('ref_lead', { n: refReward });
+      root.querySelector('[data-ref-code]').textContent = r.code;
+      const credits = root.querySelector('[data-ref-credits]');
+      const lines = [r.credits > 0 ? t('ref_credits', { n: r.credits }) : '', r.invited > 0 ? t('ref_invited', { n: r.invited }) : ''].filter(Boolean);
+      credits.hidden = lines.length === 0;
+      root.querySelector('[data-ref-credits-text]').textContent = lines.join(' · ');
+      // A phone uses one code, ever: once it has, the way to enter one goes.
+      if (r.redeemed) {
+        root.querySelector('[data-ref-enter]')?.remove();
+        root.querySelector('[data-ref-form]')?.remove();
+      }
+      block.hidden = false;
+      // Arrived from the spent-week paywall's "invite a friend": the section is what they came for.
+      if (ctx.params?.focus === 'invite') block.scrollIntoView?.({ block: 'start' });
+    }
+    void Promise.resolve(ctx.api?.referral?.()).then((r) => {
+      if (!ac.signal.aborted) paintReferral(r);
+    }).catch(() => {});
+    const refStatus = (text) => {
+      const el = root.querySelector('[data-ref-status]');
+      if (el) el.textContent = text;
+    };
+    root.querySelector('[data-ref-form]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = root.querySelector('#you-ref-input');
+      const btn = root.querySelector('[data-act="ref-use"]');
+      const code = (input?.value ?? '').trim();
+      if (!code || !ctx.api?.redeemReferral) return;
+      if (btn) btn.disabled = true;
+      const res = await ctx.api.redeemReferral(code);
+      if (ac.signal.aborted) return;
+      if (btn) btn.disabled = false;
+      if (res?.ok) {
+        refStatus(t('ref_ok', { n: res.reward ?? refReward }));
+        paintReferral(res.state);
+        return;
+      }
+      const key = `ref_${res?.reason ?? 'offline'}`;
+      refStatus(t(['ref_bad_code', 'ref_unknown_code', 'ref_own_code', 'ref_already_used', 'ref_mutual'].includes(key) ? key : 'ref_offline'));
+    }, { signal: ac.signal });
+
     /** The Developer row's switch, painted from the badge's own state, never from the last tap. */
     function paintTags() {
       const row = root.querySelector('[data-tags-switch]');
@@ -648,6 +724,25 @@ export default {
       // re-render a page the user is in the middle of scrolling.
       /* No `track` here: track.js already records every tap, and importing it
          needs a real `screen`, which test/locale.test.mjs's stub does not have. */
+      const refEnter = e.target.closest('[data-act="ref-enter"]');
+      if (refEnter) {
+        const form = root.querySelector('[data-ref-form]');
+        const open = refEnter.getAttribute('aria-expanded') !== 'true';
+        refEnter.setAttribute('aria-expanded', String(open));
+        refEnter.classList.toggle('open', open);
+        if (form) form.hidden = !open;
+        if (open) root.querySelector('#you-ref-input')?.focus();
+        return;
+      }
+      if (e.target.closest('[data-act="ref-share"]') && refCode) {
+        void shareInvite({
+          title: t('ref_heading'),
+          text: t('ref_share_text', { code: refCode, n: refReward }),
+          url: 'https://apps.apple.com/app/id6821190920',
+        }).then((how) => { if (how === 'copied') refStatus(t('ref_copied')); })
+          .catch(() => refStatus(t('ref_share_failed')));
+        return;
+      }
       const rangesOpen = e.target.closest('[data-act="ranges-open"]');
       if (rangesOpen) {
         const panel = root.querySelector('#you-ranges');
@@ -742,7 +837,6 @@ export default {
       if (e.target.closest('[data-act="welcome"]')) { ctx.go('onboarding', { replay: 1 }); return; }
       if (e.target.closest('[data-act="guide"]')) { ctx.go('guide', { replay: 1 }); return; }
       if (e.target.closest('[data-act="plus"]')) { ctx.go('paywall'); return; }
-      if (e.target.closest('[data-act="savings"]')) { ctx.go('savings'); return; }
       if (e.target.closest('[data-act="legal"]')) { ctx.go('agree'); return; }
       if (e.target.closest('[data-act="report"]')) ctx.go('correct', {});
     }, ac.signal);

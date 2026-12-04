@@ -130,3 +130,31 @@ async function shareCardImpl({ blob, name, title, text, win }) {
   }
   throw new Error('share: this phone has no share sheet that takes an image, so the card image was not shared');
 }
+
+/**
+ * Gap 104 (2026-12-04): an invite is words and a link, not a card, so it shares as text. Native Share
+ * plugin first, then navigator.share, then the clipboard. Resolves 'native' | 'web' | 'copied' |
+ * 'dismissed'; throws only when none of the three exists, so the screen can say so.
+ */
+export async function shareInvite({ text, url, title, win = globalThis }) {
+  try {
+    const share = pluginOf(win, SHARE_PLUGIN);
+    if (share) {
+      await share.share({ title, text, url, dialogTitle: title });
+      return 'native';
+    }
+    const nav = win?.navigator;
+    if (typeof nav?.share === 'function') {
+      await nav.share({ title, text, url });
+      return 'web';
+    }
+    if (typeof nav?.clipboard?.writeText === 'function') {
+      await nav.clipboard.writeText(`${text} ${url}`);
+      return 'copied';
+    }
+  } catch (err) {
+    if (isDismissal(err)) return 'dismissed';
+    throw err;
+  }
+  throw new Error('share: this phone has no share sheet and no clipboard, so the invite was not shared');
+}

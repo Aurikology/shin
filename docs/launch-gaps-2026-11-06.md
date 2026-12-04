@@ -530,6 +530,10 @@ settings screen is unintuitive"*. What each line adds in brackets was checked th
     prompt asks after a second clear answer"). Not seen on a phone; TestFlight never shows the prompt.
 104. **[Jamin and Aurik]** We can't give referrals. (Checked: no referral code, invite reward or referral count anywhere in the
     app or the server; there is only a plain share screen.)
+    **2026-12-04 (Aurik's PC): built**, needs the next build and a deploy. Aurik's ruling: a referral gives free
+    scans, 5 each, the owner earning for 10 phones (decisions.md). Settings has "Invite friends": your code, Share your
+    code, Enter a friend's code. Server: app/src/referral.ts, /api/referral, /api/referral/redeem, migration 26. A free
+    scan is spent only past the weekly free limit. Seen on a local server in the Safari engine; not on a phone.
 105. **[Jamin]** Ads are not set up. (Checked: no ad network or install-tracking piece in the app or its iPhone settings. The
     ad accounts themselves were not looked at. Spending is Jamin's call.)
 106. **[Aurik]** The settings screen is unintuitive. (Not looked into yet.)

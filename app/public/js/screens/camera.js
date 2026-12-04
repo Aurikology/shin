@@ -1766,6 +1766,9 @@ function distributionSheet(raw, { name = '', thumb = null, saved = false, typedC
         ${confidenceRow(v)}
         <p class="vd-basis" data-vd-basis${v.confidence === 'low' && v.basis !== 'own_prices' ? ' data-vd-reason' : ''}>${escapeHtml(provenanceLine(v))}</p>
         ${notes ? `<ul class="vd-notes" data-vd-notes>${notes}</ul>` : ''}
+        ${/* D-329 (2026-12-04): the one answer that says look elsewhere asks what the shopper did, one tap (the
+             plan's "Acts on it"). Not on a Bad Pexi is unsure of: that answer may be the estimate's fault. */ ''}
+        ${zone === 'bad' && v.confidence !== 'low' ? outcomeRow() : ''}
         ${bigger}
         ${dots}
       </div>

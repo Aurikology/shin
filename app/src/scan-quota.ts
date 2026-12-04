@@ -43,6 +43,7 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { activeScanStore, openScanStore } from './scans.ts';
 import { provesDevice } from './device-key.ts';
 import { KeyedLimiter } from './rate-limit.ts';
+import { creditsFor, spendCredit } from './referral.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WINDOW_MS = 7 * DAY_MS;
@@ -524,6 +525,8 @@ export interface Quota {
   readonly remaining: number | null;
   readonly resetsAt: string | null;
   readonly plus: boolean;
+  /** Free scans from invites (referral.ts), spent only past the week's free limit; already inside `remaining`. 0 for Plus. */
+  readonly bonus: number;
 }
 
 /** What `GET /api/quota` serves. `limit` and `remaining` are null when there is no limit (off, or Plus with no cap set). */
@@ -537,7 +540,8 @@ export async function quotaFor(
   const plus = await isPlus(deviceId, headers, env, now, address);
   const limit = plus ? plusScanLimit(env) : freeScanLimit(env);
   const { used, resetsAt } = usageFor(deviceId, limit, now);
-  return { limit, used, remaining: limit === null ? null : Math.max(0, limit - used), resetsAt, plus };
+  const bonus = plus ? 0 : creditsFor(deviceId);
+  return { limit, used, remaining: limit === null ? null : Math.max(0, limit - used) + bonus, resetsAt, plus, bonus };
 }
 
 export interface ScanLimitRefusal {
@@ -573,7 +577,11 @@ export async function scanLimitRefusal(
   if (limit === null) return null;
   const { used, resetsAt } = usageFor(deviceId, limit, now);
   if (used < limit) return null;
-  return plus ? { error: 'scan_limit', limit, used, resetsAt, plus: true } : { error: 'scan_limit', limit, used, resetsAt };
+  if (plus) return { error: 'scan_limit', limit, used, resetsAt, plus: true };
+  // Gap 104: past the free week, a free scan from an invite lets this scan through, one spent per scan.
+  // Spent here, before the lookup: a lookup that then fails costs that one scan (rare; not refunded).
+  if (spendCredit(deviceId)) return null;
+  return { error: 'scan_limit', limit, used, resetsAt };
 }
 
 /* --------------------------------------------------------------- outcome */
