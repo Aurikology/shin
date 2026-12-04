@@ -16,7 +16,7 @@ it in their language, plus the faster first run. 1.0.1 (a rename) is not worth s
 ```
 Grocery prices in Canada keep climbing, and shoppers in the aisle have no quick way to tell a fair price from a bad one. Most grocery apps find you the cheapest store for a list. Pexi answers the question you have at the shelf: you scan the barcode, type the price on the tag, and Pexi tells you if it is a great, good, reasonable or bad price, with the usual range beside it.
 
-Version 1.0.2 brings Pexi to French-speaking Canada: the whole app, the verdicts and the store page in Canadian French, so a shopper in Montreal or Quebec City gets the same answer in their own language. It also gets you from install to your first scan in about eight taps, with no account.
+Version 1.0.2 brings Pexi to French-speaking Canada: the whole interface, the verdicts and the store page in Canadian French, so a shopper in Montreal or Quebec City gets the same answer in their own language. It also gets you from install to the camera in about eight taps, with no account.
 
 Pexi is built by two engineering students at McMaster University in Hamilton, Ontario. No account, no ads, and it works at any store.
 ```
