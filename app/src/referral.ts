@@ -13,7 +13,13 @@
  * codes back and forth for scans). Past MAX_REWARDED the code still works for the new phone, which gets
  * its scans; the owner stops earning.
  *
- * STORAGE. Three tables in scans.db (migrations.ts version 26). Like the rest of the scan store, a
+ * A SPEND THAT BOUGHT NOTHING COMES BACK (2026-12-05). The scan is let through before the lookup, so the
+ * spend is written down (referral_spend, migration 27). Once SETTLE_MS has passed, each spend is paired
+ * with a counted scan of this phone that followed it (the same test as the weekly count); a spend with
+ * none, because the lookup failed or a later check refused the scan, is refunded. Settled whenever this
+ * phone's credits are read or spent, so nothing runs in the background.
+ *
+ * STORAGE. Four tables in scans.db (migrations.ts versions 26 and 27). Like the rest of the scan store, a
  * database that cannot be read is counted in `dropped` and answers "nothing": no code, no credits, a
  * refusal the screen reads as "try again".
  */
@@ -85,11 +91,55 @@ export function codeFor(deviceId: string, now: Date = new Date()): string | null
   }
 }
 
-/** Free scans from invites this phone has left. 0 when the store cannot be read. */
-export function creditsFor(deviceId: string): number {
+/** How long a spend waits for its scan to be counted before it is settled. */
+export const SETTLE_MS = 2 * 60 * 1000;
+
+/**
+ * Settles this phone's spends older than SETTLE_MS: each one is paired with a counted scan, not already
+ * paired, from the spend to SETTLE_MS after it (a scan row's time is taken when it is written, after the
+ * gate); one with no such scan is refunded.
+ */
+function settleSpends(db: NonNullable<ReturnType<typeof store>['db']>, deviceId: string, now: Date): void {
+  const open = db
+    .prepare('SELECT id, spent_at FROM referral_spend WHERE device_id = ? AND settled = 0 AND spent_at <= ? ORDER BY spent_at, id')
+    .all(deviceId, new Date(now.getTime() - SETTLE_MS).toISOString()) as unknown as { id: number; spent_at: string }[];
+  if (open.length === 0) return;
+  const findScan = db.prepare(
+    `SELECT id FROM scan
+      WHERE device_id = ? AND kind = 'barcode' AND outcome = 'answered'
+        AND failure_class IS NULL AND resolved_label IS NOT NULL AND is_demo = 0
+        AND scanned_at >= ? AND scanned_at <= ?
+        AND id NOT IN (SELECT scan_id FROM referral_spend WHERE device_id = ? AND scan_id IS NOT NULL)
+      ORDER BY scanned_at, id LIMIT 1`,
+  );
+  const pair = db.prepare('UPDATE referral_spend SET settled = 1, scan_id = ? WHERE id = ?');
+  const refund = db.prepare('UPDATE referral_credit SET credits = credits + 1 WHERE device_id = ?');
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const s of open) {
+      const at = Date.parse(s.spent_at);
+      const scan = findScan.get(
+        deviceId,
+        s.spent_at,
+        new Date(at + SETTLE_MS).toISOString(),
+        deviceId,
+      ) as { id: number } | undefined;
+      pair.run(scan ? scan.id : null, s.id);
+      if (!scan) refund.run(deviceId);
+    }
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
+
+/** Free scans from invites this phone has left, after settling its old spends. 0 when the store cannot be read. */
+export function creditsFor(deviceId: string, now: Date = new Date()): number {
   const db = store().db;
   if (!db) return 0;
   try {
+    settleSpends(db, deviceId, now);
     const row = db.prepare('SELECT credits FROM referral_credit WHERE device_id = ?').get(deviceId) as { credits: number } | undefined;
     return row ? Number(row.credits) : 0;
   } catch (err) {
@@ -97,13 +147,23 @@ export function creditsFor(deviceId: string): number {
   }
 }
 
-/** Spends one free scan from invites. True when there was one to spend. */
-export function spendCredit(deviceId: string): boolean {
+/** Spends one free scan from invites and writes the spend down. True when there was one to spend. */
+export function spendCredit(deviceId: string, now: Date = new Date()): boolean {
   const db = store().db;
   if (!db) return false;
   try {
-    const r = db.prepare('UPDATE referral_credit SET credits = credits - 1 WHERE device_id = ? AND credits > 0').run(deviceId);
-    return Number(r.changes) === 1;
+    settleSpends(db, deviceId, now);
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const r = db.prepare('UPDATE referral_credit SET credits = credits - 1 WHERE device_id = ? AND credits > 0').run(deviceId);
+      const spent = Number(r.changes) === 1;
+      if (spent) db.prepare('INSERT INTO referral_spend (device_id, spent_at) VALUES (?, ?)').run(deviceId, now.toISOString());
+      db.exec('COMMIT');
+      return spent;
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
   } catch (err) {
     return fail(err, false);
   }
@@ -123,7 +183,7 @@ export function referralState(deviceId: string, now: Date = new Date()): Referra
   } catch (err) {
     fail(err, null);
   }
-  return { code, credits: creditsFor(deviceId), invited, redeemed, reward: REWARD, maxRewarded: MAX_REWARDED };
+  return { code, credits: creditsFor(deviceId, now), invited, redeemed, reward: REWARD, maxRewarded: MAX_REWARDED };
 }
 
 /** Uses a friend's code. On success both phones are credited in one transaction. */
@@ -164,7 +224,7 @@ export function redeem(
       db.exec('ROLLBACK');
       throw err;
     }
-    return { ok: true, credits: creditsFor(deviceId), reward: REWARD };
+    return { ok: true, credits: creditsFor(deviceId, now), reward: REWARD };
   } catch (err) {
     return fail(err, { ok: false as const, reason: 'unavailable' as const });
   }

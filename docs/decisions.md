@@ -3329,8 +3329,9 @@ else's code gets 5 free scans and so does the code's owner; the owner earns for 
 which the code still gives the new phone its 5. Refused, each with its own sentence: an unknown or malformed code, your
 own code, a second code on one phone, and the code of a phone that already used yours. A free scan from an invite is
 spent only once the week's free limit is used up, one per scan, and does not expire; Plus never spends them; the quota's
-`remaining` includes them (`bonus` says how many). It is spent when the scan is let through, so a lookup that then fails
-costs that one scan: rare, not refunded. Server: app/src/referral.ts, migration 26, GET /api/referral and POST
+`remaining` includes them (`bonus` says how many). It is spent when the scan is let through; a spend that is not followed by a
+counted scan within 2 minutes (the lookup failed, or a later check refused the scan) is refunded the next time the
+phone's credits are read or spent (2026-12-05, migration 27 referral_spend). Server: app/src/referral.ts, migrations 26 and 27, GET /api/referral and POST
 /api/referral/redeem (device id and secret, like the quota). Codes are a 31^6 space behind the device secret, so no
 separate guess limit.
 

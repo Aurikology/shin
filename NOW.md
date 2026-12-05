@@ -25,6 +25,10 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-05 (Aurik's PC):** A free scan from an invite spent on a lookup that never answered now comes back
+  (referral.ts settleSpends, migration 27). Open between the founders: Jamin's distribution plan has the referral reward
+  "later, at about 2,000 weekly users" as a month of Plus (docs/distribution/APP-SPECS.md S8), Aurik's ruling is 5 free
+  scans now (merged in 180a50b); one of them stands.
 - **2026-12-04 (Aurik's PC):** Aurik's four, in order. (1) D-329 settled: "What did you do?" drawn on a Bad
   price (9c1c6af; its server route is Jamin's, comms note), savings handler out. (2) "Pexi's estimate" said once on the
   share card, Saved, Past scans (f656719). (3) Referrals (gap 104) built on Aurik's ruling "referrals get free scan": 5 each, owner earns for 10 phones;

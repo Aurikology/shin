@@ -1004,6 +1004,21 @@ export const SCAN_MIGRATIONS: readonly Migration[] = [
       )`);
     },
   },
+  {
+    version: 27,
+    name: 'referrals: each free scan spent, so one spent on a lookup that never answered comes back (gap 104)',
+    apply(db) {
+      /* 2026-12-05. src/referral.ts settleSpends pairs each spend with the counted scan that followed it. */
+      db.exec(`CREATE TABLE IF NOT EXISTS referral_spend (
+        id         INTEGER PRIMARY KEY,
+        device_id  TEXT NOT NULL,
+        spent_at   TEXT NOT NULL,
+        settled    INTEGER NOT NULL DEFAULT 0 CHECK (settled IN (0, 1)),
+        scan_id    INTEGER
+      )`);
+      db.exec('CREATE INDEX IF NOT EXISTS referral_spend_open ON referral_spend(device_id, settled)');
+    },
+  },
 ];
 
 /**

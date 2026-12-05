@@ -27,7 +27,7 @@ process.env.GEMINI_API_KEY = 'test-key-never-sent';
 const { server, setCatalogueForTests } = await import('../server.ts');
 const { recordScan } = await import('../src/scans.ts');
 const { scanLimitRefusal } = await import('../src/scan-quota.ts');
-const { REWARD, MAX_REWARDED } = await import('../src/referral.ts');
+const { REWARD, MAX_REWARDED, creditsFor, SETTLE_MS } = await import('../src/referral.ts');
 
 const GTIN = '0068100084245';
 let port = 0;
@@ -122,5 +122,34 @@ test('free scans are spent only past the week, one per scan, and the quota count
   assert.equal((await state(d)).body.credits, 0);
   const refused = await scanLimitRefusal(d, {});
   assert.equal(refused?.error, 'scan_limit');
+  delete process.env.SHIN_FREE_SCANS_PER_WEEK;
+});
+
+const tick = () => new Promise((r) => setTimeout(r, 5));
+
+test('a free scan spent on a lookup that never answered comes back; one that answered stays spent', async () => {
+  process.env.SHIN_FREE_SCANS_PER_WEEK = '1';
+  const { code } = (await state('ref-giver')).body;
+  const unlucky = 'ref-unlucky';
+  await use(unlucky, code);
+  counted(unlucky);
+  await tick(); // the gate comes after the scan before it, never in the same millisecond
+  const t = new Date();
+  assert.equal(await scanLimitRefusal(unlucky, {}, process.env, t), null, 'let through on a free scan');
+  assert.equal(creditsFor(unlucky, t), REWARD - 1, 'spent at the gate');
+  // The lookup failed: no counted scan follows. Once the spend is old enough to settle, it is refunded.
+  const later = new Date(t.getTime() + SETTLE_MS + 1000);
+  assert.equal(creditsFor(unlucky, later), REWARD, 'refunded');
+  assert.equal(creditsFor(unlucky, later), REWARD, 'refunded once, not twice');
+
+  const lucky = 'ref-lucky';
+  await use(lucky, code);
+  counted(lucky);
+  await tick();
+  const t2 = new Date();
+  assert.equal(await scanLimitRefusal(lucky, {}, process.env, t2), null);
+  await tick();
+  counted(lucky);
+  assert.equal(creditsFor(lucky, new Date(t2.getTime() + SETTLE_MS + 1000)), REWARD - 1, 'answered, so spent');
   delete process.env.SHIN_FREE_SCANS_PER_WEEK;
 });

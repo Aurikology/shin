@@ -540,7 +540,7 @@ export async function quotaFor(
   const plus = await isPlus(deviceId, headers, env, now, address);
   const limit = plus ? plusScanLimit(env) : freeScanLimit(env);
   const { used, resetsAt } = usageFor(deviceId, limit, now);
-  const bonus = plus ? 0 : creditsFor(deviceId);
+  const bonus = plus ? 0 : creditsFor(deviceId, now);
   return { limit, used, remaining: limit === null ? null : Math.max(0, limit - used) + bonus, resetsAt, plus, bonus };
 }
 
@@ -579,8 +579,8 @@ export async function scanLimitRefusal(
   if (used < limit) return null;
   if (plus) return { error: 'scan_limit', limit, used, resetsAt, plus: true };
   // Gap 104: past the free week, a free scan from an invite lets this scan through, one spent per scan.
-  // Spent here, before the lookup: a lookup that then fails costs that one scan (rare; not refunded).
-  if (spendCredit(deviceId)) return null;
+  // Spent here, before the lookup; one that bought no counted scan is refunded later (referral.ts settleSpends).
+  if (spendCredit(deviceId, now)) return null;
   return { error: 'scan_limit', limit, used, resetsAt };
 }
 
