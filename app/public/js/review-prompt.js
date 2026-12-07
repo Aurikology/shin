@@ -174,8 +174,13 @@ export function requestNativeReview(win = globalThis.window, onFault = () => {})
  *   isBlocked    () => boolean, true while the camera is mid-something (see `reviewBlocked`)
  *   read/write   the phone's small-settings store
  *   setTimer / clearTimer   timers
+ *   onNotAsked   (why) => void, called once when an ask the decision promised did not go out when its second was up
+ *                ('blocked' or 'unavailable'). The camera holds its after-answer question back while an ask is due
+ *                (follow-up.js rule 3); without this the question waited on an ask that never came, on every close
+ *                (phone pass 102, 2026-12-04).
  */
 export function createReviewPrompter({
+  onNotAsked = () => {},
   win = globalThis.window,
   now = Date.now,
   track = () => {},
@@ -230,12 +235,12 @@ export function createReviewPrompter({
       timer = setTimer(() => {
         timer = null;
         // Looked at again when the second is up: a new scan, a sheet, the pad or the keyboard means not now.
-        if (isBlocked()) return;
+        if (isBlocked()) { onNotAsked('blocked'); return; }
         const result = requestNativeReview(win, (err) => {
           console.error('review prompt fault:', err);
           track('review_fault', { message: String(err instanceof Error ? err.message : err).slice(0, 200) });
         });
-        if (result !== 'asked') return;
+        if (result !== 'asked') { onNotAsked(result); return; }
         const after = load();
         after.lastAskedAt = now();
         save(after);

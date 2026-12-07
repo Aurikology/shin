@@ -118,7 +118,9 @@ function rig({ win = nativeWin(), blocked = () => false, state = readyState() } 
   const store = new Map([[REVIEW_KEY, JSON.stringify(state)]]);
   const timers = [];
   const events = [];
+  const notAsked = [];
   const prompter = createReviewPrompter({
+    onNotAsked: (why) => notAsked.push(why),
     win,
     now: () => NOW,
     track: (type, payload) => events.push({ type, payload }),
@@ -130,7 +132,7 @@ function rig({ win = nativeWin(), blocked = () => false, state = readyState() } 
     clearTimer: () => {},
   });
   const saved = () => readState((k, f) => (store.has(k) ? store.get(k) : f));
-  return { prompter, timers, events, win, saved };
+  return { prompter, timers, events, win, saved, notAsked };
 }
 
 // The record before this answer is counted: one clear answer, so the one being closed is the second.
@@ -271,6 +273,38 @@ test('a wrapper built without the plugin asks for nothing and does not use up th
   r.timers[0].fn();
   assert.deepEqual(r.events, []);
   assert.equal(r.saved().lastAskedAt, null);
+});
+
+/*
+ * Phone pass 102 (Mac, 180a50b, 2026-12-04): the after-answer question card never rose in 9 tries. The camera holds
+ * the card back while the review prompt is asking on the same close, but "asking" was only the decision: when the
+ * ask then did not go out (the camera was busy at the second, or the wrapper has no plugin) nothing was recorded,
+ * so every later close decided "ask" again and the card was held back for good. The prompter now says so when an
+ * ask it promised does not go out, and the camera gives the card that turn.
+ */
+test('an ask that does not go out says so, once, with the reason; one that goes out says nothing', () => {
+  const blocked = rig({ state: oneWin, blocked: () => true });
+  blocked.prompter.answerClosed(closing);
+  blocked.timers[0].fn();
+  assert.deepEqual(blocked.notAsked, ['blocked']);
+
+  const bare = rig({ win: { Capacitor: { getPlatform: () => 'ios', isPluginAvailable: () => false } }, state: oneWin });
+  bare.prompter.answerClosed(closing);
+  bare.timers[0].fn();
+  assert.deepEqual(bare.notAsked, ['unavailable']);
+
+  const asked = rig({ state: oneWin });
+  asked.prompter.answerClosed(closing);
+  asked.timers[0].fn();
+  assert.deepEqual(asked.notAsked, []);
+});
+
+test('the camera gives the question card its turn when the review ask does not go out', () => {
+  const cam = readFileSync(new URL('../public/js/screens/camera.js', import.meta.url), 'utf8');
+  const at = cam.indexOf('createReviewPrompter({');
+  assert.ok(at > 0);
+  const args = cam.slice(at, cam.indexOf('});', at));
+  assert.match(args, /onNotAsked: \(\) => scheduleFollowUp\(\{ verdictClosed: true, reviewAsking: false \}\)/);
 });
 
 /* -------------------------------------------------- the platform's prompt only */

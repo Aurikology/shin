@@ -2937,6 +2937,8 @@ export default {
       win: window,
       track,
       version: APP_VERSION,
+      // An ask due on this close that did not go out hands the turn to the question card (phone pass 102).
+      onNotAsked: () => scheduleFollowUp({ verdictClosed: true, reviewAsking: false }),
       isBlocked: () => reviewBlocked({
         dead,
         hidden: document.hidden === true,
