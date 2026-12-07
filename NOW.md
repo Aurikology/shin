@@ -25,6 +25,13 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-06 (Aurik's PC):** no new push from Jamin on main. The Mac lanes report build 16 of 1.0.1 (mac-release-1.0.1,
+  from 76d8057; carries the 12-03 fixes but not referrals, glass or D-329) and phone pass 102 on 180a50b (French, Settings
+  order, invite offline proven; the question card, Share Pexi and the tap count not proven). The question card's miss
+  led to D-340 (875e39b): a review ask that never went out held the card back for good. Fixed, not seen on a phone.
+  Share Pexi and the tap count look like driver faults (script click has no user gesture; the walk expected a
+  Continue/Skip). Open for Aurik: APP-SPECS S3 (verdict words only, never in the first five minutes) would reverse his
+  12-03 rating rule (two clear answers, first visit allowed); not built until he rules.
 - **2026-12-05 (Aurik's PC):** A free scan from an invite spent on a lookup that never answered now comes back
   (referral.ts settleSpends, migration 27). Open between the founders: Jamin's distribution plan has the referral reward
   "later, at about 2,000 weekly users" as a month of Plus (docs/distribution/APP-SPECS.md S8), Aurik's ruling is 5 free
