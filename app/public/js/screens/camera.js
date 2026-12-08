@@ -4072,8 +4072,12 @@ export default {
       el.setAttribute('role', 'status');
       el.textContent = text;
       cam.appendChild(el);
+      /* 2026-12-08: on a short screen (568 tall: a small Android after its two bars) the three-line
+         first tip lay across the scan frame's top corners. While a note is up its bottom edge is the
+         top of the free space the frame centres in (camera.css --reticle-y); a tall screen is unmoved. */
+      cam.style.setProperty('--note-bottom', `${Math.ceil(el.getBoundingClientRect().bottom - cam.getBoundingClientRect().top) + 8}px`);
       clearTimeout(scanNoteTimer);
-      scanNoteTimer = setTimeout(() => el.remove(), ms);
+      scanNoteTimer = setTimeout(() => { el.remove(); cam.style.removeProperty('--note-bottom'); }, ms);
     }
     /* 2026-11-14: a shelf price typed for this scan was saved for the next shopper (`contributed`): said
        over the feed, with this phone's running total (`pricesAdded`) so a scan with no answer still builds. */

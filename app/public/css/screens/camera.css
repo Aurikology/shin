@@ -50,8 +50,10 @@
      and D = the bottom band's total height, the midpoint of (T, 100% - D) is
      50% + (T - D) / 2. Holds at every height, tall or 575, because it is the
      same two boundaries every time. Both the reticle and the focus wash read
-     it, so they cannot drift apart. */
-  --reticle-y: calc(50% + (var(--top-band-bottom) - var(--dock-band-bottom)) / 2);
+     it, so they cannot drift apart. While a line sits over the feed
+     (.scan-note), its bottom is the top boundary if it reaches lower
+     (--note-bottom, set by camera.js showScanNote; 2026-12-08). */
+  --reticle-y: calc(50% + (max(var(--top-band-bottom), var(--note-bottom, 0px)) - var(--dock-band-bottom)) / 2);
 }
 
 /* ------------------------------------------------------------------- feed */
@@ -292,6 +294,17 @@
 .reticle b:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 9px 0 0; }
 .reticle b:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 9px; }
 .reticle b:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; }
+
+/* 2026-12-08: idle, the frame is 216 or the free space between the two
+   bands less 16, whichever is smaller. Only a short screen with a line over
+   the feed is ever smaller (568 tall with the three-line first tip: 188), and
+   then it sits between the note and the dock instead of under either. The
+   height decides and the width follows it (aspect-ratio), so it stays square. */
+.cam[data-state="idle"] .reticle {
+  height: min(216px, calc(100% - max(var(--top-band-bottom), var(--note-bottom, 0px)) - var(--dock-band-bottom) - 16px));
+  width: auto;
+  aspect-ratio: 1;
+}
 
 /* The contracted sizes are the same proportion of the idle frame they always
    were (132/190), scaled with it: 216 x 0.695 = 150. The corner brackets do
