@@ -400,6 +400,7 @@ export default {
               <button type="button" class="switch${store.buzzOn() ? ' on' : ''}" data-act="buzz" role="switch"
                       aria-checked="${store.buzzOn()}" aria-labelledby="you-buzz-l"></button>
             </div>
+          </div>
         </section>
 
         <section class="block">
@@ -561,7 +562,6 @@ export default {
             <p class="fineprint" id="you-torch-hint">${escapeHtml(t('you_torch_hint'))}</p>
           </div>
           <p class="fineprint" data-torch-offhint${torchMode === 'off' ? '' : ' hidden'}>${escapeHtml(t('you_torch_off_hint'))}</p>
-          </div>
         </section>
 
         ${/* Developer row: a tool for the owner. The switch shows an On/Off word because
