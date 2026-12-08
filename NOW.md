@@ -25,6 +25,12 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-07 (Aurik's PC):** new `polish-loop` skill and `scripts/phone-walk.mjs` (five emulated phones,
+  320 to 430 px, both themes, Aurik's "smartphone option"). First walk found D-341: the Settings tab bar drawn
+  over the headings at the top on every phone (a stray `</div>` from the 12-04 reorder), fixed b7b9b02; then
+  D-342, rows reading through the bar (glass at 88-90%), fixed 70ed621. Walk after: 0 problems on 130 screens;
+  gate 2862/0 and ux 574/0 (no Windows reds this run); a11y light and dark 0. Live server health 200. Not seen
+  on a phone; both reach phones with the next build (Jamin's call). S3 and the referral reward still wait.
 - **2026-12-06 (Aurik's PC):** no new push from Jamin on main. The Mac lanes report build 16 of 1.0.1 (mac-release-1.0.1,
   from 76d8057; carries the 12-03 fixes but not referrals, glass or D-329) and phone pass 102 on 180a50b (French, Settings
   order, invite offline proven; the question card, Share Pexi and the tap count not proven). The question card's miss

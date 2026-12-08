@@ -14,6 +14,28 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-07 (Aurik's PC): phone walk, Settings tab bar fixed
+
+### To do
+
+- **Jamin: the next build** carries two fixes to Settings (D-341, D-342) on top of everything since build 16.
+- **Whoever installs it:** open Settings and Progress. The bottom bar sits at the bottom, scrolls with
+  nothing showing through it, and the "Settings" heading is not covered. Light and dark.
+
+### What changed
+
+- New `polish-loop` skill and `scripts/phone-walk.mjs`: every screen on five emulated phones (320 to 430 px,
+  Safari's and Chrome's engines, both themes), screenshots read by eye, faults fixed and pushed one at a time.
+  Aurik, 2026-12-07: "create a debug and polish workflow that ensures pexi is running. test the app on my
+  device on the smartphone option".
+- D-341: Settings' tab bar was drawn over the top headings on every phone since 791c7b3 (a stray `</div>` in
+  the torch section closed the page). Fixed b7b9b02; a new test checks every screen's sections balance.
+- D-342: the glass bar was 88-90% see-through and rows read through the tab labels again. Opaque, 70ed621.
+
+Read by: Aurik
+
+---
+
 ## 2026-11-30 (Aurik's PC): pre-build sweep, build 15 asked
 
 ### To do
