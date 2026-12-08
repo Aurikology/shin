@@ -1,0 +1,135 @@
+---
+name: polish-loop
+description: Pexi's debug-and-polish workflow, run until the app is clean on emulated phones. Proves Pexi is running (live server, local server, gate), walks every screen on five emulated phones in both themes (scripts/phone-walk.mjs), then fixes every fault it finds one commit and one push at a time through fix-loop, and loops until a walk comes back clean. Use when Aurik says "debug and polish", "make sure pexi is running", "test it on my phone / the smartphone option", "polish pexi", "keep it running", or at the start of a session with no named task once whats-next has nothing more urgent.
+---
+
+# polish-loop
+
+Saved 2026-12-07 at Aurik's ask: *"create a workflow and pull the skills that we have to be able to
+complete everything. whilst continuosly pushing, i need you to create a debug and polish workflow
+that ensures pexi is running. test the app on my device on the smartphone option."* He chose
+**phone emulation (Playwright)** for "the smartphone option": exact phone sizes, touch, both
+themes, headless, screenshots back to him, nothing in his hands.
+
+It is the conductor; the existing skills do the work. It adds two things they lacked: a "is Pexi
+up" check at both ends, and a walk at more than one phone size (every other sweep runs at iPhone 13
+only, which is how a 360 px fault, D-294, got through, and how the tab bar drawn over Settings'
+headings, D-341, went unseen by every test).
+
+Runs straight through without checking in. Stops only for a ruling, money, keys, a phone in hand,
+or a fault in Jamin's lane (that goes to him as a note, and the loop carries on).
+
+## The skills it pulls in
+
+| Step | Skill | What it does here |
+|---|---|---|
+| 0 | `whats-next` §1 | Orient: NOW.md, catch-up, comms, claims, pull |
+| 0 | `fix-loop` §0b | Continuous-push rhythm: claim line, watcher, push per item |
+| 1 | (this skill) | Is Pexi running: live server, local server, gate |
+| 2 | `screen-walk` | Phone walk on five emulated phones, both themes, screenshots read by eye |
+| 3 | `fix-loop` §1 | Triage each finding: fix, ruling, or Jamin's |
+| 4 | `fix-loop` §2-7 + `negative-test` | Cause to the line, red test first, smallest fix, gate, push both |
+| 4 | `wire-check` | A new check or script is called by something before it is "built" |
+| 5 | (loop) | Walk again; repeat 3-4 until clean or only non-fixable items remain |
+| 6 | `pre-build` | When the batch is done and a build is due: sweep and ask the Mac |
+| 7 | `self-improve` | Learnings to their home; DEFECTS rows; catch-up "Read by" |
+
+## 0. Orient and open the session
+
+- `git pull --ff-only origin main`; `git config user.email` = aurikdisler@gmail.com.
+- Read `NOW.md`, top of `notes/catch-up.md`, `comms/messages/` to aurik (read, carry open asks,
+  delete), `comms/claims/`.
+- Claim line in `comms/claims/aurik.md` ("polish-loop <date>: phone walk + fixes, app/public"),
+  `[comms]` commit, push both. Start the watcher in the background:
+  `WATCH_AUTHOR='jamin|xu826' node scripts/comms-watch.mjs`.
+
+## 1. Is Pexi running? (record each answer)
+
+1. **Live server** (Jamin's, Oracle Cloud since 11-28): `curl -s -m 10 https://relay.anjiawenda.com/api/health`
+   and `/api/quota` answer 200. A down live server is Jamin's: one `aurik-to-jamin` note, pushed at
+   once, then carry on with the local checks.
+2. **Local server boots**: every walk script starts `app/server.ts` on a free port with temp data and
+   waits for `/api/health`; a walk that says "the temp server never answered" is a fault in the tree.
+3. **Gate** in `app/`, backgrounded, logs to the scratchpad:
+   `npm run typecheck ; npm test ; npm run test:ux`. The two Windows reds that are Jamin's
+   (scenario check EBUSY, D-262 preview test) are named, not fixed; anything else red is item one.
+4. Optional, when the session touched the network path: `node scripts/e2e-phone-live.mjs --quick`
+   (the packaged app against the live server, real CORS and CSP). It writes probe scans to live data.
+
+## 2. The phone walk
+
+`PLAYWRIGHT_DIR` = a folder holding `node_modules/playwright` (search
+`%TEMP%\claude\*\*\scratchpad` for `node_modules\playwright`; else `npm i playwright` in the
+scratchpad and `npx playwright install webkit chromium`).
+
+```
+node scripts/phone-walk.mjs --out <scratchpad>\walkN        # five phones x light/dark, ~3 min
+node scripts/phone-walk.mjs --only "iPhone 13" --out ...    # one phone, for a quick re-check
+```
+
+Phones: iPhone SE (320, WebKit), Galaxy S8 (360, Chromium), iPhone 13 (390, WebKit), Pixel 7 (412,
+Chromium), iPhone 15 Pro Max (430, WebKit). Each is a fresh install: agree, welcome, camera, two
+typed searches (one hit, one nonsense), Progress, Settings, Saved items, Past scans, each
+photographed at the top and the bottom of its scroll.
+
+It fails on page and console errors, sideways scroll, a control cut off at the edge, a control
+under 24 px (inline text links exempt), the tab bar outside its page or not at the bottom, and
+setup that never reaches the camera. Controls under 44 px are notes, not failures.
+
+**Then look.** Open the screenshots (Read the PNGs) for at least the 320 and 430 phones in both
+themes, and read them as a shopper: text over text, a row styled unlike its neighbours, a word
+split mid-line, a heading under a bar, an empty state with nothing to do. The script measures
+boxes; it does not see. That is `screen-walk`'s rule: write down what was walked.
+
+Then, when screens changed since the last build, the existing sweeps (pre-build §2):
+`webkit-sweep.mjs 2`, `fake-camera-check.mjs`, `a11y-sweep.mjs` with `A11Y_SCHEME=light` and `dark`.
+
+## 3-4. Triage and fix, one at a time
+
+`fix-loop` §1 for each finding: search RULINGS and DEFECTS first; Aurik's lane (screens,
+`app/public/`, `native/`) gets fixed; Jamin's lane gets one note; a ruling question goes to Aurik.
+
+Each fix: cause found to the line (a DOM probe in the scratchpad beats guessing from a screenshot),
+a test seen **red on the old code first**, the smallest fix, the touched suites plus typecheck, one
+commit `[app] <what the shopper sees now>` with "Not seen on a phone.", pull, push `origin` and
+`github`, `git ls-remote` both = HEAD. Never two fixes in one push; never sit on a green fix.
+
+A walk finding that turns out to be the script's fault (a wrong selector, a navigation it cannot
+make) is fixed in `scripts/phone-walk.mjs` as its own `[scripts]` commit, with the false reading
+named, so the next run is cleaner.
+
+## 5. Loop
+
+Walk again after each batch of fixes. Done when a walk returns 0 problems, or every problem left is
+named as Jamin's, a ruling, or needing a real phone. Hard stop at 5 walks in a session: what is
+left goes in the report.
+
+## 6-7. Close
+
+- `DEFECTS.md` rows for faults fixed (fresh pull; check numbers Jamin took), each "Not yet seen on a phone".
+- If a build is due (shopper-visible fixes since the last build), run `pre-build`.
+- `NOW.md` tester-launch bullet for today; `notes/catch-up.md` day entry, "Read by: Aurik".
+- Delete the claim line, `[comms]` commit, push both, `ls-remote` both.
+- `self-improve` on anything learned; add it under Learnings below.
+
+## Report to Aurik
+
+Answer first: Pexi running yes/no (live server, gate counts), walk result before and after
+(problems per phone), each fix with its sha, what went to Jamin, what still needs a real phone.
+Attach the 2-4 screenshots that show the change. One-line "next".
+
+## Learnings
+
+- 2026-12-07, first run: the first walk found the tab bar drawn at the TOP of Settings over its
+  headings on every phone (D-341). Cause: Jamin's 12-04 Settings reorder (791c7b3) left the haptics
+  block's closing `</div>` in the torch section, and a stray `</div>` inside a section closes the
+  page itself in a browser. Every unit test passed because they check strings, not a parsed tree.
+  Guard: `test/section-balance.test.mjs` (every section's divs balance, every screen).
+- Same run: after D-341 the 320 px shots showed rows reading through the bar (D-342, the glass
+  pass set it to 88-90% opacity; depth.css had made it opaque on 11-26 for this exact fault).
+- **Measure contrast from Chromium shots, never WebKit-on-Windows ones.** Playwright's WebKit on
+  Windows draws every face in a hairline weight, so a tab label read 1.98:1 there and 5.28:1 in
+  Chromium (the real bold). The a11y sweep (Chromium) is the contrast authority.
+- The first walk's "control too small" hits were the support email link inside a sentence
+  (inline, exempt) and its "no Saved items control" was the script looking for a tab that is a
+  Settings row. A walk finding is a lead; confirm it in the DOM before fixing.
