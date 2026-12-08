@@ -42,6 +42,7 @@ node scripts/webkit-sweep.mjs 2        # Safari's engine, every button, 0 proble
 node scripts/fake-camera-check.mjs     # Chromium, fake camera, the barcode press
 A11Y_SCHEME=light node scripts/a11y-sweep.mjs   # axe + pixel contrast, every reachable state
 A11Y_SCHEME=dark  node scripts/a11y-sweep.mjs   # both: the default run audits only one scheme
+node scripts/phone-walk.mjs --out <scratchpad>\walk   # five phone sizes 320-430, both themes (polish-loop, 2026-12-07)
 ```
 
 Run them one after another, not beside the test suite: each starts its own server.

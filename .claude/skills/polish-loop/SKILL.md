@@ -60,12 +60,17 @@ or a fault in Jamin's lane (that goes to him as a note, and the loop carries on)
 
 `PLAYWRIGHT_DIR` = a folder holding `node_modules/playwright` (search
 `%TEMP%\claude\*\*\scratchpad` for `node_modules\playwright`; else `npm i playwright` in the
-scratchpad and `npx playwright install webkit chromium`).
+scratchpad and `npx playwright install webkit chromium`). The a11y sweep also needs
+`node_modules/axe-core` in its folder: often a different one (look for a scratchpad `a11y\`).
 
 ```
-node scripts/phone-walk.mjs --out <scratchpad>\walkN        # five phones x light/dark, ~3 min
-node scripts/phone-walk.mjs --only "iPhone 13" --out ...    # one phone, for a quick re-check
+node scripts/phone-walk.mjs --out <scratchpad>\walkN        # five phones x light/dark, ~4 min, 130 shots
+node scripts/phone-walk.mjs --only "iPhone SE" --out ...    # one phone, ~1 min, for a re-check after a fix
 ```
+
+Background anything over a minute and wait on the task, not a log grep (pre-build learnings).
+Timings on this PC: walk ~4 min; gate ~8 min; each a11y sweep ~6-10 min. Run browser jobs one
+after another, never beside the gate: each starts its own server.
 
 Phones: iPhone SE (320, WebKit), Galaxy S8 (360, Chromium), iPhone 13 (390, WebKit), Pixel 7 (412,
 Chromium), iPhone 15 Pro Max (430, WebKit). Each is a fresh install: agree, welcome, camera, two
@@ -77,12 +82,18 @@ under 24 px (inline text links exempt), the tab bar outside its page or not at t
 setup that never reaches the camera. Controls under 44 px are notes, not failures.
 
 **Then look.** Open the screenshots (Read the PNGs) for at least the 320 and 430 phones in both
-themes, and read them as a shopper: text over text, a row styled unlike its neighbours, a word
+themes, and the Chromium phones for anything about weight or contrast (WebKit on Windows draws
+every face hairline-thin, so its shots understate both). Read them as a shopper: text over text, a row styled unlike its neighbours, a word
 split mid-line, a heading under a bar, an empty state with nothing to do. The script measures
 boxes; it does not see. That is `screen-walk`'s rule: write down what was walked.
 
 Then, when screens changed since the last build, the existing sweeps (pre-build §2):
 `webkit-sweep.mjs 2`, `fake-camera-check.mjs`, `a11y-sweep.mjs` with `A11Y_SCHEME=light` and `dark`.
+
+**Prove a finding in the DOM before fixing it.** A scratch Playwright probe that walks setup the
+same way (agree, `.onb-opt`, Continue x12), then reads `getBoundingClientRect()` and the parent
+chain of the suspect element, settles "real or screenshot artefact" in one run. D-341 was proven
+this way: the bar's parent was `main#screen`, not `.page`.
 
 ## 3-4. Triage and fix, one at a time
 
@@ -94,15 +105,30 @@ a test seen **red on the old code first**, the smallest fix, the touched suites 
 commit `[app] <what the shopper sees now>` with "Not seen on a phone.", pull, push `origin` and
 `github`, `git ls-remote` both = HEAD. Never two fixes in one push; never sit on a green fix.
 
+**Negative-test any new walk check** (`negative-test`): put the pre-fix file back
+(`git show <old>:<path> > <path>`), run `--only` one phone, see the check go red, restore the file
+from a scratchpad copy, `git status` clean before anything else runs.
+
 A walk finding that turns out to be the script's fault (a wrong selector, a navigation it cannot
 make) is fixed in `scripts/phone-walk.mjs` as its own `[scripts]` commit, with the false reading
 named, so the next run is cleaner.
 
-## 5. Loop
+## 5. Loop, then double-check
 
 Walk again after each batch of fixes. Done when a walk returns 0 problems, or every problem left is
 named as Jamin's, a ruling, or needing a real phone. Hard stop at 5 walks in a session: what is
 left goes in the report.
+
+**Double-check before calling the session clean** (Aurik, 2026-12-07: "update the workflow and
+double check"): on the pushed HEAD, one after another, the full phone walk, `webkit-sweep.mjs 2`,
+`fake-camera-check.mjs`, and the a11y sweep in light and dark if CSS changed. Every count goes in
+the report; `git ls-remote` both remotes = HEAD.
+
+## 5b. Then keep going
+
+Aurik, 2026-12-07: "then we will continue to complete what needs to be finished". A clean walk
+hands over to `whats-next` (desk mode, §5b there): what his PC can finish, each through
+`fix-loop`, each pushed. Stop only for a ruling, a phone in hand, money or keys.
 
 ## 6-7. Close
 
@@ -130,6 +156,8 @@ Attach the 2-4 screenshots that show the change. One-line "next".
 - **Measure contrast from Chromium shots, never WebKit-on-Windows ones.** Playwright's WebKit on
   Windows draws every face in a hairline weight, so a tab label read 1.98:1 there and 5.28:1 in
   Chromium (the real bold). The a11y sweep (Chromium) is the contrast authority.
+- A one-phone re-check after a fix (`--only "iPhone SE"`, the narrowest) took a minute and was
+  enough to see D-342 fixed; the full five-phone walk is for the start and the double-check.
 - The first walk's "control too small" hits were the support email link inside a sentence
   (inline, exempt) and its "no Saved items control" was the script looking for a tab that is a
   Settings row. A walk finding is a lead; confirm it in the DOM before fixing.
