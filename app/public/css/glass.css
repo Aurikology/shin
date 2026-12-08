@@ -23,7 +23,7 @@
   --g-divider: rgba(255, 255, 255, .08);
   --g-switch-on: #F4F6F9;
   --g-switch-knob-on: #0D1117;
-  --g-bar: rgba(16, 19, 24, .88);
+  --g-bar: rgba(16, 19, 24, 1); /* opaque: under 1, rows read through the tab labels (depth.css 11-26, D-342) */
   --g-panel: rgba(22, 25, 31, .94);
   --g-pill: rgba(255, 255, 255, .07);
   --g-pill-edge: rgba(255, 255, 255, .14);
@@ -40,7 +40,7 @@
     --g-divider: rgba(16, 24, 36, .08);
     --g-switch-on: #0E131A;
     --g-switch-knob-on: #FFFFFF;
-    --g-bar: rgba(244, 247, 250, .9);
+    --g-bar: rgba(244, 247, 250, 1);
     --g-panel: rgba(246, 248, 251, .96);
     --g-pill: #FFFFFF;
     --g-pill-edge: rgba(16, 24, 36, .1);
@@ -56,7 +56,7 @@
   --g-divider: rgba(16, 24, 36, .08);
   --g-switch-on: #0E131A;
   --g-switch-knob-on: #FFFFFF;
-  --g-bar: rgba(244, 247, 250, .9);
+  --g-bar: rgba(244, 247, 250, 1);
   --g-panel: rgba(246, 248, 251, .96);
   --g-pill: #FFFFFF;
   --g-pill-edge: rgba(16, 24, 36, .1);
