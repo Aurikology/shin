@@ -14,6 +14,25 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-08 (Aurik's PC): the walk in French, the camera frame on short screens
+
+### To do
+
+- **Jamin: the next build** carries D-343 on top of D-341 and D-342.
+- **Whoever installs it on a small Android (or any short screen):** first visit to the camera, the
+  "Works best on..." line sits above the scan frame, not across its corners, and the frame does not touch
+  Pexi's line above the buttons.
+
+### What changed
+
+- `scripts/phone-walk.mjs --lang fr` walks every screen as a fr-CA phone (French labels). First French walk: 0 problems.
+- D-343: on a 568-tall screen the first-visit tip covered the frame's top corners for nine seconds. The frame
+  now centres below a note and shrinks to fit while one is up (9684a7a). Two walk checks guard it.
+
+Read by: Aurik
+
+---
+
 ## 2026-12-07 (Aurik's PC): phone walk, Settings tab bar fixed
 
 ### To do

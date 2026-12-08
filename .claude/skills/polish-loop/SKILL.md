@@ -66,7 +66,11 @@ scratchpad and `npx playwright install webkit chromium`). The a11y sweep also ne
 ```
 node scripts/phone-walk.mjs --out <scratchpad>\walkN        # five phones x light/dark, ~4 min, 130 shots
 node scripts/phone-walk.mjs --only "iPhone SE" --out ...    # one phone, ~1 min, for a re-check after a fix
+node scripts/phone-walk.mjs --lang fr --out <scratchpad>\walkN-fr   # the same walk as a fr-CA phone, French labels
 ```
+
+Walk French too, every session: French is on for shoppers (flags.js `languages`, the phone's
+language picks it) and runs longer, so a line that fits in English can wrap into something in French.
 
 Background anything over a minute and wait on the task, not a log grep (pre-build learnings).
 Timings on this PC: walk ~4 min; gate ~8 min; each a11y sweep ~6-10 min. Run browser jobs one
@@ -158,6 +162,15 @@ Attach the 2-4 screenshots that show the change. One-line "next".
   Chromium (the real bold). The a11y sweep (Chromium) is the contrast authority.
 - A one-phone re-check after a fix (`--only "iPhone SE"`, the narrowest) took a minute and was
   enough to see D-342 fixed; the full five-phone walk is for the start and the double-check.
+- 2026-12-08: the 320 x 568 walk showed the first-visit tip lying across the scan frame's top
+  corners (D-343). The script measured boxes and passed; only reading the camera shot caught it.
+  Now a check (a note over the frame, the frame into Pexi's line). Before calling a 320 x 568 fault
+  "not a real phone", check the native minimums: iOS 16 has no 568-tall iPhone, but Android API 24
+  does (360 x 640 less its two bars). The first fix only moved the frame and ran it into the
+  bubble; the second check exists because of that.
+- The "Search 30x30" note on the typed-name sheet is drawn size only: its tap area is 44 through a
+  pseudo element (D-153). The walk measures the drawn box; not a fault.
+- Walks ran 2-3x slower than on 12-07 (English ~12 min for five phones). Budget for it.
 - The first walk's "control too small" hits were the support email link inside a sentence
   (inline, exempt) and its "no Saved items control" was the script looking for a tab that is a
   Settings row. A walk finding is a lead; confirm it in the DOM before fixing.

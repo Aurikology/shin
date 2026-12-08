@@ -25,6 +25,14 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-08 (Aurik's PC):** polish-loop again. Live server health 200; gate 2862/0 and ux 574/0 at the start.
+  The walk now runs in French too (`--lang fr`, a43dc59): first French walk 0 problems on 130 screens. Read by eye,
+  the 320 x 568 camera showed the first-visit tip lying across the scan frame's top corners (D-343; real on a
+  360 x 640 Android after its bars, not on any iOS 16 iPhone). Fixed 9684a7a: the frame centres below a note and
+  shrinks to fit (188 px there; 216 everywhere taller); two new walk checks, both seen red first. Double-check on
+  9684a7a: walk EN 0 and FR 0, WebKit 39 taps 0, fake camera 0 errors, a11y light and dark 0. One unrelated flake
+  in the fix's gate (security-address f8, 3 of 3 green alone). Not seen on a phone; reaches phones with the next
+  build (Jamin's call). S3 and the referral reward still wait.
 - **2026-12-07 (Aurik's PC):** new `polish-loop` skill and `scripts/phone-walk.mjs` (five emulated phones,
   320 to 430 px, both themes, Aurik's "smartphone option"). First walk found D-341: the Settings tab bar drawn
   over the headings at the top on every phone (a stray `</div>` from the 12-04 reorder), fixed b7b9b02; then
