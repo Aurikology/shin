@@ -13,7 +13,11 @@
  * layout that breaks at 375 or 360 px wide was never looked at. D-294 (a Saved name split mid-word
  * at 360 px) was found only when the Play screenshots happened to be taken at that size.
  *
- *   PLAYWRIGHT_DIR=<folder holding node_modules/playwright> node scripts/phone-walk.mjs [--out <dir>] [--only <phone name part>]
+ *   PLAYWRIGHT_DIR=<folder holding node_modules/playwright> node scripts/phone-walk.mjs [--out <dir>] [--only <phone name part>] [--lang fr]
+ *
+ * --lang fr (added 2026-12-08): each phone reports fr-CA as its language, so the app opens in French
+ * the way a Quebec phone gets it (flags.js `languages` is on), and the walk taps the French labels.
+ * French runs longer than English; D-335 and D-336 were French-only faults no English pass could see.
  *
  * Needs `npx playwright install webkit chromium` there once. iPhones run in WebKit (Safari's engine,
  * no camera on Windows), Androids in Chromium with a fake camera. Starts its own server on a free
@@ -33,9 +37,19 @@ import { parseArgs } from 'node:util';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const APP = join(ROOT, 'app');
-const { values: args } = parseArgs({ options: { out: { type: 'string' }, only: { type: 'string' } } });
+const { values: args } = parseArgs({ options: { out: { type: 'string' }, only: { type: 'string' }, lang: { type: 'string', default: 'en' } } });
 const OUT = resolve(args.out ?? join(tmpdir(), `phone-walk-${new Date().toISOString().replace(/[:.]/g, '-')}`));
 mkdirSync(OUT, { recursive: true });
+
+// The labels the walk taps, per language (ui-strings.js and onboarding-strings.js are the source).
+const LABELS = {
+  en: { locale: 'en-CA', go: /Continue|Get started|Start|Allow|OK|Next/, type: /Type name|Manual Search/, skip: /^\s*Skip\s*$/,
+    settings: 'Settings', progress: 'Progress', saved: 'Saved items', past: 'All past scans' },
+  fr: { locale: 'fr-CA', go: /Continuer|C’est parti|Commencer|Autoriser|OK|Suivant/, type: /Écrire le nom|Recherche manuelle/, skip: /^\s*Passer\s*$/,
+    settings: 'Réglages', progress: 'Progrès', saved: 'Articles gardés', past: 'Tous les scans' },
+};
+const L10N = LABELS[args.lang];
+if (!L10N) { console.error(`[phone-walk] --lang must be one of ${Object.keys(LABELS).join(', ')}`); process.exit(2); }
 
 const pwDir = process.env.PLAYWRIGHT_DIR;
 if (!pwDir || !existsSync(join(pwDir, 'node_modules', 'playwright'))) {
@@ -77,7 +91,23 @@ const shots = [];
 const layout = (p) => p.evaluate(() => {
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
-  const out = { sideways: document.documentElement.scrollWidth - vw, cut: [], tiny: [], small: [], bar: null };
+  const out = { sideways: document.documentElement.scrollWidth - vw, cut: [], tiny: [], small: [], bar: null, cover: null };
+  // A line over the live feed (.scan-note: the first-visit tip, a price saved) must not lie across the
+  // scan frame a shopper is aiming with. At 568 px tall the first tip covered the frame's top corners
+  // (2026-12-08, the 320 x 568 walk; a 360 x 640 Android loses about that much to its two bars).
+  const note = document.querySelector('.cam .scan-note');
+  const ret = document.querySelector('.cam[data-state="idle"] .reticle');
+  if (note && ret && note.offsetParent && ret.offsetParent) {
+    const n = note.getBoundingClientRect(); const r = ret.getBoundingClientRect();
+    if (n.bottom > r.top + 1 && n.top < r.bottom && n.right > r.left && n.left < r.right) out.cover = `the note over the feed covers the scan frame by ${Math.round(n.bottom - r.top)} px`;
+  }
+  // Nor may the frame run into Pexi's line above the buttons (the first fix for the above moved the
+  // frame down onto it).
+  const bub = document.querySelector('.cam .cam-shin .bubble');
+  if (bub && ret && bub.offsetParent && ret.offsetParent) {
+    const u = bub.getBoundingClientRect(); const r = ret.getBoundingClientRect();
+    if (r.bottom > u.top + 1 && r.top < u.bottom && r.right > u.left && r.left < u.right) out.cover = `${out.cover ? `${out.cover}; ` : ''}the scan frame runs into Pexi's line by ${Math.round(r.bottom - u.top)} px`;
+  }
   // The tab bar belongs inside the scrolling page, pinned to the bottom (shell.css .page-bar). A stray
   // </div> once pushed it out of the page and it was drawn over the headings at the top (2026-12-07).
   const bar = [...document.querySelectorAll('.page-bar')].find((b) => b.offsetParent);
@@ -117,6 +147,7 @@ async function look(p, tag, where) {
   const L = await layout(p).catch(() => null);
   if (!L) { problems.push(`${tag} ${where}: page did not answer`); return; }
   if (L.bar) problems.push(`${tag} ${where}: ${L.bar}`);
+  if (L.cover) problems.push(`${tag} ${where}: ${L.cover}`);
   if (L.sideways > 1) problems.push(`${tag} ${where}: page scrolls sideways by ${L.sideways} px`);
   for (const c of L.cut) problems.push(`${tag} ${where}: cut off at the edge: ${c}`);
   for (const t of L.tiny) problems.push(`${tag} ${where}: control too small to tap: ${t}`);
@@ -147,8 +178,8 @@ async function look2(p, tag, where) {
 }
 
 async function walk(phone, scheme) {
-  const tag = `${phone.name} ${scheme}`;
-  const opts = { ...phone.d, colorScheme: scheme };
+  const tag = `${phone.name} ${scheme}${args.lang === 'en' ? '' : ` ${args.lang}`}`;
+  const opts = { ...phone.d, colorScheme: scheme, locale: L10N.locale };
   const launchArgs = phone.engine === chromium ? { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } : {};
   if (phone.engine === chromium) opts.permissions = ['camera'];
   const b = await phone.engine.launch(launchArgs);
@@ -171,7 +202,7 @@ async function walk(phone, scheme) {
       if (i === 1 || i === 3) await look(p, tag, `02 setup ${i}`);
       const opt = p.locator('#screen .onb-opt:visible').first();
       if (await opt.count()) await opt.tap().catch(() => opt.click().catch(() => {}));
-      const c = p.locator('#screen button:visible', { hasText: /Continue|Get started|Start|Allow|OK|Next/ }).first();
+      const c = p.locator('#screen button:visible', { hasText: L10N.go }).first();
       if (!(await c.count())) break;
       await c.tap().catch(() => c.click().catch(() => {})); await p.waitForTimeout(600);
     }
@@ -180,8 +211,8 @@ async function walk(phone, scheme) {
     await look(p, tag, '03 camera');
 
     for (const q of ['oreo', 'zzqx nothing like this']) {
-      const ms = p.getByRole('button', { name: /Type name|Manual Search/ }).first();
-      if (!(await ms.count())) { problems.push(`${tag}: no Type name button on the camera`); break; }
+      const ms = p.getByRole('button', { name: L10N.type }).first();
+      if (!(await ms.count())) { problems.push(`${tag}: no ${L10N.type} button on the camera`); break; }
       await ms.tap().catch(() => ms.click().catch(() => {})); await p.waitForTimeout(500);
       if (q === 'oreo') await look(p, tag, '04 type name');
       await p.fill('[data-textroute-input]', q).catch(() => {});
@@ -189,7 +220,7 @@ async function walk(phone, scheme) {
       const at = await screenName(p);
       if (!at.endsWith('+sheet') && at !== 'camera') notes.push(`${tag} search "${q}": ended on ${at}`);
       await look(p, tag, `05 search ${q.split(' ')[0]}`);
-      const skip = p.locator('.sheet button:visible', { hasText: /^\s*Skip\s*$/ }).first();
+      const skip = p.locator('.sheet button:visible', { hasText: L10N.skip }).first();
       if (await skip.count()) { await skip.tap().catch(() => skip.click().catch(() => {})); await p.waitForTimeout(2000); await look(p, tag, `06 answer ${q.split(' ')[0]}`); }
       await p.goto(BASE); await p.waitForTimeout(1500);
     }
@@ -201,10 +232,10 @@ async function walk(phone, scheme) {
       await el.tap().catch(() => el.click().catch(() => {})); await p.waitForTimeout(900); return true;
     };
     // The camera's gear is labelled "Settings"; the bar then reaches Progress and back.
-    const route = [['Settings', '07 Settings'], ['Progress', '08 Progress'], ['Settings', '07 Settings again'], ['Saved items', '09 Saved items'], ['All past scans', '10 Past scans']];
+    const route = [[L10N.settings, '07 Settings'], [L10N.progress, '08 Progress'], [L10N.settings, '07 Settings again'], [L10N.saved, '09 Saved items'], [L10N.past, '10 Past scans']];
     await p.goto(BASE); await p.waitForTimeout(1200);
     for (const [name, where] of route) {
-      if (where === '07 Settings again') { if (!(await tapName(name))) problems.push(`${tag}: no "Settings" in the bar on ${await screenName(p)}`); continue; }
+      if (where === '07 Settings again') { if (!(await tapName(name))) problems.push(`${tag}: no "${L10N.settings}" in the bar on ${await screenName(p)}`); continue; }
       if (where === '10 Past scans') { await p.goBack().catch(() => {}); await p.waitForTimeout(800); }
       if (!(await tapName(name))) { problems.push(`${tag}: no "${name}" control on ${await screenName(p)}`); break; }
       await look(p, tag, where);
@@ -231,7 +262,7 @@ try {
 
 const uniq = [...new Set(problems)];
 const report = [
-  `# Phone walk ${new Date().toISOString()}`,
+  `# Phone walk (${args.lang}) ${new Date().toISOString()}`,
   `${PHONES.length} phones x 2 schemes, ${shots.length} screens photographed in ${OUT}`,
   '', `## Problems (${uniq.length})`, ...uniq.map((x) => `- ${x}`),
   '', `## Notes (${notes.length})`, ...[...new Set(notes)].map((x) => `- ${x}`),
