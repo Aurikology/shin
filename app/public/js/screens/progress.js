@@ -81,6 +81,21 @@ function vsLine(s) {
   return `<p class="prog-vs prog-vs-${tone}">${escapeHtml(t(key, { pct: String(pct) }))}</p>`;
 }
 
+/** The running total as a line, with its range buttons. Drawn only once there is a buy to draw. */
+function panelHtml(s, range, cur) {
+  return `<section class="prog-panel">
+          <div class="prog-panel-top">
+            <h2 class="sect-h">${escapeHtml(t('prog_chart_h'))}</h2>
+            <span class="prog-pill">${escapeHtml(t('prog_beat', { beat: String(s.beat), n: String(s.buys) }))}</span>
+          </div>
+          ${chartSvg(s.series(range), cur)}
+          <div class="seg prog-ranges" role="radiogroup" aria-label="${escapeHtml(t('prog_chart_h'))}">
+            ${Object.keys(RANGES).map((r) => `<button type="button" class="btn seg-o${r === range ? ' on' : ''}" role="radio"
+                aria-checked="${r === range}" data-range="${r}">${escapeHtml(t(`prog_range_${r}`))}</button>`).join('')}
+          </div>
+        </section>`;
+}
+
 function rowHtml(h) {
   const a = countable(h);
   const any = answerOf(h);
@@ -124,25 +139,14 @@ export default {
             <p class="prog-big">${s.scansWeek}</p>
             <p class="prog-card-sub">${escapeHtml(t('prog_scans_total', { n: String(s.scansTotal) }))}</p>
           </section>
-          <section class="prog-card prog-card-under">
+          <section class="prog-card prog-card-under${s.buys ? '' : ' prog-none'}">
             <p class="prog-card-h">${escapeHtml(t('prog_under_h'))}</p>
             <p class="prog-big">${escapeHtml(money(s.underCents, cur))}</p>
             <p class="prog-card-sub">${escapeHtml(t('prog_under_sub', { n: String(s.buys) }))}</p>
           </section>
         </div>
         ${vsLine(s)}
-
-        <section class="prog-panel">
-          <div class="prog-panel-top">
-            <h2 class="sect-h">${escapeHtml(t('prog_chart_h'))}</h2>
-            ${s.buys ? `<span class="prog-pill">${escapeHtml(t('prog_beat', { beat: String(s.beat), n: String(s.buys) }))}</span>` : ''}
-          </div>
-          ${chartSvg(s.series(range), cur)}
-          <div class="seg prog-ranges" role="radiogroup" aria-label="${escapeHtml(t('prog_chart_h'))}">
-            ${Object.keys(RANGES).map((r) => `<button type="button" class="btn seg-o${r === range ? ' on' : ''}" role="radio"
-                aria-checked="${r === range}" data-range="${r}">${escapeHtml(t(`prog_range_${r}`))}</button>`).join('')}
-          </div>
-        </section>
+        ${s.buys ? panelHtml(s, range, cur) : '' /* 2026-12-09: before the first buy it only repeated the line above, over range buttons that changed nothing */}
 
         <section class="block">
           <h2 class="sect-h">${escapeHtml(t('prog_recent_h'))}</h2>

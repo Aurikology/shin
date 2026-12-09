@@ -314,6 +314,8 @@
 .prog-card-h { margin: 0; font-size: 13px; color: var(--ink-muted); }
 .prog-big { margin: 6px 0 2px; font-family: var(--f-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .prog-card-under .prog-big { color: var(--brand); }
+/* 2026-12-09: before the first buy the zero is a placeholder, not a result: no brand colour on it. */
+.prog-card-under.prog-none .prog-big { color: var(--ink-faint); }
 .prog-card-sub { margin: 0; font-size: 13px; color: var(--ink-muted); }
 .prog-panel { margin-bottom: 8px; }
 .prog-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

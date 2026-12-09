@@ -123,3 +123,29 @@ test('7. the screen: two cards, chart, Bought switch, the bar, and no "saved" be
   const src = readFileSync(fileURLToPath(new URL('../public/js/lib/progress.js', import.meta.url)), 'utf8');
   assert.match(src, /confidence !== 'high' && a\.confidence !== 'medium'/);
 });
+
+/* 2026-12-09 walk, read by eye at 360 px: a first visit stacked the comparison line ("Mark a scan as
+   Bought to see how you compare"), then a chart panel saying the same thing again ("...Bought below...",
+   with nothing below it) over three range buttons that change nothing, under a brand-pink "$0.00".
+   Before the first buy the panel stays out and the zero is drawn quiet; the cards and the comparison
+   line stay from the first visit (Aurik, 2026-11-25). */
+test('8. before the first buy: no chart panel, no range buttons, a quiet zero; after it, all three back', () => {
+  store.reset();
+  const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
+  let stop = screen.render(root, { go() {}, params: {} });
+  let html = root.innerHTML;
+  assert.match(html, /class="prog-cards"/, 'the cards show from the first visit');
+  assert.match(html, /class="prog-vs /, 'the comparison line shows from the first visit');
+  assert.doesNotMatch(html, /class="prog-panel"/, 'an empty chart panel repeats the comparison line');
+  assert.doesNotMatch(html, /data-range=/, 'range buttons with no buys change nothing');
+  assert.match(html, /prog-card-under prog-none/, 'the zero total is drawn in the brand colour');
+  stop();
+  const id = store.recordVerdict(ans(400, 500), {});
+  store.setBought(id, true);
+  stop = screen.render(root, { go() {}, params: {} });
+  html = root.innerHTML;
+  assert.match(html, /class="prog-panel"/);
+  assert.match(html, /data-range="30d"/);
+  assert.doesNotMatch(html, /prog-none/);
+  stop();
+});
