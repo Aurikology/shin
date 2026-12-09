@@ -34,7 +34,9 @@ function noteText(unit, variant) {
 /** The three ranges in one line, for the closed "Price ranges" row in Settings: "Great 30% · Good 20% · Bad 20%". */
 export function rangesSummary(state) {
   const r = rangesOf(state);
-  return t('ranges_summary', { great: valueLabel(r.unit, r.great), good: valueLabel(r.unit, r.good), bad: valueLabel(r.unit, r.bad) });
+  const line = t('ranges_summary', { great: valueLabel(r.unit, r.great), good: valueLabel(r.unit, r.good), bad: valueLabel(r.unit, r.bad) });
+  // A narrow row may wrap it only after a dot: at 360 px it broke as "... Good 20%" over "· Bad 20%" (2026-12-09).
+  return line.replace(/ /g, ' ').replace(/· /g, '· ');
 }
 
 function valueLabel(unit, n) {

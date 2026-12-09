@@ -229,3 +229,19 @@ test('Settings draws the three ranges with no Percentage / Dollar Amount toggle'
   for (const kind of ['great', 'good', 'bad']) assert.match(you, new RegExp(`data-range-row="${kind}"`));
   assert.match(picker.rangePickerHtml(store.get(), 'setup'), /data-range-unit="amount"/, 'setup keeps its toggle');
 });
+
+/* 2026-12-09 walk, Settings at 360 px: "Great 30% · Good 20% · Bad 20%" wrapped as "...Good 20%" over
+   "· Bad 20%", a line starting with a stray dot (and in French "30 %" could split from its sign). The
+   summary may break only after a dot: every other space is a no-break space. */
+test('Settings ranges summary breaks only after a dot, never before one or inside a value, in both languages', async () => {
+  const { setLocale } = await import('../public/js/ui-strings.js');
+  for (const lang of ['en', 'fr']) {
+    setLocale(lang);
+    const s = picker.rangesSummary(store.get());
+    assert.ok(s.includes('·'), `${lang}: ${s}`);
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === ' ') assert.equal(s[i - 1], '·', `${lang}: a line could break at ${i} in "${s}"`);
+    }
+  }
+  setLocale('en');
+});
