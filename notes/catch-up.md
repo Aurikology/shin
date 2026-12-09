@@ -14,6 +14,22 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-09 (Aurik's PC): Progress on a first visit, the price-ranges line
+
+### To do
+
+- **Jamin: the next build** carries D-344 and D-345 on top of D-341 to D-343.
+- **Whoever installs it:** on a fresh install, Progress shows the two cards, one "Mark a scan as Bought" line and Recent scans, with no empty chart; Settings' Price ranges never starts a line with a dot.
+
+### What changed
+
+- D-344 (920781d): before the first Bought mark, Progress leaves the chart panel out (it only repeated the hint over range buttons that did nothing) and draws the $0.00 quiet, not brand pink. It all returns after the first buy.
+- D-345 (d5bec54): the Price ranges summary can wrap only after a dot, English and French.
+
+Read by: Aurik
+
+---
+
 ## 2026-12-08 (Aurik's PC): the walk in French, the camera frame on short screens
 
 ### To do

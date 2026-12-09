@@ -25,6 +25,11 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-09 (Aurik's PC):** polish-loop. Nothing was unpushed at the start (both remotes b0f84b8). Live server health 200.
+  Walk EN 0 problems on 130 screens; read by eye at 360 px it showed two look faults, both fixed and pushed one at a time:
+  D-344 Progress before the first buy (no empty chart panel repeating the hint over dead range buttons, zero drawn quiet; 920781d)
+  and D-345 the Settings price-ranges line wrapping into a stray dot (d5bec54). Gate on 920781d: typecheck 0, 2863/0, ux 574/0.
+  Re-walk Galaxy S8 0 problems, both fixes seen in the shots. Not seen on a phone; next build is Jamin's call.
 - **2026-12-08 (Aurik's PC):** polish-loop again. Live server health 200; gate 2862/0 and ux 574/0 at the start.
   The walk now runs in French too (`--lang fr`, a43dc59): first French walk 0 problems on 130 screens. Read by eye,
   the 320 x 568 camera showed the first-visit tip lying across the scan frame's top corners (D-343; real on a
