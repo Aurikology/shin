@@ -14,6 +14,26 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-09 later (Aurik's PC): the Cal AI pass
+
+### To do
+
+- **Aurik: three Cal AI rulings** (polish-loop ledger): C2 the verdict sheet as Cal AI's result page (big number first, a quiet "Fix results"), which redoes the 12-04 glass sheet; C3 a percent ring while Pexi looks up a price (the percent would be invented; the bell timing is ruled); C4 Progress's top as one big ring card with three small cards under it (restructures his 11-22 Progress).
+- **Jamin: the next build** carries these on top of D-341 to D-345.
+- **Whoever installs it:** fresh install, Progress shows one card with Pexi asleep and a Scan button; after a scan the numbers roll up and each row has a time chip; Settings opens on the Plus card.
+
+### What changed
+
+- polish-loop has a Cal AI pass (section 4b): every loop takes one to three gaps from a ledger of Cal AI patterns and builds them inside the rulings (no streaks, no savings claim, photo off).
+- Progress with no scans shows one card: Pexi asleep, a line, a Scan button (6021351, c590255).
+- Progress's two big numbers roll up from zero when it opens (e9b2970); reduced motion shows them still.
+- Each Progress row says when it was scanned, in a small chip beside the name (b02d6c6).
+- Settings opens on a Pexi Plus card, 'Check every price in your cart' over a 'See Pexi Plus' pill (f23b91b).
+
+Read by: Aurik
+
+---
+
 ## 2026-12-09 (Aurik's PC): Progress on a first visit, the price-ranges line
 
 ### To do

@@ -25,6 +25,13 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-09 later (Aurik's PC): the Cal AI pass.** Aurik: "create a workflow that loops and improves the UI ... based on CAL AI".
+  polish-loop gained §4b, a ledger of Cal AI patterns built one per commit inside the rulings (94acb95). Built and pushed:
+  C6 Progress with no scans is one card, face, line, Scan (6021351, c590255); C8 Progress's big numbers roll up (e9b2970, 6fdb683);
+  C5 each Progress row says when (b02d6c6); C10 Settings opens on a Pexi Plus card (f23b91b). Gate on f23b91b: typecheck 0, 2871/0, ux 576/0
+  (Jamin's two Windows reds did not show this run). Galaxy S8 walk light and dark 0 problems, read by eye; a11y sweep light and dark 0 problems (15 states, 45 taps each). Jamin: nothing new on main since 12-04.
+  **Open for Aurik, three Cal AI rulings:** C2 verdict sheet as Cal AI's result page (redoes 12-04 glass), C3 a percent ring while waiting
+  (the percent would be invented), C4 Progress top as one ring card (restructures his 11-22 Progress). Not seen on a phone; next build is Jamin's call.
 - **2026-12-09 (Aurik's PC):** polish-loop. Nothing was unpushed at the start (both remotes b0f84b8). Live server health 200.
   Walk EN 0 problems on 130 screens; read by eye at 360 px it showed two look faults, both fixed and pushed one at a time:
   D-344 Progress before the first buy (no empty chart panel repeating the hint over dead range buttons, zero drawn quiet; 920781d)

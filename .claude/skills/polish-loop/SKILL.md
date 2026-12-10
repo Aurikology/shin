@@ -144,14 +144,16 @@ grouping, empty state, motion. Then build the smallest change that closes that d
 | # | Cal AI pattern | Pexi screen | Status |
 |---|---|---|---|
 | C1 | Onboarding: thin progress bar and a back chevron at the top of every question; one full-width black pill at the bottom | onboarding.js | built before 12-09 (onb-bar, onb-back) |
-| C2 | Result: a big hero number first, the item name under it, then evidence in small cards; one primary "Done" and a quiet "Fix results" | verdict sheet | open |
-| C3 | While waiting, the pending item appears at the top of the recent list with a circular percent ring, not a blank wait | camera → verdict, Progress recent | open |
-| C4 | Home card: one very large number with a ring, sub-stats in three small equal cards below | Progress top | open |
-| C5 | Recent list rows: thumbnail tile, name, time chip right-aligned, one-line facts in small icons | Progress recent, Past scans | open |
-| C6 | Empty states: one card with an illustration, one line and an arrow toward the + button | Progress, Saved, Past scans | open |
-| C7 | Settings: grouped cards on a flat grey page, row label left, value right in grey, chevron | you.js | open |
-| C8 | Number changes animate (count up), presses scale down slightly | everywhere | open |
+| C2 | Result: a big hero number first, the item name under it, then evidence in small cards; one primary "Done" and a quiet "Fix results" | verdict sheet | ruling: redoes the 12-04 glass verdict sheet, asked of Aurik 12-09 |
+| C3 | While waiting, the pending item appears at the top of the recent list with a circular percent ring, not a blank wait | camera → verdict, Progress recent | ruling: a percent would be invented, and the 260/400 ms bell timing is ruled; asked 12-09 |
+| C4 | Home card: one very large number with a ring, sub-stats in three small equal cards below | Progress top | ruling: restructures Aurik's 11-22 Progress; offered 12-09 |
+| C5 | Recent list rows: thumbnail tile, name, time chip right-aligned, one-line facts in small icons | Progress recent, Past scans | built b02d6c6 (time chip on Progress rows; Past scans already shows when) |
+| C6 | Empty states: one card with an illustration, one line and an arrow toward the + button | Progress, Saved, Past scans | built 6021351 (Progress; c590255 compact face; Saved and Past scans already had it) |
+| C7 | Settings: grouped cards on a flat grey page, row label left, value right in grey, chevron | you.js | mostly there (glass grouped cards, chevrons); value-right only where a row has a value |
+| C8 | Number changes animate (count up), presses scale down slightly | everywhere | built e9b2970 (Progress numbers roll up; :active press states already existed) |
 | C9 | Paywall: trial timeline (Today / Day 2 reminder / Day 3 billed) | paywall.js | built before 12-09 (paywall steps; no reminder promised, Pexi sends none) |
+| C10 | Settings: the upgrade is a hero card at the top (dark card, one line, one pill), not a plain row with a caption under it | you.js | built f23b91b |
+| C11 | The verdict's numbers (typical, range) roll up like C8 when the sheet opens | verdict sheet | open, after C2's ruling |
 
 New gaps found while comparing go to the bottom of the table with the next number.
 
@@ -208,6 +210,8 @@ Attach the 2-4 screenshots that show the change. One-line "next".
   bubble; the second check exists because of that.
 - The "Search 30x30" note on the typed-name sheet is drawn size only: its tap area is 44 through a
   pseudo element (D-153). The walk measures the drawn box; not a fault.
+- 2026-12-09, first Cal AI pass: the gate catches what a Cal AI change breaks in old tests: a data attribute on <p class="prog-big"> broke D14's exact-markup match, and a new button without a declared 44 px min-height broke R-13. Find elements by their card class, and give every new button min-height: 44px.
+- A walk serves app/public live from the working tree: an edit made mid-walk shows in the later phones' shots. Edit after the walk, or say which shots carry it.
 - Walks ran 2-3x slower than on 12-07 (English ~12 min for five phones). Budget for it.
 - The first walk's "control too small" hits were the support email link inside a sentence
   (inline, exempt) and its "no Saved items control" was the script looking for a tab that is a

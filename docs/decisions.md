@@ -3337,3 +3337,13 @@ separate guess limit.
 
 **Reverses if:** invites are gamed (one address behind many redeeming phones), or the reward proves too small to move
 anyone, or Jamin and Aurik rule the free scans should be Plus time instead.
+
+## 2026-12-09 · The UI keeps improving against Cal AI, one ledger gap at a time
+**Date:** 2026-12-09 · **Status:** active · **Who:** Aurik
+
+Aurik: *"create a workflow that loops and improves the UI again ... look for aspects to improve based on CAL AI."*
+polish-loop §4b holds the ledger (C1-C11). Each loop builds one to three gaps through fix-loop. A gap that would break a ruling
+(no streaks, no savings claim, photo off, five-screen welcome, J1 taps) or redo a screen he specified is not built:
+it goes to him as a ruling. First pass built C5, C6, C8, C10 on Progress and Settings; C2, C3 and C4 wait on him.
+
+**Reverses if:** Aurik names a different reference app or says the Cal AI look has gone far enough.
