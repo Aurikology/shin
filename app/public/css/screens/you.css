@@ -393,3 +393,17 @@
 .ref-input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .ref-status:empty { display: none; }
 .ref-status { margin-top: 10px; }
+
+/* Cal AI ledger C10 (2026-12-09): Pexi Plus opens Settings as an inverted card, one line and one pill,
+   the way Cal AI's settings open on their upgrade card. Inverted in both themes: ink card, surface pill. */
+.plus-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 100%; min-height: 44px;
+  padding: 18px 18px 16px; border: 0; border-radius: var(--r-md); text-align: left; cursor: pointer;
+  background: var(--ink); color: var(--surface); font: inherit;
+}
+.plus-card-l { font-family: var(--f-display); font-size: 20px; font-weight: 600; line-height: 1.2; }
+.plus-card-pill { min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; }
+.plus-card:active { transform: scale(0.98); }
+.plus-card + .plus-list { margin-top: 12px; }
+/* The list under it holds only the allowance and the store's page; with neither shown it draws nothing. */
+.plus-list:not(:has(> :not([hidden]))) { display: none; }

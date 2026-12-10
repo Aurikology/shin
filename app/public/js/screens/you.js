@@ -269,12 +269,14 @@ export default {
              subscription is changed or cancelled. */ ''}
         <section class="block" data-plus-block>
           <h2 class="sect-h">${escapeHtml(t('paywall_title'))}</h2>
-          <div class="ilist">
-            ${/* R-35: the paywall is one tap from here and two from the camera, with Restore purchases on it. */ ''}
-            <button type="button" class="ilist-row" data-act="plus">
-              <span class="ilist-l">${escapeHtml(t('you_plus_row'))}</span>
-              ${rowChevron()}
-            </button>
+          ${/* R-35: the paywall is one tap from here and two from the camera, with Restore purchases on it.
+               2026-12-09 Cal AI pass (polish-loop ledger C10): a dark card with the paywall's own line and one
+               pill, as Cal AI's settings open on their upgrade card; still the one button to the paywall. */ ''}
+          <button type="button" class="plus-card" data-act="plus">
+            <span class="plus-card-l">${escapeHtml(t('paywall_heading'))}</span>
+            <span class="plus-card-pill">${escapeHtml(t('you_plus_row'))}</span>
+          </button>
+          <div class="ilist plus-list">
             ${/* 2026-11-22: no Savings overview row; Progress is where the shopper's record grows (screens/progress.js). */ ''}
             <div class="ilist-row" data-quota-row hidden><span class="ilist-l" data-quota-text></span></div>
             ${/* D29: the store page is a dead end anywhere but the Android store build, so no row. */ manageUrl ? `<a class="ilist-row" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer" data-manage-sub>

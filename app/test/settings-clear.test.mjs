@@ -69,6 +69,22 @@ test('inside Settings the ranges never say "Changeable any time in Settings"', (
   setLocale('en');
 });
 
+/* 2026-12-09 Cal AI pass (polish-loop ledger C10): Cal AI's settings open on an upgrade card, a dark
+   card with one line and one pill, not a plain row. The way to Plus is still one button, data-act="plus". */
+test('Pexi Plus is a card with the paywall line and one pill, still one button to the paywall', () => {
+  for (const loc of ['en', 'fr']) {
+    setLocale(loc);
+    const html = render();
+    const block = html.match(/<section[^>]*data-plus-block[\s\S]*?<\/section>/)?.[0] ?? '';
+    const card = block.match(/<button[^>]*class="plus-card"[^>]*data-act="plus"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+    assert.ok(card, `${loc}: no Plus card`);
+    assert.ok(card.includes(t('paywall_heading')), `${loc}: the card does not say what Plus is for`);
+    assert.match(card, new RegExp(`<span class="plus-card-pill">${t('you_plus_row')}</span>`), `${loc}: no pill`);
+    assert.equal((block.match(/data-act="plus"/g) ?? []).length, 1, `${loc}: two ways to the paywall`);
+  }
+  setLocale('en');
+});
+
 test('the Pexi Plus row does not repeat its heading, and the scan allowance sits under it', () => {
   for (const loc of ['en', 'fr']) {
     setLocale(loc);
