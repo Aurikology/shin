@@ -155,7 +155,7 @@ export default {
             ? `<ul class="prog-list ilist">${recent.map(rowHtml).join('')}</ul>`
             : /* Cal AI ledger C6 (2026-12-09): one card with the way on in it, as Past scans and Saved draw */
               `<div class="empty prog-empty-card">
-                ${faceBlock('asleep', { size: 'face-verdict' })}
+                ${faceBlock('asleep', { size: 'face-ack' })}
                 <p>${escapeHtml(t('prog_empty'))}</p>
                 <button type="button" class="btn btn--primary" data-act="camera">${escapeHtml(t('nav_scan'))}</button>
               </div>`}
