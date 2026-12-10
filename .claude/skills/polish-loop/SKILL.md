@@ -1,6 +1,6 @@
 ---
 name: polish-loop
-description: Pexi's debug-and-polish workflow, run until the app is clean on emulated phones. Proves Pexi is running (live server, local server, gate), walks every screen on five emulated phones in both themes (scripts/phone-walk.mjs), then fixes every fault it finds one commit and one push at a time through fix-loop, and loops until a walk comes back clean. Use when Aurik says "debug and polish", "make sure pexi is running", "test it on my phone / the smartphone option", "polish pexi", "keep it running", or at the start of a session with no named task once whats-next has nothing more urgent.
+description: Pexi's debug-and-polish workflow, run until the app is clean on emulated phones, then improved against Cal AI's patterns (the §4b ledger) one gap per push. Proves Pexi is running (live server, local server, gate), walks every screen on five emulated phones in both themes (scripts/phone-walk.mjs), then fixes every fault it finds one commit and one push at a time through fix-loop, and loops until a walk comes back clean. Use when Aurik says "debug and polish", "make sure pexi is running", "test it on my phone / the smartphone option", "polish pexi", "keep it running", or at the start of a session with no named task once whats-next has nothing more urgent.
 ---
 
 # polish-loop
@@ -30,6 +30,7 @@ or a fault in Jamin's lane (that goes to him as a note, and the loop carries on)
 | 3 | `fix-loop` §1 | Triage each finding: fix, ruling, or Jamin's |
 | 4 | `fix-loop` §2-7 + `negative-test` | Cause to the line, red test first, smallest fix, gate, push both |
 | 4 | `wire-check` | A new check or script is called by something before it is "built" |
+| 4b | (this skill) | Cal AI pass: 1-3 ledger gaps per loop, each through `fix-loop` |
 | 5 | (loop) | Walk again; repeat 3-4 until clean or only non-fixable items remain |
 | 6 | `pre-build` | When the batch is done and a build is due: sweep and ask the Mac |
 | 7 | `self-improve` | Learnings to their home; DEFECTS rows; catch-up "Read by" |
@@ -116,6 +117,43 @@ from a scratchpad copy, `git status` clean before anything else runs.
 A walk finding that turns out to be the script's fault (a wrong selector, a navigation it cannot
 make) is fixed in `scripts/phone-walk.mjs` as its own `[scripts]` commit, with the false reading
 named, so the next run is cleaner.
+
+## 4b. The Cal AI pass: improve, not only repair
+
+Aurik, 2026-12-09: *"create a workflow that loops and improves the UI again ... look for aspects to
+improve based on CAL AI."* A clean walk only means nothing is broken. Every loop also takes **one
+to three gaps** from the ledger below, compares Pexi's shot with the Cal AI pattern, and builds the
+closest version that the rulings allow. Each gap goes through `fix-loop` like a defect: red test first,
+gate, one `[app]` commit per gap, push both remotes.
+
+Already taken from Cal AI (decisions.md, do not redo them): SF Pro / Inter face, paywall with a
+yearly trial, five-screen welcome, Progress tab, camera with X, chip row, torch at the bottom,
+glass pages, App Store screenshot pattern.
+
+**Limits that win over Cal AI:** no streaks (RULINGS, killed); never "saved" or a savings claim
+(Competition Act, RULINGS "No savings claim ships until it is measured"); photo scanning and Library
+stay off; the welcome stays at five screens (R-77); first launch to first verdict stays ≤ 8 taps (J1).
+If a Cal AI pattern breaks one of these, the ledger says "ruling" and it goes to Aurik. It is not built.
+
+How to compare: open the walk's 390 px light shot of the screen next to the pattern written in the
+ledger, and write down what differs in a phrase: hierarchy, one primary action, number size, card
+grouping, empty state, motion. Then build the smallest change that closes that difference.
+
+### Ledger (status: open / built <sha> / ruling / dropped)
+
+| # | Cal AI pattern | Pexi screen | Status |
+|---|---|---|---|
+| C1 | Onboarding: thin progress bar and a back chevron at the top of every question; one full-width black pill at the bottom | onboarding.js | built before 12-09 (onb-bar, onb-back) |
+| C2 | Result: a big hero number first, the item name under it, then evidence in small cards; one primary "Done" and a quiet "Fix results" | verdict sheet | open |
+| C3 | While waiting, the pending item appears at the top of the recent list with a circular percent ring, not a blank wait | camera → verdict, Progress recent | open |
+| C4 | Home card: one very large number with a ring, sub-stats in three small equal cards below | Progress top | open |
+| C5 | Recent list rows: thumbnail tile, name, time chip right-aligned, one-line facts in small icons | Progress recent, Past scans | open |
+| C6 | Empty states: one card with an illustration, one line and an arrow toward the + button | Progress, Saved, Past scans | open |
+| C7 | Settings: grouped cards on a flat grey page, row label left, value right in grey, chevron | you.js | open |
+| C8 | Number changes animate (count up), presses scale down slightly | everywhere | open |
+| C9 | Paywall: trial timeline (Today / Day 2 reminder / Day 3 billed) | paywall.js | built before 12-09 (paywall steps; no reminder promised, Pexi sends none) |
+
+New gaps found while comparing go to the bottom of the table with the next number.
 
 ## 5. Loop, then double-check
 
