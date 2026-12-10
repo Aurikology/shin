@@ -17,7 +17,7 @@
  */
 
 import * as store from '../store.js';
-import { escapeHtml, on } from '../lib/dom.js';
+import { escapeHtml, on, ago } from '../lib/dom.js';
 import { t } from '../ui-strings.js';
 import { money } from '../lib/money.js';
 import { pageBar } from '../lib/pagebar.js';
@@ -109,7 +109,7 @@ function rowHtml(h) {
   const bought = h.bought === true;
   return `<li class="prog-row" data-row="${escapeHtml(h.id)}">
       <div class="prog-row-t">
-        <b>${escapeHtml(nameOf(h))}</b>
+        <div class="prog-row-n"><b>${escapeHtml(nameOf(h))}</b>${h.at ? `<time class="prog-time" datetime="${escapeHtml(h.at)}">${escapeHtml(ago(h.at))}</time>` : ''}</div>
         <span>${word ? `<em class="prog-tier prog-tier-${escapeHtml(tier)}">${escapeHtml(word)}</em> · ` : ''}${escapeHtml(line)}</span>
       </div>
       ${a ? `<button type="button" class="prog-bought${bought ? ' on' : ''}" data-bought="${escapeHtml(h.id)}" role="switch"

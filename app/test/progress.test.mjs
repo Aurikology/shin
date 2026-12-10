@@ -167,3 +167,15 @@ test('9. no scans yet: Recent is the empty block with the face and one Scan butt
   assert.doesNotMatch(root.innerHTML, /prog-empty-card/, 'the empty block outlives the first scan');
   stop2();
 });
+
+/* 2026-12-09 Cal AI pass (ledger C5): Cal AI's recent rows carry when, in a small grey chip beside the
+   name. Progress rows said what and how much, never when; a shopper with three scans of the same item
+   could not tell them apart. */
+test('10. each recent row says when, beside the name', () => {
+  store.reset();
+  store.recordVerdict(ans(400, 500), {});
+  const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
+  const stop = screen.render(root, { go() {}, params: {} });
+  assert.match(root.innerHTML, /<div class="prog-row-n"><b>[^<]+<\/b><time class="prog-time" datetime="[^"]+">0 min ago<\/time><\/div>/);
+  stop();
+});
