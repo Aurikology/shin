@@ -24,6 +24,7 @@ import { pageBar } from '../lib/pagebar.js';
 import { progressStats, countable, RANGES } from '../lib/progress.js';
 import { answerOf, answerWord, answerLook } from '../lib/history-answer.js';
 import { track } from '../track.js';
+import { faceBlock } from '../shin.js';
 
 const RANGE_KEY = 'pexi.progress.range';
 
@@ -152,7 +153,12 @@ export default {
           <h2 class="sect-h">${escapeHtml(t('prog_recent_h'))}</h2>
           ${recent.length
             ? `<ul class="prog-list ilist">${recent.map(rowHtml).join('')}</ul>`
-            : `<p class="prog-empty">${escapeHtml(t('prog_empty'))}</p>`}
+            : /* Cal AI ledger C6 (2026-12-09): one card with the way on in it, as Past scans and Saved draw */
+              `<div class="empty prog-empty-card">
+                ${faceBlock('asleep', { size: 'face-verdict' })}
+                <p>${escapeHtml(t('prog_empty'))}</p>
+                <button type="button" class="btn btn--primary" data-act="camera">${escapeHtml(t('nav_scan'))}</button>
+              </div>`}
           <div class="ilist prog-links">
             <button type="button" class="ilist-row" data-act="pastscans"><span class="ilist-l">${escapeHtml(t('prog_all_scans'))}</span></button>
             <button type="button" class="ilist-row" data-act="watchlist"><span class="ilist-l">${escapeHtml(t('prog_saved_items'))}</span></button>

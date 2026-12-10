@@ -149,3 +149,21 @@ test('8. before the first buy: no chart panel, no range buttons, a quiet zero; a
   assert.doesNotMatch(html, /prog-none/);
   stop();
 });
+
+/* 2026-12-09 Cal AI pass (polish-loop ledger C6): with no scans, Recent was one grey line pointing at the
+   + in the bar. Cal AI's empty Home is one card with the way on in it; Past scans and Saved already draw
+   the asleep face with a Scan button. Progress now draws the same empty block. */
+test('9. no scans yet: Recent is the empty block with the face and one Scan button to the camera', () => {
+  store.reset();
+  const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
+  const stop = screen.render(root, { go() {}, params: {} });
+  const html = root.innerHTML;
+  assert.match(html, /<div class="empty prog-empty-card">/, 'no empty block');
+  assert.match(html, /prog-empty-card">[\s\S]*class="face[\s\S]*data-act="camera"[^>]*>/, 'no face or no Scan button in it');
+  assert.doesNotMatch(html, /<p class="prog-empty">/, 'the bare grey line is still there');
+  stop();
+  store.recordVerdict(ans(400, 500), {});
+  const stop2 = screen.render(root, { go() {}, params: {} });
+  assert.doesNotMatch(root.innerHTML, /prog-empty-card/, 'the empty block outlives the first scan');
+  stop2();
+});

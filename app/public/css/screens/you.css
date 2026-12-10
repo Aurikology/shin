@@ -305,7 +305,7 @@
    screens/progress.js. Cal AI's Progress tab in Pexi's tokens: two cards, a
    chart panel with range chips, a recent list with Bought switches. */
 .prog-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-.prog-card, .prog-panel {
+.prog-card, .prog-panel, .prog-empty-card {
   background: var(--surface);
   border: 1.5px solid var(--hairline);
   border-radius: var(--r-md);
@@ -337,6 +337,8 @@
 .prog-vs-good { border-left: 3px solid var(--good); }
 .prog-vs-bad { border-left: 3px solid var(--walk); }
 .prog-empty { margin: 12px 0; font-size: 14px; color: var(--ink-muted); }
+/* Cal AI ledger C6: the empty Recent is one card, face, line, Scan. Less padding than a whole-page empty. */
+.prog-empty-card { margin: 12px 0; padding: 20px 16px; gap: 12px; }
 .prog-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .prog-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
 .prog-row + .prog-row { border-top: 1px solid var(--hairline); }
