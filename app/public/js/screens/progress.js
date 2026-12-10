@@ -138,12 +138,12 @@ export default {
         <div class="prog-cards">
           <section class="prog-card">
             <p class="prog-card-h">${escapeHtml(t('prog_scans_h'))}</p>
-            <p class="prog-big" data-roll="scans">${s.scansWeek}</p>
+            <p class="prog-big">${s.scansWeek}</p>
             <p class="prog-card-sub">${escapeHtml(t('prog_scans_total', { n: String(s.scansTotal) }))}</p>
           </section>
           <section class="prog-card prog-card-under${s.buys ? '' : ' prog-none'}">
             <p class="prog-card-h">${escapeHtml(t('prog_under_h'))}</p>
-            <p class="prog-big" data-roll="under">${escapeHtml(money(s.underCents, cur))}</p>
+            <p class="prog-big">${escapeHtml(money(s.underCents, cur))}</p>
             <p class="prog-card-sub">${escapeHtml(t('prog_under_sub', { n: String(s.buys) }))}</p>
           </section>
         </div>
@@ -171,8 +171,8 @@ export default {
       </div>`;
       if (roll && root.querySelector) {
         /* Cal AI ledger C8: the two big numbers roll up when the screen opens; a Bought tap repaints still. */
-        countUp(root.querySelector('[data-roll="scans"]'), s.scansWeek, String);
-        if (s.buys) countUp(root.querySelector('[data-roll="under"]'), s.underCents, (c) => money(c, cur));
+        countUp(root.querySelector('.prog-card:not(.prog-card-under) .prog-big'), s.scansWeek, String);
+        if (s.buys) countUp(root.querySelector('.prog-card-under .prog-big'), s.underCents, (c) => money(c, cur));
       }
     }
 
