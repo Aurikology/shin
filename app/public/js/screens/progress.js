@@ -25,6 +25,7 @@ import { progressStats, countable, RANGES } from '../lib/progress.js';
 import { answerOf, answerWord, answerLook } from '../lib/history-answer.js';
 import { track } from '../track.js';
 import { faceBlock } from '../shin.js';
+import { countUp } from '../lib/count-up.js';
 
 const RANGE_KEY = 'pexi.progress.range';
 
@@ -125,7 +126,7 @@ export default {
     const ac = new AbortController();
     let range = savedRange();
 
-    function paint() {
+    function paint({ roll = false } = {}) {
       const st = store.get();
       const s = progressStats(st.history, { scanCount: st.scanCount });
       const cur = s.currency ?? (store.market()?.currency || null); // money() prints a bare number with none
@@ -137,12 +138,12 @@ export default {
         <div class="prog-cards">
           <section class="prog-card">
             <p class="prog-card-h">${escapeHtml(t('prog_scans_h'))}</p>
-            <p class="prog-big">${s.scansWeek}</p>
+            <p class="prog-big" data-roll="scans">${s.scansWeek}</p>
             <p class="prog-card-sub">${escapeHtml(t('prog_scans_total', { n: String(s.scansTotal) }))}</p>
           </section>
           <section class="prog-card prog-card-under${s.buys ? '' : ' prog-none'}">
             <p class="prog-card-h">${escapeHtml(t('prog_under_h'))}</p>
-            <p class="prog-big">${escapeHtml(money(s.underCents, cur))}</p>
+            <p class="prog-big" data-roll="under">${escapeHtml(money(s.underCents, cur))}</p>
             <p class="prog-card-sub">${escapeHtml(t('prog_under_sub', { n: String(s.buys) }))}</p>
           </section>
         </div>
@@ -168,9 +169,14 @@ export default {
 
         ${pageBar('progress')}
       </div>`;
+      if (roll && root.querySelector) {
+        /* Cal AI ledger C8: the two big numbers roll up when the screen opens; a Bought tap repaints still. */
+        countUp(root.querySelector('[data-roll="scans"]'), s.scansWeek, String);
+        if (s.buys) countUp(root.querySelector('[data-roll="under"]'), s.underCents, (c) => money(c, cur));
+      }
     }
 
-    paint();
+    paint({ roll: true });
 
     on(root, 'click', (e) => {
       const b = e.target.closest('[data-bought]');
