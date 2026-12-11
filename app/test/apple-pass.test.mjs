@@ -27,3 +27,9 @@ test('the footer is the colour of the page behind it in both themes, not a box o
 test('How Pexi works: the dots for the other steps can be seen', () => {
   assert.doesNotMatch(rule(read('css/screens/guide.css'), '.guide-dots i'), /var\(--raised\)/, 'the dots are drawn in the page colour');
 });
+
+test('Progress: a row that goes somewhere carries the chevron every other such row does', () => {
+  const src = read('js/screens/progress.js');
+  const links = src.slice(src.indexOf('prog-links'), src.indexOf('prog_fine'));
+  assert.equal((links.match(/rowChevron\(\)/g) ?? []).length, 2);
+});

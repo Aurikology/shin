@@ -20,7 +20,7 @@ import * as store from '../store.js';
 import { escapeHtml, on, ago } from '../lib/dom.js';
 import { t } from '../ui-strings.js';
 import { money } from '../lib/money.js';
-import { pageBar } from '../lib/pagebar.js';
+import { pageBar, rowChevron } from '../lib/pagebar.js';
 import { progressStats, countable, RANGES } from '../lib/progress.js';
 import { answerOf, answerWord, answerLook } from '../lib/history-answer.js';
 import { track } from '../track.js';
@@ -161,8 +161,8 @@ export default {
                 <button type="button" class="btn btn--primary" data-act="camera">${escapeHtml(t('nav_scan'))}</button>
               </div>`}
           <div class="ilist prog-links">
-            <button type="button" class="ilist-row" data-act="pastscans"><span class="ilist-l">${escapeHtml(t('prog_all_scans'))}</span></button>
-            <button type="button" class="ilist-row" data-act="watchlist"><span class="ilist-l">${escapeHtml(t('prog_saved_items'))}</span></button>
+            <button type="button" class="ilist-row" data-act="pastscans"><span class="ilist-l">${escapeHtml(t('prog_all_scans'))}</span>${rowChevron()}</button>
+            <button type="button" class="ilist-row" data-act="watchlist"><span class="ilist-l">${escapeHtml(t('prog_saved_items'))}</span>${rowChevron()}</button>
           </div>
           <p class="fineprint">${escapeHtml(t('prog_fine'))}</p>
         </section>
