@@ -25,6 +25,7 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-10 (Aurik's PC): the Apple rule.** Aurik: when unsure, do what Apple would do (decisions.md, polish-loop 4b). C2 built: the price leads the verdict sheet (362acba). First screen's footer fixed (79d2245), step dots, chevrons, titles said once. C3, C4, C11 dropped. Open: `test/scan-scale.test.ts` red on Aurik's PC, alone too (a scan 33 ms with 400,000 prices against 6 ms with 2,000): Jamin's lane. Not seen on a phone.
 - **2026-12-09 later (Aurik's PC): the Cal AI pass.** Aurik: "create a workflow that loops and improves the UI ... based on CAL AI".
   polish-loop gained §4b, a ledger of Cal AI patterns built one per commit inside the rulings (94acb95). Built and pushed:
   C6 Progress with no scans is one card, face, line, Scan (6021351, c590255); C8 Progress's big numbers roll up (e9b2970, 6fdb683);

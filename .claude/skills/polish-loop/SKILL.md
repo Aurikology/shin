@@ -160,6 +160,9 @@ grouping, empty state, motion. Then build the smallest change that closes that d
 | C9 | Paywall: trial timeline (Today / Day 2 reminder / Day 3 billed) | paywall.js | built before 12-09 (paywall steps; no reminder promised, Pexi sends none) |
 | C10 | Settings: the upgrade is a hero card at the top (dark card, one line, one pill), not a plain row with a caption under it | you.js | built f23b91b |
 | C11 | The verdict's numbers (typical, range) roll up like C8 when the sheet opens | verdict sheet | dropped 12-10: DESIGN.md section 6, a price never counts up |
+| A1 | Apple: a pinned footer is part of the page | first screen, welcome | built 79d2245 |
+| A2 | Apple: say it once | Past scans, Recently removed | built b368b68 |
+| A3 | Apple: page dots, and a chevron on every row that goes somewhere | How Pexi works, Progress | built 4308272, fbd0d3d |
 
 New gaps found while comparing go to the bottom of the table with the next number.
 
@@ -222,3 +225,4 @@ Attach the 2-4 screenshots that show the change. One-line "next".
 - The first walk's "control too small" hits were the support email link inside a sentence
   (inline, exempt) and its "no Saved items control" was the script looking for a tab that is a
   Settings row. A walk finding is a lead; confirm it in the DOM before fixing.
+- 2026-12-10: the phone walk never reaches a priced answer sheet. To see one, render `distributionSheet` with test/verdict-fixtures.mjs inside `.cam > .sheet-slot` in a scratch Playwright page; that is how the chart hidden behind Save was found.

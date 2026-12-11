@@ -14,6 +14,26 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-10 (Aurik's PC): the Apple rule
+
+### To do
+
+- **Jamin: the next build**, which also carries everything from 12-09.
+- **Jamin: `test/scan-scale.test.ts`** fails on Aurik's PC, run alone too: a scan took 33 ms with 400,000 prices and 6 ms with 2,000. It passed earlier the same evening, so it may be that PC's load; worth one run on yours.
+- **Whoever installs it:** on a fresh install, scroll the first screen: no words under Accept. After a priced scan, the price is the first thing on the sheet and the chart clears the Save button.
+
+### What changed
+
+- When a design choice is unclear, sessions do what Apple would do (decisions.md 2026-12-10).
+- The answer sheet leads with the price, then the verdict word; a long price no longer runs under Pexi's face (362acba).
+- The first screen's pinned footer is part of the page: no black box in dark, no text scrolling out under the button (79d2245).
+- How Pexi works shows all four dots (4308272); Progress's links carry chevrons (fbd0d3d); Past scans and Recently removed say their title once (b368b68); Progress's dollar total no longer counts up (efc9b42).
+- This replaces the three rulings asked of Aurik on 12-09: C2 built, C3 and C4 dropped.
+
+**Read by:** Aurik
+
+---
+
 ## 2026-12-09 later (Aurik's PC): the Cal AI pass
 
 ### To do
