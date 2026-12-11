@@ -3347,3 +3347,22 @@ polish-loop §4b holds the ledger (C1-C11). Each loop builds one to three gaps t
 it goes to him as a ruling. First pass built C5, C6, C8, C10 on Progress and Settings; C2, C3 and C4 wait on him.
 
 **Reverses if:** Aurik names a different reference app or says the Cal AI look has gone far enough.
+
+## 2026-12-10 · When unsure, do what Apple would do; the price leads the verdict sheet
+**Date:** 2026-12-10 · **Status:** active · **Who:** Aurik
+
+Aurik: *"go with your picks also continously look for improvements, I want you to whenever you feel uncertain about
+something think of what APPLE would do because they keep such minimal and helpful and amazing designs"*. polish-loop
+section 4b carries it as the tie-breaker: one thing leads a screen, take something away before adding, say it once, the
+system's own controls, motion only when it explains. It settles doubt; it never overrides a ruling.
+
+His picks, of the three Cal AI changes put to him:
+- **C2 built (362acba).** The verdict sheet's first position leads with the price on the tag, then the verdict word. This
+  changes R-40's order (the word was first). Everything in "V1 verdict screen mechanics" stands: one face, one button in
+  the peek, Fix results and Share at half. "Pexi's estimate" still never touches the shopper's own price (D-268 B8).
+- **C3 dropped.** A percent while waiting would be invented.
+- **C4 dropped.** A ring needs a goal to fill toward and Pexi has none.
+- **C11 dropped by Claude, after his yes to it:** docs/design/DESIGN.md section 6 says "Never animate a price counting
+  up". The same rule took the roll off Progress's dollar total (C8 had added it).
+
+**Reverses if:** shoppers on a phone read the price before they can find the verdict, or Aurik names another reference.

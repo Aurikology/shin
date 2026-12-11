@@ -135,6 +135,12 @@ glass pages, App Store screenshot pattern.
 stay off; the welcome stays at five screens (R-77); first launch to first verdict stays ≤ 8 taps (J1).
 If a Cal AI pattern breaks one of these, the ledger says "ruling" and it goes to Aurik. It is not built.
 
+**When unsure, do what Apple would do.** Aurik, 2026-12-10: *"continously look for improvements ... whenever you feel
+uncertain about something think of what APPLE would do because they keep such minimal and helpful and amazing
+designs"*. In practice, in this order: (1) one thing leads the screen; (2) take something away before adding; (3) say it
+once; (4) a plain system control over a clever one; (5) motion only when it explains what changed, and never a price
+counting up (DESIGN.md section 6). It settles doubt without asking Aurik; a ruling still wins over it.
+
 How to compare: open the walk's 390 px light shot of the screen next to the pattern written in the
 ledger, and write down what differs in a phrase: hierarchy, one primary action, number size, card
 grouping, empty state, motion. Then build the smallest change that closes that difference.
@@ -144,16 +150,16 @@ grouping, empty state, motion. Then build the smallest change that closes that d
 | # | Cal AI pattern | Pexi screen | Status |
 |---|---|---|---|
 | C1 | Onboarding: thin progress bar and a back chevron at the top of every question; one full-width black pill at the bottom | onboarding.js | built before 12-09 (onb-bar, onb-back) |
-| C2 | Result: a big hero number first, the item name under it, then evidence in small cards; one primary "Done" and a quiet "Fix results" | verdict sheet | ruling: redoes the 12-04 glass verdict sheet, asked of Aurik 12-09 |
-| C3 | While waiting, the pending item appears at the top of the recent list with a circular percent ring, not a blank wait | camera → verdict, Progress recent | ruling: a percent would be invented, and the 260/400 ms bell timing is ruled; asked 12-09 |
-| C4 | Home card: one very large number with a ring, sub-stats in three small equal cards below | Progress top | ruling: restructures Aurik's 11-22 Progress; offered 12-09 |
+| C2 | Result: a big hero number first, the item name under it, then evidence in small cards; one primary "Done" and a quiet "Fix results" | verdict sheet | built 362acba (price, then word, then item; Fix results was already the quiet pill) |
+| C3 | While waiting, the pending item appears at the top of the recent list with a circular percent ring, not a blank wait | camera → verdict, Progress recent | dropped (Aurik 12-10): the percent would be invented |
+| C4 | Home card: one very large number with a ring, sub-stats in three small equal cards below | Progress top | dropped (Aurik 12-10): no goal for a ring to fill toward |
 | C5 | Recent list rows: thumbnail tile, name, time chip right-aligned, one-line facts in small icons | Progress recent, Past scans | built b02d6c6 (time chip on Progress rows; Past scans already shows when) |
 | C6 | Empty states: one card with an illustration, one line and an arrow toward the + button | Progress, Saved, Past scans | built 6021351 (Progress; c590255 compact face; Saved and Past scans already had it) |
 | C7 | Settings: grouped cards on a flat grey page, row label left, value right in grey, chevron | you.js | mostly there (glass grouped cards, chevrons); value-right only where a row has a value |
-| C8 | Number changes animate (count up), presses scale down slightly | everywhere | built e9b2970 (Progress numbers roll up; :active press states already existed) |
+| C8 | Number changes animate (count up), presses scale down slightly | everywhere | built e9b2970 (Progress scan count only; the dollar total is still, DESIGN.md section 6) |
 | C9 | Paywall: trial timeline (Today / Day 2 reminder / Day 3 billed) | paywall.js | built before 12-09 (paywall steps; no reminder promised, Pexi sends none) |
 | C10 | Settings: the upgrade is a hero card at the top (dark card, one line, one pill), not a plain row with a caption under it | you.js | built f23b91b |
-| C11 | The verdict's numbers (typical, range) roll up like C8 when the sheet opens | verdict sheet | open, after C2's ruling |
+| C11 | The verdict's numbers (typical, range) roll up like C8 when the sheet opens | verdict sheet | dropped 12-10: DESIGN.md section 6, a price never counts up |
 
 New gaps found while comparing go to the bottom of the table with the next number.
 
