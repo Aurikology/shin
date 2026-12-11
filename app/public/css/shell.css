@@ -125,6 +125,7 @@ html[data-keyboard="open"] .page-bar { display: none; }
    reaching the bottom edge at the end of the scroll and leaves a strip of bare
    ground under it. */
 .page:has(.page-bar) { padding-bottom: 0; }
+.page:has(> .page-foot) { padding-bottom: 0; }
 
 /*
  * Nothing on a page is squeezed to fit. A flex column shrinks its children by
@@ -410,7 +411,11 @@ button.ilist-row { cursor: pointer; }
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding: 14px 0 max(14px, env(safe-area-inset-bottom));
+  /* Edge to edge and flush with the bottom: the page's own padding left an 18 px strip under the button that
+     the text scrolled through, and a box 20 px short of each edge (2026-12-10). */
+  margin-left: calc(var(--pad) * -1);
+  margin-right: calc(var(--pad) * -1);
+  padding: 14px var(--pad) max(18px, env(safe-area-inset-bottom));
   /*
    * Opaque under the control and fading above it. A list scrolling visibly
    * behind a floating button reads as a rendering fault, not as depth.

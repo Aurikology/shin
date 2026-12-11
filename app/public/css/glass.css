@@ -25,6 +25,7 @@
   --g-switch-knob-on: #0D1117;
   --g-bar: rgba(16, 19, 24, 1); /* opaque: under 1, rows read through the tab labels (depth.css 11-26, D-342) */
   --g-panel: rgba(22, 25, 31, .94);
+  --g-foot: #08090C; /* the page gradient's bottom, so a pinned footer is the page and not a box on it */
   --g-pill: rgba(255, 255, 255, .07);
   --g-pill-edge: rgba(255, 255, 255, .14);
 }
@@ -42,6 +43,7 @@
     --g-switch-knob-on: #FFFFFF;
     --g-bar: rgba(244, 247, 250, 1);
     --g-panel: rgba(246, 248, 251, .96);
+    --g-foot: #E3E9EF;
     --g-pill: #FFFFFF;
     --g-pill-edge: rgba(16, 24, 36, .1);
   }
@@ -58,6 +60,7 @@
   --g-switch-knob-on: #FFFFFF;
   --g-bar: rgba(244, 247, 250, 1);
   --g-panel: rgba(246, 248, 251, .96);
+  --g-foot: #E3E9EF;
   --g-pill: #FFFFFF;
   --g-pill-edge: rgba(16, 24, 36, .1);
 }
@@ -125,6 +128,7 @@
 /* ------------------------------------------------------ the page bar */
 
 /* A floating frosted bar in place of a ruled strip across the bottom. */
+.page-foot { background: linear-gradient(180deg, transparent, var(--g-foot) 14px); }
 .page-bar {
   background: var(--g-bar);
   border-top: 1px solid var(--g-edge);
