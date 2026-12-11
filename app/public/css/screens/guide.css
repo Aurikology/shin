@@ -81,7 +81,7 @@
   width: 8px;
   height: 8px;
   border-radius: 4px;
-  background: var(--raised);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
   transition: width var(--t-face, 160ms) var(--ease-land, ease-out), background var(--t-face, 160ms);
 }
 .guide-dots i.on { width: 24px; background: var(--brand); }

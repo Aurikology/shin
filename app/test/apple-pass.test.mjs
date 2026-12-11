@@ -23,3 +23,7 @@ test('the footer is the colour of the page behind it in both themes, not a box o
   assert.match(rule(glass, '.page-foot'), /var\(--g-foot\)/);
   assert.ok((glass.match(/--g-foot:/g) ?? []).length >= 3, 'dark, light by the phone, light by choice');
 });
+
+test('How Pexi works: the dots for the other steps can be seen', () => {
+  assert.doesNotMatch(rule(read('css/screens/guide.css'), '.guide-dots i'), /var\(--raised\)/, 'the dots are drawn in the page colour');
+});
