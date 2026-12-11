@@ -170,9 +170,9 @@ export default {
         ${pageBar('progress')}
       </div>`;
       if (roll && root.querySelector) {
-        /* Cal AI ledger C8: the two big numbers roll up when the screen opens; a Bought tap repaints still. */
+        /* Cal AI ledger C8: the scan count rolls up when the screen opens; a Bought tap repaints still.
+           Never the dollar total: a price never counts up (DESIGN.md section 6). */
         countUp(root.querySelector('.prog-card:not(.prog-card-under) .prog-big'), s.scansWeek, String);
-        if (s.buys) countUp(root.querySelector('.prog-card-under .prog-big'), s.underCents, (c) => money(c, cur));
       }
     }
 

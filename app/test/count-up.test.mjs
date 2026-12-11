@@ -47,10 +47,13 @@ test('reduced motion, no animation frame, or zero: the final text at once, no fr
   assert.equal(el.textContent, '0');
 });
 
-test('Progress rolls its two big numbers on open, not on a Bought tap', async () => {
+// Amended 2026-12-10: DESIGN.md section 6, "Never animate a price counting up". The scan count rolls; money never does.
+test('Progress rolls its scan count on open, and never rolls money', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../public/js/screens/progress.js', import.meta.url), 'utf8');
   assert.match(src, /import \{ countUp \} from '\.\.\/lib\/count-up\.js'/);
   assert.match(src, /paint\(\{ roll: true \}\)/, 'the first paint rolls');
-  assert.match(src, /countUp\(/);
+  const rolls = [...src.matchAll(/^\s*(?:if \([^)]*\) )?countUp\((.*)\);$/gm)].map((m) => m[1]);
+  assert.equal(rolls.length, 1, rolls.join(' | '));
+  assert.doesNotMatch(rolls[0], /money|[cC]ents/, 'a dollar figure counts up through values it never had');
 });

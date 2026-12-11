@@ -14,7 +14,7 @@ function ease(p) { return 1 - (1 - p) ** 3; }
 
 /**
  * @param {Element} el     the element whose text is the number
- * @param {number} target  the final value (cents for money, a count otherwise)
+ * @param {number} target  the final value: a count, never money (DESIGN.md section 6)
  * @param {(n: number) => string} format  value to text; format(target) is the final text
  * @param {{ raf?: Function, now?: () => number, reduced?: boolean }} [env]  injected in tests
  */
