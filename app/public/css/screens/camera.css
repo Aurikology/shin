@@ -2584,8 +2584,23 @@
 .sheet.dist .vword { padding-right: 44px; }
 .sheet.dist .vword + .sheet-head { justify-content: space-between; padding-right: 0; cursor: auto; }
 .sheet.dist .vword + .sheet-head .vd-ask { flex: 1 1 auto; min-width: 0; }
+/* 2026-12-10 (Aurik, C2: the price leads). One block: the caption, the price, the word, with the face beside them. */
+.sheet.dist .vd-hero { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sheet.dist .vd-hero .vd-ask { flex-direction: column-reverse; gap: 6px; }
+.sheet.dist .vd-hero .vword { padding-right: 0; }
+.sheet.dist .sheet-head:has(.vd-hero) { justify-content: space-between; align-items: flex-end; padding-right: 0; cursor: auto; }
+/* On a short phone the face would reach the close button's corner: 60 px keeps it under it. */
+@media (max-height: 640px) {
+  .sheet.verdict.dist[data-detent="peek"] .sheet-head:has(.vd-hero) .face { width: 60px; height: 60px; }
+  .sheet.dist .vd-hero .vd-ask .price { font-size: 42px; }
+}
 .sheet.dist .vd-lines { display: flex; flex-direction: column; gap: 2px; }
 .sheet.dist .vd-lines p { margin: 0; line-height: 1.35; }
+.sheet.dist .vd-why { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+.sheet.dist .vd-why .vd-estimate { margin: 0; }
+.sheet.dist .vd-hero .price { font-size: calc(var(--t-price-size) * var(--price-fit, 1)); }
+/* The bell keeps its own headroom for the price label, so the line above it needs no second gap. */
+.sheet.dist .sheet-peek:has(.vd-hero) .vd-chart { margin-top: -4px; }
 /* R-40 and RULINGS "V1 verdict screen mechanics" (the primary action needs no drag): when the first
    position runs past its 60% cap (a sale lane, a "Did you mean", a long name), the one button stays
    pinned to the bottom of the sheet, on the sheet's own field, and the rest scrolls under it. */

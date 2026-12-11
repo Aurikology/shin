@@ -1619,9 +1619,9 @@ function typicalLine(centre) {
  * The whole verdict sheet for a drawable `verdict`.
  *
  * THE FIRST POSITION (R-40, under RULINGS.md "V1 verdict screen mechanics",
- * 2026-10-10): the verdict word, the price on the tag, how far it is from the
- * typical price and the typical price itself (rounded, R-42; the market named,
- * R-52), the bell, the item's name, one wide button. Capped at 60% of the
+ * 2026-10-10; order changed 2026-12-10 by Aurik): the price on the tag, the
+ * verdict word, how far it is from the typical price, the item's name, the
+ * usual range (rounded, R-42), the bell, one wide button. Capped at 60% of the
  * screen so the frozen picture stays visible. No confidence line here: the top
  * is for useful information, and doubt is drawn (the hollow fill, the wide
  * bell, the plain face). The confidence word, its three dots and the reason sit
@@ -1662,6 +1662,15 @@ function amountBlock(perLbCents, amount, currency) {
           <div class="vd-amt-units" role="radiogroup" aria-label="${escapeHtml(t('vd_amount_group'))}">${AMOUNT_UNITS.map(unitBtn).join('')}</div>
           <b class="vd-amt-total" data-amount-total aria-live="polite" aria-label="${escapeHtml(t('vd_amount_total', { amount: qtyText }))}">${escapeHtml(money(cents ?? 0, currency))}</b>
         </div>`;
+}
+
+/**
+ * How much of its full size the big price can keep beside Pexi's face: 1 for a short price, less for a long
+ * one, so "$1,234.56" never runs under the face (2026-12-10). Widths in em of the 800-weight numerals.
+ */
+function priceFit(text) {
+  const em = [...text].reduce((w, ch) => w + (/[.,\s  ]/.test(ch) ? 0.28 : 0.6), 0);
+  return Math.min(1, Math.round((3.2 / em) * 100) / 100);
 }
 
 function distributionSheet(raw, { name = '', thumb = null, saved = false, typedCents = null, still = false, shopperReport = null, sold = null, amount = null } = {}) {
@@ -1724,15 +1733,18 @@ function distributionSheet(raw, { name = '', thumb = null, saved = false, typedC
   const byWeight = Boolean(s) && soldByWeight(sold);
   const usualLine = t('vd_band', { low: estimateMoney(v.p10Cents, v.currency), high: estimateMoney(v.p90Cents, v.currency) });
   const peek = s
-    ? `${/* D-268 B8 (2026-11-11 walk): the label sat between the word and "$6.99 On the tag" and read
-           as a label on the shopper's own price; it labels the verdict word, so it goes above it. */ ''}
-        ${zone ? `<div class="vd-estimate vd-estimate-kicker" data-vd-estimate>${escapeHtml(t('vd_estimate'))}</div>` : ''}
-        <h2 class="vword" data-dist-headline>${escapeHtml(headline)}</h2>
-        ${faceRow(`<p class="vd-ask"><span class="price">${escapeHtml(fmt(s.cents))}</span><span class="vd-ask-cap">${escapeHtml(t(byWeight ? 'vd_on_tag_per_lb' : 'vd_on_tag'))}</span></p>`)}
+    ? `${/* 2026-12-10 (Aurik, "go with your picks", C2): the price leads, the verdict word sits under it beside
+           the one face, then why, then the item. "Pexi's estimate" follows the word and never the shopper's
+           own price (D-268 B8), on the line that measures against it. */ ''}
+        ${faceRow(`<div class="vd-hero" style="--price-fit:${priceFit(fmt(s.cents))}"><p class="vd-ask"><span class="price">${escapeHtml(fmt(s.cents))}</span><span class="vd-ask-cap">${escapeHtml(t(byWeight ? 'vd_on_tag_per_lb' : 'vd_on_tag'))}</span></p>
+        <h2 class="vword" data-dist-headline>${escapeHtml(headline)}</h2></div>`)}
+        <div class="vd-lines vd-why">
+          <p class="sub vd-line" data-dist-line>${escapeHtml(distWhere(s, v))}</p>
+          ${zone ? `<span class="vd-estimate" data-vd-estimate>${escapeHtml(t('vd_estimate'))}</span>` : ''}
+        </div>
         ${nameRow}
         ${byWeight ? amountBlock(s.cents, amount, v.currency) : ''}
         <div class="vd-lines">
-          <p class="sub vd-line" data-dist-line>${escapeHtml(distWhere(s, v))}</p>
           <p class="sub vd-typ" data-dist-typical>${escapeHtml(usualLine)}</p>
         </div>
         ${s.suspect ? `<button type="button" class="pill ghost vd-suspect" data-act="dist-suspect" data-cents="${s.suspect.suggestCents}">${escapeHtml(t('vd_suspect', { price: fmt(s.suspect.suggestCents) }))}</button>` : ''}

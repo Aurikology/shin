@@ -92,8 +92,9 @@ test('R-40 (keep) pass 72% / 90% / 92%: the middle position is 72% (90% for the 
 test('R-40 order: verdict word, asking price, typical-price line, bell, item name, one button; no confidence label', () => {
   const flow = peekFlow(render(FX.HIGH));
   assertOrder(flow, [
-    ['verdict word', ZONE_WORD],
+    // Amended 2026-12-10 (Aurik, C2): the price leads, the word under it.
     ['asking price $4.69', priceRe(469)],
+    ['verdict word', ZONE_WORD],
     // 2026-11-14 (Jamin's store walk): the name comes right under the price, then the one plain range line, then the bell.
     ['item name', new RegExp(NAME)],
     ['the usual range line', /Usually \$[\d.,]+ to \$[\d.,]+/],
@@ -109,8 +110,9 @@ test('R-40 order: verdict word, asking price, typical-price line, bell, item nam
 test('R-40 order, low confidence: the same first position, and no not-fully-confident line on it', () => {
   const flow = peekFlow(render(FX.LOW));
   assertOrder(flow, [
-    ['verdict word', ZONE_WORD],
+    // Amended 2026-12-10 (Aurik, C2): the price leads, the word under it.
     ['asking price $15.99', priceRe(1599)],
+    ['verdict word', ZONE_WORD],
     ['item name', new RegExp(NAME)],
     ['the usual range line', /Usually \$[\d.,]+ to \$[\d.,]+/],
     ['the bell', /BELL/],
@@ -157,7 +159,8 @@ test('R-41 pass 72 px (defect): the price hero is the 72 px token (64 px under 3
   const narrow = parseRules(CSS_FILES.tokens).find((r) => r.media.includes('max-width: 379px') && decls(r.body)['--t-price-size']);
   assert.equal(decls(narrow.body)['--t-price-size'], '64px', 'the narrow-phone step');
   const size = declared('price', 'font-size');
-  assert.ok(size === 'var(--t-price-size)' || size === '72px', `the .price hero is font-size ${size}, not the 72 px token, so it is 64 px on a wide phone`);
+  // Amended 2026-12-10: the token times --price-fit, which is 1 unless the price is too long to sit beside the face.
+  assert.ok(size === 'var(--t-price-size)' || size === '72px' || size === 'calc(var(--t-price-size) * var(--price-fit, 1))', `the .price hero is font-size ${size}, not the 72 px token, so it is 64 px on a wide phone`);
   assert.equal(declared('price', 'font-weight'), '800');
   assert.ok(/tabular-nums|var\(--figures\)/.test(declared('price', 'font-variant-numeric') ?? ''), 'tabular figures on the hero');
 });

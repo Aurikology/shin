@@ -33,9 +33,10 @@ const at = (html, needle) => {
   return i;
 };
 
-test('the peek reads in the order the shopper needs it: word, price, name, chart, button', () => {
+// Amended 2026-12-10 (Aurik: "go with your picks", C2): the price leads, the verdict word sits under it, then the item.
+test('the peek reads in the order the shopper needs it: price, word, why, name, chart, button', () => {
   const peek = peekOf(sheet());
-  const order = ['data-dist-headline', 'class="price"', 'data-dist-name', 'data-dist-chart', 'data-act="dist-save"'].map((n) => at(peek, n));
+  const order = ['class="price"', 'data-dist-headline', 'data-dist-line', 'data-vd-estimate', 'data-dist-name', 'data-dist-typical', 'data-dist-chart', 'data-act="dist-save"'].map((n) => at(peek, n));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), `peek order: ${order.join(' < ')}`);
 });
 
@@ -109,4 +110,10 @@ test('the typical price and the range are still in the chart description for a s
 
 test('exports used by this file exist', () => {
   assert.equal(typeof cam.distributionSheet, 'function');
+});
+
+test('C2: a long price shrinks to stay clear of the face; a short one keeps the full size', () => {
+  const fit = (cents) => Number(sheet(NUTELLA, { typedCents: cents }).match(/--price-fit:([\d.]+)/)[1]);
+  assert.equal(fit(900), 1);
+  assert.ok(fit(123456) < 0.7, `$1,234.56 keeps ${fit(123456)} of the size and runs under the face`);
 });

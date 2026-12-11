@@ -64,9 +64,10 @@ test('the peek of a medium-confidence verdict carries no confidence line either'
 test('the second line of the peek is the percent-and-estimate line, at every confidence level', () => {
   for (const [name, v] of [['low', F.LOW_CONFIDENCE], ['medium', F.MEDIUM_SALE_BULK], ['high', F.BAD]]) {
     const html = sheet(v);
-    const [ask, first, typical] = peekLines(html);
-    assert.equal(ask.cls, 'vd-ask', `${name}: the first line under the word is the price on the tag`);
-    assert.equal(first.cls, 'sub vd-line', `${name}: the second line under the word is the useful one`);
+    // Amended 2026-12-10 (Aurik, C2): the price sits above the word now, so the useful line is the first under it.
+    const [first, typical] = peekLines(html);
+    assert.ok(html.indexOf('class="vd-ask"') < html.indexOf('data-dist-headline'), `${name}: the price on the tag leads`);
+    assert.equal(first.cls, 'sub vd-line', `${name}: the first line under the word is the useful one`);
     assert.match(first.text, USEFUL, name);
     assert.match(typical.text, TYPICAL, name);
     assert.ok(html.indexOf('data-dist-headline') < html.indexOf('data-dist-line'), name);
@@ -79,7 +80,7 @@ test('the second line of the peek is the percent-and-estimate line, at every con
 test('a wide spread adds no sentence after the useful line', () => {
   const html = sheet({ ...F.LOW_CONFIDENCE, p10Cents: 300, p90Cents: 3000 });
   const lines = peekLines(html);
-  assert.equal(lines[1].cls, 'sub vd-line');
+  assert.equal(lines[0].cls, 'sub vd-line');
   assert.ok(!lines.some((l) => /vd-spread|vd-doubt/.test(l.cls) || /vary a lot/.test(l.text)), JSON.stringify(lines));
 });
 
@@ -123,8 +124,8 @@ test('a confident verdict is unchanged: no reason line anywhere, the same two pe
   const html = sheet(F.GOOD);
   assert.doesNotMatch(html, /data-vd-reason|data-dist-conf/);
   const lines = peekLines(html);
-  assert.equal(lines[1].cls, 'sub vd-line');
-  assert.match(lines[1].text, USEFUL);
+  assert.equal(lines[0].cls, 'sub vd-line');
+  assert.match(lines[0].text, USEFUL);
 });
 
 /* Changed 2026-10-10 (RULINGS.md "V1 verdict screen mechanics", the later call that day):
