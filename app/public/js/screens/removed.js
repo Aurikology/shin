@@ -175,7 +175,6 @@ export default {
         <div class="page page-list">
           <header class="page-head">
             ${raw(backButton())}
-            ${raw(phase === 'ready' && list.length ? html`<p class="kicker">${t('removed_title')} · ${list.length}</p>` : '')}
             <h1>${t('removed_title')}</h1>
           </header>
 

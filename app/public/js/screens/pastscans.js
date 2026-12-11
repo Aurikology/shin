@@ -344,7 +344,6 @@ export default {
         <div class="page page-list">
           <header class="page-head">
             ${raw(backButton())}
-            ${raw(phase === 'ready' ? html`<p class="kicker">${t('past_scans')} · ${list.length}</p>` : '')}
             ${raw(title)}
           </header>
 

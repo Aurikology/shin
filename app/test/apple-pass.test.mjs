@@ -33,3 +33,7 @@ test('Progress: a row that goes somewhere carries the chevron every other such r
   const links = src.slice(src.indexOf('prog-links'), src.indexOf('prog_fine'));
   assert.equal((links.match(/rowChevron\(\)/g) ?? []).length, 2);
 });
+
+test('Past scans and Recently removed say their title once', () => {
+  for (const f of ['pastscans', 'removed']) assert.doesNotMatch(read(`js/screens/${f}.js`), /class="kicker">\$\{t\('(past_scans|removed_title)'\)/, f);
+});
