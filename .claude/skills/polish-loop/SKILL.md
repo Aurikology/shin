@@ -163,6 +163,7 @@ grouping, empty state, motion. Then build the smallest change that closes that d
 | A1 | Apple: a pinned footer is part of the page | first screen, welcome | built 79d2245 |
 | A2 | Apple: say it once | Past scans, Recently removed | built b368b68 |
 | A3 | Apple: page dots, and a chevron on every row that goes somewhere | How Pexi works, Progress | built 4308272, fbd0d3d |
+| A4 | Apple: one back control, the same chevron everywhere | welcome questions (drew a long arrow) | built (this commit) |
 
 New gaps found while comparing go to the bottom of the table with the next number.
 
@@ -226,3 +227,5 @@ Attach the 2-4 screenshots that show the change. One-line "next".
   (inline, exempt) and its "no Saved items control" was the script looking for a tab that is a
   Settings row. A walk finding is a lead; confirm it in the DOM before fixing.
 - 2026-12-10: the phone walk never reaches a priced answer sheet. To see one, render `distributionSheet` with test/verdict-fixtures.mjs inside `.cam > .sheet-slot` in a scratch Playwright page; that is how the chart hidden behind Save was found.
+- 2026-12-19: on WebKit-on-Windows shots, bold item names (the "Which one is" picker) draw in a serif face. The stack asks for `-apple-system` first, which is SF Pro on an iPhone; Windows WebKit has no bold system face and falls past it. Chromium shots show Inter. Not a fault; check the Chromium shot before chasing a font.
+- 2026-12-19: the welcome's back control drew `&larr;` while every other back is pagebar's chevron (ledger A4). Read the setup shots for glyphs that differ from the rest of the app, not only for overlap.

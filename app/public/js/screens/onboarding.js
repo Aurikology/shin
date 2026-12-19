@@ -26,6 +26,7 @@ import * as store from '../store.js';
 import { track } from '../track.js';
 import { escapeHtml, on } from '../lib/dom.js';
 import { wireRadioGroup } from '../lib/radiogroup.js';
+import { backChevron } from '../lib/pagebar.js';
 import { t, hasString, localeTag } from '../ui-strings.js';
 import {
   THRESHOLD, MONTHLY, realFigure, stepById, visibleSteps, nextStepId, prevStepId,
@@ -328,7 +329,7 @@ export default {
       <div class="page onb onb-${escapeHtml(step.kind)}" data-step="${escapeHtml(step.id)}">
         ${welcome ? '' : `<div class="onb-top">
           ${index > 0
-            ? `<button type="button" class="onb-back" data-act="back" aria-label="${escapeHtml(t('nav_back'))}">&larr;</button>`
+            ? `<button type="button" class="onb-back" data-act="back" aria-label="${escapeHtml(t('nav_back'))}">${backChevron()}</button>`
             : '<span class="onb-back-gap"></span>'}
           <div class="onb-bar" role="progressbar" aria-valuemin="1" aria-valuemax="${total}"
                aria-valuenow="${index + 1}" aria-label="${escapeHtml(t('onb_progress', { n: String(index + 1), total: String(total) }))}"><i style="transform:scaleX(${pct / 100})"></i></div>
