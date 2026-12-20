@@ -15,6 +15,8 @@
 //      every answer leaves through the Cloudflare tunnel, so the interface's sent bytes are the right meter.
 //      Counters reset on reboot; deltas are summed across runs, so run it often (the timer runs it hourly).
 //   2. Disk: days until free space falls below SHIN_DISK_MIN_GB at the last 14 days' growth rate.
+//   3. Whether Anthropic still accepts the server's key. It was refused some time after 2026-12-11 and nothing said so
+//      until Jamin asked on 12-20: a scan with no price simply got no estimate. Listing models costs nothing.
 // Lines (FAIL = exit 1, which the unit's OnFailure= turns into an alert):
 //   outbound month-to-date above 25% of the allowance, or on pace to pass 50% by month end;
 //   disk on pace to reach the floor within 30 days.
@@ -81,7 +83,21 @@ export function judge(state, at, { diskFloorBytes }) {
   return { problems, used, pace, diskDays: days };
 }
 
-function main() {
+/** The key's fault in words, or null. Only a refusal counts: a network fault or a busy Anthropic says nothing about the key. */
+export async function claudeKeyFault(key, ask = fetch) {
+  if (!key) return null; // no key set is a choice (the estimate is off), not a fault
+  try {
+    const r = await ask('https://api.anthropic.com/v1/models?limit=1', {
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      signal: AbortSignal.timeout(15e3),
+    });
+    return r.status === 401 || r.status === 403 ? `Anthropic refuses the server's Claude key (${r.status}): no price estimates until it is replaced in /etc/pexi/pexi.env` : null;
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
   const env = process.env;
   const dir = env.SHIN_HEALTH_DIR || join(env.SHIN_DATA_DIR || '/var/lib/pexi', 'health');
   const file = join(dir, 'usage-state.json');
@@ -110,10 +126,12 @@ function main() {
   const now = statfsSync(env.SHIN_DATA_DIR || '/');
   const r = judge({ ...state, disk: [...(state.disk || []), { at, free: now.bavail * now.bsize }] }, at, { diskFloorBytes });
   console.log(`usage-check: outbound ${(state.monthTx / 1e9 || 0).toFixed(2)} GB this month (${(r.used * 100).toFixed(3)}% of free 10 TB, pace ${(r.pace * 100).toFixed(3)}%); disk days to floor: ${r.diskDays == null ? 'not shrinking / too little history' : r.diskDays.toFixed(0)}`);
+  const key = await claudeKeyFault(env.ANTHROPIC_API_KEY);
+  if (key) r.problems.push(key);
   if (r.problems.length) {
     for (const p of r.problems) console.error(`usage-check: FAILED ${p}`);
     process.exit(1);
   }
 }
 
-if (import.meta.main) main();
+if (import.meta.main) await main();
