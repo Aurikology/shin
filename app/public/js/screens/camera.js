@@ -73,6 +73,7 @@ import { pricePadDisplay, centsPadDisplay, padSeparator, padAmountHtml, keypadHt
 import { displayName, productLabel, categoryLineOf, candidateRow, answerName, captureNameFrom, humaniseTag } from './camera/names.js';
 import { thumbImg, backButton, grabber } from './camera/chrome.js';
 import { SETTINGS_ICON } from '../lib/pagebar.js';
+import { wordmarkSvg } from '../lib/brand-art.js';
 import { fitSheet } from '../lib/sheet-fit.js';
 import { dismissSheet } from '../lib/sheet-exit.js';
 import { isServerFault, isBusy, BUSY_RETRY_MS, BUSY_RETRIES, busySheet, needsConnectionSheet, serverFaultSheet, searchTooBroadSheet } from './camera/trouble.js';
@@ -2790,7 +2791,7 @@ export default {
           <button type="button" class="cam-round cam-close" data-act="you" aria-label="${escapeHtml(t('nav_you'))}">
             ${SETTINGS_ICON.replace('width="22" height="22"', 'width="20" height="20"')}
           </button>
-          <span class="wordmark">pexi<i>.</i></span>
+          ${wordmarkSvg({ cls: 'wordmark' })}
           <!-- 2026-11-21: the "Early access" badge is gone (Apple 2.2: betas belong on TestFlight); the banner still shows on a first visit (early-access.js). -->
           <button type="button" class="cam-round cam-help" data-act="guide-help" aria-label="${escapeHtml(t('guide_title'))}">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"

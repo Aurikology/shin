@@ -24,7 +24,7 @@ function between(text, from, to, what) {
 }
 
 test('3. the camera\'s top-left button is a Settings gear that opens Settings, not an X', () => {
-  const top = between(CAMERA, '<div class="cam-top">', '<span class="wordmark">', 'the camera top row');
+  const top = between(CAMERA, '<div class="cam-top">', "wordmarkSvg({ cls: 'wordmark' })", 'the camera top row');
   assert.match(top, /data-act="you"/, 'the top-left button does not open Settings');
   assert.match(top, /t\('nav_you'\)/, 'its spoken name is not "Settings"');
   assert.ok(!/M6 6l12 12M18 6L6 18/.test(top), 'it is still drawn as an X');

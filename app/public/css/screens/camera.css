@@ -184,15 +184,14 @@
   justify-content: space-between;
   padding: 0 16px;
 }
+/* The logo, as outlines (lib/brand-art.js). Always the white version: it sits on the live picture in both themes. */
 .wordmark {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 21px;
-  letter-spacing: -.03em;
+  display: block;
+  width: 70px;
+  height: auto;
   color: #fff;
-  text-shadow: 0 1px 12px rgba(0,0,0,.5);
+  filter: drop-shadow(0 1px 6px rgba(0,0,0,.5));
 }
-.wordmark i { color: var(--brand); font-style: normal; }
 
 .icon-btn {
   width: 36px; height: 36px;

@@ -38,6 +38,7 @@ import { track as trackEvent } from '../track.js';
 import { canShareCard, shareCard } from '../lib/native-share.js';
 import { answerOf, answerLook, answerWord, answerEstimateLabel, answerLine, rangeOf, rangeWord, rangeFigure } from '../lib/history-answer.js';
 import { roundEstimateCents } from '../lib/verdict-chart.js';
+import { drawWordmark } from '../lib/brand-art.js';
 
 const W = 1080;
 const H = 1350;
@@ -57,7 +58,6 @@ const TOKENS = {
   '--ink':        { dark: '#F7F5F2', light: '#14161A' },
   '--ink-muted':  { dark: '#A5ADB8', light: '#5E6570' },
   '--ink-faint':  { dark: '#848D99', light: '#606771' },
-  '--brand':      { dark: '#E5165E', light: '#E5165E' },
   '--good':       { dark: '#12B76A', light: '#109F5C' },
   '--fair':       { dark: '#E8A020', light: '#BA801A' },
   '--walk':       { dark: '#C23619', light: '#C23619' },
@@ -184,7 +184,6 @@ function palette(read, tierId) {
     ink: read('--ink'),
     muted: read('--ink-muted'),
     faint: read('--ink-faint'),
-    brand: read('--brand'),
     tier: read(tierVar),
     tierOn: read(`${tierVar}-on`),
     // Text ON --surface, not a field fill -- see the block comment on the
@@ -249,7 +248,7 @@ const SIZE = {
   item: 46,       // the product name
   price: 76,      // both price columns; the short size below when the figure is long
   priceLong: 56,
-  wordmark: 56,   // 2026-12-04 (APP-SPECS S4): was 42, about 4% of the card's height; a stranger has to be able to read it
+  wordmark: 92,   // the logo's whole height, star to tail; its letters stand as tall as the 56px type it replaced, so a stranger can read it
   what: 32,       // the line beside it that says what Pexi is (32 px, the card's smallest text, R-59)
 };
 /** Baselines in the tier band (760 tall). With an estimate label the sentence makes room: at 552 and 588 it touched both neighbours (D-334). */
@@ -457,13 +456,8 @@ async function drawCard(canvas, card) {
   // The wordmark in the corner, and beside it what Pexi is (APP-SPECS S4), so a stranger scrolling past can find
   // it in the App Store. No link, on purpose (decisions.md "Share exports carry no download link").
   g.textAlign = 'left';
-  g.font = `${f.priceWeight} ${SIZE.wordmark}px ${f.display}`;
-  g.fillStyle = pal.ink;
-  g.fillText('pexi', pad, H - 62);
-  const markW = g.measureText('pexi').width;
-  g.fillStyle = pal.brand;
-  g.fillText('.', pad + markW, H - 62);
-  const whatX = pad + markW + g.measureText('.').width + 18;
+  const markW = drawWordmark(g, { x: pad, baseline: H - 62, height: SIZE.wordmark, color: pal.ink });
+  const whatX = pad + markW + 22;
   g.font = `${f.labelWeight} ${f.labelSize}px ${f.mono}`;
   track(g, f.labelTrack(f.labelSize));
   const dateW = g.measureText(card.stamp).width;

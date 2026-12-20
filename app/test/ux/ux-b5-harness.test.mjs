@@ -888,6 +888,7 @@ function installPhone(win, navigatorStub) {
     else cb(new Blob(['ux-b5-card'], { type: type || 'image/png' }));
   };
   FNode.onDownload = (a) => { phone.downloads.push({ name: a.getAttribute('download'), href: a.getAttribute('href') }); };
+  globalThis.Path2D ??= class {}; // the card's logo is outlines (lib/brand-art.js)
   win.getComputedStyle = () => ({ getPropertyValue: (p) => (String(p).startsWith('--') ? '#123456' : ''), paddingTop: '0px', marginTop: '0px' });
   globalThis.getComputedStyle = win.getComputedStyle;
   return phone;

@@ -112,7 +112,8 @@ test('tags are balanced', () => {
  * somebody's phone.
  */
 test('the apple-touch icon is a real 180x180 raster', async () => {
-  const { pngProblems, SIZE } = await import('../scripts/build-icon.mjs');
-  const bytes = readFileSync(join(PUBLIC, 'icon-180.png'));
-  assert.equal(pngProblems(bytes), null, `icon-180.png is not usable at ${SIZE}px`);
+  const { pngProblems, PNGS } = await import('../scripts/build-icon.mjs');
+  for (const [name, size] of Object.entries(PNGS)) {
+    assert.equal(pngProblems(readFileSync(join(PUBLIC, name)), size), null, `${name} is not usable at ${size}px`);
+  }
 });

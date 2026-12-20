@@ -19,6 +19,7 @@
  * If FLAGS.photoId is ever shipped on, the Photos lines below stop being true and must change first.
  */
 import { SHOPPER_SOURCES } from './sources.js';
+import { wordmarkSvg } from '../lib/brand-art.js';
 
 /** The date printed at the top. Change it whenever the words change. */
 export const LEGAL_EFFECTIVE = '2026-11-28';
@@ -672,6 +673,12 @@ export function legalPageHtml(lang = 'en', file = lang === 'fr' ? 'terms-fr.html
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pexi: ${esc(doc.title)}</title>
 <meta name="description" content="${esc(doc.intro[0])}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Pexi: ${esc(doc.title)}">
+<meta property="og:image" content="https://xu826jamin.github.io/pexi/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root { color-scheme: light dark; --ink: #1a1a1a; --paper: #ffffff; --muted: #555555; --line: #dddddd; --link: #0b5fff; }
 @media (prefers-color-scheme: dark) { :root { --ink: #eeeeee; --paper: #121212; --muted: #aaaaaa; --line: #333333; --link: #7db2ff; } }
@@ -688,10 +695,12 @@ a { color: var(--link); }
 .legal-source { padding: 0.4em 0; border-bottom: 1px solid var(--line); }
 .legal-source p { margin: 0.2em 0; }
 .top-links { font-size: 0.95rem; }
+.pexi-logo { display: block; width: 112px; height: auto; margin: 0 0 18px; }
 footer { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
+${wordmarkSvg({ cls: 'pexi-logo', label: 'Pexi' })}
 <p class="top-links"><a href="index.html">${support}</a> | ${other}</p>
 <h1>Pexi: ${esc(doc.title)}</h1>
 ${legalBodyHtml(lang, { hosting })}

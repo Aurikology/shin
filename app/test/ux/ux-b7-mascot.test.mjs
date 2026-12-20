@@ -394,6 +394,7 @@ async function drawShareCard() {
   };
   const saved = { cs: globalThis.getComputedStyle, Image: globalThis.Image };
   globalThis.getComputedStyle = () => ({ getPropertyValue: () => '' });
+  globalThis.Path2D ??= class {};
   globalThis.Image = class { set src(_v) { setTimeout(() => this.onerror?.(), 0); } };
   const spy = mock.method(console, 'error', () => {});
   try {
