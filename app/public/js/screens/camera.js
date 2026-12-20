@@ -38,7 +38,8 @@ import { countryLabel, countryIn } from './market.js';
 import { locale, localeTag } from '../lib/locale.js';
 import { usableRange, placeShelf, shelfCentsOf, provenanceOf, noRangeKey, poolCents } from '../lib/catalogue-range.js';
 import { AMOUNT_DEFAULT, AMOUNT_UNITS, cleanAmount, soldByWeight, stepAmount, switchUnit, totalCents } from '../lib/weight-amount.js';
-import { usableVerdict, shopperOf, shopperFor, multipleOf, bellSvg, tweenVerdict, ZONE_TIER, checkVerdict, asShown, roundEstimateCents } from '../lib/verdict-chart.js';
+import { usableVerdict, shopperOf, shopperFor, multipleOf, multipleShown, zoneCuts, ZONE_TIER, checkVerdict, asShown, roundEstimateCents } from '../lib/verdict-chart.js';
+import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
@@ -73,7 +74,7 @@ import { pricePadDisplay, centsPadDisplay, padSeparator, padAmountHtml, keypadHt
 import { displayName, productLabel, categoryLineOf, candidateRow, answerName, captureNameFrom, humaniseTag } from './camera/names.js';
 import { thumbImg, backButton, grabber } from './camera/chrome.js';
 import { heldFacts, heldPillHtml, padLiveHtml } from './camera/held.js';
-import { icon } from '../lib/icons.js';
+import { icon, doodles, stamp } from '../lib/icons.js';
 import { wordmarkSvg } from '../lib/brand-art.js';
 import { fitSheet } from '../lib/sheet-fit.js';
 import { dismissSheet } from '../lib/sheet-exit.js';
@@ -1533,27 +1534,6 @@ function middleEllipsis(text, max) {
   return `${text.slice(0, head).trimEnd()}…${text.slice(text.length - (keep - head)).trimStart()}`;
 }
 
-/** The label a dot wears on the bell: "Sale" first on a sale dot, the store shortened, the quantity whole. */
-function dotLabelText(d, { showSize = true } = {}) {
-  const qty = showSize ? (d.quantity ?? '') : '';
-  const room = Math.max(6, 22 - qty.length);
-  return [d.kind === 'sale' ? t('vd_sale') : null, middleEllipsis(d.store ?? '', room), qty || null].filter(Boolean).join(' ');
-}
-
-/**
- * Whether the chart's dot labels carry a size. When every priced row is the same
- * size (or none says one), the size is the product's own and the name above the
- * chart already says it; repeating "276g" under every shop only crowds the labels
- * (Jamin, 2026-11-14). Rows of different sizes keep theirs, to tell them apart.
- */
-function dotsDifferInSize(dots) {
-  // 2026-12-03 (Aurik, "the price verdict screen is hard to read"): "454G", "454g" and "454 g" are one size;
-  // counted as three, they put the size back under every shop and crowded the labels into a third row.
-  // A row with no size says nothing either way.
-  const same = (q) => String(q ?? '').toLowerCase().replace(/\s+/g, '');
-  return new Set(dots.map((d) => same(d.quantity)).filter(Boolean)).size > 1;
-}
-
 /** A per-unit label off the wire, in the reader's language when this build knows it. */
 function unitWords(label) {
   // The wire's own label, as a key: a label this build has no words for is shown as it came.
@@ -1580,73 +1560,32 @@ function estimateMoney(cents, currency) {
   return money(roundEstimateCents(cents), currency);
 }
 
-/** The bell's markup for one verdict, every word localised. `labels` pins the axis words to a real answer during a tween. */
-function distBell(v, { labels = null, report = null } = {}) {
-  const fmt = (c) => money(c, v.currency);
-  const est = (c) => estimateMoney(c, v.currency);
-  // The shopper's own pending report, as its own dot (not in the bell).
-  const rep = report && Number.isFinite(report.cents) && report.cents > 0 && typeof report.store === 'string' && report.store !== ''
-    ? { cents: report.cents }
-    : null;
-  const shopper = v.shopper;
-  const facts = { centre: est(v.centreCents), low: est(v.p10Cents), high: est(v.p90Cents) };
-  const alt = shopper
-    ? t('vd_alt_marked', { ...facts, verdict: t(`vd_zone_${shopper.zone}`), asking: fmt(shopper.cents), where: distWhere(shopper, v) })
-    : t('vd_alt_bare', facts);
-  return bellSvg(v, {
-    format: fmt,
-    formatEstimate: est,
-    // R-43: the description says the band's own sentence too.
-    alt: `${alt} ${t('vd_band_alt', facts)}`,
-    // 2026-11-14: no caption under the chart and no range-end numbers on the axis; the range is
-    // the one plain line above ("Usually $7.95 to $9.05"), so the chart carries only the typical
-    // price, the shopper's mark and the shop names. No lone "Sale" either: a sale shop says it itself.
-    ends: false,
-    saleLane: false,
-    saleWord: t('vd_sale'),
-    multiple: shopper?.beyond ? t('vd_multiple', { m: localNumber(multipleOf(shopper.cents, v.centreCents)) }) : '',
-    dotLabel: (d) => dotLabelText(d, { showSize: dotsDifferInSize(v.dots) }),
-    labels,
-    report: rep,
-    reportWord: t('vd_report_word'),
-    reportTitle: rep ? pt(report.status === 'second_source_agrees' ? 'your_report_agreed' : 'your_report_waiting', { price: fmt(report.cents), store: report.store }) : '',
-  });
-}
-
-/** "Typical price in Canada, Pexi's estimate: $6.00" (R-52), or without the market when none is known. */
-function typicalLine(centre) {
-  const country = store.market()?.country;
-  return country ? t('vd_typical_in', { where: countryIn(country), centre }) : t('vd_typical', { centre });
-}
-
 /**
- * The whole verdict sheet for a drawable `verdict`.
+ * THE VERDICT (the receipt design, 2026-12-20): a full page that takes the colour of the answer. `distributionSheet`
+ * below draws it for a drawable `verdict`.
  *
- * THE FIRST POSITION (R-40, under RULINGS.md "V1 verdict screen mechanics",
- * 2026-10-10; order changed 2026-12-10 by Aurik): the price on the tag, the
- * verdict word, how far it is from the typical price, the item's name, the
- * usual range (rounded, R-42), the bell, one wide button. Capped at 60% of the
- * screen so the frozen picture stays visible. No confidence line here: the top
- * is for useful information, and doubt is drawn (the hollow fill, the wide
- * bell, the plain face). The confidence word, its three dots and the reason sit
- * in the half position beside where the estimate came from (R-45, R-56, R-69).
+ * The first screen: the word on its field, the product's photo with the percent stamped on it, then a torn receipt
+ * with the name and price, how far from usual in money, the price ruler and the way to the store prices. Under it,
+ * by scrolling: correct it, share, how sure Pexi is and why, notes, every price Pexi has seen, and the thumbs. The
+ * two buttons stay at the bottom of the screen the whole way down.
  *
- * With no price on the tag it is the going-rate card (R-70): the item's name,
- * the range as the largest thing on it, how many sellers, the bell with no
- * mark, and one button, "Tell me the price".
+ * Doubt is drawn, not said, on the first screen (RULINGS.md "V1 verdict screen mechanics"): at low confidence the
+ * field and the bars are hollow and the face is plain. The word for it and the reason are lower down (R-45, R-69).
  *
- * FAILS LOUDLY: a verdict the sheet would have to guess about throws, naming
- * the field (`checkVerdict`); so does a typed price that is not a price. The
- * caller reports it and shows the fault sheet.
+ * With no price on the tag there is no verdict word: the page names the price to aim for and asks for the one on
+ * the shelf (R-70).
+ *
+ * A price dragged on the ruler (`tryCents`) is a "what if": it redraws the page and is kept and filed nowhere until
+ * "Use" is tapped.
+ *
+ * FAILS LOUDLY: a verdict the page would have to guess about throws, naming the field (`checkVerdict`); so does a
+ * typed price that is not a price. The caller reports it and shows the fault sheet.
  *
  * @param {object} raw     the wire's `verdict`
- * @param {object} opts    `name` the product's label, `thumb`, `saved` whether
- *                         it is already on the watchlist, `typedCents` a price
- *                         the shopper typed on this sheet or picked from "Did
- *                         you mean" (drawn with `shopperFor`, and newer than
- *                         the server's `shopper`), `still` to draw the bell
- *                         without its entry motion (a repaint of a sheet
- *                         already on screen: only the new dot moves)
+ * @param {object} opts    `name` the product's label, `thumb`, `saved` whether it is already on the watchlist,
+ *                         `bought` whether this scan is marked Bought, `typedCents` a price the shopper typed on
+ *                         this page or picked from "Did you mean" (newer than the server's `shopper`), `still` to
+ *                         draw without the entry motion (a repaint of a page already on screen)
  */
 /**
  * The amount a shopper sets on produce sold by weight (2026-11-14): less / more, a lb-kg switch and the total
@@ -1668,16 +1607,59 @@ function amountBlock(perLbCents, amount, currency) {
         </div>`;
 }
 
-/**
- * How much of its full size the big price can keep beside Pexi's face: 1 for a short price, less for a long
- * one, so "$1,234.56" never runs under the face (2026-12-10). Widths in em of the 800-weight numerals.
- */
-function priceFit(text) {
-  const em = [...text].reduce((w, ch) => w + (/[.,\s  ]/.test(ch) ? 0.28 : 0.6), 0);
-  return Math.min(1, Math.round((3.2 / em) * 100) / 100);
+/** A figure set in the design's marker pen: `line` with the part between its two marks highlighted. */
+function penned(key, figure) {
+  return escapeHtml(t(key, { amount: '\u0001', end: '\u0002' }))
+    .replace(/\u0001([^\u0002]*)\u0002/, (_, rest) => `<span class="highlight">${escapeHtml(figure)}${rest}</span>`);
 }
 
-function distributionSheet(raw, { name = '', thumb = null, saved = false, typedCents = null, still = false, shopperReport = null, sold = null, amount = null } = {}) {
+/** The one sentence: how far from usual, in money. Trying a price says "You'd pay". */
+function payLine(s, v, { trying = false, perLb = false } = {}) {
+  const diff = Math.round(s.cents - v.centreCents);
+  // Under one percent is "right at it": a one-cent difference from a rounded estimate means nothing.
+  if (Math.abs(diff) * 100 < v.centreCents) return escapeHtml(t('vd_pay_same'));
+  const figure = money(Math.abs(diff), v.currency) + (perLb ? t('vd_per_lb_short') : '');
+  return penned(diff < 0 ? (trying ? 'vd_try_less' : 'vd_pay_less') : trying ? 'vd_try_more' : 'vd_pay_more', figure);
+}
+
+/** The ruler for one verdict, every word localised (lib/price-ruler.js). With no price it marks the one to aim for. */
+function distRuler(v, { trying = null, still = false } = {}) {
+  const est = (c) => estimateMoney(c, v.currency);
+  const s = v.shopper;
+  const anchor = s?.cents ?? goalCents(v);
+  const cents = trying ?? anchor;
+  const at = trying || s ? shopperFor(cents, v) : null;
+  const facts = { centre: est(v.centreCents), low: est(v.p10Cents), high: est(v.p90Cents) };
+  const alt = at
+    ? t('vd_alt_marked', { ...facts, verdict: t(`vd_zone_${at.zone}`), asking: money(cents, v.currency), where: distWhere(at, v) })
+    : t('vd_alt_bare', facts);
+  return rulerHtml(v, {
+    cents,
+    anchorCents: anchor,
+    still,
+    alt: `${alt} ${t('vd_band_alt', facts)}`,
+    mark: t(at ? 'vd_you' : 'vd_goal'),
+    tryLabel: t('vd_try_price'),
+    value: at ? `${money(cents, v.currency)}, ${t(`vd_zone_${at.zone}`)}` : money(cents, v.currency),
+    ends: [
+      { word: t('vd_low'), price: facts.low },
+      { word: t('vd_typical_word'), price: facts.centre },
+      { word: t('vd_high'), price: facts.high },
+    ],
+  });
+}
+
+/** The price where the word turns good, rounded down so paying it is always good. The same number the pill and pad say. */
+function goalCents(v) {
+  return Math.max(1, Math.floor(zoneCuts(v.centreCents, v.thresholds).good));
+}
+
+/** The design's 52 px word, smaller for a long one so it stays on one line at any width. */
+function wordFit(text) {
+  return Math.min(1, Math.round((12 / Math.max(1, text.length)) * 100) / 100);
+}
+
+function distributionSheet(raw, { name = '', thumb = null, saved = false, typedCents = null, tryCents = null, still = false, shopperReport = null, sold = null, amount = null, bought = false } = {}) {
   checkVerdict(raw);
   if (typedCents !== null && typedCents !== undefined && !(typeof typedCents === 'number' && Number.isFinite(typedCents) && typedCents > 0)) {
     throw new Error(`distributionSheet: the typed price (typedCents ${JSON.stringify(typedCents) ?? String(typedCents)}) is not a price`);
@@ -1686,16 +1668,17 @@ function distributionSheet(raw, { name = '', thumb = null, saved = false, typedC
   const base = asShown(usableVerdict(raw));
   // A price typed on this sheet (or a "Did you mean" tap) is newer than the server's reading of the tag.
   const v = { ...base, shopper: typedCents ? shopperFor(typedCents, base) : base.shopper ? shopperOf(base) : null };
-  const s = v.shopper;
+  const trying = typeof tryCents === 'number' && tryCents > 0 ? tryCents : null;
+  // What the page is about: the price being tried while the ruler is dragged, else the shopper's own.
+  const s = trying ? shopperFor(trying, v) : v.shopper;
   const zone = s?.zone ?? null;
   const tier = zone ? ZONE_TIER[zone] : 'unknown';
   const fmt = (c) => money(c, v.currency);
-  const centre = estimateMoney(v.centreCents, v.currency);
   // The face only, its mood following the zone and the confidence gate (distFace).
   // No bubble words on the verdict (RULINGS.md "V1 verdict screen mechanics",
   // 2026-10-10): every line there repeated the verdict word or hedged it.
   const face = distFace(zone, v.confidence);
-  const headline = zone ? t(`vd_zone_${zone}`) : name;
+  const headline = t(zone ? `vd_hero_${zone}` : 'vd_hero_none');
   const sizeWord = t('vd_size_unknown');
   // A note that only repeats a line already on the sheet is dropped; a note that changes the answer stays (audit row 9's rule).
   const repeats = new Set([...(v.basis === 'claude_typical' ? ['claude_estimate'] : []), ...(v.confidence === 'low' ? ['few_prices'] : [])]);
@@ -1720,62 +1703,62 @@ function distributionSheet(raw, { name = '', thumb = null, saved = false, typedC
         })
         .join('')}</ul>${anySale ? `<p class="vd-sale-note">${escapeHtml(t('vd_sale_note'))}</p>` : ''}`
     : '';
-  const saveLabel = saved ? say('peek_watching') : say(`peek_${zone ? tier : 'fair'}`);
+  const saveLabel = t(saved ? 'vd_saved' : 'vd_save');
   const sellers = v.n ? `<small class="vd-sellers">${escapeHtml(t(v.basis === 'own_prices' ? 'vd_based_on_sellers' : 'vd_based_on_items', { n: v.n }))}</small>` : '';
 
-  // The face sits beside the price, not in a row of its own: R-40's first position has to fit 60% of
-  // the screen with the one button on it, and a row for the face alone cost 108 px of it (2026-10-13,
-  // measured at 390 x 844: 680 px of content against a 507 px cap).
-  const faceRow = (left, { withThumb = false } = {}) => `<div class="sheet-head">${left}${shinFace(face, { size: 'face-verdict', tier })}${withThumb ? thumbImg(thumb) : ''}</div>`;
-  /* 2026-11-14 (Jamin's store walk): the name sits right under the price, so the shopper reads the verdict
-     knowing what was scanned, and the pack photo is its neighbour, not a 40 px square in the price row's
-     corner under the close button where the top of the sheet clipped it. */
-  const nameRow = name
-    ? `<div class="vd-name-row">${thumbImg(thumb)}<p class="itemname" role="button" tabindex="0" data-act="name-open" aria-expanded="false" data-dist-name>${escapeHtml(name)}</p></div>`
-    : thumb ? `<div class="vd-name-row">${thumbImg(thumb)}</div>` : '';
-  // One plain line for the usual range; it replaces the "Typical price in Canada, Pexi's estimate" line and the chart's caption.
   const byWeight = Boolean(s) && soldByWeight(sold);
-  const usualLine = t('vd_band', { low: estimateMoney(v.p10Cents, v.currency), high: estimateMoney(v.p90Cents, v.currency) });
-  const peek = s
-    ? `${/* 2026-12-10 (Aurik, "go with your picks", C2): the price leads, the verdict word sits under it beside
-           the one face, then why, then the item. "Pexi's estimate" follows the word and never the shopper's
-           own price (D-268 B8), on the line that measures against it. */ ''}
-        ${faceRow(`<div class="vd-hero" style="--price-fit:${priceFit(fmt(s.cents))}"><p class="vd-ask"><span class="price">${escapeHtml(fmt(s.cents))}</span><span class="vd-ask-cap">${escapeHtml(t(byWeight ? 'vd_on_tag_per_lb' : 'vd_on_tag'))}</span></p>
-        <h2 class="vword" data-dist-headline>${escapeHtml(headline)}</h2></div>`)}
-        <div class="vd-lines vd-why">
-          <p class="sub vd-line" data-dist-line>${escapeHtml(distWhere(s, v))}</p>
-          ${zone ? `<span class="vd-estimate" data-vd-estimate>${escapeHtml(t('vd_estimate'))}</span>` : ''}
-        </div>
-        ${nameRow}
-        ${byWeight ? amountBlock(s.cents, amount, v.currency) : ''}
-        <div class="vd-lines">
-          <p class="sub vd-typ" data-dist-typical>${escapeHtml(usualLine)}</p>
-        </div>
-        ${s.suspect ? `<button type="button" class="pill ghost vd-suspect" data-act="dist-suspect" data-cents="${s.suspect.suggestCents}">${escapeHtml(t('vd_suspect', { price: fmt(s.suspect.suggestCents) }))}</button>` : ''}
-        <div class="vd-chart${still ? ' vd-still' : ''}" data-dist-chart>${distBell(v, { report: shopperReport })}</div>
-        ${shopperReportLine(shopperReport, v.currency)}
-        <div class="actions actions-primary">
-          <button type="button" class="pill solid wide" data-act="dist-save" data-haptic="own">${saveLabel}</button>
-        </div>`
-    : `<h2 class="vword small" data-dist-headline>${escapeHtml(headline)}</h2>
-        ${faceRow(`<div class="vd-ask"><p class="vd-range" data-dist-range>${escapeHtml(t('vd_range', { low: estimateMoney(v.p10Cents, v.currency), high: estimateMoney(v.p90Cents, v.currency) }))}</p>${sellers}</div>`, { withThumb: true })}
-        <p class="sub vd-line vd-typ" data-dist-line>${escapeHtml(typicalLine(centre))}</p>
-        <div class="vd-chart${still ? ' vd-still' : ''}" data-dist-chart>${distBell(v, { report: shopperReport })}</div>
-        ${shopperReportLine(shopperReport, v.currency)}
-        <div class="actions actions-primary">
-          <button type="button" class="pill solid wide" data-act="dist-price">${escapeHtml(t('vd_tell_price'))}</button>
-        </div>`;
+  // The receipt character is this one line; with a photo he says the sentence, with none he is the picture.
+  const who = shinFace(face, { size: thumb ? 44 : 'face-verdict', tier });
+  const pct = s ? Math.round(s.offByPct) : 0;
+  const stores = new Set(v.dots.map((d) => d.store)).size;
+  const explain = s ? payLine(s, v, { trying: trying !== null, perLb: byWeight }) : penned('vd_aim', fmt(goalCents(v)));
+  const small = [
+    s?.beyond && multipleShown(v) ? escapeHtml(t('vd_multiple', { m: localNumber(multipleOf(s.cents, v.centreCents)) })) : '',
+    `<span class="vd-estimate" data-vd-estimate>${escapeHtml(t('vd_estimate'))}</span>`,
+    s ? '' : sellers,
+  ].filter(Boolean).join(' · ');
+  const foot = trying
+    ? `<button type="button" class="cta" data-act="try-use">${icon('tick', 21)}<span>${escapeHtml(t('vd_use_price', { price: fmt(trying) }))}</span></button>
+        <button type="button" class="round big pale" data-act="try-cancel" aria-label="${escapeHtml(t('vd_try_cancel'))}">${icon('close', 24)}</button>`
+    : `${s
+        ? `<button type="button" class="cta" data-act="dist-bought" data-haptic="own" aria-pressed="${bought ? 'true' : 'false'}">${icon(bought ? 'tick' : 'bag', 21)}<span>${escapeHtml(t(bought ? 'prog_bought' : 'vd_mark_bought'))}</span></button>`
+        : `<button type="button" class="cta" data-act="dist-price">${escapeHtml(t('vd_tell_price'))}</button>`}
+        <button type="button" class="round big lime" data-act="cancel-scan" aria-label="${escapeHtml(t('vd_scan_next'))}">${icon('scan', 26)}</button>`;
 
   return `
-    <section class="sheet verdict dist" data-kind="distribution" data-tier="${tier}" data-zone="${escapeHtml(zone ?? '')}" data-conf="${s ? DIST_CONF[v.confidence] : 'reading'}" data-confidence="${v.confidence}" data-basis="${escapeHtml(v.basis)}" data-detent="peek" aria-live="polite" tabindex="-1">
-      ${grabber()}
-      ${backButton()}
-      <div class="sheet-peek">
-        ${peek}
+    <section class="sheet verdict dist vpage" data-kind="distribution" data-tier="${tier}"${zone === 'great' ? ' data-great' : ''} data-zone="${escapeHtml(zone ?? '')}" data-conf="${s ? DIST_CONF[v.confidence] : 'reading'}" data-confidence="${v.confidence}" data-basis="${escapeHtml(v.basis)}"${trying ? ' data-trying' : ''} data-detent="peek" aria-live="polite" tabindex="-1">
+      <div class="sheet-peek tone${still ? ' is-still' : ''}">
+        <div class="v-hero">
+          <div class="v-bar">
+            <button type="button" class="round" data-act="cancel-scan" aria-label="${escapeHtml(t('back_to_camera'))}">${icon('close', 22)}</button>
+            ${wordmarkSvg({ cls: 'v-logo' })}
+            <button type="button" class="round" data-act="dist-save" data-haptic="own" aria-pressed="${saved ? 'true' : 'false'}" aria-label="${escapeHtml(saveLabel)}">${icon('save', 22, { fill: saved })}</button>
+          </div>
+          <h2 class="vword" data-dist-headline data-live="word" style="--fit:${wordFit(headline)}">${escapeHtml(headline)}</h2>
+          <div class="v-pic">
+            ${doodles()}
+            ${thumb ? `<span class="v-photo">${thumbImg(thumb)}</span>` : who}
+            <span data-live="stamp">${s && Math.abs(pct) < 100 ? stamp(`<span data-dist-pct>${pct > 0 ? '+' : pct < 0 ? '\u2212' : ''}${Math.abs(pct)}<em>%</em></span>`) : ''}</span>
+          </div>
+        </div>
+        <div class="v-paper paper tear">
+          <div class="v-item">
+            ${name ? `<p class="itemname" role="button" tabindex="0" data-act="name-open" aria-expanded="false" data-dist-name>${escapeHtml(name)}</p>` : '<span></span>'}
+            <button type="button" class="v-price${s ? '' : ' is-none'}" data-act="dist-price" data-live="price">${s
+              ? `<span class="price">${escapeHtml(fmt(s.cents))}</span>${byWeight ? `<span class="vd-ask-cap">${escapeHtml(t('vd_on_tag_per_lb'))}</span>` : ''}${trying ? '' : icon('edit', 16)}<span class="sr-only">${escapeHtml(t('vd_change_price'))}</span>`
+              : escapeHtml(t('vd_add_price'))}</button>
+          </div>
+          ${byWeight ? amountBlock(s.cents, amount, v.currency) : ''}
+          <div class="dashed"></div>
+          <div class="v-say">${thumb ? who : ''}<div><p class="vd-line" data-dist-line data-live="line">${explain}</p><p class="vd-small" data-live="small">${small}</p></div></div>
+          ${v.shopper?.suspect ? `<button type="button" class="pill ghost vd-suspect" data-act="dist-suspect" data-cents="${v.shopper.suspect.suggestCents}">${escapeHtml(t('vd_suspect', { price: fmt(v.shopper.suspect.suggestCents) }))}</button>` : ''}
+          <div data-dist-chart>${distRuler(v, { trying, still })}</div>
+          ${shopperReportLine(shopperReport, v.currency)}
+          <button type="button" class="v-more" data-act="dist-more">${stores > 1 ? icon('shop', 17) : ''}<span>${escapeHtml(stores > 1 ? t('vd_compare_stores', { n: stores }) : t('vd_about_answer'))}</span>${icon('right', 15)}</button>
+        </div>
       </div>
       <div class="sheet-half">
         <div class="actions vd-half-actions">
-          ${s ? '' : `<button type="button" class="pill ghost" data-act="dist-save" data-haptic="own">${saveLabel}</button>`}
           <button type="button" class="pill ghost" data-act="correct">${escapeHtml(t('cam_correct_it'))}</button>
           <button type="button" class="pill ghost" data-act="share">${escapeHtml(t('cam_share'))}</button>
         </div>
@@ -1784,14 +1767,16 @@ function distributionSheet(raw, { name = '', thumb = null, saved = false, typedC
         ${notes ? `<ul class="vd-notes" data-vd-notes>${notes}</ul>` : ''}
         ${/* D-329 (2026-12-04): the one answer that says look elsewhere asks what the shopper did, one tap (the
              plan's "Acts on it"). Not on a Bad Pexi is unsure of: that answer may be the estimate's fault. */ ''}
-        ${zone === 'bad' && v.confidence !== 'low' ? outcomeRow() : ''}
+        ${!trying && zone === 'bad' && v.confidence !== 'low' ? outcomeRow() : ''}
         ${bigger}
         ${dots}
       </div>
       <div class="sheet-full">
         ${thumbsBlock()}
         <div class="toast-slot" data-toast-slot></div>
-        <button type="button" class="pill solid wide done-btn" data-act="cancel-scan">${escapeHtml(t('done'))}</button>
+      </div>
+      <div class="v-foot actions-primary" data-live="foot">
+        ${foot}
       </div>
     </section>`;
 }
@@ -1835,35 +1820,6 @@ function correctionHtml(corr, { centsFirst, gate }) {
             <button type="button" class="pill ghost" data-act="correct-cancel">${escapeHtml(t('correct_not_now'))}</button>
           </div>
         </div>`;
-}
-
-/**
- * A better answer arriving while the bell is on screen (design case 28): the
- * bell eases from the old centre and spread to the new ones, the axis words
- * already the new answer's, in 360 ms (R-89: at most 400). Under
- * prefers-reduced-motion it is simply redrawn.
- * Returns a cancel function.
- */
-function morphBell(host, fromRaw, toRaw, { ms = 360, reduced = prefersReducedMotion(), report = null } = {}) {
-  const from = usableVerdict(fromRaw);
-  const to = usableVerdict(toRaw);
-  if (!host || !to) return () => {};
-  const toV = { ...to, shopper: to.shopper ? shopperOf(to) : null };
-  if (!from || reduced || typeof requestAnimationFrame !== 'function') {
-    host.innerHTML = distBell(toV, { report });
-    return () => {};
-  }
-  host.classList.add('vd-morphing');
-  let raf = 0;
-  const start = performance.now();
-  const frame = (now) => {
-    const k = Math.min(1, (now - start) / ms);
-    host.innerHTML = distBell(tweenVerdict(from, toV, k), { labels: toV, report });
-    if (k < 1) raf = requestAnimationFrame(frame);
-    else host.classList.remove('vd-morphing');
-  };
-  raf = requestAnimationFrame(frame);
-  return () => cancelAnimationFrame(raf);
 }
 
 function prefersReducedMotion() {
@@ -2680,7 +2636,7 @@ export { geminiSheet, geminiFailureSheet, geminiFailed };
 // The catalogue-first answer (SHIN_CATALOGUE_FIRST on), for test/catalogue-answer.test.mjs.
 export { catalogueSheet, rangeAnswerSnapshot };
 // The verdict bell (RULINGS.md "V1 verdict screen mechanics"), for the tests and the fixture walk.
-export { distributionSheet, morphBell, distFace, answerName };
+export { distributionSheet, distFace, answerName };
 
 /* The shop shortlist joins them 2026-09-13, same reason: `padShopRow` and
    `storePickerSheet` are pure string builders, so app/test/shops.test.mjs can
@@ -3511,6 +3467,7 @@ export default {
     function setState(next) {
       if (cam.dataset.state !== next) stateEnteredAt = Date.now();
       cam.dataset.state = next;
+      syncBars();
       const sheetUp = next === 'result' || next === 'choosing' || next === 'asking' || next === 'texting';
       if (camBar) camBar.inert = sheetUp;
       syncSheetHistory(next, sheetUp);
@@ -6186,6 +6143,10 @@ export default {
         if (padItem?.distPrice && dist) {
           dist.typedCents = cents;
           if (last) last.askingCents = cents;
+          // Typed off the shelf after the answer: it still reaches the server for the next shopper (BRIEF.md).
+          scanShelfCents = cents;
+          shelfFiledFor = null;
+          fileShelfPrice(typeof dist.key === 'string' && !dist.key.startsWith('name:') ? { product: { code: dist.key } } : null);
           setState('result');
           paintDistribution(false);
           syncAnswer();
@@ -6274,8 +6235,32 @@ export default {
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         return;
       }
-      // R-70: the going-rate card's one button opens the price pad; its confirm comes back to this sheet.
+      // The ruler's two buttons: take the tried price as the shopper's own, or go back to it.
+      if ((act === 'try-use' || act === 'try-cancel') && dist) {
+        if (act === 'try-use' && dist.tryCents) {
+          dist.typedCents = dist.tryCents;
+          if (last) last.askingCents = dist.tryCents;
+        }
+        dist.tryCents = null;
+        paintDistribution(true);
+        mounted(dist.typedCents || usableVerdict(dist.raw)?.shopper ? '[data-act="dist-bought"]' : '[data-act="dist-price"]');
+        return;
+      }
+      if (act === 'dist-bought' && dist?.historyId) {
+        const on = !store.get().history.some((h) => h.id === dist.historyId && h.bought === true);
+        store.setBought(dist.historyId, on);
+        if (on) { try { haptic('saved'); } catch (err) { reportHapticFault(err, 'saved'); } }
+        paintDistribution(true);
+        mounted('[data-act="dist-bought"]');
+        return;
+      }
+      if (act === 'dist-more') {
+        toAnswerDetail();
+        return;
+      }
+      // The price on the page, or the button that asks for one, opens the pad; its confirm comes back here (R-70).
       if (act === 'dist-price' && dist) {
+        dist.tryCents = null;
         openPad({ text: dist.name, category: null, distPrice: true }, { force: true });
         return;
       }
@@ -6349,7 +6334,8 @@ export default {
         // R-1: one haptic when the answer becomes saved, none when it is un-saved.
         if (!wasSaved) { try { haptic('saved'); } catch (err) { reportHapticFault(err, 'saved'); } }
         mounted(`[data-act="${act}"]`);
-        if (!wasSaved) closeAfterSave(); else clearTimeout(saveCloseTimer);
+        // The verdict's bookmark is a toggle on a page the shopper is still reading; a range sheet's Save ends it.
+        if (act === 'range-save' && !wasSaved) closeAfterSave(); else clearTimeout(saveCloseTimer);
         return;
       }
 
@@ -6576,6 +6562,8 @@ export default {
     }, { signal: listeners.signal });
 
     root.addEventListener('input', (e) => {
+      const ruler = e.target.closest('[data-ruler]');
+      if (ruler && dist) { tryPrice(ruler); return; }
       /* "What is it?", kept in the screen's own state as it is typed. Nothing
          is repainted: the field is already showing what was typed, and a
          repaint here would take the caret with it. */
@@ -7072,6 +7060,13 @@ export default {
       const line = slot.querySelector('[data-corr-gate]');
       if (line) line.textContent = gate ?? '';
     }
+    /** From the first screen down to what is under it. */
+    function toAnswerDetail() {
+      // The page is moved, never its parents: scrollIntoView would also slide the camera out from under it.
+      const page = slot.querySelector('.vpage');
+      const below = page?.querySelector('.sheet-half');
+      if (below) page.scrollTo?.({ top: below.offsetTop, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
     function openCorrection() {
       const v = usableVerdict(dist.raw);
       const cents = dist.typedCents ?? v?.shopper?.cents ?? last?.askingCents ?? scanShelfCents ?? null;
@@ -7079,6 +7074,7 @@ export default {
       const mine = { buffer: bufferOfCents(cents), seller: shop?.name ?? '', shopId: shop?.id ?? null, nearby: [], onSale: false, status: 'idle', failure: null, pending: null, pendingKey: '' };
       corr = mine;
       paintCorrection();
+      toAnswerDetail();
       // No shop known: the nearest three, as buttons. Location off asks nothing.
       if (!shop && shops.locationAllowed()) {
         void shops.nearbyWithin(1500).then((list) => {
@@ -7215,6 +7211,8 @@ export default {
           thumb: scanThumb,
           saved: dist.key ? store.isWatched(dist.key) : false,
           typedCents: dist.typedCents,
+          tryCents: dist.tryCents ?? null,
+          bought: store.get().history.some((h) => h.id === dist.historyId && h.bought === true),
           still: inPlace,
           shopperReport: dist.shopperReport ?? null,
           sold: dist.sold ?? null,
@@ -7235,8 +7233,8 @@ export default {
         const tpl = document.createElement('template');
         tpl.innerHTML = html.trim();
         const next = tpl.content.firstElementChild;
-        for (const a of ['data-tier', 'data-zone', 'data-conf', 'data-confidence']) sheet.setAttribute(a, next.getAttribute(a) ?? '');
-        for (const part of ['.sheet-peek', '.sheet-half', '.sheet-full']) {
+        copyAnswerAttrs(next, sheet);
+        for (const part of ['.sheet-peek', '.sheet-half', '.sheet-full', '.v-foot']) {
           const to = sheet.querySelector(part);
           const from = next.querySelector(part);
           if (to && from) to.innerHTML = from.innerHTML;
@@ -7246,6 +7244,52 @@ export default {
       }
       // A repaint of the sheet must not wipe a correction that is open in its half detent.
       if (corr) paintCorrection();
+      syncBars();
+    }
+    /** What is under the phone's clock: a pastel field, paper (a hollow answer) or the camera (lib/theme.js reads it). */
+    function syncBars() {
+      const page = cam.dataset.state === 'result' ? slot.querySelector('.vpage') : null;
+      const bars = !page ? '' : page.dataset.conf === 'thin' ? 'paper' : 'field';
+      if ((root.dataset.bars ?? '') !== bars) root.dataset.bars = bars;
+    }
+    /** The colour, the word and the confidence a sheet wears, taken from a fresh drawing of it. */
+    function copyAnswerAttrs(from, to) {
+      for (const a of ['data-tier', 'data-zone', 'data-conf', 'data-confidence']) to.setAttribute(a, from.getAttribute(a) ?? '');
+      for (const a of ['data-great', 'data-trying']) {
+        if (from.hasAttribute(a)) to.setAttribute(a, ''); else to.removeAttribute(a);
+      }
+    }
+    /**
+     * A price tried on the ruler. Only the parts that say the price are swapped, never the slider itself, so the
+     * finger keeps its drag. Nothing is stored or sent: "Use" does that.
+     */
+    function tryPrice(input) {
+      const v = asShown(usableVerdict(dist.raw));
+      const own = dist.typedCents ?? v.shopper?.cents ?? null;
+      dist.tryCents = priceAtStep(v, Number(input.value), own ?? goalCents(v));
+      const sheet = input.closest('.vpage');
+      const tpl = document.createElement('template');
+      tpl.innerHTML = distributionSheet(dist.raw, {
+        name: dist.name, thumb: scanThumb, typedCents: dist.typedCents, tryCents: dist.tryCents, still: true, sold: dist.sold ?? null, amount: dist.amount ?? null,
+      }).trim();
+      const next = tpl.content.firstElementChild;
+      copyAnswerAttrs(next, sheet);
+      for (const part of next.querySelectorAll('[data-live]')) {
+        const to = sheet.querySelector(`[data-live="${part.getAttribute('data-live')}"]`);
+        if (!to) continue;
+        to.innerHTML = part.innerHTML;
+        to.className = part.className;
+        if (part.getAttribute('style')) to.setAttribute('style', part.getAttribute('style'));
+      }
+      const scale = sheet.querySelector('.ruler-scale');
+      const fresh = next.querySelector('.ruler-scale');
+      scale.setAttribute('style', fresh.getAttribute('style'));
+      const mark = scale.querySelector('.ruler-mark');
+      const freshMark = fresh.querySelector('.ruler-mark');
+      mark.textContent = freshMark.textContent;
+      for (const a of ['data-bar', 'data-z']) mark.setAttribute(a, freshMark.getAttribute(a));
+      input.setAttribute('aria-valuetext', fresh.querySelector('input').getAttribute('aria-valuetext'));
+      scale.parentElement.setAttribute('aria-label', next.querySelector('.ruler').getAttribute('aria-label'));
     }
 
     /* The sheet moves between three detents: peek, half, full. A drag of more
@@ -7256,6 +7300,7 @@ export default {
        stays at peek. */
     const ORDER = ['peek', 'half', 'full'];
     function maxDetent(sheet) {
+      if (sheet.classList.contains('vpage')) return 'peek'; // a page scrolls; there is nothing to open
       if (sheet.querySelector('.sheet-full')) return 'full';
       if (sheet.querySelector('.sheet-half')) return 'half';
       return 'peek';
@@ -7401,6 +7446,7 @@ export default {
       const at = clampDetent(sheet, sheet.dataset.detent || 'peek');
       if (e.key === 'Escape') {
         e.preventDefault();
+        if (dist?.tryCents && sheet.classList.contains('vpage')) { dist.tryCents = null; paintDistribution(true); return; }
         if (at === 'peek') { reset(); return; }
         setDetent(sheet, 'peek');
         // Back to peek means back to the top of the peek. A sheet left scrolled

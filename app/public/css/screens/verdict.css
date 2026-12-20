@@ -1,0 +1,374 @@
+/*
+ * The verdict (the receipt design, 2026-12-20): a page that takes the colour of the answer, with a torn receipt
+ * under it and the price ruler on the receipt. Markup: camera.js `distributionSheet`, lib/price-ruler.js.
+ *
+ * The first screen is the design's: the field, the receipt, the buttons. Everything else is under it by scrolling,
+ * and the buttons stay at the bottom all the way down.
+ */
+.sheet.vpage {
+  --foot: calc(var(--cta) + 22px + max(20px, env(safe-area-inset-bottom)));
+  top: 0;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ground);
+  color: var(--ink);
+  touch-action: pan-y;
+}
+.vpage .sheet-peek { min-height: calc(100% - var(--foot)); gap: 0; transition: background-color 180ms linear; }
+/* The tip over the camera and the scans-left pill belong to the camera, which this page covers. */
+.cam:has(.vpage) .scan-note { display: none; }
+
+/* --------------------------------------------------------------- the field */
+
+.v-hero {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  height: 46vh;
+  height: 46svh;
+  min-height: 236px;
+  padding-top: env(safe-area-inset-top);
+  text-align: center;
+}
+.v-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 8px 22px 0;
+}
+.v-logo { height: 25px; width: auto; color: var(--tone-ink); }
+.vpage .vword {
+  margin: 8px 12px 0;
+  font-size: calc(var(--t-hero-size) * var(--fit, 1));
+  line-height: 1.04;
+  letter-spacing: var(--t-hero-track);
+  white-space: nowrap;
+}
+
+.v-pic {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  margin-bottom: -14px; /* the picture stands a little over the torn edge */
+}
+.v-pic .doodles { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A photo off the camera is not a cut-out, so it is a print: white border, tilted. */
+.v-photo {
+  position: absolute;
+  top: 5%;
+  bottom: 3%;
+  left: 50%;
+  max-height: 200px;
+  aspect-ratio: 1;
+  translate: -50%;
+  padding: 7px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  transform: rotate(-8deg);
+  box-shadow: 0 13px 16px -6px rgba(60, 45, 20, .34);
+}
+.v-photo .scan-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 10px;
+}
+.v-pic .shin-say { position: relative; }
+.v-pic .face { width: auto; height: min(23svh, 170px); aspect-ratio: 1; }
+.v-pic .stamp {
+  position: absolute;
+  top: 2%;
+  right: 10%;
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  color: var(--tone-ink);
+  font: 700 24px var(--f-display);
+  letter-spacing: -.06em;
+  transform: rotate(12deg);
+  filter: drop-shadow(0 3px 0 #111210);
+}
+.v-pic .stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v-pic .stamp > span { position: relative; }
+.v-pic .stamp em { font-size: .72em; font-style: normal; }
+
+/* ------------------------------------------------------------- the receipt */
+
+.v-paper {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 32px var(--pad) 6px;
+}
+.v-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.vpage .itemname {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  -webkit-box-pack: center;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.032em;
+  opacity: 1;
+  cursor: pointer;
+}
+.vpage .itemname.is-open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.v-price {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 6px;
+  max-width: 58%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.vpage .v-price .price {
+  font: 700 30px/1 var(--f-display);
+  letter-spacing: -.056em;
+  font-variant-numeric: tabular-nums;
+  animation: none;
+}
+.v-price.is-none { font: 700 15px var(--f-ui); text-decoration: underline; text-underline-offset: 4px; }
+.vd-ask-cap { order: 3; flex-basis: 100%; text-align: right; font: 500 13px var(--f-ui); color: var(--ink-muted); }
+
+.v-say { display: flex; align-items: center; gap: 12px; }
+.v-say .shin-say { flex: none; }
+.vpage .vd-line {
+  margin: 0;
+  font: 700 20px/1.24 var(--f-ui);
+  letter-spacing: -.04em;
+}
+.vpage .vd-small { margin: 4px 0 0; font: 500 14px/1.3 var(--f-ui); color: var(--ink-muted); }
+.vpage .vd-estimate, .vd-sellers { margin: 0; font: inherit; color: inherit; opacity: 1; }
+.vd-suspect { align-self: flex-start; min-height: var(--tap); }
+
+.v-more {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: 700 14px var(--f-ui);
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------- the ruler */
+
+.ruler { padding-top: 36px; }
+.ruler-scale {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+}
+.ruler-scale i { display: block; width: 3.5px; height: 28px; border-radius: 1px; background: var(--bar); }
+.ruler-scale i:nth-of-type(4n + 1) { height: 34px; }
+.ruler-scale i[data-tick="1"] { --bar: var(--tick-1); }
+.ruler-scale i[data-tick="2"] { --bar: var(--tick-2); }
+.ruler-scale i[data-tick="3"] { --bar: var(--tick-3); }
+.ruler-scale i[data-tick="4"] { --bar: var(--tick-4); }
+.ruler-scale i[data-tick="5"] { --bar: var(--tick-5); }
+.ruler-mark {
+  position: absolute;
+  top: -36px;
+  left: calc(1.75px + (100% - 3.5px) * var(--at));
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--ground);
+  font: 700 14px/1.2 var(--f-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* The pin, down through the bar it stands on, with paper either side so it reads on any colour. */
+.ruler-mark::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 3px;
+  height: 44px;
+  border-radius: 1px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--ground);
+  transform: translateX(-50%);
+}
+.ruler-mark::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+/* The real slider lies over the bars, unseen, taller than they are so a thumb finds it. */
+.ruler-try {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -30px;
+  width: calc(100% + 16px);
+  height: 76px;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ruler-scale:has(.ruler-try:focus-visible) { outline: var(--ring-width, 2px) solid var(--ink); outline-offset: 6px; border-radius: 4px; }
+.ruler-labels { position: relative; height: 42px; margin-top: 10px; }
+.ruler-labels span {
+  position: absolute;
+  transform: translateX(-50%);
+  text-align: center;
+  font: 400 14px/1.3 var(--f-ui);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ruler-labels b { display: block; font: 700 16px/1.3 var(--f-ui); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------- not fully sure: hollow */
+
+/* The load-bearing rule of tokens.css: thin evidence is bare paper with the tone as an outline. */
+.vpage[data-conf="thin"] { border: 0; }
+.vpage[data-conf="thin"] .sheet-peek {
+  background: color-mix(in srgb, var(--tone) 18%, var(--ground));
+  color: var(--ink);
+}
+.vpage[data-conf="thin"] .v-pic::before {
+  content: "";
+  position: absolute;
+  inset: 8px 14px 34px;
+  border: 2px solid var(--tier);
+  border-radius: var(--r-lg);
+  pointer-events: none;
+}
+.vpage[data-conf="thin"] .v-logo { color: var(--ink); }
+.vpage[data-conf="thin"] .v-hero .round { background: var(--raised); color: var(--ink); }
+.vpage[data-conf="thin"] .ruler-scale i { background: transparent; box-shadow: inset 0 0 0 1px var(--bar); }
+
+/* ------------------------------------------------------------- the buttons */
+
+.v-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  display: flex;
+  gap: 11px;
+  padding: 12px var(--pad) calc(10px + max(20px, env(safe-area-inset-bottom)));
+  background: var(--ground);
+}
+.v-foot .cta { flex: 1; width: auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 9px; }
+
+/* ------------------------------------------------------- under the receipt */
+
+/* A page has no detents, so these two are always open. */
+.sheet.vpage .sheet-half,
+.sheet.vpage .sheet-full {
+  flex: none;
+  max-height: none;
+  margin: 0;
+  padding: 18px var(--pad) 0;
+  overflow: visible;
+  opacity: 1;
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--ink);
+}
+.sheet.vpage .sheet-half { border-top: 1.5px dashed var(--hairline); scroll-margin-top: env(safe-area-inset-top); }
+.sheet.vpage .sheet-full { padding-bottom: 18px; }
+.vpage .vd-half-actions { display: flex; gap: 10px; margin-bottom: 18px; }
+.vpage .vd-half-actions .pill { flex: 1 1 0; min-width: 0; }
+
+.vd-conf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 0; font: 700 16px/1.3 var(--f-ui); }
+.conf-meter { display: inline-flex; gap: 6px; align-items: center; }
+.conf-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.conf-dot.filled { background: currentColor; }
+.vd-reason { flex-basis: 100%; font-weight: 500; font-size: 14px; color: var(--ink-muted); }
+/* R-56: where the estimate came from, in plain case and the muted ink. */
+.vpage .vd-basis { margin: 4px 0 14px; font: 500 14px/1.4 var(--f-ui); color: var(--ink-muted); letter-spacing: 0; text-transform: none; }
+
+.vd-notes { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; }
+.vd-note { font: 500 13px var(--f-ui); color: var(--ink-muted); background: var(--raised); border-radius: 999px; padding: 6px 12px; }
+.vd-bigger { margin: 0 0 10px; }
+
+/* R-46: a row per price, 72 px tall: store, then quantity and date; the price on the right; Sale a tag. */
+.vd-dots-h { margin: 18px 0 4px; font: 700 17px/1.25 var(--f-ui); letter-spacing: -.02em; color: var(--ink); }
+.vd-dots { list-style: none; margin: 0 0 10px; padding: 0; }
+.vd-dotrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; padding: 6px 0; border-bottom: 1px solid var(--hairline); color: var(--ink-muted); }
+.vd-dotrow:last-child { border-bottom: 0; }
+.vd-dr-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vd-dotrow .vd-dr-store { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 16px var(--f-ui); letter-spacing: -.02em; color: var(--ink); }
+.vd-dr-sub { font: 400 14px var(--f-ui); }
+.vd-dr-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.vd-dr-price { font: 700 17px var(--f-ui); font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); }
+.vd-tag { font: 700 12px/1 var(--f-ui); padding: 3px 6px; border-radius: 6px; border: 1px solid currentColor; }
+.vd-sale-note { margin: 4px 0 0; font: 500 13px/1.4 var(--f-ui); color: var(--ink-muted); }
+
+/* ------------------------------------------------------ produce by weight */
+
+.vd-amount { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vd-amt-step { display: flex; align-items: center; flex: none; }
+.vd-amt-btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--raised); color: inherit; font: 700 22px/1 var(--f-ui); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.vd-amt-qty { min-width: 62px; text-align: center; font: 700 16px var(--f-ui); font-variant-numeric: tabular-nums; }
+.vd-amt-units { display: flex; flex: none; border-radius: 22px; background: var(--raised); overflow: hidden; }
+.vd-amt-u { min-width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font: 700 14px var(--f-ui); padding: 0 8px; cursor: pointer; }
+.vd-amt-u[aria-checked="true"] { background: var(--ink); color: var(--ground); }
+.vd-amt-total { margin-left: auto; flex: none; font: 700 20px var(--f-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ short phones */
+
+@media (max-height: 700px) {
+  .v-hero { height: 40svh; min-height: 214px; }
+  .v-paper { gap: 8px; padding-top: 24px; }
+  .v-bar { min-height: 52px; padding-top: 4px; }
+  .v-pic .stamp { width: 66px; height: 66px; font-size: 19px; }
+}
+
+/* ------------------------------------------------------------------ motion */
+
+/* Every part's resting style is its final state, so with reduced motion the page is simply there. A repaint
+   (`.is-still`) does not play it again. */
+.sheet.vpage { animation: v-in 200ms ease-out both; }
+.vpage .sheet-peek:not(.is-still) .v-paper { animation: v-rise 260ms cubic-bezier(.12, .7, .26, 1) backwards; }
+.vpage .sheet-peek:not(.is-still) .v-photo { animation: v-pop 260ms cubic-bezier(.1, .9, .21, 1.16) backwards; }
+@keyframes v-in { from { opacity: 0; } }
+@keyframes v-rise { from { transform: translateY(28px); } }
+@keyframes v-pop { from { opacity: 0; transform: scale(.68) rotate(14deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .vpage .sheet-peek:not(.is-still) .v-paper,
+  .vpage .sheet-peek:not(.is-still) .v-photo { animation: none; }
+  .vpage .sheet-peek { transition: none; }
+}

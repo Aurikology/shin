@@ -26,7 +26,6 @@
 .pm-seller { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Per scan: 48. */
-.vd-price .pill { min-height: 48px; }
 .pad-textbtn { min-height: 48px; }
 
 /* The switch is drawn 52 x 32 and answers a thumb 52 x 44. */
@@ -64,8 +63,7 @@
 /* ============================================================================ lists */
 
 /* R-92: two-line rows are 72 px (the Saved, Past scans and Removed rows are set in watchlist.css, which the
-   tests read after this file; the hairline between them keeps its 16 px inset). The price list rows too. */
-.vd-dotrow { min-height: 72px; align-items: center; }
+   tests read after this file; the hairline between them keeps its 16 px inset). */
 
 /* The chevron on a row that goes somewhere (Saved, Past scans). */
 .wrow .ilist-c,

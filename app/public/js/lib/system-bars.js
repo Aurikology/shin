@@ -18,12 +18,15 @@
 const PLUGIN = 'SystemBars';
 /** Screens whose top is dark whatever the theme. */
 const ALWAYS_DARK = new Set(['camera']);
+/** A verdict's pastel field is light in both themes. */
+const ALWAYS_LIGHT = new Set(['field']);
 /** Last style sent, per window, so a theme or screen change sends one call and a repaint sends none. */
 const lastSent = new WeakMap();
 
 /** 'DARK' (light icons) or 'LIGHT' (dark icons) for this screen in this theme. */
 export function systemBarStyle(screenId, theme) {
   if (ALWAYS_DARK.has(screenId)) return 'DARK';
+  if (ALWAYS_LIGHT.has(screenId)) return 'LIGHT';
   return theme === 'light' ? 'LIGHT' : 'DARK';
 }
 

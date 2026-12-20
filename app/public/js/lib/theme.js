@@ -25,7 +25,9 @@ const FALLBACK = { dark: '#111210', light: '#FFFFFF' };
 
 /** The native status bar's icons, for the screen now painted (AND-8, lib/system-bars.js). */
 function applyBars() {
-  syncSystemBars(window, document.getElementById('screen')?.dataset.screen, effectiveTheme());
+  const at = document.getElementById('screen')?.dataset ?? {};
+  // The verdict covers the camera with a page of its own (camera.js `syncBars`).
+  syncSystemBars(window, at.screen === 'camera' && at.bars ? at.bars : at.screen, effectiveTheme());
 }
 
 /** The ground in force right now, straight from the cascade. */
@@ -79,7 +81,7 @@ export function startThemeColourSync() {
   });
   // The status bar icons also follow the screen: the camera is black in both themes.
   const screen = document.getElementById('screen');
-  if (screen) new MutationObserver(applyBars).observe(screen, { attributes: true, attributeFilter: ['data-screen'] });
+  if (screen) new MutationObserver(applyBars).observe(screen, { attributes: true, attributeFilter: ['data-screen', 'data-bars'] });
   // A system-preference change while the app is open, with no explicit choice.
   const mq = matchMedia('(prefers-color-scheme: light)');
   mq.addEventListener?.('change', apply);
