@@ -81,6 +81,8 @@ export function steps({ out, sha, env, platform = process.platform }) {
       id: j.name.replace(/ /g, '-'), about: `code: ${j.name}`, quick: true, cwd: j.cwd, cmd: j.cmd === 'node' ? node : j.cmd, args: j.args, ms: j.t,
       proof: j.name.includes('typecheck') ? null : nodeTests(floors[j.name] ?? 20),
     })),
+    // Built, not stored: a fresh copy has no barcode reader, and the live step stops without it.
+    { id: 'build', about: 'the barcode reader is built', quick: true, cwd: 'app', cmd: 'npm', args: ['run', 'build-eye'], ms: 10 * MIN, proof: () => ({ ok: existsSync(join(ROOT, 'app/public/js/eye.js')), saw: 'app/public/js/eye.js' }) },
     { id: 'screens', about: 'every screen and journey, driven by taps', quick: true, cwd: 'app', cmd: 'npm', args: ['run', 'test:ux'], ms: 15 * MIN, proof: nodeTests(500) },
     ...['en', 'fr'].map((lang) => ({
       id: `walk-${lang}`, about: `five phones, light and dark, ${lang}`, quick: true, needs: pw, cmd: node, args: ['scripts/phone-walk.mjs', '--lang', lang, '--out', join(out, `walk-${lang}`)],
