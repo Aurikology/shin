@@ -10,14 +10,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('../public/css/glass.css', import.meta.url), 'utf8');
+const read = (f) => readFileSync(new URL(`../public/css/${f}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-test('every --g-bar in glass.css is fully opaque', () => {
-  const values = [...css.matchAll(/--g-bar:\s*([^;]+);/g)].map((m) => m[1].trim());
-  assert.ok(values.length >= 2, `expected a dark and a light --g-bar, found ${values.length}`);
-  const seeThrough = values.filter((v) => {
-    const m = /rgba\(\s*[\d.]+\s*,\s*[\d.]+\s*,\s*[\d.]+\s*,\s*([\d.]+)\s*\)/.exec(v);
-    return m ? Number(m[1]) < 1 : false;
-  });
-  assert.deepEqual(seeThrough, []);
+test('the dock is filled with the page ground, and the ground is fully opaque in every theme', () => {
+  const bars = [...read('shell.css').matchAll(/(?:^|\n)\.page-bar\s*\{([^}]*)\}/g)].map((m) => m[1]);
+  assert.ok(bars.length, 'shell.css has no .page-bar rule');
+  assert.match(bars.join(';'), /background:\s*var\(--ground\)/);
+  const grounds = [...read('tokens.css').matchAll(/--ground:\s*([^;]+);/g)].map((m) => m[1].trim());
+  assert.equal(grounds.length, 3, 'dark, light by the phone, light by choice');
+  for (const g of grounds) assert.match(g, /^#[0-9A-F]{6}$/i, `--ground is ${g}: anything but a six-digit hex can be see-through`);
 });

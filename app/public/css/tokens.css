@@ -1,122 +1,98 @@
 /*
- * Design tokens. The source is docs/design/DESIGN.md and it wins if the two
- * disagree.
+ * Design tokens. The look is Jamin's receipt design, 2026-12-20: docs/design/receipt-redesign/kit for what it
+ * looks like, docs/design/DESIGN.md for what each token means.
  *
- * Two rules here are load-bearing rather than cosmetic:
+ * Three rules are load-bearing rather than cosmetic:
  *
- *   The brand pink is Pexi's identity and never a verdict. It is the wordmark
- *   and the shutter ring. It does not appear on the verdict surface at all,
- *   which is what stops it being read as "walk away" in someone's screenshot.
+ *   A verdict is a TONE: a pastel field with black on it, the same in light and dark. Great is lime, good is
+ *   green, fair is yellow, pricey is peach. Lime is also the brand (the app icon, the scan button). It was pink
+ *   until 2026-12-20, when the brand was never a verdict; now the best verdict wears the brand.
  *
- *   Hue is the verdict, saturation is the confidence. The same tier colour
- *   appears solid when Pexi is sure and hollow when the evidence is thin, so
- *   calibration is visible in the shape of the thing rather than claimed in a
- *   footnote nobody reads.
+ *   A tone is a fill and never text. A verdict WORD on paper ("Pricey" on a row) uses --tier-bright, which is
+ *   dark enough to read on white and light enough to read on black.
  *
- * Three theme states: an explicit light or dark choice wins, and with no choice
- * the system decides. The app is mostly live camera, so dark is the real design
- * and light is the accommodation.
+ *   Hue is the verdict, fill is the confidence. When Pexi is sure the field is solid; when the evidence is thin
+ *   it is hollow: bare paper with the tone only as an outline. Calibration shows in the shape of the thing.
+ *
+ * Three theme states: an explicit light or dark choice wins, and with no choice the system decides. Light is the
+ * design. Dark keeps the same tones and turns the paper black.
  */
 
 :root {
-  /* --- ground --- */
-  --ground: #0B0C0E;
-  --surface: #16181C;
-  --raised: #22262C;
-  --hairline: #2E333A;
-  --scrim: rgba(11, 12, 14, .55);
+  /* --- paper, dark --- */
+  --ground: #111210;
+  --surface: #1B1C19;
+  --raised: #262722;
+  --hairline: #34362F;
+  --scrim: rgba(0, 0, 0, .6);
 
-  --ink: #F7F5F2;
-  --ink-muted: #A5ADB8;
-  /* Was #6E7783 until 2026-09-05. It measured 4.31 on --ground, 3.96 on
-     --surface and 3.60 on --raised, against the 4.5 that text under 24px
-     needs, and it was the ONLY failing colour on the app: a sweep of every
-     leaf text node on all ten screens found 136 elements below their
-     threshold in this theme and all 136 of them were this token (past scans
-     69, you 27, licences 8, saved 7, five more screens at 5 each, camera 0).
-     --ink-muted already cleared everywhere (6.71 to 8.64) and is untouched.
-     Stepped 22 per channel toward white, which keeps the cool-grey character
-     exactly, until the worst of the three grounds cleared: 4.52 on --raised. */
-  --ink-faint: #848D99;
+  --ink: #F6F7F1;
+  --ink-muted: #B4B7AB;
+  --ink-faint: #A0A397;
 
-  /* --- brand, never a verdict --- */
-  --brand: #E5165E;
-  --brand-soft: rgba(229, 22, 94, .16);
-  /* Added 2026-09-06. camera.css asked for --brand-ink and nothing defined it,
-     so the confirm key on the price pad has been living on its own `#fff`
-     fallback -- which happens to be right, and was right by luck rather than
-     by decision. White on the brand measures 4.56 and near-black measures 4.29,
-     so white is the only one of the two that carries text at all. Named here so
-     the pad is not the only thing that knows. */
-  --brand-ink: #FFFFFF;
+  /* --- brand. --brand is a fill: lime on white paper is 1.1:1, so it is never text or a line there. --- */
+  --brand: #DBFF49;
+  --brand-ink: #111210;
+  --brand-soft: rgba(219, 255, 73, .22);
 
-  /* Pexi's own outline, and the only colour in this file that belongs to the
-     character rather than to the interface. It is INK_DEFAULT in
-     public/js/face-art.js, which is the source of truth; this is a copy so that
-     CSS can reach it, and test/faces.test.mjs asserts the two are equal so the
-     copy cannot drift. Used where a face is drawn on a page, and on a verdict
-     sheet's tier field (face.css), where inheriting the field's white ink gave
-     it a white sticker edge Aurik ruled out on 2026-10-23. */
-  --face-ink: #12233A;
+  /* Pexi's outline: INK_DEFAULT in public/js/face-art.js, which is the source; faces.test.mjs holds them equal.
+     He is black on white paper in both themes. */
+  --face-ink: #111210;
 
-  /* --- verdict: base for chrome, bright for use over a camera feed --- */
-  --good: #12B76A;
-  --good-bright: #38E08B;
-  --good-on: #04140C;
+  /* --- the tones: pastel fields, always with --tone-ink on them, the same in both themes --- */
+  --tone-ink: #111210;
+  --tone-ink-muted: #3C3F36;
+  --tone-great: #DBFF49;
+  --tone-good: #BEF6AD;
+  --tone-fair: #FFE299;
+  --tone-pricey: #FFAB95;
+  --tone-violet: #D7CAFF;
+  --tone-sky: #BFDDFF;
+  --tone-none: #E7E8E3;
+  /* The darker violet of the Activity chart's bars. */
+  --violet-bar: #A692DF;
 
-  --fair: #E8A020;
-  --fair-bright: #FFC24D;
-  --fair-on: #1A1204;
+  /* --- verdict words and marks on paper: base for lines and dots, bright for words --- */
+  --good: #8FD97A;
+  --good-bright: #A9EC95;
+  --good-on: #111210;
+  --fair: #F3CF74;
+  --fair-bright: #FFDD8C;
+  --fair-on: #111210;
+  --walk: #FF9479;
+  --walk-bright: #FFAB95;
+  --walk-on: #111210;
+  /* Colourless on purpose: "no price" must never read as a bad price. */
+  --unknown: #A0A397;
+  --unknown-bright: #B4B7AB;
+  --unknown-on: #111210;
 
-  /* Was #F0431F until 2026-09-06. docs/design/DESIGN.md section 1 asserts these
-     pairings are "the only pairing that clears contrast on each field";
-     computed, this one did not. White on #F0431F is 3.80 against the 4.5 that
-     text under 24px needs, and camera.css draws the verdict's own sentence at
-     opacity .88, which dropped it to 3.23. Walk away is the outcome this
-     product exists to deliver, and five of seven scans end in it or a refusal.
-     Darkened 19% toward black rather than lightening the text, so the hue
-     survives: white now reads 5.48, and 4.57 at .88. */
-  --walk: #C23619;
-  /* Unchanged. This is text ON a dark tint, never a field behind text -- see
-     the confidence block in camera.css -- so it was never the failing pairing
-     the flaw list named. It reads 6.31 on its own tint. */
-  --walk-bright: #FF6A45;
-  --walk-on: #FFFFFF;
+  /* --- the price ruler, cheap to dear --- */
+  --tick-1: #93D958;
+  --tick-2: #C2E378;
+  --tick-3: #F3D35E;
+  --tick-4: #FFB366;
+  --tick-5: #FF806B;
 
-  /* Refusal is deliberately colourless. Red means the price is bad; it must
-     never be read as "no data". */
-  /* Was #78848F until 2026-09-06, failing the same way: --unknown-on on it
-     measured 3.51, and 3.09 at the .88 the refusal's sentence is drawn at. A
-     refusal is a success state here, so its reason has to be readable.
-     Darkened 22%: 5.29, and 4.53 at .88. */
-  --unknown: #5E6770;
-  --unknown-bright: #93A0AC;
-  --unknown-on: #F7F5F2;
-
-  /* --- type --- */
-  /* 2026-11-11 (Aurik, "the one that cal ai is using", option 2: everything, the wordmark too): Apple's
-     system face, SF Pro, on an iPhone; Inter, its open look-alike, self-hosted for Android and the web. */
-  --f-display: -apple-system, "SF Pro Display", BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
-  --f-ui: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* --- type. Inter for headings and prices, DM Sans for everything read, DM Mono for small labels. --- */
+  --f-display: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --f-ui: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* --- geometry --- */
-  --r-sm: 8px;
-  --r-md: 16px;
-  --r-lg: 26px;
-  --r-sheet: 26px;
+  --r-sm: 14px;
+  --r-md: 18px;
+  --r-lg: 23px;
+  --r-sheet: 34px;
+  --r-pill: 999px;
   --gap: 14px;
-  --pad: 18px;
+  --pad: 24px;
   --tap: 48px;
+  --cta: 60px;
+  --round: 44px;
   --shutter: 76px;
 
-  /* --- spacing, added 2026-09-06 ---
-     A sweep of the seven stylesheets found gaps of 5, 6, 7, 8, 10, 12, 14, 16
-     and 48px in use with no rule behind any of them, which is most of why the
-     panelled screens read as looser than the camera. The steps below are the
-     clusters that were already there, rounded to a 4px rhythm. --gap and --pad
-     above are unchanged and stay the defaults for a page and a stack; these are
-     for the cases that were reaching for a bare number. */
+  /* --- spacing --- */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -125,73 +101,40 @@
   --s-6: 32px;
   --s-7: 48px;
 
-  /* --- type, docs/design/DESIGN.md section 2 ---
-     Roles, not a t-shirt ramp. A role can be checked against the spec and a
-     --fs-4 cannot, and the spec gives size, weight and tracking together
-     because that triple is what makes the price hero a price hero. Font sizes
-     found in use before this: 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, and fifteen
-     others. Any currency figure uses tabular figures, everywhere, always. */
-  --t-price-size: 72px;         /* 64px under 380px wide, see the query below */
-  --t-price-weight: 800;
-  --t-price-track: -.03em;
-
-  --t-verdict-size: 34px;       /* sentence case, never shouting caps */
-  --t-verdict-weight: 800;
-  --t-verdict-track: -.02em;
-
-  --t-price2-size: 20px;
-  --t-price2-weight: 600;
-  --t-price2-track: -.01em;
-
+  /* --- type roles. Any currency figure uses tabular figures. --- */
+  --t-hero-size: 52px;          /* the verdict, "Great price!" */
+  --t-hero-track: -.067em;
+  --t-price-size: 68px;         /* the figure being typed; smaller on a narrow phone, below */
+  --t-price-weight: 700;
+  --t-price-track: -.058em;
+  --t-verdict-size: 35px;
+  --t-verdict-weight: 700;
+  --t-verdict-track: -.06em;
+  --t-price2-size: 30px;
+  --t-price2-weight: 700;
+  --t-price2-track: -.056em;
   --t-body-size: 16px;
   --t-body-weight: 400;
   --t-body-leading: 1.45;
-
-  --t-row-size: 16px;
-  --t-row-weight: 600;
-
-  --t-label-size: 12px;         /* mono, uppercase, provenance only */
-  --t-label-weight: 600;
-  --t-label-track: .12em;
-
-  /* The one figure style the whole product uses. */
+  --t-row-size: 17px;
+  --t-row-weight: 700;
+  --t-label-size: 12px;         /* mono, uppercase, small labels only */
+  --t-label-weight: 500;
+  --t-label-track: .035em;
   --figures: tabular-nums;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 28px -14px rgba(0, 0, 0, .7);
-  --shadow-lift: 0 2px 8px rgba(0, 0, 0, .5), 0 20px 44px -22px rgba(0, 0, 0, .85);
+  /* --- two shadows: a floating bar or toast, and a sheet --- */
+  --shadow: 0 8px 20px rgba(0, 0, 0, .35);
+  --shadow-lift: 0 26px 55px -20px rgba(0, 0, 0, .6);
 
-  /* --- depth, added 2026-11-26 (Aurik: "pexi just looks flat") ---
-     Every surface used to be one flat fill with a 1px hairline, so a card, a
-     key and the page behind them read as the same plane. These give each
-     level a light source: a top edge that catches light (--sheen), a fill
-     that falls off toward the bottom (--grad-*), and a shadow sized to how
-     far the thing floats (--elev-*). Applied in screens/depth.css only.
-     CONTRAST: the gradients only ever move a fill AWAY from the text drawn on
-     it (darker under light ink here, lighter under dark ink in light theme),
-     so no measured ratio in this file or tokens.test.mjs can drop. */
-  --sheen: inset 0 1px 0 rgba(255, 255, 255, .07);
-  --sheen-strong: inset 0 1px 0 rgba(255, 255, 255, .14);
-  --grad-surface: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .16) 100%);
-  --grad-raised: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .22) 100%);
-  /* Starts AT the brand and only darkens, so white on it never drops under the
-     4.56 white measures on the flat brand. */
-  --grad-brand: linear-gradient(180deg, #E5165E 0%, #C40E4C 100%);
-  --elev-1: 0 1px 2px rgba(0, 0, 0, .35), 0 4px 14px -6px rgba(0, 0, 0, .55);
-  --elev-2: 0 2px 4px rgba(0, 0, 0, .35), 0 10px 24px -10px rgba(0, 0, 0, .7);
-  --elev-3: 0 4px 10px rgba(0, 0, 0, .35), 0 22px 44px -18px rgba(0, 0, 0, .8);
-  --glow-brand: 0 8px 22px -8px rgba(229, 22, 94, .65);
-  --glass: rgba(16, 18, 22, .52);
-  /* Glass that carries words. Over a white shelf --glass composites to about
-     #838486 and white on it is 3.8:1; from .57 up white holds 4.5:1 over pure
-     white, and .74 keeps it near 7:1 (camera-glass-ink.test.mjs). */
-  --glass-ink: rgba(16, 18, 22, .74);
-  --glass-edge: rgba(255, 255, 255, .16);
-  --glass-blur: blur(20px) saturate(170%);
-  /* The page's ambient light: the brand, faint, from above. Pages only; the
-     verdict sheet never sees it (brand is never a verdict). */
-  --ambient: radial-gradient(130% 55% at 50% -12%, rgba(229, 22, 94, .13) 0%, rgba(229, 22, 94, 0) 62%);
+  /* --- glass over the live camera. Glass that carries words is --glass-ink: over a white shelf it still holds
+     white text above 4.5:1 (camera-glass-ink.test.mjs). --- */
+  --glass: rgba(35, 35, 35, .45);
+  --glass-ink: rgba(22, 23, 21, .87);
+  --glass-edge: rgba(255, 255, 255, .23);
+  --glass-blur: blur(22px);
 
-  /* --- face sizes, docs/design/AVATAR.md section 3. Never below face-row anywhere. --- */
+  /* --- face sizes, docs/design/AVATAR.md section 3 --- */
   --face-verdict: 96px;
   --face-working: 76px;
   --face-ack: 62px;
@@ -199,166 +142,104 @@
   --face-row: 28px;
   --face-share: 220px;
 
-  /* --- motion, named so a screen cannot invent its own timing --- */
-  --ease-land: cubic-bezier(.2, .8, .2, 1);
+  /* --- motion --- */
+  --ease-land: cubic-bezier(.12, .7, .26, 1);
+  --ease-pop: cubic-bezier(.1, .9, .21, 1.16);
   --t-shutter: 90ms;
   --t-reticle: 200ms;
-  --t-rise: 260ms;
+  --t-rise: 340ms;
+  --t-pop: 560ms;
   --t-numeral: 180ms;
   --t-face: 220ms;
   --t-refusal: 340ms;
 }
 
-/* Light is the accommodation, not the design. The camera stays dark underneath
-   either way, so only the panelled screens change. */
+/* Light, twice: once for the phone's own setting, once for an explicit choice. tokens.test.mjs holds them equal. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --ground: #EEF2F6;
+    --ground: #FFFFFF;
     --surface: #FFFFFF;
-    --raised: #E8ECF1;
-    --hairline: #DCE2E9;
-    --scrim: rgba(11, 12, 14, .35);
-
-    --ink: #14161A;
-    --ink-muted: #5E6570;
-    /* Was #8B929C until 2026-09-05, and worse here than in dark: 2.78 on
-       --ground, 3.14 on --surface, 2.50 on --raised. Same sweep, same story,
-       138 of the 141 failing elements in this theme were this one token.
-       Stepped 43 per channel toward black, character preserved, until the
-       worst ground cleared: 4.55 on --raised.
-
-       READ THIS BEFORE USING BOTH TOKENS ON ONE SCREEN. #606771 sits 2, 7 and
-       1 per channel from --ink-muted #5E6570 above. On this ground there is no
-       room for three readable levels of ink, so light theme now has two that
-       look alike where dark has three. Keeping the old value kept the tier and
-       cost the reading; this keeps the reading and costs the tier. Reverses if
-       the light grounds get darker, which would open the gap back up. */
-    --ink-faint: #606771;
-
-/* Added 2026-09-06. Until now light theme re-themed the four -bright
-       variants and never the bases, and the bases are what [data-tier] binds
-       --tier to, so every piece of tier chrome in light theme was painted a
-       colour chosen for a near-black ground. Measured against --ground #F3F1EC (cooled to #EEF2F6 on 2026-12-03, same luminance):
-       good 2.32, fair 1.96, against the 3.0 a non-text graphic needs. Law 2 is
-       "hue is the verdict"; for the two most common non-refusal outcomes the hue
-       was not readable as a signal at all.
-       These clear both light grounds as chrome and carry --tier-on at 4.5 with
-       the .88 sentence still applied: good 5.53/4.78, fair 5.47/4.72,
-       walk 5.48/4.57, unknown 5.29/4.53. */
-    --good: #109F5C;
-    --fair: #BA801A;
-    --walk: #C23619;
-    --unknown: #5E6770;
-
-    /* Darkened 2026-09-06 from #0E9E5B / #B87C13 / #D63A18 / #67737E. In light
-       theme these are text -- the tier word on a saved row, the coverage yes/no,
-       the error line -- and on a 14% tint of their own base they are the thin and
-       refusal sheets' only text colour. All four now clear 4.5 on ground, on
-       surface, and on their own tint with the .88 applied. */
-    --good-bright: #0A6138;
-    --fair-bright: #6F4D0F;
-    --walk-bright: #9A2B14;
-    --unknown-bright: #4C535A;
-
-    --shadow: 0 1px 2px rgba(20, 22, 26, .06), 0 8px 24px -14px rgba(20, 22, 26, .2);
-    --shadow-lift: 0 2px 8px rgba(20, 22, 26, .08), 0 20px 44px -22px rgba(20, 22, 26, .3);
-
-    /* Depth in light theme: light from above means the fill brightens toward
-       the top, which moves it away from the dark ink drawn on it. */
-    --sheen: inset 0 1px 0 rgba(255, 255, 255, .9);
-    --sheen-strong: inset 0 1px 0 rgba(255, 255, 255, 1);
-    --grad-surface: linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 100%);
-    --grad-raised: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 100%);
-    --elev-1: 0 1px 2px rgba(20, 22, 26, .06), 0 4px 12px -6px rgba(20, 22, 26, .14);
-    --elev-2: 0 1px 3px rgba(20, 22, 26, .08), 0 10px 22px -12px rgba(20, 22, 26, .22);
-    --elev-3: 0 2px 6px rgba(20, 22, 26, .08), 0 20px 40px -20px rgba(20, 22, 26, .3);
-    --glow-brand: 0 8px 20px -8px rgba(229, 22, 94, .45);
-    --ambient: radial-gradient(130% 55% at 50% -12%, rgba(229, 22, 94, .08) 0%, rgba(229, 22, 94, 0) 62%);
+    --raised: #F3F4EF;
+    --hairline: #E7E8E3;
+    --scrim: rgba(18, 20, 18, .38);
+    --ink: #111210;
+    --ink-muted: #5E6058;
+    --ink-faint: #676961;
+    --good: #377723;
+    --good-bright: #2E661D;
+    --good-on: #FFFFFF;
+    --fair: #896327;
+    --fair-bright: #73521E;
+    --fair-on: #FFFFFF;
+    --walk: #B53D26;
+    --walk-bright: #A33520;
+    --walk-on: #FFFFFF;
+    --unknown: #5E6058;
+    --unknown-bright: #55574F;
+    --unknown-on: #FFFFFF;
+    --shadow: 0 8px 20px rgba(25, 25, 25, .19);
+    --shadow-lift: 0 26px 55px -20px rgba(25, 32, 44, .16);
   }
 }
 
 :root[data-theme="light"] {
-  --ground: #EEF2F6;
+  --ground: #FFFFFF;
   --surface: #FFFFFF;
-  --raised: #E8ECF1;
-  --hairline: #DCE2E9;
-  --scrim: rgba(11, 12, 14, .35);
-
-  --ink: #14161A;
-  --ink-muted: #5E6570;
-  /* Same value and same reasoning as the media-query block above. These two
-     light blocks are deliberate duplicates (system preference, explicit
-     choice); they must move together. */
-  --ink-faint: #606771;
-
-/* Added 2026-09-06. Until now light theme re-themed the four -bright
-     variants and never the bases, and the bases are what [data-tier] binds
-     --tier to, so every piece of tier chrome in light theme was painted a
-     colour chosen for a near-black ground. Measured against --ground #F3F1EC (cooled to #EEF2F6 on 2026-12-03, same luminance):
-     good 2.32, fair 1.96, against the 3.0 a non-text graphic needs. Law 2 is
-     "hue is the verdict"; for the two most common non-refusal outcomes the hue
-     was not readable as a signal at all.
-     These clear both light grounds as chrome and carry --tier-on at 4.5 with
-     the .88 sentence still applied: good 5.53/4.78, fair 5.47/4.72,
-     walk 5.48/4.57, unknown 5.29/4.53. */
-  --good: #109F5C;
-  --fair: #BA801A;
-  --walk: #C23619;
-  --unknown: #5E6770;
-
-  /* Darkened 2026-09-06 from #0E9E5B / #B87C13 / #D63A18 / #67737E. In light
-     theme these are text -- the tier word on a saved row, the coverage yes/no,
-     the error line -- and on a 14% tint of their own base they are the thin and
-     refusal sheets' only text colour. All four now clear 4.5 on ground, on
-     surface, and on their own tint with the .88 applied. */
-  --good-bright: #0A6138;
-  --fair-bright: #6F4D0F;
-  --walk-bright: #9A2B14;
-  --unknown-bright: #4C535A;
-
-  --shadow: 0 1px 2px rgba(20, 22, 26, .06), 0 8px 24px -14px rgba(20, 22, 26, .2);
-  --shadow-lift: 0 2px 8px rgba(20, 22, 26, .08), 0 20px 44px -22px rgba(20, 22, 26, .3);
-
-  /* Same values as the media-query block above; they move together. */
-  --sheen: inset 0 1px 0 rgba(255, 255, 255, .9);
-  --sheen-strong: inset 0 1px 0 rgba(255, 255, 255, 1);
-  --grad-surface: linear-gradient(180deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, 0) 100%);
-  --grad-raised: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 100%);
-  --elev-1: 0 1px 2px rgba(20, 22, 26, .06), 0 4px 12px -6px rgba(20, 22, 26, .14);
-  --elev-2: 0 1px 3px rgba(20, 22, 26, .08), 0 10px 22px -12px rgba(20, 22, 26, .22);
-  --elev-3: 0 2px 6px rgba(20, 22, 26, .08), 0 20px 40px -20px rgba(20, 22, 26, .3);
-  --glow-brand: 0 8px 20px -8px rgba(229, 22, 94, .45);
-  --ambient: radial-gradient(130% 55% at 50% -12%, rgba(229, 22, 94, .08) 0%, rgba(229, 22, 94, 0) 62%);
+  --raised: #F3F4EF;
+  --hairline: #E7E8E3;
+  --scrim: rgba(18, 20, 18, .38);
+  --ink: #111210;
+  --ink-muted: #5E6058;
+  --ink-faint: #676961;
+  --good: #377723;
+  --good-bright: #2E661D;
+  --good-on: #FFFFFF;
+  --fair: #896327;
+  --fair-bright: #73521E;
+  --fair-on: #FFFFFF;
+  --walk: #B53D26;
+  --walk-bright: #A33520;
+  --walk-on: #FFFFFF;
+  --unknown: #5E6058;
+  --unknown-bright: #55574F;
+  --unknown-on: #FFFFFF;
+  --shadow: 0 8px 20px rgba(25, 25, 25, .19);
+  --shadow-lift: 0 26px 55px -20px rgba(25, 32, 44, .16);
 }
 
-/* DESIGN.md section 2 gives the price hero a second size on a narrow phone.
-   It lives with the token rather than in camera.css so the hero cannot be
-   restyled somewhere that does not know about the step. */
-@media (max-width: 379px) {
-  :root { --t-price-size: 64px; }
+/* The big figures step down on a narrow or a short phone. */
+@media (max-width: 379px), (max-height: 766px) {
+  :root { --t-price-size: 60px; --t-hero-size: 46px; }
+}
+@media (max-width: 339px), (max-height: 700px) {
+  :root { --t-price-size: 54px; --t-hero-size: 38px; --pad: 20px; --cta: 52px; }
 }
 
 /*
- * Per-tier bindings. A screen asks for --tier-ink and --tier-field and never
- * names a colour, so the confidence treatments below can swap the fill without
- * every screen knowing how.
+ * Per-tier bindings. A screen asks for --tone (the field) or --tier (a mark or a word) and never names a colour.
+ * [data-great] is the best good price: the same tier, the lime field.
  */
 [data-tier="good"] {
+  --tone: var(--tone-good);
   --tier: var(--good);
   --tier-bright: var(--good-bright);
   --tier-on: var(--good-on);
 }
+[data-tier="good"][data-great] { --tone: var(--tone-great); }
 [data-tier="fair"] {
+  --tone: var(--tone-fair);
   --tier: var(--fair);
   --tier-bright: var(--fair-bright);
   --tier-on: var(--fair-on);
 }
 [data-tier="walk_away"] {
+  --tone: var(--tone-pricey);
   --tier: var(--walk);
   --tier-bright: var(--walk-bright);
   --tier-on: var(--walk-on);
 }
 [data-tier="unknown"] {
+  --tone: var(--tone-violet);
   --tier: var(--unknown);
   --tier-bright: var(--unknown-bright);
   --tier-on: var(--unknown-on);

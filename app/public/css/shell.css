@@ -1,23 +1,8 @@
 /*
- * The shell: the phone frame, and the primitives shared by the four screens
- * that are pages rather than the camera.
- *
- * There is no app bar. The old one carried a wordmark and two developer buttons
- * across the top of every screen, which on a camera-first app is 56 pixels of
- * chrome sitting on the picture. The wordmark now lives inside the camera
- * surface, over the feed, where it costs nothing.
- *
- * Navigation is three targets, thumb height, either side of the shutter, and
- * since 2026-09-10 every page has them and not just the camera. This file used
- * to say "there is no tab bar", and what that produced was a lone shutter
- * floating at the bottom of Saved and You with nothing under it and no way to
- * cross between the two without going through the viewfinder. `.page-bar`
- * below is that bar; its markup is built once in js/lib/pagebar.js. The camera
- * keeps its own, because that one is drawn over a live feed and slides away on
- * a verdict.
+ * The frame every screen sits in: the phone column, the page, its heading, its lists, its dock.
+ * The look is the receipt design (docs/design/receipt-redesign/kit); the colours and sizes are tokens.css.
  */
-
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
   margin: 0;
@@ -28,8 +13,10 @@ html, body {
   font-family: var(--f-ui);
   font-size: 16px;
   line-height: 1.45;
+  letter-spacing: -.02em;
   -webkit-font-smoothing: antialiased;
 }
+button, input, select, textarea { letter-spacing: inherit; }
 
 body {
   display: flex;
@@ -37,20 +24,6 @@ body {
   align-items: center;
 }
 
-/*
- * The phone. On a real phone it is simply the whole viewport.
- *
- * `dvh` and never `vh`, everywhere in this file. This used to declare `100vh`
- * and then `100dvh` over it as a fallback, while the desktop block below used
- * `100dvh` with no fallback at all -- so the stylesheet disagreed with itself
- * about which unit was the real one. `vh` on a phone is the LARGEST viewport,
- * the one with the browser's address bar collapsed, so a `100vh` box is taller
- * than the screen for as long as the bar is showing and the shutter sits below
- * the fold on exactly the first tap of a cold start. `dvh` is the viewport that
- * is actually there. Every browser that can run this app (getUserMedia, WASM,
- * ES modules) has supported it since 2022, which is why the fallback line is
- * gone rather than duplicated into the block below.
- */
 .device {
   width: 100%;
   max-width: 420px;
@@ -62,34 +35,25 @@ body {
   overflow: hidden;
 }
 
+/* On a wide window the app is a phone on a table. */
 @media (min-width: 520px) {
-  body { padding: 26px 0; background: #000; }
+  body { padding: 26px 0; background: #EAECEF; }
   .device {
     min-height: min(880px, calc(100dvh - 52px));
     height: min(880px, calc(100dvh - 52px));
-    border-radius: 34px;
-    border: 1px solid #24272c;
-    box-shadow: var(--shadow-lift);
+    border-radius: 46px;
+    box-shadow: var(--shadow-lift), 0 0 0 1px rgba(20, 22, 35, .06);
   }
 }
 
-/*
- * The keyboard is up (js/lib/keyboard-fit.js, 2026-11-20). An iPhone keyboard slides over the
- * page and `dvh` does not move, so the frame takes the height left above the keys (--app-h, the
- * visual viewport). Sheets are sized in % of the frame and pages fill it, so they all sit above
- * the keyboard instead of under it. The page bar steps aside so the field and its list get the room.
- */
+/* With the phone's keyboard up the app takes the room that is left (lib/keyboard-fit.js), and the dock steps
+   aside: a bar riding on the keyboard covers the list being searched. */
 html[data-keyboard="open"] .device {
   height: var(--app-h, 100dvh);
   min-height: 0;
 }
 html[data-keyboard="open"] .page-bar { display: none; }
 
-/*
- * The screen slot. The camera fills it absolutely and scrolls nothing; a page
- * scrolls inside itself. Padding lives on the page, never here, because the
- * camera must reach every edge.
- */
 #screen {
   position: relative;
   flex: 1 1 auto;
@@ -109,50 +73,51 @@ html[data-keyboard="open"] .page-bar { display: none; }
   position: absolute;
   inset: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: max(22px, env(safe-area-inset-top)) var(--pad) 18px;
   background: var(--ground);
   display: flex;
   flex-direction: column;
   gap: var(--gap);
-  /* On a phone this bar is not drawn at all. Showing it inside the frame on a
-     desktop only advertises that the frame is a simulation. */
   scrollbar-width: none;
 }
 .page::-webkit-scrollbar { display: none; }
-
-/* A page that carries the bottom bar pads itself with the bar. The 18px above
-   would otherwise sit BELOW a sticky bar pinned to bottom:0, which stops it
-   reaching the bottom edge at the end of the scroll and leaves a strip of bare
-   ground under it. */
+/* A page that carries the dock or a pinned footer ends where that does. */
 .page:has(.page-bar) { padding-bottom: 0; }
 .page:has(> .page-foot) { padding-bottom: 0; }
-
-/*
- * Nothing on a page is squeezed to fit. A flex column shrinks its children by
- * default, which silently flattened a 4:5 share card into a letterbox and drew
- * a keypad through its own caption. Anything that wants the slack asks for it.
- */
 .page > * { flex: none; }
 
 .page-head { margin: 6px 0 8px; }
 
-/* The market picker's own prompt: the shin-say unit under the kicker, not a
-   heading beside a bare face (avatar-presence.md's opening rule -- every
-   hint and prompt is Pexi talking through the one face-and-bubble unit). */
+/* A sub-page: the back button on the left, the title centred, as in the design. */
+.page-head:has(> .pbk) {
+  display: grid;
+  grid-template-columns: var(--round) minmax(0, 1fr) var(--round);
+  align-items: center;
+  column-gap: 8px;
+}
+.page-head:has(> .pbk) > * { grid-column: 1 / -1; }
+.page-head:has(> .pbk) > .pbk { grid-column: 1; grid-row: 1; }
+.page-head:has(> .pbk) > h1 {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: center;
+  font-size: 25px;
+  line-height: 1.15;
+}
+.page-head:has(> .pbk) > .page-act { grid-column: 3; grid-row: 1; }
+/* The small label above a title has no place in the design's centred bar. */
+.page-head:has(> .pbk) > .kicker { display: none; }
+.page-head:has(> .pbk) > h1 ~ * { margin-top: 12px; }
+.page-head:has(> .pbk) > h1 ~ .page-act { margin-top: 0; }
+
 .mkt-say { margin-top: 2px; }
 
-/*
- * 26px, not 30px. At 30 the page title was the largest thing in the app outside
- * the price hero, on screens whose job is a list, and the kicker above it was
- * reading as a caption to a poster rather than as a line of the same block.
- * DESIGN.md section 2 gives 72px to the price and 34px to the verdict word; a
- * heading on a settings page has no claim on the space under those.
- */
 .page h1 {
   font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 26px;
-  letter-spacing: -.03em;
+  font-weight: 700;
+  font-size: 35px;
+  letter-spacing: var(--t-verdict-track);
   line-height: 1.1;
   margin: 0;
   text-wrap: balance;
@@ -160,9 +125,9 @@ html[data-keyboard="open"] .page-bar { display: none; }
 
 .kicker {
   font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .16em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: var(--t-label-track);
   text-transform: uppercase;
   color: var(--ink-faint);
   margin: 0 0 8px;
@@ -170,61 +135,46 @@ html[data-keyboard="open"] .page-bar { display: none; }
 
 .block { display: flex; flex-direction: column; gap: 10px; }
 
-/*
- * A section heading that is a heading, and the header of a grouped list. It
- * sits OUTSIDE the card it names, which is the inset-grouped convention: the
- * label belongs to the gap and the card holds only rows.
- *
- * `.block-h` was here: 10px mono uppercase at .16em, which is DESIGN.md section
- * 2's Label role -- "11px, 600, 0.12em, Mono, uppercase, provenance only",
- * where Mono "earns its place because honesty about sources is the product".
- * FLAWS.md item 6 is that seventeen section headings across eight screens were
- * spending that signal, so mono uppercase had stopped meaning "this is a
- * recorded measurement" and started meaning "this is a heading". You was fixed
- * first, privately, in you.css; this is that same rule moved here unchanged so
- * every page can agree with it, and `.block-h` is deleted because with Saved
- * and Licences on this rule nothing was left using it.
- *
- * Instrument Sans, sentence case, 17px, `--ink`. Real heading weight at a
- * readable size, and mono uppercase is a source and a date again.
- */
 .sect-h {
   font-family: var(--f-display);
   font-weight: 700;
-  font-size: 17px;
-  letter-spacing: -.02em;
-  line-height: 1.25;
+  font-size: 25px;
+  letter-spacing: var(--t-verdict-track);
+  line-height: 1.15;
   color: var(--ink);
   margin: 14px 0 2px;
   text-transform: none;
 }
 
 .fineprint {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.45;
   color: var(--ink-faint);
   margin: 0;
 }
 
 /* One committing action per page. If a page has two, one of them is wrong. */
 .cta {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-height: var(--tap);
-  font-family: var(--f-display);
+  min-height: var(--cta);
+  font-family: var(--f-ui);
   font-weight: 700;
-  font-size: 17px;
-  letter-spacing: -.01em;
-  padding: 14px 18px;
+  font-size: 18px;
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  padding: 10px 22px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--ink);
   color: var(--ground);
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
-/* :disabled, :active, :focus-visible and the transition now come from
-   components.css, which applies them to every pressable in the app rather than
-   to this one. */
 
 .linky {
   display: block;
@@ -232,22 +182,15 @@ html[data-keyboard="open"] .page-bar { display: none; }
   min-height: 44px;
   background: none;
   border: 0;
-  color: var(--ink-faint);
+  color: var(--ink);
   font-family: var(--f-ui);
-  font-size: 14px;
+  font-weight: 700;
+  font-size: 15px;
   cursor: pointer;
   padding: 10px 0;
 }
-/* :hover moved to components.css, where it is gated behind a real pointer.
-   Ungated, it sticks to the last thing tapped on a touch screen and reads as a
-   selection the user did not make. */
-
-/* The list screens' "Try again" (UX R-13, R-60): 48px, the size of a control
-   used on the way to an answer. A separate class so the other .linky buttons
-   (close, back-style links) keep their 44px. */
-.linky-retry {
-  min-height: 48px;
-}
+/* The list screens' "Try again" (UX R-13, R-60): 48px, the size of a control, not of a footnote. */
+.linky-retry { min-height: 48px; }
 
 /* A settings row: a label on the left, its current value on the right. */
 .rowbtn {
@@ -256,408 +199,226 @@ html[data-keyboard="open"] .page-bar { display: none; }
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: var(--tap);
-  padding: 12px 16px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--r-md);
+  min-height: 62px;
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
   color: var(--ink);
   font-family: var(--f-ui);
-  font-size: 15px;
+  font-weight: 700;
+  font-size: 16px;
   cursor: pointer;
   text-align: left;
 }
-.rowbtn-v { color: var(--ink-faint); font-family: var(--f-mono); font-size: 13px; }
+.rowbtn-v { color: var(--ink-muted); font-weight: 400; font-size: 15px; font-variant-numeric: tabular-nums; }
 
-/* ------------------------------------------------- inset grouped lists */
+/* ------------------------------------------------------------------- lists */
 
-/*
- * A group of settings rows, as one card rather than as a stack of separate
- * ones.
- *
- * Every page behind the camera was drawing its rows as individual `.rowbtn`
- * cards, each with its own border and its own 16px radius, 8px apart. Three of
- * those in a column is three boxes and two gaps announcing nothing: the rows
- * were already related, and the spacing was the only thing saying so. One card
- * with hairlines between the rows says it in the shape, and the hairline is
- * inset 16px from the left so it reads as a divider inside a thing rather than
- * as the edge of another thing.
- *
- * `.rowbtn` is not deleted. It is still what a single row on its own should be,
- * and other screens use it; what changed is that a GROUP of them is a group.
- */
+/* A list is rows on the paper with a hairline between them, not a card. */
 .ilist {
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border-radius: var(--r-md);
-  overflow: hidden;
 }
-
 .ilist-row {
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 52px;
-  padding: 14px 16px;
+  min-height: 62px;
+  padding: 10px 0;
   background: none;
   border: 0;
   border-radius: 0;
   color: var(--ink);
   font-family: var(--f-ui);
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.3;
   text-align: left;
-  /* 2026-11-30: rows that are links (Delete my data, Help and contact, Rate Pexi) were underlined
-     end to end beside button rows that were not. The chevron says the row goes somewhere. */
   text-decoration: none;
 }
 button.ilist-row { cursor: pointer; }
-
-/* The divider is a pseudo-element and not a border, so it can start 16px in
-   while the row's own background still reaches the card's edge. */
 .ilist-row + .ilist-row::before {
   content: "";
   position: absolute;
-  left: 16px;
+  left: 0;
   right: 0;
   top: 0;
   height: 1px;
   background: var(--hairline);
 }
-
-.ilist-l {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* The value on the right is mono, because on these rows it is a count, a date
-   or a market: a recorded fact, which is the one job DESIGN.md section 2 gives
-   the mono face. */
+.ilist-l { flex: 1 1 auto; min-width: 0; }
 .ilist-v {
   flex: 0 0 auto;
-  font-family: var(--f-mono);
-  font-size: 13px;
-  color: var(--ink-faint);
+  font-weight: 400;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
 }
-
-/* The chevron says the row goes somewhere. A row that only reports a value does
-   not get one, which is the whole of the difference between the two. */
+/* The chevron says the row goes somewhere. A row that only reports a value does not carry one. */
 .ilist-c,
 .ilist-k {
   flex: 0 0 auto;
   display: inline-flex;
-  color: var(--ink-faint);
+  color: var(--ink);
 }
-.ilist-k { color: var(--ink); }
-
 .ilist-row:focus-visible {
   outline: var(--ring-width) solid currentColor;
   outline-offset: calc(var(--ring-offset) * -1);
+  border-radius: var(--r-sm);
   z-index: 1;
 }
-
 @media (hover: hover) and (pointer: fine) {
   button.ilist-row:hover { background: var(--raised); }
 }
 
-/* ------------------------------------------------------- the back control */
+/* ------------------------------------------------------- round buttons */
 
-/*
- * A sub-page's way back to its parent.
- *
- * Past scans, Recently removed, the market picker and the licences screen are
- * all reached from a page and had a word, "Back", set as a 12px mono link above
- * the kicker. It was the smallest target on each of those screens and it read as
- * a label. A 44px chevron is the platform's own shape for this and it is the one
- * control on the screen a thumb goes to without reading.
- */
+/* The back button on a sub-page, and any round button on paper. */
 .pbk {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin: 0 0 2px -10px;
+  width: var(--round);
+  height: var(--round);
+  margin: 0;
   padding: 0;
-  background: none;
+  background: var(--raised);
   border: 0;
   border-radius: 50%;
-  color: var(--ink-muted);
+  color: var(--ink);
   cursor: pointer;
-  transition: color var(--t-tint) linear;
 }
-.pbk:active { color: var(--ink); }
+.pbk:active { filter: brightness(.92); }
 .pbk:focus-visible {
   outline: var(--ring-width) solid currentColor;
   outline-offset: var(--ring-offset);
 }
-@media (hover: hover) and (pointer: fine) {
-  .pbk:hover { color: var(--ink); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pbk { transition: none; }
-}
 
-/*
- * The page footer. It floats over the bottom of the scroll rather than sitting
- * at the end of it, so the committing action is under the thumb whether the page
- * is one screen long or ten.
- */
+/* ------------------------------------------------------- the pinned footer */
+
+/* Edge to edge and flush with the bottom. The fade is the page's own ground, so text never shows under it. */
 .page-foot {
   position: sticky;
   bottom: 0;
+  z-index: 3;
   margin-top: auto;
-  /* Edge to edge and flush with the bottom: the page's own padding left an 18 px strip under the button that
-     the text scrolled through, and a box 20 px short of each edge (2026-12-10). */
   margin-left: calc(var(--pad) * -1);
   margin-right: calc(var(--pad) * -1);
   padding: 14px var(--pad) max(18px, env(safe-area-inset-bottom));
-  /*
-   * Opaque under the control and fading above it. A list scrolling visibly
-   * behind a floating button reads as a rendering fault, not as depth.
-   *
-   * The fade is 14 pixels and stated in pixels, not 40% of the footer's height,
-   * which is FLAWS.md item 10. At 40% of a 28px-padded footer the ramp ran
-   * something like 45 pixels, and measured on You at mid-scroll it left 80% of
-   * a `.fineprint` paragraph and 47% of a `.rowbtn` half-dissolved -- readable
-   * enough to try to read, faint enough to fail. That is the exact appearance
-   * of a rendering fault the gradient was added to prevent. A short steep ramp
-   * makes a line either clearly there or clearly gone.
-   *
-   * The other half of that item's suggested fix, bottom padding on `.page` equal
-   * to the footer height, is deliberately NOT applied: `.page-foot` is sticky
-   * and therefore still in flow as the last child, so at the bottom of the
-   * scroll the last item already clears it. Padding would add a permanent band
-   * of dead space to fix an overlap that only exists mid-scroll, and the ramp
-   * is what fixes that.
-   */
   background: linear-gradient(180deg, transparent, var(--ground) 14px);
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-/* ---------------------------------------------------------- the page bar */
+/* ---------------------------------------------------------------- the dock */
 
-/*
- * The same three targets as the camera's bar, in the same order, on every page
- * behind it. Markup in js/lib/pagebar.js, so the active state is decided once.
- *
- * Sticky and IN FLOW as the last child of `.page`, which is the scroll
- * container. That is the shape that needs no JS and no measured offset: the bar
- * reserves its own height at the end of the scroll, so the last line of content
- * can never end up underneath it, and it stays pinned to the bottom of the
- * viewport while the content behind it scrolls. `position: fixed` inside
- * `.device` would have taken it out of flow and required exactly the bottom
- * padding it then made necessary, on every page, maintained by hand.
- *
- * This is the You screen's overlap bug: the build line was the last thing on
- * that page and sat under a shutter that was floating over it with nothing in
- * flow to push it clear.
- */
+/* Activity, the scan pill, Settings. Fully opaque: frosted, a row's text read through under the labels
+   (page-bar-opaque.test.mjs). */
 .page-bar {
   position: sticky;
   bottom: 0;
   z-index: 4;
   margin-top: auto;
-  /* The stated height is the bar; the inset is the phone's home indicator. */
-  height: calc(84px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  /* The page pads itself at --pad; the bar reaches both edges. */
   margin-left: calc(var(--pad) * -1);
   margin-right: calc(var(--pad) * -1);
+  padding: 10px 30px calc(12px + env(safe-area-inset-bottom));
   background: var(--ground);
   border-top: 1px solid var(--hairline);
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  justify-content: space-between;
 }
-
 .pbar-i {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  min-width: 64px;
+  justify-content: center;
+  gap: 3px;
+  min-width: 70px;
+  min-height: 48px;
   padding: 0;
   background: none;
   border: 0;
   color: var(--ink-faint);
   font-family: var(--f-ui);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .02em;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
   transition: color var(--t-tint) linear;
 }
-.pbar-i:active { color: var(--ink); } /* build 7 R-87: a tint, no movement */
+.pbar-i:active,
+.pbar-i.on { color: var(--ink); }
 .pbar-i:focus-visible {
   outline: var(--ring-width) solid currentColor;
   outline-offset: var(--ring-offset);
   border-radius: var(--r-sm);
 }
-
-/* The pill behind the active icon. It is the indicator, and the ink change is
-   what carries it where the pill cannot be seen -- a 12% white wash is nothing
-   on a cream ground, so light theme gets the raised surface instead. */
-.pbar-ic {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 30px;
-  border-radius: 999px;
-  transition: background-color var(--t-tint) linear;
-}
-.pbar-i.on { color: var(--ink); }
-.pbar-i.on .pbar-ic { background: var(--pbar-pill, rgba(255, 255, 255, .12)); }
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) { --pbar-pill: var(--raised); }
-}
-:root[data-theme="light"] { --pbar-pill: var(--raised); }
-
-/*
- * The shutter travels. The primary act is never more than one tap away.
- *
- * 56px and white with a 3px brand ring: the camera's own shutter at two thirds
- * the size, rather than the --ink disc with a --ground collar this used to be.
- * The collar existed because the control was floating over the page with
- * nothing behind it; it is in a bar now and the bar is the separation.
- * `#fff` and not a token deliberately, and camera.css does the same: the
- * shutter is white in both themes, because it is the one control whose job is
- * to be found without looking.
- */
+.pbar-ic { display: inline-flex; }
 .mini-shutter {
-  width: 56px;
-  height: 56px;
-  flex: none;
-  border-radius: 50%;
-  background: #fff;
-  border: 0;
-  box-shadow: 0 0 0 3px var(--brand);
-  cursor: pointer;
-  transition: box-shadow var(--t-press) linear;
-  /* D-268 D22: the barcode glyph, centred, in the ring's colour. */
   display: grid;
   place-items: center;
-  color: var(--brand);
+  flex: none;
+  width: 82px;
+  height: 57px;
   padding: 0;
+  border: 0;
+  border-radius: 36px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  cursor: pointer;
 }
-.mini-shutter:active { box-shadow: 0 0 0 3px var(--brand), 0 0 0 7px rgba(229, 22, 94, .22); }
+.mini-shutter:active { filter: brightness(.92); }
 
-@media (prefers-reduced-motion: reduce) {
-  .pbar-i,
-  .mini-shutter { transition: none; }
-}
+/* -------------------------------------------------------------- empty pages */
 
-/*
- * An empty list is a screen Pexi is on, not a gap where content failed. It was
- * being drawn as one: 46px of padding at the top of a flex column whose items
- * do not grow, so on a phone the face and its line sat under the heading and
- * left roughly seven hundred pixels of nothing beneath the two nav rows.
- *
- * Growing rather than shrinking. `.page > *` is flex: none on purpose -- the
- * comment above it records a share card being squeezed into a letterbox -- so
- * this takes the slack explicitly and centres in it, which puts Pexi in the
- * middle of the space he is meant to occupy and leaves the rows where the thumb
- * expects them.
- */
 .empty {
   text-align: center;
   padding: 32px 12px;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* 16px from the face to the line. The gap below is what makes the step to a
-     button 20px, so the three pieces read as face, then line, then act. */
   gap: 16px;
 }
 .page > .empty { flex: 1 0 auto; }
-.empty p { margin: 0; max-width: 26ch; font-size: 14.5px; }
+.empty p { margin: 0; max-width: 28ch; font-size: 16px; }
 .empty .cta,
 .empty .btn--primary,
 .empty > button { margin-top: 4px; }
-
-/*
- * The face keeps its own colours here.
- *
- * This used to set `color: var(--ink-faint)`, and the character is drawn with
- * `stroke="currentColor"` -- so the one place Pexi appears at full size on an
- * otherwise bare screen was also the one place his outline was overridden to
- * grey. He came out washed out and slightly ill next to the same character
- * drawn correctly on the verdict.
- *
- * Only the line under him is muted, which is what --ink-faint is for.
- */
 .empty .face { color: var(--face-ink); }
 
 .face { display: block; }
-
-/*
- * The placeholder's other half, docs/design/AVATAR.md section 6: the state
- * name in mono under the face, behind FLAGS.placeholderLabels. `.face-block`
- * only wraps a face where a vertical stack fits; a face sitting inline beside
- * text in a row uses `.face` alone.
- */
 .face-block { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
 .face-label {
   font-family: var(--f-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: .12em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: var(--t-label-track);
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 
-/*
- * The entrance, FLAWS.md item 9.
- *
- * This was `.page > * { animation: rise ... }`: every direct child of every
- * screen, fading and sliding on every single arrival. Two things wrong with it.
- * It is the fade-and-slide-everything pattern, which is what a screen looks like
- * when nobody chose what should move. And it replayed on a path used dozens of
- * times a day -- camera to Saved and back is the app's main loop, not a
- * ceremony -- which is where motion costs the most and is wanted the least.
- *
- * Now: one element, the header block, and only the first time a screen is
- * opened in this session. `[data-fresh]` is set by router.js on that first
- * paint and removed on every arrival after it, so going back to Saved is
- * instant, and toggling a setting on You that repaints the screen is instant.
- * The camera is untouched by this and always was; it has its own motion.
- */
 @media (prefers-reduced-motion: no-preference) {
   #screen[data-fresh] .page-head { animation: rise var(--t-rise) var(--ease-land) both; }
   @keyframes rise {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: .35; transform: translateY(14px); }
     to { opacity: 1; transform: none; }
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .pbar-i { transition: none; }
+}
 
-/*
- * The route focus target, set by router.js after every navigation so focus lands
- * inside the screen the user asked for instead of back on <body>.
- *
- * No ring on it, and this is the one place in the app where that is right. It is
- * not a control -- it is an h1, or #screen itself on the camera -- and a ring
- * around it would draw a 420-pixel box round the whole viewport on every
- * navigation, which reads as a fault rather than as focus. The arrival is
- * signalled by the live region announcing the screen and by the next Tab landing
- * inside it. Every actual control keeps the shared ring from components.css.
- */
+/* Focus is moved to the screen on a change so a reader hears it; that is not a control, so it draws no ring. */
 #screen[tabindex="-1"]:focus,
 #screen [tabindex="-1"]:focus { outline: none; }
 
-/*
- * Scripting off. There is no server-rendered fallback -- every screen is drawn
- * by the router -- so without this the frame is simply black.
- */
 .noscript {
   padding: 40px var(--pad);
   color: var(--ink);
@@ -666,26 +427,15 @@ button.ilist-row { cursor: pointer; }
 }
 .noscript h1 {
   font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 30px;
-  letter-spacing: -.03em;
+  font-weight: 700;
+  font-size: 35px;
+  letter-spacing: var(--t-verdict-track);
   line-height: 1.1;
   margin: 0 0 12px;
 }
-.noscript p { margin: 0 0 10px; color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
+.noscript p { margin: 0 0 10px; color: var(--ink-muted); font-size: 16px; line-height: 1.5; }
 
-/*
- * The developer screen tag (js/screen-tag-badge.js). Not in the markup at all
- * unless tags are switched on (?tags=1, or the switch at the bottom of You), so
- * a real user never gets this element.
- *
- * Fixed to the top right, in the safe area, above every sheet and modal. Low
- * contrast on purpose, readable rather than loud: a dark chip with dim light text
- * reads over both a live camera feed and a cream page, which no single theme
- * token would. It never takes a tap (pointer-events none) and it has no
- * transition or animation of any kind: it is seen constantly and only ever
- * changes its text.
- */
+/* The small screen number in the corner, for reporting a screen by name (screen-tag-badge.js). */
 .screen-tag {
   position: fixed;
   z-index: 2147483647;
@@ -695,7 +445,7 @@ button.ilist-row { cursor: pointer; }
   border-radius: 4px;
   background: rgba(0, 0, 0, .5);
   color: rgba(255, 255, 255, .72);
-  font: 600 11px/1.2 var(--f-mono);
+  font: 500 11px/1.2 var(--f-mono);
   letter-spacing: .02em;
   pointer-events: none;
   user-select: none;
@@ -706,12 +456,7 @@ button.ilist-row { cursor: pointer; }
   .screen-tag { right: calc(50vw - 210px + 6px); }
 }
 
-/*
- * THE CONNECTION NOTICE (lib/connection-notice.js, Aurik 2026-12-03). Under the
- * top bar on every screen, above sheets, until the connection is back. Light
- * ink on a near-black chip in both themes (15.6:1), so it reads over the live
- * camera feed and over a cream page alike; it takes no tap.
- */
+/* "No connection", over whatever screen is up (lib/connection-notice.js). */
 .connection-notice {
   position: fixed;
   z-index: 2147483646;
@@ -719,12 +464,12 @@ button.ilist-row { cursor: pointer; }
   left: 50%;
   transform: translateX(-50%);
   max-width: min(360px, calc(100vw - 32px));
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: #14161A;
-  color: #F7F5F2;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
-  font: 600 15px/1.3 var(--f-body, -apple-system, system-ui, sans-serif);
+  padding: 13px 20px;
+  border-radius: 32px;
+  background: #111210;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25), 0 0 0 1px rgba(255, 255, 255, .14);
+  font: 700 15px/1.3 var(--f-ui);
   text-align: center;
   pointer-events: none;
 }

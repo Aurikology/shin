@@ -17,8 +17,8 @@
 <meta name="description" content="Point at a thing. Pexi tells you whether the price is fair. Pointe un objet. Pexi te dit si le prix est correct.">
 
 <!--
-  Dark is the design and light is the accommodation (tokens.css), so dark is
-  declared first and is what a browser that ignores the media attribute gets.
+  Light is the design (tokens.css). Dark is declared first because the app opens on
+  the camera, and it is what a browser that ignores the media attribute gets.
   The two values are --ground in each theme, so the phone's status bar and the
   desktop tab strip are painted the same colour as the app behind them rather
   than a near-miss.
@@ -28,8 +28,8 @@
   that means writing the meta from the same place that sets data-theme -- see
   the handoff note for main.js.
 -->
-<meta name="theme-color" content="#0B0C0E" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#EEF2F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111210" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
 
 <!--
@@ -63,15 +63,9 @@
 <link rel="apple-touch-icon" href="/icon-180.png">
 
 <!--
-  2026-11-11 (Aurik: the Cal AI look): every word and numeral is Apple's system
-  face, SF Pro, on an iPhone (-apple-system in tokens.css), with Inter, its open
-  look-alike, self-hosted for Android and the web. IBM Plex Mono carries
-  provenance and nothing else. No preload: the iPhone app, the 1.0 platform,
-  never fetches Inter, and a preload would download it for nothing. Before:
-  Bricolage Grotesque carried the numerals and the verdict word, Instrument
-  Sans every piece of interface text. Newsreader is gone: a serif reads as
-  an article, and three paragraphs of serif above the fold is what the old
-  verdict screen did wrong.
+  2026-12-20, the receipt design: Inter for headings and prices, DM Sans for
+  everything read, DM Mono for small labels, the same three on iPhone, Android
+  and the web. No preload: the camera opens first and shows almost no text.
 
   Self-hosted since 2026-09-06. This was a stylesheet on fonts.googleapis.com
   with preconnects to two Google origins above it -- two extra DNS+TLS
@@ -86,7 +80,6 @@
 <link rel="stylesheet" href="/css/shell.css">
 <link rel="stylesheet" href="/css/face.css">
 <link rel="stylesheet" href="/css/screens.css">
-<link rel="stylesheet" href="/css/glass.css">
 </head>
 <body>
   <!--

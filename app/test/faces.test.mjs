@@ -48,7 +48,7 @@ for (const who of Object.keys(FACE_SETS)) {
 
     test(`${who}/${state} carries the groups the app morphs and animates`, () => {
       const inner = faceInner(who, state);
-      for (const cls of ['face-disc', 'face-body', 'face-head', 'face-hat', 'face-brows', 'face-eyes', 'face-mouth', 'face-extras', 'face-ring']) {
+      for (const cls of ['face-disc', 'face-body', 'face-head', 'face-hat', 'face-brows', 'face-eyes', 'face-mouth', 'face-extras']) {
         assert.match(inner, new RegExp(`class="${cls}"`), `missing .${cls}`);
       }
     });

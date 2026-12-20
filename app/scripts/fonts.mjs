@@ -17,11 +17,7 @@
  *   node scripts/fonts.mjs           download and write public/fonts/ + fonts.css
  *   node scripts/fonts.mjs --check   fail if anything on disk is missing or stale
  *
- * The families and weights below are EXACTLY the ones the deleted link asked
- * for -- three families, weights 600/700/800, 400/500/600, 400/500/600 -- so
- * nothing on screen changes. Bricolage's `opsz,wght@12..96,<w>` collapses to a
- * fixed-weight face per weight on Google's side; that is what the old link was
- * already serving and it is reproduced here unaltered.
+ * The families and weights are the ones CSS2_URL below names.
  *
  * Subsets: latin and latin-ext only. The upstream stylesheet also carries
  * cyrillic, cyrillic-ext and vietnamese, which is 12 more files and about 40%
@@ -41,18 +37,16 @@ const FONT_DIR = fileURLToPath(new URL('../public/fonts/', import.meta.url));
 const CSS_FILE = fileURLToPath(new URL('../public/css/fonts.css', import.meta.url));
 
 /*
- * 2026-11-11, Aurik ("change our app font to the one that cal ai is using ... option 2"): the app
- * speaks in Apple's system face, SF Pro, as Cal AI does. SF Pro cannot be shipped (Apple licenses
- * it for Apple platforms only), so tokens.css asks for the system face first (-apple-system, which
- * IS SF Pro on an iPhone) and Inter, its open look-alike, is the self-hosted fallback for Android
- * and the web. Bricolage Grotesque and Instrument Sans were retired; IBM Plex Mono stays.
- * (The query that served the old faces: Bricolage+Grotesque:opsz,wght@12..96,600;700;800 and
- * Instrument+Sans:wght@400;500;600.)
+ * 2026-12-20, from Jamin's design files (docs/design/receipt-redesign/kit): Inter for headings and prices,
+ * DM Sans for everything read, DM Mono for small labels. They replace Apple's system face (Aurik, 2026-11-11)
+ * and IBM Plex Mono; the same three now show on iPhone, Android and the web. All three carry the French accents
+ * and are under the SIL Open Font License, whose text ships beside the files (public/fonts/*-OFL.txt).
  */
 const CSS2_URL =
   'https://fonts.googleapis.com/css2' +
-  '?family=Inter:wght@400;500;600;700;800' +
-  '&family=IBM+Plex+Mono:wght@400;500;600' +
+  '?family=DM+Sans:wght@400;500;600;700;800' +
+  '&family=DM+Mono:wght@400;500' +
+  '&family=Inter:wght@700;800' +
   '&display=swap';
 
 /** Which of the upstream subsets we keep. See the header comment. */

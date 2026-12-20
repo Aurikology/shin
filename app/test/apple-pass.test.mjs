@@ -19,9 +19,9 @@ test('a page with a sticky footer draws nothing under it: the footer reaches the
 });
 
 test('the footer is the colour of the page behind it in both themes, not a box on it', () => {
-  const glass = read('css/glass.css');
-  assert.match(rule(glass, '.page-foot'), /var\(--g-foot\)/);
-  assert.ok((glass.match(/--g-foot:/g) ?? []).length >= 3, 'dark, light by the phone, light by choice');
+  const foot = rule(read('css/shell.css'), '.page-foot');
+  assert.match(foot, /var\(--ground\)/);
+  assert.match(rule(read('css/shell.css'), '.page'), /background:\s*var\(--ground\)/);
 });
 
 test('How Pexi works: the dots for the other steps can be seen', () => {

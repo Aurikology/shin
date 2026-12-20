@@ -1,38 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88" color="#12233A" role="img" data-who="deadpan" data-state="unknown">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" width="88" height="88" color="#111210" role="img" data-who="deadpan" data-state="unknown">
   <title>Pexi deadpan unknown</title>
-  <circle class="face-disc" cx="44" cy="44" r="40.5" fill="#DDF1FA"/>
-  <g class="face-body">
-  <path d="M32 67 C27 70 22 73 19.2 76 A40.5 40.5 0 0 0 68.8 76 C66 73 61 70 56 67 Z" fill="#2BB5F0" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M37.30 70 L39.70 70 L42.20 77 L39.80 77 Z M48.30 70 L50.70 70 L48.20 77 L45.80 77 Z" fill="#F26B1D" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-  <rect x="38.5" y="75.5" width="11" height="7" rx="1.5" fill="#FFFFFF" stroke="currentColor" stroke-width="2"/>
-  <path d="M40.30 77.4 h0.87 v3.2 h-0.87 Z M41.61 77.4 h0.44 v3.2 h-0.44 Z M42.48 77.4 h1.31 v3.2 h-1.31 Z M44.22 77.4 h0.44 v3.2 h-0.44 Z M45.09 77.4 h0.44 v3.2 h-0.44 Z M45.96 77.4 h0.87 v3.2 h-0.87 Z M47.26 77.4 h0.44 v3.2 h-0.44 Z" fill="#12233A"/>
-</g>
-  <g class="face-head">
-    <ellipse cx="19.5" cy="48" rx="4" ry="5.4" fill="#2BB5F0" stroke="currentColor" stroke-width="3"/>
-  <ellipse cx="68.5" cy="48" rx="4" ry="5.4" fill="#2BB5F0" stroke="currentColor" stroke-width="3"/>
-  <path class="face-skull" d="M44 17 C59 17 68 30 68 46 C68 62 59 70.5 44 70.5 C29 70.5 20 62 20 46 C20 30 29 17 44 17 Z" fill="#2BB5F0" stroke="currentColor" stroke-width="3"/>
-  <path d="M21.6 44 C21.4 60 30 69 44 69 C34.5 64.5 28.5 55 28.4 44 C28.4 39.5 29.2 35.5 30.6 32.2 C25.4 35.6 21.9 39.4 21.6 44 Z" fill="#1E93C9"/>
-    <g class="face-hat">
-  <path d="M24 29.5 C26 19 35 14.5 44 14.5 C53 14.5 62 19 64 29.5 C57 27 31 27 24 29.5 Z" fill="#F26B1D" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M44 14.5 L44 10.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-  <g>
-    <path d="M34.5 9.5 Q44 5.5 53.5 9.5 Q44 13.5 34.5 9.5 Z" fill="#F26B1D" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="44" cy="9.5" r="1.5" fill="#12233A"/>
-  </g>
-</g>
-    <g class="face-brows"><path d="M40.00 31.73 Q33.00 31.40 26.00 32.87 A1.13 1.13 0 0 1 26.00 35.13 Q33.00 34.80 40.00 36.27 A2.27 2.27 0 0 1 40.00 31.73 Z M48.00 36.27 Q55.00 36.60 62.00 35.13 A1.13 1.13 0 0 1 62.00 32.87 Q55.00 33.20 48.00 31.73 A2.27 2.27 0 0 1 48.00 36.27 Z" fill="currentColor"/></g>
-    <g class="face-eyes"><ellipse cx="33.5" cy="47" rx="8.5" ry="9" fill="#FFFFFF"/>
-    <circle cx="33.5" cy="47" r="4.6" fill="#12233A"/>
-    <path d="M25.00 47.00 A8.5 9 0 0 1 42.00 47.00 Z" fill="#2BB5F0"/>
-    <path d="M25.00 47.00 L42.00 47.00" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-    <ellipse cx="33.5" cy="47" rx="8.5" ry="9" fill="none" stroke="currentColor" stroke-width="2.4"/>
-    <ellipse cx="54.5" cy="47" rx="8.5" ry="9" fill="#FFFFFF"/>
-    <circle cx="54.5" cy="47" r="4.6" fill="#12233A"/>
-    <path d="M46.00 47.00 A8.5 9 0 0 1 63.00 47.00 Z" fill="#2BB5F0"/>
-    <path d="M46.00 47.00 L63.00 47.00" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-    <ellipse cx="54.5" cy="47" rx="8.5" ry="9" fill="none" stroke="currentColor" stroke-width="2.4"/></g>
-    <g class="face-mouth"><path d="M39.5 64 L48.5 64" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/></g>
-  </g>
+  <circle class="face-disc" cx="44" cy="44" r="44" fill="#BFDDFF"/>
+  <g class="face-head"><g transform="translate(43.4 45.6) rotate(-11) scale(0.0735) translate(-512 -506)">
+    <g class="face-hat"><path d="M355 113L828 151Q944 165 907 393L754 377Z" fill="#FFFFFF" stroke="currentColor" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path class="face-skull" d="M827 151C727 144 715 568 718 892L644 840L572 885L500 831L427 876L353 822L281 867L211 815L135 852C144 616 170 131 355 113Q392 110 465 120Z" fill="#FFFFFF" stroke="currentColor" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+    <g class="face-body"><g transform="rotate(4 420 741)"><path d="M249 708h12v66h-12ZM270 708h22v66h-22ZM301 708h8v66h-8ZM318 708h27v66h-27ZM354 708h13v66h-13ZM376 708h7v66h-7ZM392 708h16v66h-16ZM417 708h25v66h-25ZM451 708h9v66h-9ZM469 708h14v66h-14ZM492 708h26v66h-26ZM527 708h10v66h-10ZM546 708h20v66h-20ZM575 708h8v66h-8Z" fill="currentColor"/></g></g>
+    <g class="face-eyes"><path d="M355.28 388L407.3 449.13A56 104 0 1 1 416.78 366.38Z" fill="currentColor"/><path d="M288 408.8L436 408.8V264H288Z" fill="#FFFFFF"/><path d="M288 408.8L436 408.8" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M541.28 400L593.3 461.13A56 104 0 1 1 602.78 378.38Z" fill="currentColor"/><path d="M474 420.8L622 420.8V276H474Z" fill="#FFFFFF"/><path d="M474 420.8L622 420.8" fill="none" stroke="currentColor" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 422a80 80 0 1 0 160 0a80 80 0 1 0-160 0ZM468 434a80 80 0 1 0 160 0a80 80 0 1 0-160 0Z" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M442 414Q455 392 468 426" fill="none" stroke="currentColor" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="face-brows"><path d="M296 254Q355 250 416 258M494 266Q556 266 616 276" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="face-mouth"><path d="M395 591L507 601" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </g></g>
   <g class="face-extras"></g>
-  <circle class="face-ring" cx="44" cy="44" r="40.5" fill="none" stroke="currentColor" stroke-width="3"/>
 </svg>
