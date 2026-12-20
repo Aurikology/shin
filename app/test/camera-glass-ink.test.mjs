@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const read = (p) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const tokens = read('../public/css/tokens.css');
-const depth = read('../public/css/screens/depth.css');
+const depth = read('../public/css/screens/camera.css'); // Amended 2026-12-20: depth.css went with the old look
 
 const lum = (rgb) => {
   const [r, g, b] = rgb.map((v) => v / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -50,7 +50,7 @@ function rulesFor(css, sel) {
 test('glass that carries words keeps white at 4.5:1 or better over a white label', () => {
   const r = ratio(WHITE, overWhite(rgbaToken('glass-ink')));
   assert.ok(r >= 4.5, `white on --glass-ink over white: ${r.toFixed(2)}:1`);
-  // The chips' quieter ink (.82 white) is measured too.
+  // The chips' quieter ink (.82 white, kept as the floor for any quieter ink) is measured too.
   const bg = overWhite(rgbaToken('glass-ink'));
   const ink = bg.map((c) => 255 * 0.82 + c * 0.18);
   assert.ok(ratio(ink, bg) >= 4.5, `chip ink on --glass-ink over white: ${ratio(ink, bg).toFixed(2)}:1`);
@@ -61,9 +61,9 @@ test('control: the icon glass alone would not clear the floor for words', () => 
   assert.ok(r < 4.5, `--glass now clears 4.5 (${r.toFixed(2)}); this test's premise changed, revisit it`);
 });
 
-for (const sel of ['.scan-note', '.cam-shin .bubble', '.cam-chip:not(.on)']) {
+for (const sel of ['.scan-note', '.cam-shin .bubble', '.cam-meter']) {
   test(`${sel} is filled with --glass-ink`, () => {
-    assert.match(rulesFor(depth, sel), /background-color:\s*var\(--glass-ink\)/, `${sel} has no --glass-ink fill in depth.css`);
+    assert.match(rulesFor(depth, sel), /background(?:-color)?:\s*var\(--glass-ink\)/, `${sel} has no --glass-ink fill in camera.css`);
   });
 }
 

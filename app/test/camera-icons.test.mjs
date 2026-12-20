@@ -54,11 +54,12 @@ const BAR = between(CAMERA, '<div class="cam-bar">', '</div>\n      </div>', 'th
 const TOP = between(CAMERA, '<div class="cam-top">', '<div class="reticle"', 'the top band');
 const CONTROLS = TOP + BAR;
 
-// The three, in bar order: [class, data-act, the ui-strings key of the aria-label].
+// The icon-only ones: [class, data-act, the ui-strings key of the aria-label].
 const ICONS = [
-  ['scan-code-btn', 'scan-barcode', 'cam_scan_barcode'],
+  // Amended 2026-12-20 (the receipt design): the scan control carries its words, "Check price", so it has its own test below.
   ['shutter', 'shoot', 'cam_shutter'],
-  // Amended 2026-11-22: the keyboard icon button became the Type name chip (text, not an icon), so it leaves this list.
+  ['cam-round" data-act="progress', 'progress', 'nav_progress'],
+  ['cam-round" data-act="manual-search', 'manual-search', 'cam_find'],
 ];
 
 /** The markup of one button, from its opening tag to its closing one. */
@@ -75,11 +76,11 @@ test('the barcode, camera and keyboard icon buttons are all on the camera, in th
   const order = [...BAR.matchAll(/data-act="([\w-]+)"/g)].map((m) => m[1]);
   /* Build 7 R-98 (the bar keeps three items, as the pages do): the keyboard button moved to the top band,
      beside the torch, so the bar is Saved, the scan control, the shutter (only while the photo flag is on), You. */
-  // Amended 2026-11-22: Aurik's Cal AI camera: X (to Progress) and ? on top; a chip row (Barcode, Type name) over torch | barcode | (shutter) | a balancing gap; Saved and Settings left the camera.
-  assert.deepEqual(order, ['chip-barcode', 'manual-search', 'torch', 'scan-barcode', 'shoot']);
+  // Amended 2026-12-20 (the receipt design): settings, logo and light on top; Activity, Check price and Find a product below.
+  assert.deepEqual(order, ['progress', 'scan-barcode', 'shoot', 'manual-search']);
   // Amended 2026-11-25 (Aurik, build 12: "the settings page button is an x at the top left"): the X is now the Settings gear.
   // Amended 2026-11-25 (Aurik: "users can see how many scans remaining they have"): the scans-left pill sits under the band.
-  assert.deepEqual([...TOP.matchAll(/data-act="([\w-]+)"/g)].map((m) => m[1]), ['you', 'guide-help', 'scan-meter']);
+  assert.deepEqual([...TOP.matchAll(/data-act="([\w-]+)"/g)].map((m) => m[1]), ['you', 'torch', 'scan-meter']);
 });
 
 test('each is an inline SVG with an aria-label, no text, no image and none hidden', () => {
@@ -87,10 +88,10 @@ test('each is an inline SVG with an aria-label, no text, no image and none hidde
     const html = button(cls);
     assert.ok(html.includes(`data-act="${act}"`), `.${cls} lost its action`);
     assert.ok(html.includes(`aria-label="\${escapeHtml(t('${key}'))}"`), `.${cls} has no aria-label read from ${key}`);
-    assert.ok(/<svg viewBox="0 0 24 24"[^>]*aria-hidden="true"/.test(html), `.${cls} has no inline SVG hidden from the accessibility tree`);
+    assert.match(html, /\$\{icon\('[a-z]+', \d+\)\}/, `.${cls} does not draw one of the app's own icons (lib/icons.js: inline, aria-hidden)`);
     assert.ok(!/<img|<use|url\(/.test(html), `.${cls} draws its icon from an image or a sprite instead of inline`);
     assert.ok(!/(^|\s)hidden(\s|>|=)/.test(html.slice(0, html.indexOf('>') + 1)), `.${cls} starts hidden, so there is a step before it can be pressed`);
-    const text = html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim();
+    const text = html.replace(/\$\{icon\([^)]*\)\}/g, '').replace(/<[^>]+>/g, '').trim();
     assert.equal(text, '', `.${cls} carries visible text: ${JSON.stringify(text)}`);
   }
 });
@@ -107,7 +108,6 @@ test('the three aria-labels exist in English AND French, are different from each
     }
     assert.notEqual(TABLES.en[key], TABLES.fr[key], `${key} is the English text in the French table`);
   }
-  // Amended 2026-11-22: two icon buttons are left in this list (barcode, shutter); the keyboard became a text chip.
   assert.equal(seen.en.size, ICONS.length, 'two of the icon buttons share one English name');
   assert.equal(seen.fr.size, ICONS.length, 'two of the icon buttons share one French name');
 });
@@ -117,7 +117,14 @@ test('no tab, mode toggle or "Scan barcode" text button is left', () => {
   assert.ok(!CSS.includes('cam-mode-btn'), '.cam-mode-btn is still styled');
   assert.ok(!/data-act="scan-mode"|data-mode=|class="cam-mode"/.test(CAMERA), 'a mode toggle is back on the camera');
   assert.ok(!/scanMode|setScanMode/.test(CAMERA), 'a scan mode variable is back');
-  assert.ok(!button('scan-code-btn').includes("t('cam_scan_barcode')</"), 'the barcode button shows its label as text again');
+});
+
+test('the scan control shows its words, in both languages, and they are its name', () => {
+  const html = button('scan-code-btn');
+  assert.ok(html.includes("<span>${escapeHtml(t('cam_scan_barcode'))}</span>"), 'the scan control lost its words');
+  assert.ok(!/aria-label/.test(html), 'a second name hides the visible one from a screen reader');
+  assert.equal(TABLES.en.cam_scan_barcode, 'Check price');
+  assert.equal(TABLES.fr.cam_scan_barcode, 'Vérifier le prix');
 });
 
 /* --------------------------------------------------------- 2. tap targets */
@@ -135,16 +142,14 @@ function px(sel, prop) {
   return Number(text);
 }
 
-test('every icon button is at least 44px each way, and the keyboard one is the smallest', () => {
-  const sizes = {};
-  for (const sel of ['.scan-code-btn', '.shutter', '.type-btn']) {
+test('every icon button is at least 44px each way, and the scan control is the widest thing on the bar', () => {
+  for (const sel of ['.cam-round', '.shutter']) {
     const w = px(sel, 'width');
     const h = px(sel, 'height');
     assert.ok(w >= 44 && h >= 44, `${sel} is ${w}x${h}, under the 44px tap floor`);
-    sizes[sel] = w;
   }
-  assert.ok(sizes['.type-btn'] < sizes['.scan-code-btn'], 'the keyboard button is not the smaller one');
-  assert.ok(sizes['.scan-code-btn'] < sizes['.shutter'], 'the barcode button is not smaller than the shutter');
+  assert.ok(px('.scan-code-btn', 'height') >= 44, 'the scan control is under the tap floor');
+  assert.match(CSS, /^\.scan-code-btn \{[^}]*flex: 1;/m, 'the scan control no longer takes the space the round buttons leave');
 });
 
 /* ------------------------------------------------ 3. pressing does the work */

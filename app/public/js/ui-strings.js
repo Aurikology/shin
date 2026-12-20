@@ -524,9 +524,7 @@ const EN = {
   cam_search: 'Search',
   cam_torch: 'Torch',
   cam_close: 'Close the camera',
-  cam_chips_label: 'How to scan',
-  cam_chip_barcode: 'Barcode',
-  cam_chip_type: 'Type name',
+  cam_find: 'Find a product',
   cam_this: 'this',
   /* 2026-09-19: the camera screen has no mode tabs. These three are the
      accessible names of its three icon buttons: the shutter (a photo, sent as a
@@ -542,7 +540,7 @@ const EN = {
   /* W33: the user's own earlier prices for the same item. */
   cam_hist_heading: 'Your earlier prices',
   cam_hist_alt: (f) => `Your last ${f.n} prices for this item, oldest first.`,
-  cam_scan_barcode: 'Scan the barcode',
+  cam_scan_barcode: 'Check price',
   // The torch setting on the You screen (item 11).
   you_torch_group: 'Torch',
   you_torch_auto: 'Auto',
@@ -1336,16 +1334,14 @@ const FR = {
   cam_this: 'ça',
   cam_shutter: 'Prendre une photo',
   cam_close: 'Fermer la caméra',
-  cam_chips_label: 'Comment scanner',
-  cam_chip_barcode: 'Code-barres',
-  cam_chip_type: 'Écrire le nom',
+  cam_find: 'Trouver un produit',
   cam_mode_manual: 'Recherche manuelle',
   cam_alt_group: 'Que veux-tu de ce scan ?',
   cam_alt_validation: 'Est-ce un bon prix ?',
   cam_alt_switching: 'Trouve-moi mieux',
   cam_hist_heading: 'Tes prix précédents',
   cam_hist_alt: (f) => `Tes ${f.n} derniers prix pour cet article, du plus ancien au plus récent.`,
-  cam_scan_barcode: 'Scanner le code-barres',
+  cam_scan_barcode: 'Vérifier le prix',
   you_torch_group: 'Lampe',
   you_torch_auto: 'Auto',
   you_torch_off: 'Éteinte',

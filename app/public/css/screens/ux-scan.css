@@ -119,10 +119,8 @@
   left: var(--s-4);
   right: var(--s-4);
   padding: var(--s-3) var(--s-4);
-  background: var(--surface);
-  color: var(--ink);
+  /* its glass is camera.css's, shared with the hint pill */
   border-radius: var(--r-md);
-  box-shadow: var(--shadow);
   font-size: 14px;
   line-height: 1.35;
   text-align: center;

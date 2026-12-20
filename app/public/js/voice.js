@@ -1321,8 +1321,8 @@ const LINES_EN = {
   },
   /* D18: the hint while photo ID is off (flags.js `photoId:false`): the camera reads barcodes only. */
   cam_aim_barcode: {
-    deadpan: () => 'Point at a barcode, then tap its green box.',
-    warm: () => 'Point me at a barcode, then tap its green box.',
+    deadpan: () => 'Point at a barcode, then tap its box.',
+    warm: () => 'Point me at a barcode, then tap its box.',
     blunt: () => 'Barcode. Point at it, tap the box.',
   },
   /*

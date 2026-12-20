@@ -119,7 +119,7 @@
   font-family: var(--f-ui);
   line-height: 1;
   cursor: pointer;
-  transition: color var(--t-tint) linear, transform var(--t-press) linear;
+  transition: color var(--t-tint) linear, transform var(--t-press) ease-out;
 }
 .rowdel:active { transform: scale(.9); }
 

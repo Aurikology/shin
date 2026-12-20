@@ -362,7 +362,7 @@ test('R-13 (build 7): the audit sees the controls it is supposed to audit (negat
   // A zero-result audit is UNKNOWN until it has found something it must find.
   const names = TAPPABLES.map((t) => t.classes.join(' '));
   // Amended 2026-11-22: Aurik's Cal AI camera has no .nav-btn (Saved and Settings left it); the chips and the round top buttons are audited instead.
-  for (const must of ['cam-chip', 'cam-round', 'scan-code-btn', 'sheet-close', 'grabber', 'toast-undo', 'switch', 'chip', 'thumb', 'torch-btn', 'pad-textbtn']) {
+  for (const must of ['cam-round', 'scan-code-btn', 'sheet-close', 'grabber', 'toast-undo', 'switch', 'chip', 'thumb', 'torch-btn', 'pad-textbtn']) {
     assert.ok(names.some((n) => n.split(' ').includes(must)), `the discovery step never found .${must} in public/js: it reads nothing, so it passes nothing`);
   }
   assert.ok(TAPPABLES.length >= 30, `only ${TAPPABLES.length} tappable elements discovered`);
@@ -427,13 +427,13 @@ test('R-13 (build 7): every per-scan control declares a width (or stretches), so
 });
 
 // Amended 2026-11-22: Aurik's Cal AI camera has no .nav-btn (Saved and Settings left it); the chips and the round top buttons are audited instead.
-test('R-13 (2026-11-22): the camera round buttons and chips are at least the tap floor', () => {
+test('R-13 (2026-11-22): the camera round buttons are at least the tap floor', () => {
   const bad = [];
-  for (const cls of ['cam-round', 'cam-chip']) {
+  for (const [cls, where] of [['cam-round', '.cam-top'], ['cam-round', '.cam-bar']]) {
     const el = TAPPABLES.find((e) => e.classes.includes(cls));
     assert.ok(el, `no .${cls} found`);
     for (const vpName of Object.keys(VIEWPORTS)) {
-      const z = declaredSize(el, cls === 'cam-chip' ? '.cam-bar' : '.cam-top', vpName);
+      const z = declaredSize(el, where, vpName);
       if (z.h === null || z.h < 44) bad.push(`.${cls} ${vpName}: ${z.h} px tall (${z.from})`);
     }
   }
@@ -554,9 +554,9 @@ test('R-12 (keep): the bottom bar is anchored to the bottom and its top edge is 
 test('R-12 (build 7): the scan control stays centred on the bar as the camera renders it today', () => {
   // The bar's children in markup order, minus the shutter, which camera.js removes while FLAGS.photoId is off.
   const camera = cameraSource();
-  // Amended 2026-11-22: the chips are their own row; the control row is torch | scan | (shutter) | the gap span.
-  const barStart = camera.indexOf('<button type="button" class="torch-btn"', camera.indexOf('<div class="cam-bar">'));
-  const barEnd = camera.indexOf('</div>`;', barStart);
+  // Amended 2026-12-20: Activity | Check price | (shutter) | Find a product.
+  const barStart = camera.indexOf('<div class="cam-bar">');
+  const barEnd = camera.indexOf('</div>', barStart);
   assert.ok(barStart > -1 && barEnd > barStart, 'cannot find the .cam-bar markup in camera.js');
   const items = [...camera.slice(barStart, barEnd).matchAll(/<(?:button type="button"|span) class="([^"]+)"/g)].map((m) => m[1].split(' ')[0]);
   const flags = readFileSync(new URL('flags.js', JS_DIR), 'utf8');

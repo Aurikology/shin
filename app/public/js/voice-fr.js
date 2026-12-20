@@ -771,8 +771,8 @@ export const LINES_FR = {
     blunt: () => "L'étiquette. Pointe-la.",
   },
   cam_aim_barcode: {
-    deadpan: () => "Pointe un code-barres, puis touche son cadre vert.",
-    warm: () => "Pointe-moi vers un code-barres, puis touche son cadre vert.",
+    deadpan: () => "Pointe un code-barres, puis touche son cadre.",
+    warm: () => "Pointe-moi vers un code-barres, puis touche son cadre.",
     blunt: () => "Code-barres. Pointe-le, touche le cadre.",
   },
   cam_hold_still: {

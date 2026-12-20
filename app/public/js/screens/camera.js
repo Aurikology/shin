@@ -72,7 +72,7 @@ import { applyCentsKey, centsOfDigits, centsParts } from '../lib/pad-cents.js';
 import { pricePadDisplay, centsPadDisplay, padSeparator, padAmountHtml, keypadHtml, padCents, parsePadPrice } from './camera/pad.js';
 import { displayName, productLabel, categoryLineOf, candidateRow, answerName, captureNameFrom, humaniseTag } from './camera/names.js';
 import { thumbImg, backButton, grabber } from './camera/chrome.js';
-import { SETTINGS_ICON } from '../lib/pagebar.js';
+import { icon } from '../lib/icons.js';
 import { wordmarkSvg } from '../lib/brand-art.js';
 import { fitSheet } from '../lib/sheet-fit.js';
 import { dismissSheet } from '../lib/sheet-exit.js';
@@ -2777,26 +2777,12 @@ export default {
           <span class="feed-focus" aria-hidden="true"></span>
         </div>
 
-        <!-- The torch, the wordmark, and a spacer that balances it. Nothing
-             else lives in this band: the settings icon that used to sit up here
-             duplicated the one in the bottom bar, the top right corner of a
-             camera is the hardest place on the phone for a thumb to reach, and
-             Pexi's own dock moved down under the frame it talks about. -->
-        <!-- 2026-11-22 (Aurik, Cal AI's camera): an X top left that leaves for Progress, the wordmark, and a ?
-             that opens How Pexi works. The torch moved to the bottom, beside the barcode button; the typed
-             name is a mode in the strip above it. -->
+        <!-- The receipt design's scanner (2026-12-20): settings, the logo and the light on top; Activity, the one
+             lime "Check price" button and Find a product at the bottom. How Pexi works lives in Settings. -->
         <div class="cam-top">
-          ${/* 2026-11-25 (Aurik, on build 12): "the settings page button is an x at the top left". The X read as
-               "close", and it led to Progress; it is now the Settings gear the tab bar uses, and opens Settings. */ ''}
-          <button type="button" class="cam-round cam-close" data-act="you" aria-label="${escapeHtml(t('nav_you'))}">
-            ${SETTINGS_ICON.replace('width="22" height="22"', 'width="20" height="20"')}
-          </button>
+          <button type="button" class="cam-round" data-act="you" aria-label="${escapeHtml(t('nav_you'))}">${icon('tune')}</button>
           ${wordmarkSvg({ cls: 'wordmark' })}
-          <!-- 2026-11-21: the "Early access" badge is gone (Apple 2.2: betas belong on TestFlight); the banner still shows on a first visit (early-access.js). -->
-          <button type="button" class="cam-round cam-help" data-act="guide-help" aria-label="${escapeHtml(t('guide_title'))}">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 18h.01"/></svg>
-          </button>
+          <button type="button" class="cam-round torch-btn" data-act="torch" aria-label="${escapeHtml(t('cam_torch'))}" aria-pressed="false">${icon('flash')}</button>
         </div>
 
         ${/* 2026-11-25 (Aurik): "make sure there is a feature where the users can see how many scans remaining
@@ -2804,7 +2790,7 @@ export default {
              sets a limit. Its tap opens the Plus screen. */ ''}
         <button type="button" class="cam-meter" data-scan-meter data-act="scan-meter" aria-label="${escapeHtml(t('meter_label'))}" hidden></button>
 
-        <div class="reticle" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+        <div class="reticle" aria-hidden="true"><b></b><b></b><b></b><b></b><i class="beam"></i></div>
 
         <!-- Everything the eye draws over the feed that is not the reticle: the
              other objects it found, as buttons you can tap to scan one of them
@@ -2822,39 +2808,11 @@ export default {
 
         <div class="sheet-slot"></div>
 
-        <!-- The two nav destinations now say their own names. The aria-labels
-             are unchanged and still win as the accessible name, so the word
-             under the glyph and the word a screen reader reads are the same
-             one rather than two descriptions of the same button. -->
-        <!-- 2026-11-22 (Aurik): Cal AI's bottom. A mode strip (Barcode, Type name), then the torch on the left,
-             the barcode button in the middle and a balancing gap. Saved and Settings left the camera: the X
-             goes to Progress, which holds Saved and the bar to Settings. -->
         <div class="cam-bar">
-          <div class="cam-chips" role="group" aria-label="${escapeHtml(t('cam_chips_label'))}">
-            <button type="button" class="cam-chip on" data-act="chip-barcode" aria-pressed="true" aria-label="${escapeHtml(t('cam_chip_barcode'))}">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M8 6v12M12 6v12M16 6v12M20 6v12"/></svg>
-              <span>${escapeHtml(t('cam_chip_barcode'))}</span>
-            </button>
-            <button type="button" class="cam-chip" data-act="manual-search" aria-pressed="false" aria-label="${escapeHtml(t('cam_chip_type'))}">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
-                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 14h10"/></svg>
-              <span>${escapeHtml(t('cam_chip_type'))}</span>
-            </button>
-          </div>
-          <button type="button" class="torch-btn" data-act="torch" aria-label="${escapeHtml(t('cam_torch'))}" aria-pressed="false">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8z"/></svg>
-          </button>
-          <button type="button" class="scan-code-btn" data-act="scan-barcode" data-haptic="own" aria-label="${escapeHtml(t('cam_scan_barcode'))}">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 8v8M12 8v8M16 8v8"/></svg>
-          </button>
-          <button type="button" class="shutter" data-act="shoot" aria-label="${escapeHtml(t('cam_shutter'))}">
-            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </button>
-          <span class="cam-bar-gap" aria-hidden="true"></span>
+          <button type="button" class="cam-round" data-act="progress" aria-label="${escapeHtml(t('nav_progress'))}">${icon('history', 25)}</button>
+          <button type="button" class="scan-code-btn" data-act="scan-barcode" data-haptic="own">${icon('scan', 23)}<span>${escapeHtml(t('cam_scan_barcode'))}</span></button>
+          <button type="button" class="shutter" data-act="shoot" aria-label="${escapeHtml(t('cam_shutter'))}">${icon('camera', 28)}</button>
+          <button type="button" class="cam-round" data-act="manual-search" aria-label="${escapeHtml(t('cam_find'))}">${icon('search', 25)}</button>
         </div>
       </div>`;
 
@@ -3153,7 +3111,7 @@ export default {
           showAimHint();
         }
       },
-      /* Tap to scan: the shopper tapped a green outline. The read is that outline's code, taken the way a
+      /* Tap to scan: the shopper tapped an outline. The read is that outline's code, taken the way a
          press of the scan control is. A second tap while the first is still opening its sheet is dropped. */
       onCodeTap: (read) => {
         if (dead || cam.dataset.state !== 'idle' || barcodeInFlight || !captureAllowed(Date.now(), lastCaptureAt)) return;

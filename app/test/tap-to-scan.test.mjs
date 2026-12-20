@@ -24,11 +24,11 @@ test('every outline the eye draws is a button that reports the code it is drawn 
   assert.doesNotMatch(paint, /aria-hidden/, 'a control hidden from the screen reader');
 });
 
-test('the outlines can be tapped and every code in view is green', () => {
+test('the outlines can be tapped and every code in view is the brand lime', () => {
   const block = CSS.slice(CSS.indexOf('.code-mark {'), CSS.indexOf('/* Nothing drawn over the feed survives'));
   assert.match(block, /pointer-events: auto;/);
   const dim = block.slice(block.indexOf('.code-mark:not(.is-focus) {'));
-  assert.match(dim, /border-color: #38E08B/, 'a code that is not the leader is not green');
+  assert.match(dim, /border-color: var\(--brand\)/, 'a code that is not the leader is not lime');
   assert.doesNotMatch(block, /good-bright/, 'the outline uses a theme green that goes dark on the light theme');
   assert.doesNotMatch(dim.slice(0, dim.indexOf('}')), /dashed/, 'a code in view is still drawn as a dim dashed box');
 });
@@ -47,9 +47,9 @@ test('"No barcode to scan?" waits while a code is outlined, and a standing one g
   assert.match(CAMERA, /onBarcodes: \(list\) => \{[\s\S]*?codesInView = list\.length;[\s\S]*?hintEscalated = false;\s+showAimHint\(\);/);
 });
 
-test('the aim line says to tap the green box, in every voice and in French', async () => {
+test('the aim line says to tap the box, in every voice and in French', async () => {
   const { say } = await import('../public/js/voice.js');
   const fr = read('../public/js/voice-fr.js');
   for (const who of ['deadpan', 'warm', 'blunt']) assert.match(say('cam_aim_barcode', {}, who), /tap/i, `${who} aim line does not say to tap`);
-  assert.match(fr, /cam_aim_barcode: \{\s+deadpan: \(\) => "Pointe un code-barres, puis touche son cadre vert\."/);
+  assert.match(fr, /cam_aim_barcode: \{\s+deadpan: \(\) => "Pointe un code-barres, puis touche son cadre\."/);
 });

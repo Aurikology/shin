@@ -187,7 +187,7 @@
 /* The logo, as outlines (lib/brand-art.js). Always the white version: it sits on the live picture in both themes. */
 .wordmark {
   display: block;
-  width: 64px;
+  width: 74px;
   height: auto;
   color: #fff;
   filter: drop-shadow(0 1px 6px rgba(0,0,0,.5));
@@ -205,29 +205,13 @@
   cursor: pointer;
 }
 
-/* OLMA audit rows 35, 90: torch toggle, top left, 44px. Chrome, not a face
-   (AVATAR.md row 10): the lit scene below is its own feedback, the fill here
-   only says which state it is in. */
-.torch-btn {
-  width: var(--tap); height: var(--tap);
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.14);
-  background: var(--scrim);
-  backdrop-filter: blur(12px);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  flex: none;
-}
+/* The light, top right. The lit scene is its own feedback; lime only says the switch is on. */
 .cam[data-torch="on"] .torch-btn {
-  background: rgba(255,196,77,.28);
-  border-color: rgba(255,196,77,.5);
-  color: #FFC24D;
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 .cam[data-torch="on"] .torch-btn svg { fill: currentColor; }
-.torch-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.cam-top-spacer { width: var(--tap); flex: none; }
 /* 2026-11-25 (Aurik): the scans left this week, under the top band, centred. Quiet chrome, amber from
    3 left, red at none; scans-left.js sets data-level. */
 .cam-meter {
@@ -239,20 +223,19 @@
   min-height: var(--tap, 44px); /* R-13: a tap target is 44 px tall */
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.14);
-  background: var(--scrim);
-  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-ink);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: #fff;
-  font: 600 13px/1.2 var(--f-body, inherit);
+  font: 700 13px/1.2 var(--f-ui);
   white-space: nowrap;
   cursor: pointer;
 }
 .cam-meter[hidden] { display: none; }
-.cam-meter[data-level="low"] { border-color: rgba(255,196,77,.6); color: #FFD27A; }
-.cam-meter[data-level="none"] { border-color: rgba(255,107,107,.7); color: #FFB3B3; }
+.cam-meter[data-level="low"] { border-color: var(--tone-fair); color: var(--tone-fair); }
+.cam-meter[data-level="none"] { border-color: var(--tone-pricey); color: var(--tone-pricey); }
 .cam-meter:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-/* Build 7 R-98: the keyboard button sits in the top band now, opposite the torch, so it is 44 + 4 = the torch band's 48. */
-.cam-top .type-btn { margin: 0 2px; }
 
 /* A visibly lit scene, the torch's only feedback. Applies to the live feed
    and the drawn shelf alike, in any camera state. */
@@ -270,10 +253,9 @@
   /* Centred in the space actually left between the top band and the bottom
      band (bar plus dock) -- the derivation is on --reticle-y on .cam. */
   top: var(--reticle-y);
-  /* 1:1, and 216 rather than 190 because the frame is the one thing on this
-     screen that says what the app is for. Measured at both ends: at 375 x 575
-     it still leaves 45px of clear air above the dock. */
-  width: 216px; height: 216px;
+  /* The design's frame: wide and low, the shape of a barcode. */
+  width: min(61%, 238px);
+  aspect-ratio: 234 / 134;
   transform: translate(-50%, -50%);
   transition: width var(--t-reticle) var(--ease-land),
               height var(--t-reticle) var(--ease-land),
@@ -281,32 +263,38 @@
 }
 .reticle b {
   position: absolute;
-  width: 30px; height: 30px;
-  border: 2.5px solid rgba(255,255,255,.95);
+  width: 42px; height: 33px;
+  border: 5px solid var(--brand);
   display: block;
-  /* Same reason as .alt-box: a white corner over a brightly lit shelf is a
-     white corner over white. Found by putting the viewfinder over a light
-     ground and looking at it, not by reading the rule. */
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55));
+  /* Lime over a brightly lit shelf is pale on pale; the shadow is what keeps the corner. */
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4));
 }
-.reticle b:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; }
-.reticle b:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 9px 0 0; }
-.reticle b:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 9px; }
-.reticle b:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; }
+.reticle b:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 18px 0 0 0; }
+.reticle b:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 18px 0 0; }
+.reticle b:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 18px; }
+.reticle b:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 18px 0; }
+/* The scan line, only while the camera is looking. */
+.beam {
+  position: absolute;
+  left: 2.5%; right: 2.5%;
+  top: 50%;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--brand);
+  box-shadow: 0 0 12px 3px rgba(217, 255, 71, .73);
+  animation: camBeam 7200ms ease-in-out infinite;
+}
+@keyframes camBeam { 0%, 100% { top: 11%; } 50% { top: 88%; } }
+.cam:not([data-state="idle"]) .beam { display: none; }
+@media (prefers-reduced-motion: reduce) { .beam { animation: none; } }
 
-/* 2026-12-08: idle, the frame is 216 or the free space between the two
-   bands less 16, whichever is smaller. Only a short screen with a line over
-   the feed is ever smaller (568 tall with the three-line first tip: 188), and
-   then it sits between the note and the dock instead of under either. The
-   height decides and the width follows it (aspect-ratio), so it stays square. */
+/* Idle, the frame never reaches into the line over the feed or the hint below: on a short screen the free
+   space decides its height and the width follows (aspect-ratio). */
 .cam[data-state="idle"] .reticle {
-  height: min(216px, calc(100% - max(var(--top-band-bottom), var(--note-bottom, 0px)) - var(--dock-band-bottom) - 16px));
-  width: auto;
-  aspect-ratio: 1;
+  max-height: calc(100% - max(var(--top-band-bottom), var(--note-bottom, 0px)) - var(--dock-band-bottom) - 16px);
 }
 
-/* The contracted sizes are the same proportion of the idle frame they always
-   were (132/190), scaled with it: 216 x 0.695 = 150. The corner brackets do
+/* Contracted once a scan starts. The corner brackets do
    not scale -- a bracket is a mark of a fixed weight, and the thing that
    changes between these states is how much of the world is inside it. The
    two `top` values stay absolute percentages because a sheet is up by then
@@ -403,12 +391,10 @@
  * already moved on, so the bar completing and the answer arriving are the same
  * event rather than two.
  */
-/* The green is a literal, like every colour drawn over the feed: the light theme's --good-bright is a dark
-   green (#0A6138) that disappears on a photograph of a shelf. */
 .code-mark {
   position: absolute;
   transform: translate(-50%, -50%);
-  border: 2px solid #38E08B;
+  border: 2px solid var(--brand);
   border-radius: 8px;
   box-shadow: 0 0 0 3px rgba(0, 0, 0, .28);
   overflow: hidden;
@@ -427,7 +413,7 @@
   position: absolute;
   inset: auto 0 0 0;
   height: 3px;
-  background: #38E08B;
+  background: var(--brand);
   transform: scaleX(var(--code-progress, 0));
   transform-origin: left center;
   transition: transform 120ms linear;
@@ -441,16 +427,16 @@
  * button read as one thing.
  */
 .code-mark:not(.is-focus) {
-  /* Tap to scan: every code in view is outlined in green, the one the vote leads included; a tap picks. */
+  /* Tap to scan: every code in view is outlined in lime, the one the vote leads included; a tap picks. */
   border-width: 2px;
   border-style: solid;
-  border-color: #38E08B;
+  border-color: var(--brand);
   box-shadow: 0 0 0 3px rgba(0, 0, 0, .28);
 }
 .code-mark:not(.is-focus) i { display: none; }
 .code-mark.is-focus.is-ready {
   border-width: 3px;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, .28), 0 0 14px 2px #38E08B;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, .28), 0 0 14px 2px var(--brand);
 }
 
 /* Nothing drawn over the feed survives the shutter. From the moment the frame
@@ -490,35 +476,36 @@
   left: 50%;
   bottom: calc(var(--cam-bar-h) + var(--dock-gap));
   transform: translateX(-50%);
-  width: min(300px, calc(100% - 32px));
+  width: max-content;
+  max-width: calc(100% - 32px);
   color: #fff;
   transition: opacity 120ms linear;
 }
-/* Compact: a 36px face beside a tight bubble, because this unit is now a
-   caption under the frame and not a banner across the top.
-
-   The size is set HERE and not at the call site. shinSay clamps every size it
-   is given up to 48 (face-page), so camera.js cannot ask for 36; and the face
-   is one 88-unit viewBox scaled by its width, so 64 rendered at 36 and 36
-   rendered at 36 are the same drawing. Leaving the call at 64 also leaves
-   shin.js's row-sized gate alone -- at 28 it would stamp data-anim="none" and
-   the docked face would stop blinking. AVATAR.md's own floor is 28, so 36 is
-   inside it. */
-.cam-shin .shin-say { gap: 10px; align-items: center; }
-.cam-shin .face { width: 36px; height: 36px; }
-.cam-shin .bubble { padding: 8px 15px; border-radius: 18px; }
-.cam-shin .bubble-text { font-size: 13px; }
-/* D-232: "Type the product name" under the line saying a barcode cannot be read. The one action, centred under the bubble. */
+/* The design has no character on the camera: its line is a dark pill under the frame. */
+.cam-shin .face,
+.cam-shin .bubble::before { display: none; }
+.cam-shin .shin-say { display: block; }
+.cam-shin .bubble,
+.scan-note {
+  background: var(--glass-ink);
+  color: #fff;
+  border: 0;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .13);
+}
+.cam-shin .bubble { padding: 11px 17px; border-radius: 24px; }
+.cam-shin .bubble-text {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  text-align: center;
+}
+.cam-shin .bubble-text b { color: var(--brand); }
+/* D-232: "Type the product name" under the line saying a barcode cannot be read. */
 .cam-shin .cam-shin-act { display: block; margin: 8px auto 0; min-height: 44px; }
-
-/* The placeholder state label, same reasoning as the forced white above and
-   for the same reason it was missed: it is the one piece of text in this unit
-   that sits on the literal black rather than inside the bubble's own card, so
-   it needs the DARK scale's faint ink in both themes. Pinned here rather than
-   left on `--ink-faint`, because that token flips with the theme and the
-   ground under it does not. Measured on black: this clears at 6.25, the light
-   value fails at 3.68. Goes away with FLAGS.placeholderLabels. */
-.cam-shin .face-label { color: #848D99; }
 
 /* Hidden whenever a sheet has risen with its own head face, so the viewfinder
    never shows two Shins at once. Visible only at idle and through the 420ms
@@ -529,24 +516,6 @@
 .cam[data-state="reading"] .cam-shin,
 .cam[data-state="texting"] .cam-shin,
 .cam[data-state="result"] .cam-shin { opacity: 0; pointer-events: none; }
-
-/* A small, slow glance toward the reticle every few seconds -- an eye
-   offset only, never a state change. User units inside the face's own 0-88
-   viewBox, so the move reads as small at any rendered size. */
-@keyframes camEyeGlance {
-  0%, 80%, 100% { transform: translate(0, 0); }
-  86%, 94% { transform: translate(2.4px, 1.1px); }
-}
-/* Gated to the only two states the docked face is visible in. It used to be
-   unscoped, so it kept running behind every sheet for the whole session: the
-   fourth infinite animation on the hidden subtree that D-017 counted three of,
-   and the one that survives parking the face, because it is a stylesheet rule
-   and not a `data-anim` value the parking can reach. */
-.cam[data-state="idle"] .cam-shin .face-eyes,
-.cam[data-state="framing"] .cam-shin .face-eyes {
-  animation: camEyeGlance 6400ms ease-in-out infinite; /* D-230: was 5200, a period near 5 s */
-  animation-delay: 1400ms;
-}
 
 /* -------------------------------------------------------------- bottom bar */
 
@@ -565,18 +534,16 @@
   padding-bottom: env(safe-area-inset-bottom);
   display: flex;
   align-items: center;
-  justify-content: center;
-  /* Three controls on the bar (Saved, the scan control, You; the shutter is a fourth when the photo flag is on), up to 300px of them
-     at the widths below, so the gap gives way to the phone rather than the
-     controls to the gap. The 44px it was with three did not fit a 360px phone
-     with five; unverified without a browser. */
-  gap: clamp(6px, 3.5vw, 14px);
+  gap: 12px;
+  padding-left: 22px;
+  padding-right: 22px;
   transition: transform var(--t-rise) var(--ease-land), opacity 160ms linear;
 }
-@media (max-width: 349px) {
-  .cam-bar { gap: 6px; }
-  .cam-bar .nav-btn { width: 46px; }
-  .cam-bar .nav-icon { width: 46px; }
+.cam-bar .cam-round { width: 60px; height: 60px; }
+@media (max-width: 339px) {
+  .cam-bar { gap: 8px; padding-left: 14px; padding-right: 14px; }
+  .cam-bar .cam-round { width: 52px; height: 52px; }
+  .scan-code-btn { padding: 0 8px; gap: 6px; font-size: 15px; white-space: nowrap; }
 }
 /*
  * The resting band. Three white controls were floating on whatever the feed
@@ -594,12 +561,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.72) 100%);
+  background: linear-gradient(180deg, rgba(12,13,11,0) 0%, rgba(12,13,11,.91) 100%);
   pointer-events: none;
 }
 /*
  * The bar slides away on the verdict, which is right and is on FLAWS.md's own
- * "do not flatten this" list: it keeps the brand pink shutter off the verdict
+ * "do not flatten this" list: it keeps the scan button off the verdict
  * surface.
  *
  * The tab order is NOT fixed here, deliberately. `opacity: 0` plus
@@ -629,10 +596,10 @@
   border: 0;
   cursor: pointer;
   flex: none;
-  box-shadow: 0 0 0 4px var(--brand), 0 0 0 9px rgba(229,22,94,.22);
+  box-shadow: 0 0 0 4px var(--brand), 0 0 0 9px rgba(219,255,73,.28);
   transition: transform var(--t-shutter) var(--ease-land), box-shadow var(--t-shutter) linear;
 }
-.shutter:active { transform: scale(.92); box-shadow: 0 0 0 4px var(--brand), 0 0 0 16px rgba(229,22,94,0); }
+.shutter:active { transform: scale(.92); box-shadow: 0 0 0 4px var(--brand), 0 0 0 16px rgba(219,255,73,0); }
 .shutter:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
 
 /* Row 36: while the working steps run (`data-state="reading"`, the one state
@@ -647,75 +614,42 @@
    screen while FLAGS.photoId is off, and the working sheet already says it is reading. */
 
 /*
- * The other two buttons in the middle of the bar, 2026-09-19: no scan modes to
- * pick first, so the barcode button and the keyboard button stand beside the
- * shutter and are always there. Icons only (each carries an aria-label); the
- * bar's height token is unchanged, and so is the shutter.
- *
- * Barcode: a white disc like the shutter's but smaller and without the brand
- * ring, so the two read as one family and the camera stays the loud one. It
- * lights the ring in brand pink (`is-ready`) while a vote has a winner, which
- * is the old "the button appears" cue kept without the button going missing.
- * Keyboard: the small one, a dark disc with a hairline, so a typed search does
- * not compete with either scan. The 6px side margin makes it as wide as the
- * barcode button (44 + 12 = 56), which keeps the shutter dead centre.
+ * "Check price": the one loud thing on the camera, lime, with its words on it. It glows (`is-ready`) while a vote
+ * has a winner, and shows it is working (`is-looking`) while a press is still waiting for one (BARCODE_LOOK_MS).
  */
 .scan-code-btn {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  padding: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 60px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 50%;
-  background: #fff;
-  color: #10131A;
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--brand-ink);
+  font: 700 18px/1.1 var(--f-ui);
+  letter-spacing: -.03em;
   cursor: pointer;
-  flex: none;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, .28);
   transition: background-color 120ms linear, box-shadow var(--t-shutter) linear, opacity 120ms linear;
 }
-.scan-code-btn:active { background: #d9dde5; } /* build 7 R-87: a tint, no scale */
-.scan-code-btn:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-.scan-code-btn.is-ready { box-shadow: 0 0 0 4px var(--brand), 0 0 0 9px rgba(229, 22, 94, .22); }
-/* A press still looking for a settled code (camera.js BARCODE_LOOK_MS): the button stays pressed
-   and a brand ring turns round it, so the tap visibly did something. iOS draws :active only
-   briefly, which is why a press with no code looked like nothing happened. */
-.scan-code-btn.is-looking { position: relative; background: #d9dde5; box-shadow: 0 0 0 4px var(--brand); }
-.scan-code-btn.is-looking::after {
-  content: ''; position: absolute; inset: -9px; border-radius: 50%;
-  border: 3px solid transparent; border-top-color: #fff; border-right-color: #fff;
-  animation: scan-look 800ms linear infinite;
-}
-@keyframes scan-look { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .scan-code-btn.is-looking::after { animation: none; border-color: #fff; } }
-.type-btn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0 6px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, .56);
-  color: #fff;
-  cursor: pointer;
-  flex: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
-  transition: background-color 120ms linear, opacity 120ms linear;
-}
-.type-btn:active { background: rgba(0, 0, 0, .78); } /* build 7 R-87: a tint, no scale */
-.type-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.scan-code-btn:active { background: #c3e62f; } /* build 7 R-87: a tint, no scale */
+.scan-code-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.scan-code-btn.is-ready { box-shadow: 0 0 0 4px rgba(219, 255, 73, .35), 0 0 22px 2px rgba(219, 255, 73, .5); }
+.scan-code-btn.is-looking { background: #c3e62f; }
+.scan-code-btn.is-looking svg { animation: scan-look 800ms ease-in-out infinite alternate; }
+@keyframes scan-look { from { opacity: 1; } to { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .scan-code-btn.is-looking svg { animation: none; opacity: .5; } }
 /* The shutter's own glyph, dark on the white disc. */
 .shutter { display: grid; place-items: center; color: #10131A; }
 /* Both of them are a viewfinder decision: they stand down while a scan is being
    read (the shutter shows its sweep then), and the click handlers refuse off
    `idle` in any case. */
 .cam[data-state="framing"] .scan-code-btn,
-.cam[data-state="reading"] .scan-code-btn,
-.cam[data-state="framing"] .type-btn,
-.cam[data-state="reading"] .type-btn { opacity: .4; pointer-events: none; }
+.cam[data-state="reading"] .scan-code-btn { opacity: .4; pointer-events: none; }
 
 /* Row 25: validation or switching, a small two-way choice on the price pad. It
    reuses the modifier buttons' look. */
@@ -2378,7 +2312,7 @@
   .reticle, .cam-bar, .cam-shin, .scan-code-btn, .type-btn, .sheet-half, .sheet-full { transition: none; }
   /* The scan control's press is a tint instead of a scale. */
   .scan-code-btn:active { transform: none; background: #d9dde5; }
-  .shutter:active { transform: none; box-shadow: 0 0 0 4px var(--brand), 0 0 0 12px rgba(229,22,94,.22); }
+  .shutter:active { transform: none; box-shadow: 0 0 0 4px var(--brand), 0 0 0 12px rgba(219,255,73,.28); }
   /* The nav press keeps its pill, which is information (where the thumb
      landed), and loses the scale, which is decoration. */
   .nav-btn { transition: none; }
@@ -2770,47 +2704,23 @@
 }
 
 
-/* ------------------------------------------- Cal AI's camera, 2026-11-22 --
-   Top: an X to Progress and a ? to How Pexi works, the torch's old shape.
-   Bottom: the mode strip on its own row inside the bar (the bar's 132px holds
-   44 + 8 + 56), then torch | barcode | (shutter) | a balancing gap. */
+/* The round glass buttons, 44 on top and 60 in the bar. */
 .cam-round {
   width: var(--tap); height: var(--tap);
+  padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.14);
-  background: var(--scrim);
-  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
   color: #fff;
   display: grid;
   place-items: center;
   cursor: pointer;
   flex: none;
 }
+.cam-round:active { background: var(--glass-ink); }
 .cam-round:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.cam-bar { flex-wrap: wrap; align-content: center; row-gap: 8px; }
-.cam-chips {
-  flex: 0 0 100%;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-.cam-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,.16);
-  background: var(--scrim);
-  backdrop-filter: blur(12px);
-  color: rgba(255,255,255,.82);
-  font: 600 13px var(--f-ui);
-  cursor: pointer;
-}
-.cam-chip.on { background: #fff; border-color: #fff; color: #111; }
-.cam-chip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.cam-bar-gap { width: var(--tap); height: var(--tap); flex: none; }
 
 /*
  * The after-answer question card (follow-up.js; distribution plan APP-SPECS S1 and S2). It floats above the

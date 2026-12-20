@@ -137,14 +137,14 @@ test('the screen renders a scan-barcode control and no mode toggle', () => {
   const bar = between(SCREEN, '<div class="cam-bar">', '</div>\n      </div>', '.cam-bar');
   /* Build 7 R-98: the bar keeps three items (the shutter is the fourth only while the photo flag is on), so
      the keyboard button (manual-search) moved to the top band; four here counts the shutter's markup. */
-  // Amended 2026-11-22: Aurik's Cal AI camera: X (to Progress) and ? on top; a chip row (Barcode, Type name) over torch | barcode | (shutter) | a balancing gap; Saved and Settings left the camera.
-  assert.deepEqual([...bar.matchAll(/data-act="([\w-]+)"/g)].map((m) => m[1]), ['chip-barcode', 'manual-search', 'torch', 'scan-barcode', 'shoot'], 'the bottom bar no longer holds the chips, torch, barcode and shutter');
+  // Amended 2026-12-20 (the receipt design): settings, logo and light on top; Activity, Check price and Find a product below.
+  assert.deepEqual([...bar.matchAll(/data-act="([\w-]+)"/g)].map((m) => m[1]), ['progress', 'scan-barcode', 'shoot', 'manual-search'], 'the bottom bar no longer holds Activity, Check price, the shutter and Find a product');
 });
 
 test('the barcode button is never hidden, and only the vote lights it', () => {
   const bar = between(SCREEN, '<div class="cam-bar">', '</div>\n      </div>', '.cam-bar').replace(/\s+/g, ' ');
   // Amended 2026-11-22: data-haptic="own" (its tick is the capture, R-4; the app-wide press tap skips it).
-  assert.ok(/data-act="scan-barcode" data-haptic="own" aria-label="[^"]*">/.test(bar), 'the barcode button is not a plain always-present button');
+  assert.ok(/data-act="scan-barcode" data-haptic="own">/.test(bar), 'the barcode button is not a plain always-present button');
   assert.ok(!/data-act="scan-barcode"[^>]*hidden/.test(bar), 'the barcode button starts hidden again');
   const paint = between(SCREEN, '    function paintBarcodeButton() {', '    /**\n     * The eye\'s vote settled', 'paintBarcodeButton');
   assert.ok(paint.includes("btn.classList.toggle('is-ready', idle && Boolean(barcodeReady));"),
@@ -180,7 +180,7 @@ test('the eye decodes at idle and stands down otherwise, with no mode in the way
 // The three accessible names of the camera's icon buttons (the barcode button
 // keeps `cam_scan_barcode`, the shutter `cam_shutter`, the keyboard button
 // `cam_mode_manual`).
-const NEW_KEYS = ['cam_scan_barcode', 'cam_shutter', 'cam_chip_type'] // Amended 2026-11-22: the keyboard button became the Type name chip;
+const NEW_KEYS = ['cam_scan_barcode', 'cam_shutter', 'cam_find'] // Amended 2026-12-20: the Type name chip became Find a product;
 // Where the French table opens: its own `cam_shutter`.
 const FR_MARK = "cam_shutter: 'Prendre une photo'";
 
@@ -201,8 +201,8 @@ test('every icon label key is in BOTH string tables', () => {
 test('the French strings are French, not the English ones copied across', () => {
   const frAt = STRINGS.indexOf(FR_MARK);
   const fr = STRINGS.slice(frAt);
-  assert.match(fr, /cam_scan_barcode: 'Scanner le code-barres'/, 'the barcode button has no French');
-  assert.match(fr, /cam_chip_type: 'Écrire le nom'/, 'the Type name chip has no French'); // Amended 2026-11-22
+  assert.match(fr, /cam_scan_barcode: 'Vérifier le prix'/, 'the barcode button has no French');
+  assert.match(fr, /cam_find: 'Trouver un produit'/, 'Find a product has no French');
 });
 
 test('the screen reads the icon label keys through t(), not as literals', () => {
@@ -218,9 +218,9 @@ test('the screen reads the icon label keys through t(), not as literals', () => 
 
 /* -------------------------------------------------------------- 6. the CSS */
 
-test('the barcode and keyboard buttons are styled, and the bar height token is untouched', () => {
+test('the barcode and round buttons are styled, and the bar height token is untouched', () => {
   assert.match(CSS, /^\.scan-code-btn \{/m, 'the barcode button has no styling');
-  assert.match(CSS, /^\.type-btn \{/m, 'the keyboard button has no styling');
+  assert.match(CSS, /^\.cam-round \{/m, 'the round buttons have no styling');
   assert.ok(!/\.cam-mode|\[data-mode/.test(CSS), 'the mode tab styling is back');
   assert.match(
     CSS,
