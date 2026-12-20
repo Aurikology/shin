@@ -1,0 +1,23 @@
+APP NAME
+Pexi: Grocery Price Scanner
+
+SUBTITLE
+Is that a good price?
+
+PROMOTIONAL TEXT
+Two for $5 sounds good. Is it? Scan the barcode, enter the offer and see what one item costs compared with its usual price.
+
+DESCRIPTION
+That yellow sale tag looks convincing. But what does this usually cost?
+
+Scan a grocery barcode or type the product name. Pexi shows you a typical price. Enter the shelf price to find out if it’s a great deal, a good price, fair or pricey.
+
+Shopping for more than one? Enter a multi-buy offer to see the price per item. You can also check what a percentage discount takes off the sticker price.
+
+See the prices behind the verdict. Save items for later, or mark what you bought to track how much you paid above or below typical prices.
+
+Choose how Pexi talks to you. Warm cheers on a good find. Deadpan sticks to the numbers. Blunt tells you when to put it back.
+
+Free includes 10 barcode scans a week. Pexi Plus includes 100 a week, with monthly and yearly options.
+
+Prices vary by store and date. Use the shelf label to confirm the price you’ll pay.
