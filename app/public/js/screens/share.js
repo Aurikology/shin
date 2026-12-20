@@ -248,7 +248,7 @@ const SIZE = {
   item: 46,       // the product name
   price: 76,      // both price columns; the short size below when the figure is long
   priceLong: 56,
-  wordmark: 92,   // the logo's whole height, star to tail; its letters stand as tall as the 56px type it replaced, so a stranger can read it
+  wordmark: 88,   // the word's whole height, dot to tail; its letters stand as tall as the 56px type it replaced, so a stranger can read it
   what: 32,       // the line beside it that says what Pexi is (32 px, the card's smallest text, R-59)
 };
 /** Baselines in the tier band (760 tall). With an estimate label the sentence makes room: at 552 and 588 it touched both neighbours (D-334). */

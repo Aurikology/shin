@@ -19,7 +19,7 @@
  * If FLAGS.photoId is ever shipped on, the Photos lines below stop being true and must change first.
  */
 import { SHOPPER_SOURCES } from './sources.js';
-import { wordmarkSvg } from '../lib/brand-art.js';
+import { logoSvg } from '../lib/brand-art.js';
 
 /** The date printed at the top. Change it whenever the words change. */
 export const LEGAL_EFFECTIVE = '2026-11-28';
@@ -695,12 +695,12 @@ a { color: var(--link); }
 .legal-source { padding: 0.4em 0; border-bottom: 1px solid var(--line); }
 .legal-source p { margin: 0.2em 0; }
 .top-links { font-size: 0.95rem; }
-.pexi-logo { display: block; width: 112px; height: auto; margin: 0 0 18px; }
+.pexi-logo { display: block; width: 128px; height: auto; margin: 0 0 18px; }
 footer { margin-top: 2.5em; padding-top: 1em; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
-${wordmarkSvg({ cls: 'pexi-logo', label: 'Pexi' })}
+${logoSvg({ cls: 'pexi-logo', label: 'Pexi' })}
 <p class="top-links"><a href="index.html">${support}</a> | ${other}</p>
 <h1>Pexi: ${esc(doc.title)}</h1>
 ${legalBodyHtml(lang, { hosting })}

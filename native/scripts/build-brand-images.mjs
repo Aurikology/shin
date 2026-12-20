@@ -16,40 +16,37 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  BRAND_INK, BRAND_LIME, iconSvg, receiptParts, wordmarkParts, WORDMARK_H, WORDMARK_W,
+  BRAND_INK, BRAND_LIME, iconSvg, MARK_BOX, markPath, wordmarkParts, WORDMARK_H, WORDMARK_W,
 } from '../../app/public/js/lib/brand-art.js';
 import { pngHeader, renderSvg, withoutAlpha } from '../../app/scripts/render-svg.mjs';
 
 const IOS = fileURLToPath(new URL('../ios/App/App/Assets.xcassets/', import.meta.url));
 const RES = fileURLToPath(new URL('../android/app/src/main/res/', import.meta.url));
 
-/** Under this many pixels of icon, the version with no barcode and no sparkles. */
-const SMALL_UNDER = 80;
-const detail = (px) => (px < SMALL_UNDER ? { barcode: false, sparkles: 0, outline: 1.25 } : {});
-/** An adaptive icon shows 72 of its 108 units and promises only the middle 66, so the receipt stays inside 66. */
+/** An adaptive icon shows 72 of its 108 units and promises only the middle 66, so the mark stays inside 66. */
 const ADAPTIVE_FIT = 66 / 108;
 
 const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
 
 /** The pre-Android-8 icon: the art on lime, cut to a rounded square or a circle. */
-const legacy = (px, round) => svg(1024, 1024,
+const legacy = (round) => svg(1024, 1024,
   `<clipPath id="c">${round ? '<circle cx="512" cy="512" r="490"/>' : '<rect x="40" y="40" width="944" height="944" rx="200"/>'}</clipPath>`
-  + `<g clip-path="url(#c)">${iconSvg({ fit: round ? 0.8 : 0.9, ...detail(px) })}</g>`);
+  + `<g clip-path="url(#c)">${iconSvg({ fit: round ? 0.76 : 0.84 })}</g>`);
 
-/** Android's themed icon is one colour with holes: the drawing's light parts are cut out of its dark ones. */
-const monochrome = (px) => svg(1024, 1024,
-  `<mask id="m">${iconSvg({ ground: '#000000', ink: '#FFFFFF', paper: '#000000', fit: ADAPTIVE_FIT, ...detail(px * ADAPTIVE_FIT) })}</mask>`
-  + '<rect width="1024" height="1024" fill="#000000" mask="url(#m)"/>');
+/** Android's themed icon is one colour on nothing, which the mark already is: its check and hole are cut out. */
+const monochrome = iconSvg({ ground: null, ink: '#000000', fit: ADAPTIVE_FIT });
 
-/** A launch screen: the receipt over the wordmark on lime, `art` pixels wide, in the middle where no crop reaches. */
+/** A launch screen: the mark over the word on lime, the word `art` pixels wide, in the middle where no crop reaches. */
 function splash(w, h, art) {
-  const word = art * 0.82;
+  const word = art;
   const wordH = (word * WORDMARK_H) / WORDMARK_W;
-  const gap = art * 0.1;
-  const top = (h - (art + gap + wordH)) / 2;
+  const mark = art * 0.72;
+  const markH = (mark * MARK_BOX.h) / MARK_BOX.w;
+  const gap = art * 0.16;
+  const top = (h - (markH + gap + wordH)) / 2;
   return svg(w, h, `<rect width="${w}" height="${h}" fill="${BRAND_LIME}"/>`
-    + `<g transform="translate(${(w - art) / 2} ${top}) scale(${art / 1024})">${receiptParts()}</g>`
-    + `<g transform="translate(${(w - word) / 2} ${top + art + gap}) scale(${word / WORDMARK_W})">${wordmarkParts(BRAND_INK)}</g>`);
+    + `<g transform="translate(${(w - mark) / 2} ${top}) scale(${mark / MARK_BOX.w}) translate(${-MARK_BOX.x} ${-MARK_BOX.y})">${markPath(BRAND_INK)}</g>`
+    + `<g transform="translate(${(w - word) / 2} ${top + markH + gap}) scale(${word / WORDMARK_W})">${wordmarkParts(BRAND_INK)}</g>`);
 }
 
 const DENSITY = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
@@ -62,23 +59,23 @@ function jobs() {
   const droid = (name, w, h, drawing, alpha) => list.push({ file: join(RES, name), w, h, drawing, alpha });
 
   ios('AppIcon.appiconset/AppIcon-512@2x.png', 1024, iconSvg());
-  ios('AppIcon.appiconset/AppIcon-dark.png', 1024, iconSvg({ ground: BRAND_INK, sparkle: BRAND_LIME }));
+  ios('AppIcon.appiconset/AppIcon-dark.png', 1024, iconSvg({ ground: BRAND_INK, ink: BRAND_LIME }));
   // iOS colours this one itself from how light each part is, so it is greys only.
-  ios('AppIcon.appiconset/AppIcon-tinted.png', 1024, iconSvg({ ground: '#000000', ink: '#000000', sparkle: '#FFFFFF' }));
-  for (const n of ['', '-1', '-2']) ios(`Splash.imageset/splash-2732x2732${n}.png`, 2732, splash(2732, 2732, 620));
+  ios('AppIcon.appiconset/AppIcon-tinted.png', 1024, iconSvg({ ground: '#000000', ink: '#FFFFFF' }));
+  for (const n of ['', '-1', '-2']) ios(`Splash.imageset/splash-2732x2732${n}.png`, 2732, splash(2732, 2732, 560));
 
   for (const [d, k] of Object.entries(DENSITY)) {
     const icon = 48 * k;
     const layer = 108 * k;
-    droid(`mipmap-${d}/ic_launcher.png`, icon, icon, legacy(icon, false), true);
-    droid(`mipmap-${d}/ic_launcher_round.png`, icon, icon, legacy(icon, true), true);
-    droid(`mipmap-${d}/ic_launcher_foreground.png`, layer, layer, iconSvg({ ground: null, fit: ADAPTIVE_FIT, ...detail(layer * ADAPTIVE_FIT) }), true);
-    droid(`mipmap-${d}/ic_launcher_monochrome.png`, layer, layer, monochrome(layer), true);
+    droid(`mipmap-${d}/ic_launcher.png`, icon, icon, legacy(false), true);
+    droid(`mipmap-${d}/ic_launcher_round.png`, icon, icon, legacy(true), true);
+    droid(`mipmap-${d}/ic_launcher_foreground.png`, layer, layer, iconSvg({ ground: null, fit: ADAPTIVE_FIT }), true);
+    droid(`mipmap-${d}/ic_launcher_monochrome.png`, layer, layer, monochrome, true);
     const [w, h] = PORT[d];
-    droid(`drawable-port-${d}/splash.png`, w, h, splash(w, h, w * 0.46), false);
-    droid(`drawable-land-${d}/splash.png`, h, w, splash(h, w, w * 0.46), false);
+    droid(`drawable-port-${d}/splash.png`, w, h, splash(w, h, w * 0.4), false);
+    droid(`drawable-land-${d}/splash.png`, h, w, splash(h, w, w * 0.4), false);
   }
-  droid('drawable/splash.png', 480, 320, splash(480, 320, 147), false);
+  droid('drawable/splash.png', 480, 320, splash(480, 320, 128), false);
   return list;
 }
 

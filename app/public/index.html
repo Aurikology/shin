@@ -48,9 +48,8 @@
 <meta name="apple-mobile-web-app-title" content="Pexi">
 
 <!--
-  Pexi's icon: the smiling receipt (js/lib/brand-art.js draws every size of it).
-  The tab gets icon-small.svg, with no barcode, because at 16 pixels the bars
-  print as a grey smear. The manifest carries the full icon and a maskable one.
+  Pexi's icon: the price-tag P on lime (js/lib/brand-art.js draws every size of
+  it). One drawing serves every size. The manifest carries a maskable one too.
 
   iOS ignores an SVG apple-touch-icon and falls back to a screenshot of the
   page, which for this app is a black frame, so the 180x180 PNG below is not
@@ -59,7 +58,7 @@
   image dependency; `npm run icon` rewrites it and `npm run icon -- --check`
   fails if it has drifted, the same contract build-faces.mjs uses.
 -->
-<link rel="icon" href="/icon-small.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
 
 <!--

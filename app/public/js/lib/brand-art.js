@@ -1,81 +1,104 @@
 /**
- * Pexi's logo, in one place: the wordmark, the smiling receipt, and the colours they are drawn in.
+ * Pexi's logo, in one place: the mark (a P that is also a price tag with a checkmark), the word, and the colours
+ * they are drawn in.
  *
- * The outlines are copied verbatim from Jamin's design files (docs/design/receipt-redesign/kit/Identity,
- * 2026-12-20): Pexi-Ink.svg, Pexi-White.svg and Pexi-Icon.svg. test/brand-art.test.mjs fails if a path here
- * stops matching those files. Everything that shows the logo is drawn from this module:
+ * The outlines are copied verbatim from Jamin's design files (docs/design/receipt-redesign/kit/Logo, 2026-12-20).
+ * test/brand-art.test.mjs fails if a path here stops matching those files. Everything that shows the logo is
+ * drawn from this module:
  *
- *   in the app      the camera's wordmark (wordmarkSvg) and the share card's (drawWordmark)
- *   app/scripts/build-icon.mjs            icon.svg, icon-small.svg, icon-maskable.svg, icon-180.png, icon-512.png
- *   native/scripts/build-brand-images.mjs the iPhone and Android icons and both splash screens
- *   js/legal/document.js                  the hosted terms and privacy pages
+ *   in the app      the camera's word (wordmarkSvg) and the share card's (drawWordmark)
+ *   app/scripts/build-icon.mjs            icon.svg, icon-maskable.svg, icon-180.png, icon-512.png, the link preview
+ *   native/scripts/build-brand-images.mjs the iPhone and Android icons and both launch screens
+ *   js/legal/document.js, docs/store      the hosted support, terms and privacy pages (logoSvg)
+ *
+ * The receipt character is not the logo and nothing of him is here: he is drawn by js/face-art.js alone.
  *
  * Pure strings and a canvas helper, no DOM, so the build scripts import it under Node.
- * The wordmark is outlines, so it needs no font.
+ * The word is outlines, so it needs no font.
  */
 
-/** The brand's ink and lime, as the kit's README gives them. */
-export const BRAND_INK = '#111210';
+/** The logo's own ink and lime, as the kit's files give them. */
+export const BRAND_INK = '#0B0C09';
 export const BRAND_LIME = '#DBFF49';
 
-/* ---------------------------------------------------------------- wordmark */
+/* -------------------------------------------------------------------- mark */
 
-export const WORDMARK_W = 414;
-export const WORDMARK_H = 190;
-const WORDMARK_SCALE = 0.965034965034965;
+/** The mark on the kit's 560 square. One path with its check and its tag hole cut out, so any ground shows through. */
+export const MARK = 'M67 475L161 157C173 114 208 83 253 79L388 66Q420 63 440 88L481 139Q501 164 492 195L456 309C439 363 392 400 335 400H252L402 233C415 219 391 203 373 218L253 314Q250 317 247 314L218 286C202 271 148 281 161 300L202 355Q204 357 203 360L171 472Q170 476 165 476H68Q67 476 67 475Z M426 130A27 27 0 1 1 372 130A27 27 0 1 1 426 130Z';
+export const MARK_SIZE = 560;
+/** The mark's own edges, as the kit crops it in Pexi-Mark.svg. */
+export const MARK_BOX = Object.freeze({ x: 64, y: 62, w: 435, h: 418 });
+/** The smallest circle that holds the whole mark: what a round mask has to clear. brand-art.test.mjs re-measures it. */
+export const MARK_CIRCLE = Object.freeze({ x: 253, y: 280, r: 271 });
+/** How round the lime tile's corners are in the full logo. */
+const TILE_RADIUS = 134;
 
-/** The four letters, each with its own shift to the right. All of them lean by the same 7 degrees. */
+export const markPath = (fill) => `<path fill="${fill}" fill-rule="evenodd" d="${MARK}"/>`;
+
+/**
+ * A whole icon as an SVG document: the mark on a square. `fit` null is the kit's icon exactly. A number draws the
+ * mark smaller, inside a circle that is that fraction of the square, for a round mask. `ground` null is see-through.
+ */
+export function iconSvg({ size = 1024, ground = BRAND_LIME, ink = BRAND_INK, fit = null, title = 'Pexi' } = {}) {
+  const mid = MARK_SIZE / 2;
+  const art = fit === null
+    ? markPath(ink)
+    : `<g transform="translate(${mid} ${mid}) scale(${((mid * fit) / MARK_CIRCLE.r).toFixed(4)}) translate(${-MARK_CIRCLE.x} ${-MARK_CIRCLE.y})">${markPath(ink)}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MARK_SIZE} ${MARK_SIZE}" width="${size}" height="${size}" role="img" aria-label="${title}">`
+    + (ground ? `<rect width="${MARK_SIZE}" height="${MARK_SIZE}" fill="${ground}"/>` : '')
+    + `${art}</svg>\n`;
+}
+
+/* -------------------------------------------------------------------- word */
+
+/** The word's box. Its left edge is at -1, because the dot on the i is a hair wider than its stem. */
+export const WORDMARK_W = 991;
+export const WORDMARK_H = 490;
+const WORDMARK_X = -1;
+
+/** p, e, x, i, each with its own shift to the right. The i carries its dot. */
 export const LETTERS = Object.freeze([
-  { dx: 0, d: 'M4 48H38V60Q48 45 69 45C99 45 117 69 117 101C117 134 97 157 68 157Q49 157 40 144V188H4ZM39 101C39 137 81 137 81 101C81 65 39 65 39 101Z' },
-  { dx: 4, d: 'M229 111H154C156 132 184 136 192 121H228C222 146 199 158 174 158C138 158 117 134 117 102C117 69 139 45 174 45C212 45 233 71 229 111ZM155 90H194C192 66 159 65 155 90Z' },
-  { dx: 10, d: 'M211 48H254L271 76L288 48H330L294 100L330 155H287L270 125L251 155H209L248 100Z' },
-  { dx: 15, d: 'M330 48H367V155H330Z' },
+  { dx: 0, d: 'M0 121Q0 114 7 114H72Q78 114 79 121L81 144C102 119 133 106 168 106C249 106 302 166 302 251C302 334 248 397 168 397C137 397 110 387 92 369V481Q92 488 85 488H7Q0 488 0 481Z M211 251A62.5 63 0 1 1 86 251A62.5 63 0 1 1 211 251Z' },
+  { dx: 316, d: 'M294 280H94C101 307 126 324 157 324Q187 324 200 307Q203 302 209 302H286Q293 302 290 310C273 367 221 400 151 400C63 400 0 338 0 252C0 168 63 106 150 106C241 106 299 167 299 254V274Q299 280 294 280Z M92 219H204C199 194 176 176 148 176C120 176 97 194 92 219Z' },
+  { dx: 577, d: 'M13 114H102Q108 114 111 119L156 190L202 119Q205 114 211 114H300Q307 114 303 121L210 252L304 386Q310 394 301 394H213Q207 394 204 389L156 315L108 389Q105 394 99 394H7Q0 394 5 386L101 252L9 121Q5 114 13 114Z' },
+  { dx: 894, d: 'M0 121Q0 114 7 114H87Q94 114 94 121V387Q94 394 87 394H7Q0 394 0 387Z M95 49A48 48 0 1 1 -1 49A48 48 0 1 1 95 49Z' },
 ]);
-/** The four-point star: the dot on the i, and the sparkles round the receipt. */
-export const STAR = 'M0-24Q3-3 21 0Q3 3 0 24Q-3 3-21 0Q-3-3 0-24Z';
-const WORDMARK_STAR = { x: 381, y: 21, scale: 0.87 };
-const WORDMARK_STOP = { x: 410, y: 138, r: 16 };
 
-/** The wordmark's shapes, with no <svg> round them. `fill` is any SVG paint. */
+/** The word's shapes with no <svg> round them, their left edge at 0. `fill` is any SVG paint. */
 export function wordmarkParts(fill = 'currentColor') {
-  return `<g transform="scale(${WORDMARK_SCALE})" fill="${fill}" fill-rule="evenodd">`
-    + '<g transform="translate(20 0) skewX(-7)">'
+  return `<g transform="translate(${-WORDMARK_X} 0)" fill="${fill}" fill-rule="evenodd">`
     + LETTERS.map((l) => `<path transform="translate(${l.dx} 0)" d="${l.d}"/>`).join('')
-    + '</g>'
-    + `<path transform="translate(${WORDMARK_STAR.x} ${WORDMARK_STAR.y}) scale(${WORDMARK_STAR.scale})" d="${STAR}"/>`
-    + `<circle cx="${WORDMARK_STOP.x}" cy="${WORDMARK_STOP.y}" r="${WORDMARK_STOP.r}"/>`
     + '</g>';
 }
 
+const nameAttrs = (label) => (label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"');
+
 /**
- * The wordmark as inline SVG. It takes the text colour of whatever it sits in, so a light surface gives the
- * ink version and a dark one the white version. Decorative by default: pass `label` where it is the only
- * thing naming Pexi.
+ * The word as inline SVG. It takes the text colour of whatever it sits in, so a light surface gives the ink
+ * version and a dark one the white version. Decorative by default: pass `label` where it is the only thing
+ * naming Pexi.
  */
 export function wordmarkSvg({ cls = '', fill = 'currentColor', label = '' } = {}) {
-  const name = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
-  return `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${WORDMARK_W} ${WORDMARK_H}" ${name}>${wordmarkParts(fill)}</svg>`;
+  return `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${WORDMARK_W} ${WORDMARK_H}" ${nameAttrs(label)}>${wordmarkParts(fill)}</svg>`;
 }
 
-/** Where the letters stand, as a fraction of the wordmark's height: the foot of the e, the x and the i. */
-export const WORDMARK_BASELINE = (155 * WORDMARK_SCALE) / WORDMARK_H;
+/** Where the letters stand, as a fraction of the word's height. The p hangs below it. */
+export const WORDMARK_BASELINE = 394 / WORDMARK_H;
 
-/** The wordmark's width when it is drawn `height` tall. */
+/** The word's width when it is drawn `height` tall. */
 export const wordmarkWidth = (height) => (height * WORDMARK_W) / WORDMARK_H;
 
 /**
- * The same wordmark on a canvas (the share card). `x` is its left edge, `baseline` the line the letters stand
- * on, `height` its whole height including the star and the p's tail. Returns the width drawn.
+ * The same word on a canvas (the share card). `x` is its left edge, `baseline` the line the letters stand on,
+ * `height` its whole height including the dot and the p's tail. Returns the width drawn.
  */
 export function drawWordmark(g, { x, baseline, height, color }) {
-  const k = (height / WORDMARK_H) * WORDMARK_SCALE;
+  const k = height / WORDMARK_H;
   g.save();
   g.translate(x, baseline - height * WORDMARK_BASELINE);
   g.scale(k, k);
+  g.translate(-WORDMARK_X, 0);
   g.fillStyle = color;
-  g.save();
-  g.translate(20, 0);
-  g.transform(1, 0, Math.tan((-7 * Math.PI) / 180), 1, 0, 0);
   for (const l of LETTERS) {
     g.save();
     g.translate(l.dx, 0);
@@ -83,73 +106,17 @@ export function drawWordmark(g, { x, baseline, height, color }) {
     g.restore();
   }
   g.restore();
-  g.save();
-  g.translate(WORDMARK_STAR.x, WORDMARK_STAR.y);
-  g.scale(WORDMARK_STAR.scale, WORDMARK_STAR.scale);
-  g.fill(new Path2D(STAR));
-  g.restore();
-  g.beginPath();
-  g.arc(WORDMARK_STOP.x, WORDMARK_STOP.y, WORDMARK_STOP.r, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
   return wordmarkWidth(height);
 }
 
-/* ------------------------------------------------------- the smiling receipt */
+/* --------------------------------------------------------------- full logo */
 
-/** The receipt's shapes on the icon's own 1024 square, before the 11 degree lean. */
-export const RECEIPT = Object.freeze({
-  curl: 'M355 113L828 151Q944 165 907 393L754 377Z',
-  paper: 'M827 151C727 144 715 568 718 892L644 840L572 885L500 831L427 876L353 822L281 867L211 815L135 852C144 616 170 131 355 113Q392 110 465 120Z',
-  eye: 'M0 0C0-71 29-118 64-118C93-118 106-91 106-53L53-15L102 4C93 56 70 97 39 97C10 97-2 53 0 0Z',
-  mouth: 'M289 516Q409 586 613 531C552 736 342 729 289 516Z',
-  tongue: 'M387 638Q389 591 444 601Q482 589 504 619C468 652 432 663 387 638Z',
-  cheeks: 'M271 528Q274 498 307 505M594 519Q631 515 631 546',
-});
-/** The barcode's bars, left edge and width. */
-export const BARS = Object.freeze([
-  [249, 12], [270, 22], [301, 8], [318, 27], [354, 13], [376, 7], [392, 16],
-  [417, 25], [451, 9], [469, 14], [492, 26], [527, 10], [546, 20], [575, 8],
-]);
-/** The sparkles: centre and scale. The last is the small one. */
-export const SPARKLES = Object.freeze([[110, 182, 1.96], [868, 713, 2.7], [819, 797, 0.93]]);
+export const LOGO_W = 1628;
+export const LOGO_H = 560;
 
-/**
- * The receipt and its sparkles, on the 1024 square. `barcode` off and `sparkles` fewer is the small version:
- * below about 48 pixels the bars are thinner than a pixel and print as a grey smear.
- */
-export function receiptParts({
-  ink = BRAND_INK, paper = '#FFFFFF', barcode = true, sparkles = SPARKLES.length, sparkle = ink, outline = 1,
-} = {}) {
-  const line = (w) => `stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
-  const eye = (x, y) => `<path transform="translate(${x} ${y}) rotate(8)" d="${RECEIPT.eye}" fill="${ink}"/>`;
-  return '<g transform="rotate(-11 512 512)"><g transform="translate(2 0) scale(0.99609375)">'
-    + `<path d="${RECEIPT.curl}" fill="${paper}" ${line(35 * outline)}/>`
-    + `<path d="${RECEIPT.paper}" fill="${paper}" ${line(36 * outline)}/>`
-    + eye(313, 382) + eye(487, 397)
-    + `<path d="${RECEIPT.mouth}" fill="${ink}" ${line(15)}/>`
-    + `<path d="${RECEIPT.tongue}" fill="${paper}"/>`
-    + `<path d="${RECEIPT.cheeks}" fill="none" ${line(14 * outline)}/>`
-    + (barcode
-      ? `<g transform="rotate(4 420 741)" fill="${ink}">${BARS.map(([x, w]) => `<rect x="${x}" y="713" width="${w}" height="60"/>`).join('')}</g>`
-      : '')
-    + '</g></g>'
-    + SPARKLES.slice(0, sparkles).map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="${STAR}" fill="${sparkle}"/>`).join('');
-}
-
-/**
- * The smallest circle that holds the whole receipt, measured off the drawing above (outline included):
- * what a round mask has to clear. test/brand-art.test.mjs re-measures it from the paths.
- */
-export const RECEIPT_CIRCLE = Object.freeze({ x: 541, y: 503, r: 552 });
-
-/** A whole icon as an SVG document. `art` is the fraction of the canvas radius the receipt may fill, for a round mask. */
-export function iconSvg({ size = 1024, ground = BRAND_LIME, fit = null, title = 'Pexi', ...receipt } = {}) {
-  const inner = receiptParts(receipt);
-  const body = fit === null
-    ? inner
-    : `<g transform="translate(512 512) scale(${((512 * fit) / RECEIPT_CIRCLE.r).toFixed(4)}) translate(${-RECEIPT_CIRCLE.x} ${-RECEIPT_CIRCLE.y})">${inner}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="${size}" height="${size}" role="img" aria-label="${title}">`
-    + (ground ? `<rect width="1024" height="1024" fill="${ground}"/>` : '')
-    + `${body}</svg>\n`;
+/** The lime tile with the mark, and the word beside it. The tile is the same on light and dark; only the word changes. */
+export function logoSvg({ cls = '', fill = 'currentColor', label = '' } = {}) {
+  return `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${LOGO_W} ${LOGO_H}" ${nameAttrs(label)}>`
+    + `<rect width="560" height="560" rx="${TILE_RADIUS}" fill="${BRAND_LIME}"/>${markPath(BRAND_INK)}`
+    + `<g transform="translate(${638 + WORDMARK_X} 36)">${wordmarkParts(fill)}</g></svg>`;
 }

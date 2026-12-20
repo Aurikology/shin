@@ -187,7 +187,7 @@
 /* The logo, as outlines (lib/brand-art.js). Always the white version: it sits on the live picture in both themes. */
 .wordmark {
   display: block;
-  width: 70px;
+  width: 64px;
   height: auto;
   color: #fff;
   filter: drop-shadow(0 1px 6px rgba(0,0,0,.5));

@@ -3,7 +3,8 @@
  * kit/Prototype/app.js). One weight, round ends, the ink of whatever they sit on. The five after `thanks` are ours,
  * in the same hand, for screens the design does not draw.
  */
-import { STAR } from './brand-art.js';
+/** The design's four-point sparkle, centred on 0 0 and about 42 wide. */
+export const STAR = 'M0-24Q3-3 21 0Q3 3 0 24Q-3 3-21 0Q-3-3 0-24Z';
 
 const PATHS = {
   close: 'M6 6l12 12M6 18L18 6',

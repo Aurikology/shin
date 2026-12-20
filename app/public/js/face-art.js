@@ -3,8 +3,8 @@
  * no clip paths. 2026-12-20, from Jamin's design files (docs/design/receipt-redesign/kit). It replaces the
  * cyan head with the propeller hat, which is in git history before that date.
  *
- * The paper is the same drawing as the logo's: the outline comes from lib/brand-art.js, so the icon on the home
- * screen and the face in the app are one character. The design gives one small face (the avatar) and five
+ * He is a character inside the screens, never the logo (Jamin, 2026-12-20: the logo is the price-tag P in
+ * lib/brand-art.js), and he may still go: every outline of him is in this file. The design gives one small face (the avatar) and five
  * full-body poses, which are pictures (public/img/pexi/). The thirteen moods in three voices here are ours, in
  * that style: a curled receipt with pie-cut eyes, a thin brow, and the till's barcode along its torn edge.
  *
@@ -21,9 +21,10 @@
  * open and the mouth curves; Deadpan's are cut level at half height behind a pair of round glasses; Blunt's are
  * cut on a slant by a heavy brow.
  */
-import { BRAND_INK, BRAND_LIME, RECEIPT, BARS, STAR } from './lib/brand-art.js';
+import { STAR } from './lib/icons.js';
 
-export const INK_DEFAULT = BRAND_INK;
+export const INK_DEFAULT = '#111210';
+const LIME = '#DBFF49';
 const PAPER = '#FFFFFF';
 const LAVENDER = '#D7CAFF';
 /** The ground behind a small round Pexi, one per voice: the same three the voice picker uses. */
@@ -34,7 +35,21 @@ const ink = (w) => `stroke="currentColor" stroke-width="${w}" stroke-linecap="ro
 
 /* ------------------------------------------------------------------ paper */
 
-/* Everything inside the head is drawn in the logo's own 1024 units, leaning 11 degrees like the logo. */
+/** The receipt's shapes on the design's own 1024 square, before the 11 degree lean (kit/Identity). */
+const RECEIPT = Object.freeze({
+  curl: 'M355 113L828 151Q944 165 907 393L754 377Z',
+  paper: 'M827 151C727 144 715 568 718 892L644 840L572 885L500 831L427 876L353 822L281 867L211 815L135 852C144 616 170 131 355 113Q392 110 465 120Z',
+  mouth: 'M289 516Q409 586 613 531C552 736 342 729 289 516Z',
+  tongue: 'M387 638Q389 591 444 601Q482 589 504 619C468 652 432 663 387 638Z',
+  cheeks: 'M271 528Q274 498 307 505M594 519Q631 515 631 546',
+});
+/** The barcode's bars, left edge and width. */
+const BARS = Object.freeze([
+  [249, 12], [270, 22], [301, 8], [318, 27], [354, 13], [376, 7], [392, 16],
+  [417, 25], [451, 9], [469, 14], [492, 26], [527, 10], [546, 20], [575, 8],
+]);
+
+/* Everything inside the head is drawn in those 1024 units, leaning 11 degrees. */
 const SHEET = 'translate(43.4 45.6) rotate(-11) scale(0.0735) translate(-512 -506)';
 
 function disc(who) {
@@ -136,15 +151,15 @@ const spark = (x, y, k, fill = 'currentColor') => `<path transform="translate(${
 const dash = (d, w = 2.6) => `<path d="${d}" fill="none" ${ink(w)}/>`;
 const PROPS = {
   oneSpark: spark(10, 15, 0.17),
-  sparks: spark(9.5, 16, 0.2, BRAND_LIME) + spark(79, 64, 0.17) + spark(73, 73, 0.075),
-  party: spark(9, 17, 0.24, BRAND_LIME) + spark(79.5, 62, 0.22, BRAND_LIME) + dash('M20 5.5L22.4 9.6M8.5 33L4.4 34.4'),
+  sparks: spark(9.5, 16, 0.2, LIME) + spark(79, 64, 0.17) + spark(73, 73, 0.075),
+  party: spark(9, 17, 0.24, LIME) + spark(79.5, 62, 0.22, LIME) + dash('M20 5.5L22.4 9.6M8.5 33L4.4 34.4'),
   burst: dash('M8.6 13.5L14.2 18.2M17.6 5.2L20.4 11.4M3.8 24.4L10.4 26', 3.2),
   query: dash('M4.8 14.6C4.8 5.6 18 6.2 16.2 14.2C15.4 18 10.8 17.8 10.6 22.6') + '<circle cx="10.4" cy="28.6" r="1.9" fill="currentColor"/>',
   sweat: '<path d="M9.5 20.5C14.6 28 13.4 33.2 9.4 33.2C5.2 33.2 4.6 28 9.5 20.5Z" fill="#BFDDFF" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
   ring: dash('M7 14.6C4.6 19 4.6 24 7 28.4M12 17.4C10.6 20 10.6 23 12 25.6'),
   zed: dash('M4.8 17.6H13.4L4.8 27.4H13.4') + dash('M15.2 7.6H20.6L15.2 13.8H20.6', 2.1),
-  tick: `<circle cx="11.6" cy="17" r="8" fill="${BRAND_LIME}" stroke="currentColor" stroke-width="2.4"/>` + dash('M7.9 17.2L10.6 20L15.4 14.4'),
-  coin: `<circle cx="12.2" cy="18" r="9" fill="${BRAND_LIME}" stroke="currentColor" stroke-width="2.6"/>${spark(12.2, 18, 0.13)}` + spark(79.5, 64, 0.16),
+  tick: `<circle cx="11.6" cy="17" r="8" fill="${LIME}" stroke="currentColor" stroke-width="2.4"/>` + dash('M7.9 17.2L10.6 20L15.4 14.4'),
+  coin: `<circle cx="12.2" cy="18" r="9" fill="${LIME}" stroke="currentColor" stroke-width="2.6"/>${spark(12.2, 18, 0.13)}` + spark(79.5, 64, 0.16),
 };
 
 /* ----------------------------------------------------- the thirteen moods */

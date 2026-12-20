@@ -1,8 +1,7 @@
 /**
  * The web app's icons, all drawn from public/js/lib/brand-art.js (Jamin's logo of 2026-12-20).
  *
- *   icon.svg           the icon: the smiling receipt on lime
- *   icon-small.svg     the browser tab: no barcode and no sparkles, which under 48 pixels print as a grey smear
+ *   icon.svg           the icon: the price-tag P on lime, for the browser tab and every other size
  *   icon-maskable.svg  the same icon drawn smaller, so Android's round mask clips only lime
  *   icon-180.png       the iPhone home screen. iOS ignores an SVG there and uses a screenshot of the page instead
  *   icon-512.png       the install prompt
@@ -17,7 +16,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
-  BRAND_INK, BRAND_LIME, iconSvg, receiptParts, wordmarkParts, WORDMARK_W,
+  BRAND_INK, BRAND_LIME, iconSvg, MARK_BOX, markPath, wordmarkParts, WORDMARK_W,
 } from '../public/js/lib/brand-art.js';
 import { pngHeader, renderSvg } from './render-svg.mjs';
 
@@ -26,16 +25,15 @@ const SITE = fileURLToPath(new URL('../../docs/store/', import.meta.url));
 
 export const SVGS = Object.freeze({
   'icon.svg': iconSvg({ size: 512 }),
-  'icon-small.svg': iconSvg({ size: 512, barcode: false, sparkles: 0, outline: 1.25 }),
   'icon-maskable.svg': iconSvg({ size: 512, fit: 0.8 }),
 });
 export const PNGS = Object.freeze({ 'icon-180.png': 180, 'icon-512.png': 512 });
 
-/** The hosted pages' preview: the wordmark and the receipt, side by side on lime, at the size link previews use. */
+/** The hosted pages' preview: the mark and the word, side by side on lime, at the size link previews use. */
 const PREVIEW = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">'
   + `<rect width="1200" height="630" fill="${BRAND_LIME}"/>`
-  + `<g transform="translate(90 176) scale(${560 / WORDMARK_W})">${wordmarkParts(BRAND_INK)}</g>`
-  + `<g transform="translate(694 98) scale(${434 / 1024})">${receiptParts()}</g></svg>`;
+  + `<g transform="translate(130 167) scale(${296 / MARK_BOX.h}) translate(${-MARK_BOX.x} ${-MARK_BOX.y})">${markPath(BRAND_INK)}</g>`
+  + `<g transform="translate(500 174) scale(${570 / WORDMARK_W})">${wordmarkParts(BRAND_INK)}</g></svg>`;
 
 /**
  * What a usable icon has to be, read out of the PNG header. Catches the failure that happened once: a render
@@ -62,7 +60,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const problem = existsSync(file) ? pngProblems(readFileSync(file), size) : 'missing';
       if (problem) bad.push(`${name}: ${problem}`);
     }
-    if (!existsSync(join(SITE, 'icon.svg')) || readFileSync(join(SITE, 'icon.svg'), 'utf8').replace(/\r\n/g, '\n') !== SVGS['icon-small.svg']) bad.push('docs/store/icon.svg is missing or stale');
+    if (!existsSync(join(SITE, 'icon.svg')) || readFileSync(join(SITE, 'icon.svg'), 'utf8').replace(/\r\n/g, '\n') !== SVGS['icon.svg']) bad.push('docs/store/icon.svg is missing or stale');
     if (!existsSync(join(SITE, 'preview.png'))) bad.push('docs/store/preview.png is missing');
     if (bad.length) {
       console.error(`${bad.join('\n')}\nRun \`npm run icon\`.`);
@@ -78,7 +76,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       writeFileSync(join(PUBLIC, name), bytes);
       console.log(`wrote public/${name}, ${bytes.length} bytes`);
     }
-    writeFileSync(join(SITE, 'icon.svg'), SVGS['icon-small.svg']);
+    writeFileSync(join(SITE, 'icon.svg'), SVGS['icon.svg']);
     writeFileSync(join(SITE, 'preview.png'), renderSvg(PREVIEW, 1200, 630));
     console.log('wrote docs/store/icon.svg and preview.png');
   }
