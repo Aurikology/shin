@@ -1,4 +1,4 @@
-// Tests for the weekly numbers (routine R1). Run: node --test scripts/distribution/weekly.test.mjs
+// Tests for the weekly numbers (routine R1). Run: node --test scripts/test/distribution-weekly.test.mjs
 //
 // The fixture is a pair of SQLite files in a temp dir, built from the REAL schema (CREATE statements only, read
 // from the live server read-only into fixtures/schema-*.sql). Counts are worked out by hand in the comments.
@@ -10,10 +10,10 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync, statSync, mkdirSync }
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collect, classify } from './weekly-query.mjs';
-import { parseArgs, lastFullWeek, readAsc, buildReport, main } from './weekly.mjs';
+import { collect, classify } from '../distribution/weekly-query.mjs';
+import { parseArgs, lastFullWeek, readAsc, buildReport, main } from '../distribution/weekly.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', 'distribution');
 const FROM = '2026-12-01T00:00:00.000Z';
 const TO = '2026-12-17T00:00:00.000Z';
 const NOW = '2026-12-30T00:00:00.000Z';
