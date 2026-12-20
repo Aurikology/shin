@@ -308,11 +308,14 @@ async function runCombo(combo, feeds, storage = null) {
       await page.waitForTimeout(2500);
       // One "Agree and continue" button since 2026-11-22; it turns Claude on. A combo without Claude turns it off
       // afterwards on the You screen, as a shopper would (not automated here: combo.claude=false now starts with it on).
-      if (await page.locator('[data-act="agree-go"]').count()) await page.locator('[data-act="agree-go"]').click();
-      for (let i = 0; i < 5; i += 1) {
-        const c = page.locator('#screen button:visible', { hasText: /Continue|Get started|Start|Allow|OK|Next|Agree/ }).first();
-        if (!(await c.count())) break;
-        await c.click().catch(() => {});
+      // Until the camera, by button name first so French and new pages work: five taps on English words stopped on the
+      // "How Pexi works" pages (2026-12-20) and failed every step after it.
+      for (let i = 0; i < 20 && (await screen()) !== 'camera'; i += 1) {
+        if (!(await pressAct('agree-go')) && !(await pressAct('skip')) && !(await pressAct('next'))) {
+          const c = page.locator('#screen button:visible', { hasText: /Continue|Get started|Start|Allow|OK|Next|Agree/ }).first();
+          if (!(await c.count())) break;
+          await c.click({ timeout: 3000 }).catch(() => {});
+        }
         await page.waitForTimeout(700);
       }
       const s = await screen();
