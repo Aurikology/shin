@@ -82,3 +82,15 @@ test('a disk that was just cleared is out of alarm at the next run, not half a d
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a refused Claude key is a fault; an accepted one, no key, a busy Anthropic and no network are not', async () => {
+  const { claudeKeyFault } = await import('../../linux/usage-check.mjs');
+  const answer = (status) => async () => ({ status });
+  assert.match(await claudeKeyFault('k-secret', answer(401)), /refuses/);
+  assert.match(await claudeKeyFault('k-secret', answer(403)), /refuses/);
+  assert.doesNotMatch(await claudeKeyFault('k-secret', answer(401)), /k-secret/);
+  assert.equal(await claudeKeyFault('k', answer(200)), null);
+  assert.equal(await claudeKeyFault('k', answer(529)), null);
+  assert.equal(await claudeKeyFault('', answer(401)), null);
+  assert.equal(await claudeKeyFault('k', async () => { throw new Error('no network'); }), null);
+});
