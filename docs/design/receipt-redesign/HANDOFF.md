@@ -2,16 +2,15 @@
 
 The session that started it hit its usage limit. NO SCREEN IS CONVERTED YET. Read BRIEF.md first, then this, then MAP.md.
 
-## ON HOLD: the receipt-face logo and mascot (Jamin, 2026-12-20, mail of 18:47 UTC)
-"that's not the logo chatgpt designed, check the newest version, the current one is the avatar". The kit was an old copy.
-The new logo is a P that is also a price tag with a checkmark, lime, with bold lowercase lettering, and the newest round says
-to drop the mascot entirely. The files come in a later mail from the PC. Until then: no work on the receipt-face icon, the
-wordmark or the 39 moods, and no new screen is laid out around a mascot picture. Colours, type and layout carry on.
-Already on the branch from the old copy, to be replaced: bb350660, 6453ec5d, c6bd9c24, and in aa116ed0 the `face-art.js`,
-`public/faces` and `public/img/pexi` parts.
+## The logo changed (Jamin, 2026-12-20 afternoon)
+"that's not the logo chatgpt designed, check the newest version, the current one is the avatar". The receipt face came from an
+old copy of the chat. The real logo is `kit/Logo/`: the price-tag P with a checkmark, and plain bold lowercase "pexi" (BRIEF.md
+section 1). It replaces the receipt face everywhere bb350660, 6453ec5d and c6bd9c24 put it.
+The receipt character stays inside the screens for now, as ONE removable component, never as logo, icon, launch screen or link
+preview. Jamin is being asked whether it stays at all, so no screen may only work with it, and the 39 moods get no more work.
 
 ## Done
-- The receipt-face logo, now on hold (above).
+- The shared drawing source and its test for the logo exist, still holding the receipt face until the swap lands.
 - The shared base: `tokens.css`, `shell.css`, `components.css`, `lib/icons.js`, the dock, the fonts with their licences, the
   receipt mascot in 13 moods and 3 voices (`face-art.js`, `public/faces`), the five full-body pictures in `public/img/pexi/`.
   Light is the design; dark is ours. Seen on screen: Settings, Progress, Saved (empty) and the camera, light, English, 390 wide.
