@@ -1138,6 +1138,10 @@ export function postScanPrice({ deviceId, scanId, priceCents, storeName, code, s
   if (storeName) body.storeName = storeName;
   if (code) body.code = code;
   if (seenOn) body.seenOn = seenOn;
+  // Where the price was seen, as the scan request says it: the server files it for shoppers in the same region.
+  const { countryCode, region } = scanContext();
+  if (countryCode) body.countryCode = countryCode;
+  if (region) body.region = region;
   return postSoft('/api/scan-price', body, { stored: false });
 }
 

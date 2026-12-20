@@ -49,7 +49,7 @@ import { canonicalBarcode, canonicalGtin } from './src/barcode.ts';
 import { isGroceryRow } from './src/grocery-scope.ts';
 import { currentCorrectionStore } from '../price/src/corrections.ts';
 import { hasShopPrice, hasShopperPrice, shopperVoiceFor } from '../price/src/shopper-prices.ts';
-import { shopperContribution } from './src/shopper-contribution.ts';
+import { lateShopperPrice, shopperContribution } from './src/shopper-contribution.ts';
 import { requestNetworkHash } from './src/network-hash.ts';
 import { shopperVoiceOff } from './src/shopper-voice.ts';
 import { createCategoryGuard, defaultFaultsFile, ringLeaf, type CategoryGuard } from './src/category-guard.ts';
@@ -2081,6 +2081,7 @@ function finishCatalogueScan(s: {
         priced: s.priced ?? { cents: null, region: null, storeName: null },
         networkHash: s.networkHash ?? null,
         today: new Date().toISOString().slice(0, 10),
+        scanId,
       }),
       ...(scanId === null ? {} : { scanId }),
     },
@@ -4628,6 +4629,10 @@ export const server = createServer(async (req, res) => {
      * whether the observed price exists, with the reason when it does not.
      * Nothing here judges the number, and the range does not move for it:
      * requirement 5.3 keeps a lone shopper report out of a range.
+     *
+     * A third thing since 2026-12-20: the price is filed for the next shopper, by the same rules as one that
+     * rode in the scan request, because the app now answers first and asks after. `contributed`, `pricesAdded`
+     * and `contributedWhy` read exactly as they do on `/api/identify`.
      */
     if (url.pathname === '/api/scan-price') {
       if (req.method !== 'POST') return json(405, { error: 'POST only' });
@@ -4655,7 +4660,19 @@ export const server = createServer(async (req, res) => {
         // D-059: the witness is the invite this request carried, not the device id the body names.
         witness: reportWitness(req.headers[INVITE_HEADER]),
       });
-      return json(200, res);
+      if (!res.stored) return json(200, res);
+      return json(200, {
+        ...res,
+        ...lateShopperPrice({
+          store: currentCorrectionStore().db,
+          device: deviceId,
+          scan: getScan(priceScan),
+          cents: typeof p.priceCents === 'number' ? Math.round(p.priceCents) : null,
+          region: marketOfContext(contextFrom((key) => p[key])).region ?? null,
+          storeName: typeof p.storeName === 'string' ? p.storeName : null,
+          networkHash: requestNetworkHash(req.headers, req.socket.remoteAddress),
+        }),
+      });
     }
 
     /*

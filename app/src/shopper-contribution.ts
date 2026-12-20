@@ -22,7 +22,9 @@
  */
 import type { DatabaseSync } from 'node:sqlite';
 import { saveShopperPrice, shopperPriceCount } from '../../price/src/shopper-prices.ts';
+import { canonicalBarcode } from './barcode.ts';
 import type { CatalogueAnswer, CatalogueRecord } from './catalogue-first.ts';
+import type { ScanRow } from './scans.ts';
 
 export interface ShopperContribution {
   readonly contributed: boolean;
@@ -137,4 +139,31 @@ export function fileShopperPrice(s: {
     console.error(`[shopper-price-fault] contribution_failed ${err instanceof Error ? err.message : String(err)}`);
     return { contributed: false, pricesAdded: 0, contributedWhy: 'store_unavailable' };
   }
+}
+
+/**
+ * A price typed after its answer (`/api/scan-price`), filed for the next shopper as if it had ridden in the scan. The
+ * day is the scan's own, so a price corrected a week later stays one reading of that day and never looks fresh.
+ */
+export function lateShopperPrice(s: {
+  store: DatabaseSync | null;
+  device: string;
+  scan: ScanRow | null;
+  cents: number | null;
+  region: string | null;
+  storeName: string | null;
+  networkHash: string | null;
+}): ShopperContribution {
+  if (s.scan === null || s.scan.device_id !== s.device) return { contributed: false, pricesAdded: shopperPriceCount(s.store, s.device), contributedWhy: 'not_identified' };
+  const read = s.scan.kind === 'barcode' && s.scan.query_text ? canonicalBarcode(s.scan.query_text) : null;
+  const weighedLabel = read?.how === 'variable_measure' && (read.variableMeasure?.embeddedPriceCents ?? null) !== null;
+  return fileShopperPrice({
+    store: s.store,
+    device: s.device,
+    facts: factsFromScanRow(s.scan, weighedLabel),
+    priced: { cents: s.cents, region: s.region, storeName: s.storeName },
+    today: s.scan.scanned_at.slice(0, 10),
+    networkHash: s.networkHash,
+    scanId: s.scan.id,
+  });
 }
