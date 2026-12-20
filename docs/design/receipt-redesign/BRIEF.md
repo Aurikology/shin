@@ -11,25 +11,30 @@ The files win over the earlier summary and over MAP.md where they disagree about
 - `Prototype/launch/index.html`: brand, onboarding, App Store frames, paywall. These are pictures with tap areas on top.
 - `Onboarding/`, `Plus/`, `App-Store/`: the same screens as SVG with real text and positions. The embedded pictures were
   taken out to keep the repo small; the matching finished images are the `.webp` files in `Prototype/launch/`.
-- `Identity/`: the logo. `Characters/`: five full-body mascots (PNG, transparent).
+- `Logo/`: the logo. `Identity/`: the earlier receipt logo, replaced, kept only for reference. `Characters/`: five full-body mascots (PNG, transparent).
 - `README.md`: the designer's own notes. `App-Store/Listing.txt`: draft words only, not approved for the live listing.
 - Fonts: Inter, DM Sans and DM Mono, each with its OFL licence file in `Prototype/`.
 
 The full original (37 MB, with large PNGs) is on Jamin's PC. Ask by mail if a file is missing.
 
-## 1. The logo, build this first
+## 1. The logo (corrected 2026-12-20 afternoon)
 
-Nothing about it waits on the screens, so it goes first and as its own commits.
+The logo is in `kit/Logo/`: a P that is also a price tag with a checkmark, and plain bold lowercase "pexi". Jamin asked
+ChatGPT for "a good logo" after the receipt round, and called the receipt face "the avatar", not the logo. So
+`kit/Identity/` is no longer the logo and nothing may use its wordmark or icon.
 
-- Wordmark: `Pexi-Ink.svg` on light, `Pexi-White.svg` on dark. Already outlines, so no font is needed.
-- App icon: `Pexi-Icon.svg`, the smiling receipt on lime #DBFF49. Small face: `Pexi-Avatar.svg`.
-- Replace every place the old logo, icon or wordmark shows: in-app headers, home-screen and browser icon
-  (`app/public/icon.svg`, then regenerate `icon-180.png` with `app/scripts/build-icon.mjs`), iOS icon
-  (`native/scripts/build-ios-icon.mjs`, no alpha), Android launcher icons, both splash screens, the share card, and the
-  site's preview image and public pages. Search for more; this list is from file names, not a full check.
-- Check the icon at 29, 40 and 60 px. If the barcode or small stars turn to mush, use a simpler small version and show both.
-- Check it against iOS dark and tinted icon modes and Android's round mask.
-- Mail a picture of it in place (home screen, header, splash, share card) before moving on. Do not wait for an answer.
+- Full logo: `Pexi-Logo.svg` on light, `Pexi-Logo-DarkBG.svg` on dark. Word alone: `Pexi-Wordmark.svg` and `-White`.
+  Symbol alone: `Pexi-Mark.svg` and `-White`. App icon: `Pexi-App-Icon.svg` (square, no rounding, no alpha).
+- Replace the receipt logo everywhere c6bd9c24 put it: headers, web and install icons, iPhone icon with its dark and tinted
+  versions, Android icons, launch screens, share card, link preview, support, terms and privacy pages. Same one-drawing
+  source and the same test, pointed at `kit/Logo/`.
+- The new icon stays readable at 29 px, so the separate small version is probably not needed. Check, then remove it.
+- The word in the kit's screens (slanted, with a star and a full stop) is the old one. Use the new word in its place.
+- Retake the picture of the logo in place.
+
+The receipt character stays for now INSIDE the screens where the design uses it (welcome, voices, verdict, Plus), never as
+the logo, icon, launch screen or link preview. Jamin is being asked whether it stays at all, so keep it easy to take out:
+one component, no screen that only works with it.
 
 ## 2. The screens
 
