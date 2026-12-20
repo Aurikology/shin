@@ -3366,3 +3366,16 @@ His picks, of the three Cal AI changes put to him:
   up". The same rule took the roll off Progress's dollar total (C8 had added it).
 
 **Reverses if:** shoppers on a phone read the price before they can find the verdict, or Aurik names another reference.
+
+## 2026-12-20 · The logo is the smiling receipt on lime
+**Date:** 2026-12-20 · **Status:** active, on the branch jamin/receipt-redesign only · **Who:** Jamin
+
+Jamin: *"build out these screens for pexi"*, then *"yes, also get it to build out the new logo"*. The wordmark, the icon and the
+two brand colours (ink #111210, lime #DBFF49) come from his design files, docs/design/receipt-redesign/kit/Identity.
+They replace the blue face on near-black and the "pexi" with a pink full stop. One module draws every copy:
+app/public/js/lib/brand-art.js, with the icon files and both phone apps' pictures generated from it.
+
+Ours, not his files': the small icon with no barcode (under 48 pixels the bars print as a grey smear), the dark, tinted
+and themed versions, and the launch screens. Both launch screens had still carried the app wrapper's blue placeholder.
+
+**Reverses if:** Jamin picks another mark.
