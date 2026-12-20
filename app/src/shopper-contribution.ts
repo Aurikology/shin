@@ -47,6 +47,49 @@ function identifiedByBarcode(answer: CatalogueAnswer, record: CatalogueRecord): 
   return answer.outcome === 'not_in_catalogue' && answer.storeIdentity !== null;
 }
 
+/** What decides whether a price may be filed, in plain facts: from an answer just made, or from its scan row. */
+export interface ContributionFacts {
+  /** The product was named by its barcode (not a guess). */
+  readonly identified: boolean;
+  /** The code the price is filed under (null when none). */
+  readonly code: string | null;
+  /** A weighed label's embedded total is on the scan: not a shelf price. */
+  readonly weighedLabel: boolean;
+  /** The centre of the answer the shopper saw, for the typo guard. */
+  readonly centreCents: number | null;
+}
+
+export function factsFromAnswer(answer: CatalogueAnswer, record: CatalogueRecord): ContributionFacts {
+  return {
+    identified: identifiedByBarcode(answer, record),
+    code: record.resolvedCode,
+    weighedLabel: answer.shelfPrice !== null,
+    centreCents: productCentre(answer, record),
+  };
+}
+
+/**
+ * Facts for a scan already on file (`/api/scan-price`): the same four facts the answer gave, read back from the
+ * row. `answer_path` is the row's record of how the product was named; only `catalogue_hit`, `open_food_facts`
+ * and a shop's own row (`not_in_catalogue` WITH a resolved code) count as named by barcode, exactly as
+ * `identifiedByBarcode`. The centre is the verdict's when it stood on own prices (`own_prices`); the rarer
+ * range-median centre is not kept on the row, so such a price is not typo-guarded here.
+ */
+export function factsFromScanRow(
+  row: { kind: string; query_text: string | null; resolved_code: string | null; answer_path?: string | null; estimate_basis?: string | null; estimate_centre_cents?: number | null },
+  weighedLabel: boolean,
+): ContributionFacts {
+  const path = row.answer_path ?? null;
+  const named = path === 'catalogue_hit' || path === 'open_food_facts' || path === 'not_in_catalogue';
+  const centre = row.estimate_basis === 'own_prices' && typeof row.estimate_centre_cents === 'number' && row.estimate_centre_cents > 0 ? row.estimate_centre_cents : null;
+  return {
+    identified: row.kind === 'barcode' && row.resolved_code !== null && named,
+    code: row.resolved_code,
+    weighedLabel,
+    centreCents: centre,
+  };
+}
+
 export function shopperContribution(s: {
   store: DatabaseSync | null;
   device: string;
@@ -56,21 +99,37 @@ export function shopperContribution(s: {
   today: string;
   /** The network this request came from, hashed (network-hash.ts). Null when it could not be made. */
   networkHash?: string | null;
+  /** The scan row this price belongs to, so a corrected price replaces it. */
+  scanId?: number | null;
+}): ShopperContribution {
+  return fileShopperPrice({ ...s, facts: factsFromAnswer(s.answer, s.record) });
+}
+
+/** The ONE place a shopper's typed price is judged and filed for the next shopper; every route goes through it. */
+export function fileShopperPrice(s: {
+  store: DatabaseSync | null;
+  device: string;
+  facts: ContributionFacts;
+  priced: { cents: number | null; region: string | null; storeName: string | null };
+  today: string;
+  networkHash?: string | null;
+  scanId?: number | null;
 }): ShopperContribution {
   try {
     const count = () => shopperPriceCount(s.store, s.device);
     if (s.priced.cents === null) return { contributed: false, pricesAdded: count() };
-    if (s.answer.shelfPrice !== null) return { contributed: false, pricesAdded: count(), contributedWhy: 'weighed_label' };
-    if (!identifiedByBarcode(s.answer, s.record)) return { contributed: false, pricesAdded: count(), contributedWhy: 'not_identified' };
+    if (s.facts.weighedLabel) return { contributed: false, pricesAdded: count(), contributedWhy: 'weighed_label' };
+    if (!s.facts.identified || s.facts.code === null) return { contributed: false, pricesAdded: count(), contributedWhy: 'not_identified' };
     const saved = saveShopperPrice(s.store, {
       deviceId: s.device,
-      code: s.record.resolvedCode!,
+      code: s.facts.code,
       priceCents: s.priced.cents,
       region: s.priced.region,
       store: s.priced.storeName,
       seenOn: s.today,
-      centreCents: productCentre(s.answer, s.record),
+      centreCents: s.facts.centreCents,
       networkHash: s.networkHash ?? null,
+      scanId: s.scanId ?? null,
     });
     if (saved.ok) return { contributed: true, pricesAdded: count() };
     return { contributed: false, pricesAdded: count(), contributedWhy: saved.why };

@@ -9,7 +9,9 @@
  * that points SHIN_CORRECTIONS at a temp file never touches a real one.
  *
  * THE TRUST RULE (every line is a test in price/test/shopper-prices.test.ts):
- *   1. at most one price per device per product per day: the first stands, a repeat is ignored;
+ *   1. at most one price per device per product per day: the first stands, a repeat is ignored. The one
+ *      exception is a correction of the SAME scan's price (`scanId`): it replaces that row, so the device is
+ *      still one voice, and the typo guard still judges the new number;
  *   2. when the product already has a centre (the answer the shopper just saw was built on prices for it),
  *      a price below x0.33 or above x3 of that centre is ignored as a typo;
  *   3. developer and probe devices (id starts "probe") are never recorded;
@@ -59,7 +61,8 @@ CREATE TABLE IF NOT EXISTS shopper_price (
   seen_on     TEXT NOT NULL,
   recorded_at TEXT NOT NULL,
   centre_cents INTEGER,
-  net_hash    TEXT
+  net_hash    TEXT,
+  scan_id     INTEGER
 ) STRICT;
 CREATE UNIQUE INDEX IF NOT EXISTS shopper_price_one_per_day ON shopper_price(device_id, code, seen_on);
 CREATE INDEX IF NOT EXISTS shopper_price_code ON shopper_price(code, seen_on);
@@ -74,6 +77,8 @@ function ensure(db: DatabaseSync): void {
   // A table made before the network was kept gains the column.
   const have = db.prepare('PRAGMA table_info(shopper_price)').all() as unknown as { name: string }[];
   if (!have.some((c) => c.name === 'net_hash')) db.exec('ALTER TABLE shopper_price ADD COLUMN net_hash TEXT');
+  // The scan a price was filed for, so a corrected price for that scan can replace it (never a second voice).
+  if (!have.some((c) => c.name === 'scan_id')) db.exec('ALTER TABLE shopper_price ADD COLUMN scan_id INTEGER');
   made.add(db);
 }
 
@@ -135,10 +140,23 @@ export interface ShopperPriceInput {
   readonly centreCents: number | null;
   /** `networkHash` of the request's client address, or null/absent when it could not be made. Never the address. */
   readonly networkHash?: string | null;
+  /**
+   * The scan this price belongs to. With it, a second price for the SAME scan is a correction: it replaces the
+   * first (the same trust rules apply) instead of being ignored, and the same price again is a no-op. Without
+   * it, or for a different scan, the first price of the day stands.
+   */
+  readonly scanId?: number | null;
 }
 
 export type SaveResult =
-  | { readonly ok: true; readonly id: number }
+  | {
+      readonly ok: true;
+      readonly id: number;
+      /** The scan's earlier price was replaced by this one. */
+      readonly replaced?: true;
+      /** The scan already held exactly this price. */
+      readonly unchanged?: true;
+    }
   | { readonly ok: false; readonly why: 'probe_device' | 'bad_price' | 'already_today' | 'typo_guard' | 'store_unavailable' };
 
 export function saveShopperPrice(db: DatabaseSync | null, input: ShopperPriceInput, now: Date = new Date()): SaveResult {
@@ -153,10 +171,29 @@ export function saveShopperPrice(db: DatabaseSync | null, input: ShopperPriceInp
   }
   try {
     ensure(db);
+    const scanId = typeof input.scanId === 'number' && Number.isInteger(input.scanId) && input.scanId > 0 ? input.scanId : null;
+    if (scanId !== null) {
+      const mine = db
+        .prepare('SELECT id, price_cents FROM shopper_price WHERE device_id = ? AND code = ? AND scan_id = ? ORDER BY id DESC LIMIT 1')
+        .get(input.deviceId, shopperCodeKey(input.code), scanId) as { id: number; price_cents: number } | undefined;
+      if (mine) {
+        if (mine.price_cents === input.priceCents) return { ok: true, id: mine.id, unchanged: true };
+        db.prepare('UPDATE shopper_price SET price_cents = ?, region = ?, store = ?, recorded_at = ?, centre_cents = ?, net_hash = ? WHERE id = ?').run(
+          input.priceCents,
+          input.region?.trim().slice(0, 80) || null,
+          input.store?.trim().slice(0, 120) || null,
+          now.toISOString(),
+          typeof centre === 'number' && centre > 0 ? Math.round(centre) : null,
+          input.networkHash?.trim().slice(0, 64) || null,
+          mine.id,
+        );
+        return { ok: true, id: mine.id, replaced: true };
+      }
+    }
     const r = db
       .prepare(
-        `INSERT OR IGNORE INTO shopper_price (device_id, code, price_cents, region, store, seen_on, recorded_at, centre_cents, net_hash)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT OR IGNORE INTO shopper_price (device_id, code, price_cents, region, store, seen_on, recorded_at, centre_cents, net_hash, scan_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         input.deviceId,
@@ -168,6 +205,7 @@ export function saveShopperPrice(db: DatabaseSync | null, input: ShopperPriceInp
         now.toISOString(),
         typeof centre === 'number' && centre > 0 ? Math.round(centre) : null,
         input.networkHash?.trim().slice(0, 64) || null,
+        scanId,
       );
     if (Number(r.changes) === 0) return { ok: false, why: 'already_today' };
     return { ok: true, id: Number(r.lastInsertRowid) };
