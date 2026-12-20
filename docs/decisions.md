@@ -3368,7 +3368,7 @@ His picks, of the three Cal AI changes put to him:
 **Reverses if:** shoppers on a phone read the price before they can find the verdict, or Aurik names another reference.
 
 ## 2026-12-20 · The logo is the smiling receipt on lime
-**Date:** 2026-12-20 · **Status:** active, on the branch jamin/receipt-redesign only · **Who:** Jamin
+**Date:** 2026-12-20 · **Status:** reversed the same day, see "The logo is the price-tag P" below · **Who:** Jamin
 
 Jamin: *"build out these screens for pexi"*, then *"yes, also get it to build out the new logo"*. The wordmark, the icon and the
 two brand colours (ink #111210, lime #DBFF49) come from his design files, docs/design/receipt-redesign/kit/Identity.
@@ -3377,5 +3377,20 @@ app/public/js/lib/brand-art.js, with the icon files and both phone apps' picture
 
 Ours, not his files': the small icon with no barcode (under 48 pixels the bars print as a grey smear), the dark, tinted
 and themed versions, and the launch screens. Both launch screens had still carried the app wrapper's blue placeholder.
+
+**Reverses if:** Jamin picks another mark.
+
+## 2026-12-20 · The logo is the price-tag P
+**Date:** 2026-12-20 · **Status:** active, on the branch jamin/receipt-redesign only · **Who:** Jamin
+
+Jamin, on the receipt face: *"that's not the logo chatgpt designed, check the newest version, the current one is the avatar"*.
+The receipt came from an old copy of the design chat. The logo is a P that is also a price tag with a checkmark, and plain
+bold lowercase "pexi", from docs/design/receipt-redesign/kit/Logo. Logo ink #0B0C09, lime #DBFF49. One module still draws every
+copy: app/public/js/lib/brand-art.js. The separate small icon is gone, because the new mark reads at 16 pixels.
+
+The receipt is a character inside the screens only, never the logo, icon, launch screen or link preview. All of his
+outlines are in js/face-art.js, so he can be taken out without touching the logo. Whether he stays is Jamin's to say.
+
+Ours, not his files': the dark icon (lime on ink), the tinted and themed ones, the launch screens' stacked layout.
 
 **Reverses if:** Jamin picks another mark.
