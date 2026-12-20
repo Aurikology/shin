@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { launchReturning, pressScan, CODE } from './ux-b5-harness.test.mjs';
+import { launchReturning, pressScan, verdictAt, CODE } from './ux-b5-harness.test.mjs';
 
 test('a barcode Pexi does not know says so and offers "Type the name" on the same sheet', async () => {
   const identify = async (call) => ({ kind: 'catalogue', outcome: 'not_in_catalogue', barcode: call.query.gtin, identity: null, preview: true, priceKnown: false });
@@ -33,7 +33,7 @@ test('a known product with no price yet opens the pad saying what adding the she
 
 test('a known product with a price opens the pad with no "no price" line', async () => {
   const identify = async (call) => ({
-    kind: 'catalogue', outcome: 'catalogue_hit', barcode: call.query.gtin, preview: true, priceKnown: true,
+    kind: 'catalogue', outcome: 'catalogue_hit', barcode: call.query.gtin, preview: true, priceKnown: true, verdict: await verdictAt(null),
     identity: { name: 'Nutella', brand: 'Ferrero', size: '350 g', barcode: call.query.gtin, category: null },
   });
   const app = await launchReturning({ server: { '/api/identify': identify } });
@@ -66,8 +66,10 @@ test('a shopper whose preview fails then prices an unknown barcode; /api/identif
   };
   const app = await launchReturning({ server: { '/api/identify': identify } });
   await pressScan(app, CODE);
-  await app.key('4'); await app.key('9'); await app.key('9');
-  await app.tap('[data-act="pad-confirm"]', 'pad confirm');
+  // 2026-12-20: the scan's own answer says it is unknown before a digit is typed, so the name is asked first.
+  assert.equal(app.has('[data-textroute-input]'), true, 'the name was not asked');
+  await app.type('[data-textroute-input]', 'Nutella');
+  await app.tap('.textroute-form button', 'send the name');
   await app.wait(500);
   noPack(app, 'unknown barcode, price typed, preview failed');
   app.takeErrors();

@@ -45,6 +45,13 @@ const SEARCH = {
   ],
 };
 
+/** 2026-12-20: a tapped outline is answered over the live camera, and the pad opens from there. */
+function answered(app) {
+  return app.state === 'idle' && app.has('.held-pill');
+}
+/** Scans, not the name preview that runs beside each one. */
+const scans = (app) => app.server.callsTo('/api/identify').filter((c) => c.query.preview === undefined);
+
 /** The pad is open for a barcode: the scan left the viewfinder with no tap on the camera. */
 function padOpen(app) {
   return app.state === 'asking' && app.has('.padsheet');
@@ -63,7 +70,7 @@ test('tap to scan: a code held steady in view never opens a sheet by itself (pas
   // Positive control: the same screen scans the moment the outline is tapped.
   app.hub.tapCode(CODE);
   await app.wait(400);
-  assert.ok(padOpen(app), `tapping the outline did not scan the code (state=${app.state}), so the check above proves nothing`);
+  assert.ok(answered(app), `tapping the outline did not scan the code (state=${app.state}), so the check above proves nothing`);
   app.stop();
 });
 
@@ -72,14 +79,15 @@ test('tap to scan: the tapped outline is the code scanned, even when another cod
   app.hub.ready(CODE); // CODE leads the vote and its button is up
   app.hub.tapCode(OTHER);
   await app.wait(400);
-  assert.ok(padOpen(app), `no scan after the tap (state=${app.state})`);
-  const lookups = app.server.calls.filter((c) => c.path === '/api/identify');
+  assert.ok(answered(app), `no scan after the tap (state=${app.state})`);
+  const lookups = scans(app);
   assert.equal(lookups.length, 1, 'the tapped capture was not looked up exactly once');
   assert.equal(lookups[0].query.gtin, OTHER, 'the code scanned is not the code that was tapped');
-  // A second tap while the sheet is opening is dropped, not a second scan.
-  app.hub.tapCode(CODE);
+  // The same code tapped again is the shopper asking for the pad, not a second scan.
+  app.hub.tapCode(OTHER);
   await app.wait(200);
-  assert.equal(app.server.calls.filter((c) => c.path === '/api/identify').length, 1, 'a second tap started a second scan');
+  assert.equal(scans(app).length, 1, 'a second tap on the same code started a second scan');
+  assert.ok(padOpen(app), 'a second tap on the same code did not open the pad');
   app.stop();
 });
 
@@ -95,7 +103,7 @@ test('tap to scan fails loudly: a tapped code with a bad check digit is not look
   await app.wait(1800);
   app.hub.tapCode(CODE);
   await app.wait(400);
-  assert.ok(padOpen(app), 'after the guard, a valid tap no longer scans');
+  assert.ok(answered(app), 'after the guard, a valid tap no longer scans');
   app.stop();
 });
 
@@ -163,6 +171,11 @@ test('R-36: a lookup that fails at capture leaves the barcode digits and the pad
   assert.ok(padOpen(app), 'a failed lookup closed the pad');
   const caption = app.find('.padsheet .itemname').textContent;
   assert.match(caption, new RegExp(CODE), 'with no name to show, the caption must still say which code was read');
+  // The price being typed is never thrown away: the scan is sent again with it.
+  for (const k of ['4', '9', '9']) await app.key(k);
+  await app.tap('[data-act="pad-confirm"]', 'pad confirm');
+  await app.wait(40);
+  assert.equal(scans(app).at(-1).query.shelfPriceCents, '499', 'the retry lost the typed price');
   app.takeErrors();
   app.stop();
 });

@@ -50,12 +50,12 @@ function findSave(app) {
 /* ----------------------------------------------------------------- J1 */
 
 // Amended 2026-11-22: +2 taps, Skip on the five-screen welcome (R-77) and Skip on the walkthrough (Aurik's asks).
-test('J1 target: first launch to the first verdict is 8 app taps, one of them on the barcode outline (pass: 8; 7 before the welcome Skip, 6 before the walkthrough, 2026-11-22)', async () => {
+// Amended 2026-12-20 (the receipt design): Check price opens the pad in one press; a tap on the outline shows the answer first (next test but one).
+test('J1 target: first launch to the first verdict is 8 app taps, one of them Check price (pass: 8; 7 before the welcome Skip, 6 before the walkthrough, 2026-11-22)', async () => {
   const app = await FIRST_RUN();
   await onboard(app);
-  app.hub.ready(CODE);
-  await tapOutline(app, CODE);
-  assert.equal(app.state, 'asking', `tapping the barcode outline did not open the price pad (state=${app.state})`);
+  await pressScan(app, CODE);
+  assert.equal(app.state, 'asking', `Check price did not open the price pad (state=${app.state})`);
   await typePrice(app, ['4', '9', '9']);
   assert.equal(app.atVerdict(), true, `no verdict (screen=${app.screen}, state=${app.state}); log: ${app.log.join(' | ')}`);
   assert.equal(app.taps, 8, `J1 counted ${app.taps}, target 8. Log: ${app.log.join(' | ')}`);
@@ -65,8 +65,8 @@ test('J1 target: first launch to the first verdict is 8 app taps, one of them on
 test('J1 target: first launch with the price skipped is 5 app taps (pass: 5; 3 before the walkthrough and the welcome, 2026-11-22)', async () => {
   const app = await FIRST_RUN();
   await onboard(app);
-  await tapOutline(app, CODE);
-  assert.equal(app.state, 'asking', `tapping the barcode outline did not open the pad (state=${app.state})`);
+  await pressScan(app, CODE);
+  assert.equal(app.state, 'asking', `Check price did not open the pad (state=${app.state})`);
   await app.tap('[data-act="pad-skip"]', 'Skip the price');
   assert.equal(app.atVerdict(), true);
   assert.equal(app.taps, 5, `J1-skipped counted ${app.taps}, target 5. Log: ${app.log.join(' | ')}`);
@@ -75,15 +75,31 @@ test('J1 target: first launch with the price skipped is 5 app taps (pass: 5; 3 b
 
 /* ----------------------------------------------------------------- J2 */
 
-test('J2 target: returning, tap a barcode outline, type $4.99 is 5 taps (pass: 5)', async () => {
+test('J2 (2026-12-20): returning, a tap on the outline says what a good price is in 1 tap, with the camera still live (pass: 1)', async () => {
   const app = await launchReturning();
   await tapOutline(app, CODE);
-  assert.equal(app.state, 'asking', `tapping the barcode outline did not open the pad (state=${app.state})`);
+  assert.equal(app.state, 'idle', 'the camera stopped under the answer');
+  assert.match(app.find('.held-pill').textContent, /Kraft Dinner Original/);
+  assert.match(app.find('.held-pill').textContent, /Good at \$\d+\.\d\d or less/);
+  assert.equal(app.taps, 1);
+  await app.tap('[data-act="held-price"]', 'the answer');
+  await typePrice(app, ['4', '9', '9']);
+  assert.equal(app.atVerdict(), true, `no verdict (state=${app.state})`);
+  assert.equal(app.taps, 6, 'a priced verdict by way of the outline is 6 taps');
+  const store = await app.mod('store.js');
+  assert.equal(store.get().history.length, 1, 'one scan left more than one row in Past scans');
+  app.stop();
+});
+
+test('J2 target: returning, Check price, type $4.99 is 5 taps (pass: 5)', async () => {
+  const app = await launchReturning();
+  await pressScan(app, CODE);
+  assert.equal(app.state, 'asking', `Check price did not open the pad (state=${app.state})`);
   await typePrice(app, ['4', '9', '9']);
   assert.equal(app.atVerdict(), true, `no verdict (state=${app.state}); log: ${app.log.join(' | ')}`);
   assert.equal(app.taps, 5, `J2 counted ${app.taps}, target 5. Log: ${app.log.join(' | ')}`);
-  const sent = app.server.callsTo('/api/identify').at(-1);
-  assert.equal(sent?.query.shelfPriceCents, '499', 'the three digits 4 9 9 must price the item at 499 cents');
+  const sent = app.server.callsTo('/api/scan-price').at(-1);
+  assert.equal(sent?.body?.priceCents, 499, 'the three digits 4 9 9 must price the item at 499 cents');
   app.stop();
 });
 
@@ -208,9 +224,8 @@ test('J11 keep: at the free-scan limit the paywall opens with 0 taps beyond the 
   const app = await launchReturning({
     server: { '/api/identify': () => status(402, { failure: 'scan_limit', used: 5, limit: 5, resetsAt: '2026-10-12T00:00:00Z' }) },
   });
-  // Tap to scan: the scan is one tap on the outline; the price is 3 digits and a confirm.
-  await tapOutline(app, CODE);
-  assert.equal(app.state, 'asking', `the tapped barcode did not open the pad (state=${app.state}); a limit answered at capture must not stop the pad`);
+  await pressScan(app, CODE);
+  assert.equal(app.state, 'asking', `Check price did not open the pad (state=${app.state}); a limit answered at capture must not stop the pad`);
   await typePrice(app, ['4', '9', '9']);
   assert.equal(app.screen, 'paywall', `the limit did not open the paywall (screen=${app.screen})`);
   assert.equal(app.taps, 5, 'the paywall at the limit must cost exactly the scan taps and none more');

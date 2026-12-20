@@ -517,6 +517,59 @@
 .cam[data-state="texting"] .cam-shin,
 .cam[data-state="result"] .cam-shin { opacity: 0; pointer-events: none; }
 
+
+/* ------------------------------------------------- the answer to the last tap */
+
+/* "Good at $1.20 or less", over the live camera, in the hint's place (camera/held.js). One button: it opens the pad. */
+.cam-held {
+  position: absolute;
+  z-index: 4;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--cam-bar-h) + var(--dock-gap));
+  display: none;
+  justify-content: center;
+}
+.cam[data-held] .cam-shin { visibility: hidden; }
+.cam[data-state="idle"][data-held] .cam-held { display: flex; }
+.held-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--glass-ink);
+  color: #fff;
+  font-family: var(--f-ui);
+  font-size: 16px;
+  letter-spacing: -.02em;
+  text-align: left;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .13);
+  cursor: pointer;
+  animation: heldIn var(--t-pop) var(--ease-pop);
+}
+.held-pill svg { flex: none; color: var(--brand); }
+.held-words { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.held-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: #E7E8E3;
+}
+.held-line { font-weight: 600; line-height: 1.25; }
+.held-line b { font-weight: 800; color: var(--brand); }
+.held-pill:active { filter: brightness(1.25); }
+.held-pill:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes heldIn { from { transform: translateY(10px) scale(.96); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .held-pill { animation: none; } }
+
 /* -------------------------------------------------------------- bottom bar */
 
 .cam-bar {
@@ -1256,22 +1309,6 @@
   .sheet.verdict[data-detent="full"] .sheet-peek .sheet-head .face {
     width: 96px; height: 96px;
   }
-  /* Row 38, 44 fix (575 tall): the pad's own rows were sized for a tall
-     sheet (up to 40px each, three rows plus a bottom row) and pushed the
-     confirm key past the bottom of a 575px viewport even after Skip and
-     Clear moved into the head row above. Tighter rows here only, not the
-     tall-viewport sizing above.
-
-     D-050 found this block's own .keypad / .keypad-bottom / .btn--key rules
-     had never actually applied at any viewport: `.padsheet .keypad` etc. are
-     redeclared, at equal specificity, in the price-pad section further down
-     this file, and a later same-specificity rule always wins regardless of
-     which media query it sits in. So a short viewport was silently getting
-     the TALL sizing the whole time. The short-viewport versions now live
-     next to that later block instead, where they actually win; only the
-     rules that were never shadowed (gap, amount font-size) stay here. */
-  .padsheet { gap: 4px; }
-  .padsheet .amount { font-size: 26px; padding: 0; }
 }
 
 /* ------------------------------------------------------------------- rail */
@@ -1687,323 +1724,8 @@
   text-align: center;
 }
 
-/* --------------------------------------------------------------- price pad */
-
-/* OLMA audit rows 38, 40, 41, 42, 44: asking price pad. Same numerals as
-   correct.js's own pad, sized to fit a sheet rather than a full page. */
-.padsheet { gap: 8px; }
-/*
- * The pad as one block, not four bands.
- *
- * The sheet's generic 12px rhythm applied to seven stacked children spread the
- * amount, the modifier pills and the keypad into three separate objects with a
- * field of empty glass between them, and the pills read as floating in it. The
- * peek's own gap goes to zero here and each step is named instead: 16px from
- * the amount to the pills, 20px from the pills to the keys. The space that
- * bought comes off the top of the sheet, which had a 12px lid over a grabber
- * that is already 19px of clear air.
- *
- * Every one of these margins is reset in the short-viewport block at the end of
- * this file, back to the 4px rhythm measured to fit 450px of content in 450px
- * of room at 375 x 575. Growing the pad at that height is the one regression
- * Row 38/44 and D-050 have each fixed once already.
- */
-.padsheet { padding-top: 6px; }
-.padsheet .sheet-peek { gap: 0; }
-.padsheet .itemname { margin-top: 10px; }
-.padsheet .notthis { margin-top: 2px; }
-.padsheet .amount { margin-top: 10px; }
-.padsheet .pad-effective { margin-top: 8px; }
-.padsheet .pad-mods { margin-top: 16px; }
-.padsheet .pad-mod-input { margin-top: 10px; }
-/* :not(.keypad-bottom), because the bottom row carries both classes and keeps
-   its own 6px so the two grids read as one field of keys. */
-.padsheet .keypad:not(.keypad-bottom) { margin-top: 20px; }
-.padsheet .amount {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 32px;
-  line-height: 1;
-  letter-spacing: -.03em;
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px;
-  padding: 2px 0;
-}
-.padsheet .amount-cur { font-size: 20px; color: var(--ink-faint); font-weight: 700; }
-/* French writes the mark after the digits (4,99 $), with the same breath of space cad() keeps. */
-.padsheet .amount-cur-after { margin-left: 5px; }
-/* .8, was .45 (1.81 to 2.08:1): 3:1 on every ground in both themes, still well under a typed digit. test/pad-ghost-contrast.test.mjs */
-.padsheet .amount .ghosted { color: var(--ink-faint); opacity: .8; }
-
-/* Row 43: "% off" / "N for $" recompute the unit price the pad will judge,
-   labelled here, above the keypad. */
-.pad-effective {
-  margin: 0;
-  text-align: center;
-  font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-.pad-effective[hidden] { display: none; }
-.pad-mods { display: flex; justify-content: center; gap: 8px; }
-/* D-050: measured 54 x 29 and 63 x 29 at 390 x 844, both under the 44px
-   floor on the axis that matters for a thumb (height). inline-flex plus
-   min-height keeps the 12px label centred in a taller box rather than
-   top-aligned in it, the same fix `.btn` already applies everywhere else. */
-.modbtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  font-family: var(--f-ui);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 99px;
-  border: 1px solid var(--hairline);
-  background: var(--raised);
-  color: var(--ink);
-  cursor: pointer;
-}
-.modbtn.on { background: var(--brand); border-color: var(--brand); color: #fff; }
-.modbtn:focus-visible {
-  outline: var(--ring-width, 2px) solid currentColor;
-  outline-offset: var(--ring-offset, 3px);
-}
-/* D-247: the modifier field inline in the pills' row, as tall as the pills beside it. */
-.pad-mods { align-items: center; }
-.pad-mod-field input { min-height: 44px; box-sizing: border-box; }
-.pad-mod-input label {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 12px; color: var(--ink-muted);
-}
-.pad-mod-field input,
-.pad-mod-input input {
-  width: 60px;
-  padding: 6px 8px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--hairline);
-  background: var(--raised);
-  color: var(--ink);
-  font-family: var(--f-ui);
-  font-size: 14px;
-}
-/* Same ring as components.css `.field`, which is the baseline for an input.
-   Not migrated onto `.field` itself: that is a full-width control at var(--tap)
-   and this is a 60px spinner sitting inline in a sentence. */
-.pad-mod-field input:focus-visible,
-.pad-mod-input input:focus-visible {
-  outline: var(--ring-width, 2px) solid currentColor;
-  outline-offset: var(--ring-offset, 3px);
-  border-color: currentColor;
-}
-
-/* "What is it?", the optional name on a pad with no identity behind it
-   (2026-09-14). Full width and stacked, unlike the 60px modifier spinner
-   above: this takes a product name, not two digits, and a label that sat
-   inline would push the field to a width nobody can read a brand in.
-   var(--tap) tall for the same reason every other control on this sheet is:
-   it is tapped one-handed in an aisle. It is OPTIONAL and looks it -- no
-   asterisk, no required styling, and the confirm key never consults it. */
-.padsheet .pad-name { margin-top: 10px; }
-.padsheet .pad-name label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--ink-muted);
-  text-align: left;
-}
-.padsheet .pad-name input {
-  width: 100%;
-  min-height: var(--tap);
-  padding: 8px 10px;
-  border-radius: var(--r-md);
-  border: 1px solid var(--hairline);
-  background: var(--raised);
-  color: var(--ink);
-  font-family: var(--f-ui);
-  font-size: 15px;
-}
-.padsheet .pad-name input:focus-visible {
-  outline: var(--ring-width, 2px) solid currentColor;
-  outline-offset: var(--ring-offset, 3px);
-  border-color: currentColor;
-}
-/* Two grids, not one: 1-9 above, then the bottom row (., 0, backspace,
-   confirm) so the confirm key reads as the keypad's own key, USAGE A1
-   0:13.4, not a separate button below it.
-
-   D-050: row height was clamp(32px, 5.2svh, 40px), which measured 113 x 35
-   to 113 x 40 at 390 x 844 -- under the 44px HIG floor on a screen a person
-   opens one-handed in a store. `.sheet`'s own ceiling is `calc(100% - 120px)`
-   (camera.css line ~547) and the pad was using 465px of the 724px available
-   at 844 tall, so the floor was never a fit problem, only a number nobody had
-   raised: 48px rows (matching --tap, tokens.css) cost roughly 70px of sheet
-   height total across both grids, well inside the remaining budget, and the
-   sheet stays anchored to the bottom (`position: absolute; bottom: 0`) so
-   growing it taller moves its top edge up, never its bottom edge past 844. */
-.padsheet .keypad {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-/*
- * svh, not vh, on anything that sizes a key.
- *
- * vh is the LARGEST viewport -- the one with the mobile address bar collapsed.
- * A pad sized against it is taller than the screen it is actually in whenever
- * the bar is showing, which is the overflow this file already records happening
- * once ("the fine print ended up printed across the zero key"). svh is the
- * smallest viewport, so the pad is sized for the tight case and simply does not
- * move when the bar collapses. dvh would be wrong here for that last reason: a
- * keypad that resizes under the thumb mid-entry is worse than one that is a
- * few pixels short of the space available.
- */
-  grid-template-rows: repeat(3, clamp(48px, 6svh, 52px));
-  gap: 6px;
-}
-.padsheet .keypad-bottom {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: clamp(48px, 6svh, 52px);
-  gap: 6px;
-  margin-top: 6px;
-}
-/* Three columns when there is no confirm key in the row, so a pad without one
-   stays the same 3-wide field of keys all the way down. Not used by this
-   screen -- the camera's pad always confirms -- and it is here because the
-   markup builder is shared (camera.js keypadHtml) and the class it emits has to
-   mean something wherever the pad is hosted. */
-.padsheet .keypad-bottom-3 { grid-template-columns: repeat(3, 1fr); }
-
-/*
- * The keys are Foundation's `.btn .btn--key` now (components.css), which
- * carries the fill, the radius, the display face, the tabular figures, the
- * press transition, the one focus ring and the reduced-motion opt-out. What is
- * left here is the only thing the sheet pad does not share with the correction
- * pad: it lives inside a sheet over a frozen frame, not on a whole page.
- *
- * The min-height is the one real conflict. `.btn` sets `min-height: var(--tap)`
- * -- 48px, the tap floor for a standalone control -- and the grid rows here are
- * clamp(32px, 5.2vh, 40px), measured (see the max-height: 640px block above) to
- * fit twelve keys plus Clear, Skip and the confirm key on a 575px-tall viewport
- * with no drag. A 48px minimum inside a 32px row overflows the cell and paints
- * through the row below. Released rather than fought with, because the tap
- * target for a key in a contiguous 3x4 field is the cell it fills and its
- * neighbours are more of the same control, not a different one.
- */
-.padsheet .btn--key {
-  min-height: 0;
-  border: 1px solid var(--hairline);
-  font-size: 17px;
-}
-.padsheet .key-confirm {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--brand-ink, #fff);
-}
-/*
- * Disabled, and still recognisably the confirm key.
- *
- * It used to repaint itself --raised on --hairline, which is exactly what an
- * ordinary digit key is made of: the one key that finishes the job became
- * indistinguishable from the twelve around it, so the pad had no visible
- * destination until the first digit landed. It keeps the brand fill and drops
- * to 38%, which reads as "this is the key, it is not ready yet" rather than as
- * a key that is not there. The enabled state above is untouched.
- *
- * 2026-11-26: the 38% brand fill read as a muddy maroon slab on the dark sheet
- * (Aurik, "pexi just looks flat and not good"). Same intent, cleaner signal: a
- * brand-tinted key with a brand edge and a brand tick, at full opacity, so it
- * is still the only pink key on the pad and plainly not lit yet. The tick is
- * --brand on --brand-soft over the surface: a graphic, not text.
- */
-.padsheet .key-confirm:disabled {
-  background: var(--brand-soft);
-  border-color: rgba(229, 22, 94, .45);
-  color: var(--brand);
-  opacity: 1;
-  cursor: not-allowed;
-}
-
-/* Short-viewport row sizing, moved down from the max-height:640px block
-   near the top of this file (see the comment there) so it actually wins
-   the cascade against the rules above. 44px is the floor kept here, not 48:
-   measured at 375 x 575, 48px rows plus the D-050 tap-size fixes on Clear,
-   Skip and the modifiers overflowed the sheet's own max-height and forced a
-   drag to reach the confirm key, which is the exact regression Row 38/44
-   fixed once already. Fitting 44px rows back in needed three non-control
-   trims -- the face row 56px instead of 64, the sheet-peek gap 4px instead
-   of 8, the item name's line-height tightened -- and none of them touch a
-   control. Measured live at 375 x 575: 450px of content in 450px of room,
-   no drag. */
-@media (max-height: 640px) {
-  .padsheet .sheet-head { height: 56px; }
-  .padsheet .sheet-head .face-block svg { width: 56px; height: 56px; }
-  .padsheet .sheet-peek { gap: 4px; }
-  /* The tall-viewport rhythm, undone. Those margins are what make the pad read
-     as one block on a phone with room; at 575 the measured budget is 450px of
-     content in 450px of room, so the 4px gap above is the whole spacing and
-     every named margin goes back to zero. Adding height here is the regression
-     Row 38/44 and D-050 have each fixed once already, so it is reset rather
-     than re-tuned: one rule that cannot drift out of step with the block it
-     is cancelling. */
-  .padsheet .itemname,
-  .padsheet .notthis,
-  .padsheet .amount,
-  .padsheet .pad-effective,
-  .padsheet .pad-mods,
-  .padsheet .pad-mod-input,
-  .padsheet .keypad:not(.keypad-bottom) { margin-top: 0; }
-  .padsheet .itemname { line-height: 1.2; }
-  .padsheet .keypad {
-    grid-template-rows: repeat(3, 44px);
-    gap: 4px;
-  }
-  .padsheet .keypad-bottom {
-    grid-template-rows: 44px;
-    gap: 4px;
-    margin-top: 4px;
-  }
-  .padsheet .btn--key { font-size: 15px; }
-}
-
-/* Row 38, 44 fix (575 tall): Skip and Clear used to sit in a bottom
-   `.actions` block below the keypad, which pushed them to y=957 on a
-   575px-tall viewport, off screen with no scroll available. Both move
-   into an in-flow head row next to the close control instead, so the
-   gesture that gets you out of the pad (Skip) or back to zero (Clear)
-   is reachable at every height, not just tall ones. Right-padded to
-   clear the close button's own circle (see .sheet .close). */
-/*
- * Clear and Skip, as one group on the sheet's own left gutter.
- *
- * They used to be pushed to the right end of the row with 34px of padding to
- * duck under the close button, which left them aligned to nothing: every other
- * line in the sheet ends at the 20px gutter and these two ended at 54px, under
- * a control they had no relationship to. Moved to the leading edge, where the
- * item name and the keypad already start, and the close button keeps the other
- * corner to itself with no arithmetic between them.
- *
- * The negative margin is optical alignment, not a nudge: `.pad-textbtn` carries
- * 10px of inner padding to make its 44px box, so pulling the row out by exactly
- * that lands the C of "Clear" on the gutter instead of 10px inside it.
- */
-.pad-headrow {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 2px;
-  margin-left: -10px;
-  /* Nothing in this row ever reaches the close button's corner. */
-  margin-right: 44px;
-  padding: 0;
-}
-/* D-050: measured 42 x 23 (Clear) and 37 x 23 (Skip) at 390 x 844. Same
+/* The price pad is in pad.css. The small text button below is shared with the refusals.
+   D-050: measured 42 x 23 (Clear) and 37 x 23 (Skip) at 390 x 844. Same
    inline-flex-and-min-height fix as .modbtn above: the label stays 12px and
    centred, the hit box grows around it. Right-padded headrow already clears
    the close button horizontally (see the comment above); the two rows now

@@ -66,7 +66,7 @@ test('a misread keeps the camera reading: nothing looked up, no "not found", and
   app.hub.lost();
   await app.wait(1800);
   await tapOutline(app, CODE);
-  assert.equal(app.state, 'asking', `a good read after a misread did not open the pad (state=${app.state})`);
+  assert.ok(app.has('.held-pill'), `a good read after a misread was not answered (state=${app.state})`);
   await app.wait((await fallbackMs(app)) + 100);
   assert.equal(app.server.callsTo('/api/identify/pack').length, 0, 'the misread fallback fired although a good read had arrived');
   app.stop();

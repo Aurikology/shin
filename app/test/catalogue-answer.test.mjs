@@ -469,7 +469,7 @@ test('the camera routes kind "catalogue" to this sheet, before the older barcode
   const resolve = src.slice(src.indexOf('async function resolveBarcode('), src.indexOf('async function catalogueLookup('));
   const branch = resolve.indexOf('if (found?.catalogue) {');
   assert.ok(branch > 0 && branch < resolve.indexOf('proceed({ ...found, scannedGtin: code }'), 'a catalogue answer would be sent on to proceed() and /api/price');
-  assert.match(resolve, /if \(found\?\.catalogue\) \{\s*showCatalogue\(found\.catalogue, cents\);\s*return;\s*\}/);
+  assert.match(resolve, /if \(found\?\.catalogue\) \{\s*showCatalogue\(found\.catalogue, cents, \{ fresh: live \}\);\s*return;\s*\}/);
 });
 
 test('helpers: provenance keys, dates', () => {

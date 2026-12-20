@@ -378,7 +378,7 @@ test('R-13 (build 7): the audit sees the controls it is supposed to audit (negat
 // control asserts the reason still holds.
 const NOT_MEASURABLE = {
   'button.btn.btn--key': 'grid cell; measured by the pad row tests below',
-  'button.btn.btn--key.key-confirm': 'grid cell; measured by the pad row tests below',
+  'button.btn.btn--key.key-clear': 'grid cell; measured by the pad row tests below',
   'button.shutter': 'removed from the DOM while FLAGS.photoId is off (camera.js removes it on mount)',
 };
 

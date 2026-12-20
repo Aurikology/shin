@@ -36,7 +36,7 @@ test('a typed search the catalogue could not finish ends on its own sheet, befor
 });
 
 test('Try again on that sheet searches again; it is not sent on to identify, which would wait on the same stuck search', () => {
-  const retry = between(SCREEN, "if (act === 'lookup-retry' && lastLookup) {", 'else void resolveBarcode(', 'lookup-retry');
+  const retry = between(SCREEN, "if (act === 'lookup-retry' && lastLookup) {", 'else lookAgain(again)', 'lookup-retry');
   assert.match(retry, /skipPicks: !again\.searchAgain/);
 });
 

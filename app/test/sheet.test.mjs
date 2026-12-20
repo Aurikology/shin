@@ -324,7 +324,7 @@ test('the confirm key appears only when asked for, and disables until it can be 
 
   const on = keypadHtml({ confirm: true, canConfirm: true, confirmLabel: 'File it' });
   assert.ok(!keyDisabled(on, 'pad-confirm'), 'the confirm key stayed disabled with a usable price typed');
-  assert.ok(on.includes('aria-label="File it"'), 'the confirm key ignored its label');
+  assert.ok(/key-confirm"[^>]*>File it</.test(on), 'the confirm key ignored its label');
 });
 
 /**

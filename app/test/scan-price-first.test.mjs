@@ -128,13 +128,15 @@ const SCREEN = cameraSource();
 
 /* Reversed premise, 2026-11-14 (RULINGS.md "The shopper learns Pexi does not know a product before typing a
    price"): the name preview (about half a second) runs before the pad, so an unknown barcode says so and
-   offers typing instead of asking for a price first. What still holds: the scan itself (the priced lookup
-   and the answer) never goes out before the price is asked; it waits on the pad. */
-test('a barcode press asks the price BEFORE the scan is priced or answered (the name preview comes first)', () => {
-  const fn = between(SCREEN, '    async function onBarcode(read) {', '    /**\n     * The pad, opened at scan time', 'onBarcode');
-  assert.ok(fn.includes("askPriceFirst({ kind: 'barcode', code: read.value, priceMissing: preview.missed === true })"), 'the barcode read no longer opens the pad');
+   offers typing instead of asking for a price first.
+   Reversed again, 2026-12-20 (the receipt design): the scan goes out at the tap with no price, so the pad can say
+   "Good at $1.20 or less" while the price is typed. What still holds: the verdict waits on the pad. */
+test('a barcode press sends the scan at once and opens the pad; the verdict waits for the price', () => {
+  const fn = between(SCREEN, '    async function onBarcode(read) {', '    /** What the name preview said', 'onBarcode');
+  assert.ok(fn.includes('openHeldPad();'), 'the barcode read no longer opens the pad');
   assert.ok(fn.includes('nameCapturedCode(read.value)'), 'the name preview no longer starts at the scan');
-  assert.ok(!/catalogueLookup|api\.identify|proceed\(|resolveBarcode/.test(fn), 'onBarcode prices or answers the scan before the price is asked');
+  assert.ok(fn.indexOf('beginHeld(read.value)') > 0 && fn.indexOf('beginHeld(read.value)') < fn.indexOf('CAPTURE_HOLD_MS); });'), 'the scan waits for the capture hold instead of going out at the read');
+  assert.ok(!/showCatalogue|proceed\(/.test(fn), 'onBarcode draws a verdict before the price is asked');
 });
 
 test('a photo capture opens the pad BEFORE the crop is sent', () => {
@@ -144,7 +146,7 @@ test('a photo capture opens the pad BEFORE the crop is sent', () => {
 });
 
 test('the price rides in the scan request on both routes', () => {
-  assert.ok(SCREEN.includes('async function catalogueLookup(code, shelfPriceCents)'), 'the barcode lookup takes no price');
+  assert.ok(SCREEN.includes('async function catalogueLookup(code, shelfPriceCents, gone = () => false)'), 'the barcode lookup takes no price');
   // `canSendFrame` rides beside it since 2026-10-10 (RULINGS.md "A scan never ends with no result").
   assert.match(SCREEN, /ctx\.api\.identify\(\{ gtin: code, shelfPriceCents[,}]/, 'the price is not passed to identify');
   assert.ok(
@@ -159,7 +161,7 @@ test('confirming and skipping BOTH send the scan, so skipping still gets an answ
   const skip = between(SCREEN, "if (act === 'pad-skip') {", "if (act === 'priceonly') {", 'pad-skip');
   assert.ok(skip.includes('if (padItem?.pendingScan) { submitScanPrice(null); return; }'), 'skip does not send the scan: a skipped price would get NO answer');
   const submit = between(SCREEN, '    function submitScanPrice(cents) {', '    /** The barcode\'s identification', 'submitScanPrice');
-  assert.ok(submit.includes('resolveBarcode(pending.code, scanShelfCents)') && submit.includes('resolvePhoto(pending.crop, scanShelfCents)'),
+  assert.ok(submit.includes('submitHeld(pending.code)') && submit.includes('resolvePhoto(pending.crop, scanShelfCents)'),
     'submitScanPrice does not send both kinds of scan');
 });
 
@@ -167,7 +169,7 @@ test('once identified, the shopper is not asked for the price a second time', ()
   const photo = between(SCREEN, '    async function resolvePhoto(crop, cents) {', '    /** Every photo-route refusal', 'resolvePhoto');
   assert.ok(!/openPad\(/.test(photo), 'the photo route still opens a second pad after identification');
   assert.equal((photo.match(/proceed\(/g) ?? []).length, 2, 'both identity outcomes should go straight to the answer');
-  const barcode = between(SCREEN, '    async function resolveBarcode(code, cents) {', '    /**\n     * A barcode to something `proceed` can price', 'resolveBarcode');
+  const barcode = between(SCREEN, '    async function resolveBarcode(code, cents, mine = null) {', '    /**\n     * A barcode to something `proceed` can price', 'resolveBarcode');
   assert.ok(barcode.includes('proceed({ ...found, scannedGtin: code }, cents ?? undefined)'), 'the barcode answer drops the price');
   const open = between(SCREEN, '    function openPad(item, { force = false } = {}) {', '      padItem = item;', 'openPad');
   assert.ok(open.includes('scanShelfCents !== null') && open.includes('proceed(item, scanShelfCents)'),

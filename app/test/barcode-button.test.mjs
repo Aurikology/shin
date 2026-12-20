@@ -147,8 +147,8 @@ test('the barcode button is never hidden, and only the vote lights it', () => {
   assert.ok(/data-act="scan-barcode" data-haptic="own">/.test(bar), 'the barcode button is not a plain always-present button');
   assert.ok(!/data-act="scan-barcode"[^>]*hidden/.test(bar), 'the barcode button starts hidden again');
   const paint = between(SCREEN, '    function paintBarcodeButton() {', '    /**\n     * The eye\'s vote settled', 'paintBarcodeButton');
-  assert.ok(paint.includes("btn.classList.toggle('is-ready', idle && Boolean(barcodeReady));"),
-    'the button lights for something other than a settled vote at idle');
+  assert.ok(paint.includes("btn.classList.toggle('is-ready', idle && Boolean(barcodeReady || held));"),
+    'the button lights for something other than a settled vote, or an answer waiting for its price, at idle');
   const raises = SCREEN.match(/\.scan-code-btn'\)[^\n]*\.hidden = |btn\.hidden = /g) ?? [];
   assert.equal(raises.length, 0, 'something hides or shows the button by hand instead of the vote lighting it');
 });

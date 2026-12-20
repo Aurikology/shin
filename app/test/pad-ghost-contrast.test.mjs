@@ -50,7 +50,7 @@ const DARK = block(tokens, ':root {');
 const THEMES = { dark: DARK, light: { ...DARK, ...block(tokens, ':root[data-theme="light"]') } };
 
 const PADS = {
-  'the scan sheet pad (camera.css)': { file: '../public/css/screens/camera.css', sel: '.padsheet .amount .ghosted' },
+  'the scan sheet pad (pad.css)': { file: '../public/css/screens/pad.css', sel: '.padsheet .amount .ghosted' },
   'the Report a wrong price pad (correct.css)': { file: '../public/css/screens/correct.css', sel: '.amount .ghosted' },
 };
 

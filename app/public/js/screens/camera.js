@@ -72,6 +72,7 @@ import { applyCentsKey, centsOfDigits, centsParts } from '../lib/pad-cents.js';
 import { pricePadDisplay, centsPadDisplay, padSeparator, padAmountHtml, keypadHtml, padCents, parsePadPrice } from './camera/pad.js';
 import { displayName, productLabel, categoryLineOf, candidateRow, answerName, captureNameFrom, humaniseTag } from './camera/names.js';
 import { thumbImg, backButton, grabber } from './camera/chrome.js';
+import { heldFacts, heldPillHtml, padLiveHtml } from './camera/held.js';
 import { icon } from '../lib/icons.js';
 import { wordmarkSvg } from '../lib/brand-art.js';
 import { fitSheet } from '../lib/sheet-fit.js';
@@ -206,6 +207,8 @@ function captureThumb(video, isLive) {
 export const MISREAD_FALLBACK_MS = 3000;
 /** How long the pad waits for the name preview (about half a second when it answers) before opening without it. */
 export const PREVIEW_WAIT_MS = 1500;
+/** The answers that are trouble to say at once, never an answer to hold for a price (`resolveBarcode`). */
+const HELD_TROUBLE = ['rateLimited', 'modelDown', 'scanLimit', 'busy', 'serverFault', 'needsConnection'];
 
 /** The longest side of a frame sent to be read off the pack: legible print, a small upload. */
 const FRAME_MAX_SIDE = 1024;
@@ -1117,7 +1120,7 @@ function refusalSheet(r, scenario, categoryLabels = [], keepable = null, opts = 
              keep_it_ack, which has all three. */
           ? `<button type="button" class="pill solid" data-act="keepit">${escapeHtml(t('cam_keep_it'))}</button>`
           : typedText
-            ? `<button type="button" class="pill solid" data-act="cancel-scan">${escapeHtml(t('cam_scan_barcode'))}</button>`
+            ? `<button type="button" class="pill solid" data-act="cancel-scan">${escapeHtml(t('cam_scan_the_barcode'))}</button>`
           : isNoIdentity || isModelDown || isThrottled
             ? `<button type="button" class="pill solid" data-act="typeit">${escapeHtml(t('cam_type_what_it_is'))}</button>`
             : `<button type="button" class="pill solid" data-act="correct">${escapeHtml(t('cam_correct_it'))}</button>`
@@ -1959,7 +1962,7 @@ function catalogueSheet(answer, { shelfCents = null, thumb = null, state = store
   const peekAction = !range
     ? `<button type="button" class="pill solid wide" data-act="cancel-scan">${escapeHtml(t('done'))}</button>`
     : typedMiss
-      ? `<button type="button" class="pill solid wide" data-act="cancel-scan">${escapeHtml(t('cam_scan_barcode'))}</button>`
+      ? `<button type="button" class="pill solid wide" data-act="cancel-scan">${escapeHtml(t('cam_scan_the_barcode'))}</button>`
       : `<button type="button" class="pill solid wide" data-act="range-save">${saveLabel}</button>`;
   const more = range
     ? `<div class="sheet-half">
@@ -2214,8 +2217,10 @@ function padShopRow(shop, allowed) {
   // the shop the price is filed at. The row's own text, "Shop Loblaws", is the name.
   return `
         <button type="button" class="ilist-row pad-shop" data-act="pad-shop">
-          <span class="ilist-l">${escapeHtml(t('cam_shop'))}</span>
+          ${icon('shop', 16)}
+          <span class="${shop?.name ? 'sr-only' : 'ilist-l'}">${escapeHtml(t('cam_shop'))}</span>
           <span class="ilist-v">${value}</span>
+          ${icon('down', 15)}
         </button>`;
 }
 
@@ -2372,48 +2377,47 @@ function padCaptionHtml(item) {
   return text;
 }
 
-function pricePadSheet(item, typed = '', modifier = null, thumb = null, shop = null, shopAllowed = false, typedLabel = '', altMode = null, centsFirst = false) {
+/**
+ * The price pad (the receipt design, 2026-12-20): the product, the shop, the price in big figures, the line that
+ * says what a good price is and follows the digits, the deal pills, twelve keys and one lime button.
+ * `live` is that line, already built (camera/held.js `padLiveHtml`).
+ */
+function pricePadSheet(item, typed = '', modifier = null, thumb = null, shop = null, shopAllowed = false, typedLabel = '', altMode = null, centsFirst = false, live = null) {
   const typedCents = centsFirst ? centsOfDigits(typed) : parsePadPrice(typed);
   const effCents = effectivePriceCents(typedCents, modifier);
   const canConfirm = (effCents ?? 0) > 0;
   const effLabel = modifierLabel(typedCents, modifier);
   return `
-    <section class="sheet padsheet" data-tier="unknown" data-conf="reading" tabindex="-1">
+    <section class="sheet padsheet" data-tier="unknown" data-conf="reading" tabindex="-1" aria-label="${escapeHtml(say('price_pad_prompt'))}">
       <span class="grabber" aria-hidden="true"></span>
       ${backButton()}
-      <div class="pad-headrow">
-        <button type="button" class="pad-textbtn" data-act="pad-clear"${typed ? '' : ' disabled'}>${escapeHtml(t('clear'))}</button>
-        <button type="button" class="pad-textbtn" data-act="pad-skip">${escapeHtml(t('skip'))}</button>
-      </div>
       <div class="sheet-peek">
-        <div class="sheet-head">
-          ${shinSay('asking', 'price_pad_prompt', {}, { size: 64 })}
+        <div class="pad-product">
           ${thumbImg(thumb)}
+          <div class="pad-product-words">
+            <p class="itemname">${padCaptionHtml(item)}</p>
+            ${
+              item.notThisQuery && !item.pendingScan
+                ? `<button type="button" class="pad-textbtn notthis" data-act="notthis">${escapeHtml(
+                    say('cam_notthis_offer'),
+                  )}</button>`
+                : ''
+            }
+          </div>
         </div>
-        <p class="itemname">${padCaptionHtml(item)}</p>
-        ${item.priceMissing ? `<p class="pad-note" data-pad-no-price>${escapeHtml(t('pad_no_price_yet'))}</p>` : ''}
         ${padNameField(!!item.observationOnly, typedLabel)}
-        ${
-          item.notThisQuery && !item.pendingScan
-            ? `<button type="button" class="pad-textbtn notthis" data-act="notthis">${escapeHtml(
-                say('cam_notthis_offer'),
-              )}</button>`
-            : ''
-        }
         ${padShopRow(shop, shopAllowed)}
         ${padAltChoice(altMode)}
-        <div class="amount pad-amount">${padAmountHtml(typed, centsFirst)}</div>
-        <p class="pad-effective" data-pad-effective${effLabel ? '' : ' hidden'}>${effLabel}</p>
+        <div class="amount pad-amount${typed ? '' : ' is-empty'}">${padAmountHtml(typed, centsFirst)}</div>
+        <p class="pad-live" aria-live="polite" data-pad-effective>${live ?? escapeHtml(effLabel)}</p>
         <div class="pad-mods" role="group" aria-label="${escapeHtml(t('cam_price_modifiers'))}">
-          <button type="button" class="modbtn${modifier?.kind === 'percent' ? ' on' : ''}" data-modtoggle="percent">${escapeHtml(t('cam_percent_off_suffix'))}</button>
-          <button type="button" class="modbtn${modifier?.kind === 'nfor' ? ' on' : ''}" data-modtoggle="nfor">${escapeHtml(t('cam_n_for'))}</button>
-          ${/* D-247: the field sits in this row, so opening a modifier adds no height under the pills
-               (a row of its own put "Price it" below the fold at 390 x 664). The lit pill says what the
-               number is; the label stays for a screen reader. */ ''}
+          <button type="button" class="modbtn${modifier?.kind === 'percent' ? ' on' : ''}" data-modtoggle="percent" aria-pressed="${modifier?.kind === 'percent'}">${escapeHtml(t('cam_percent_off_suffix'))}</button>
           ${modifier?.kind === 'percent' ? `<label class="pad-mod-field"><span class="sr-only">${escapeHtml(t('cam_percent_off'))}</span><input type="number" inputmode="numeric" min="1" max="95" data-mod-value value="${modifier.pct ?? ''}" placeholder="20"></label>` : ''}
+          <button type="button" class="modbtn${modifier?.kind === 'nfor' ? ' on' : ''}" data-modtoggle="nfor" aria-pressed="${modifier?.kind === 'nfor'}">${escapeHtml(t('cam_n_for'))}</button>
           ${modifier?.kind === 'nfor' ? `<label class="pad-mod-field"><span class="sr-only">${escapeHtml(t('cam_items_in_the_deal'))}</span><input type="number" inputmode="numeric" min="2" max="20" data-mod-value value="${modifier.n ?? ''}" placeholder="3"></label>` : ''}
+          ${modifier ? '' : `<button type="button" class="modbtn" data-act="pad-skip">${escapeHtml(t('pad_skip_price'))}</button>`}
         </div>
-        ${keypadHtml({ confirm: true, canConfirm, centsFirst })}
+        ${keypadHtml({ confirm: true, canConfirm, centsFirst, typed: Boolean(typed), confirmLabel: t(item.observationOnly ? 'pad_save_price' : 'cam_price_it') })}
       </div>
     </section>`;
 }
@@ -2806,6 +2810,9 @@ export default {
              because that is what it has always been saying. -->
         <div class="cam-shin" data-slot="cam-shin"></div>
 
+        <!-- The answer to the barcode just tapped, over the live camera (camera/held.js). Takes the hint's place. -->
+        <div class="cam-held" role="status"></div>
+
         <div class="sheet-slot"></div>
 
         <div class="cam-bar">
@@ -3023,6 +3030,15 @@ export default {
     let barcodeReady = null;
     /** The barcode press that is still looking for a settled code (setInterval id), or null. */
     let barcodeLook = null;
+    /**
+     * THE ANSWER ALREADY IN (the receipt design, 2026-12-20). A tapped barcode is sent at once with no price and its
+     * answer waits here for the shelf price: { code, name, thumb, ready, answer, item, facts, rowId, scanId } and, when
+     * the price was confirmed before the answer came back, { priced, cents }. Null when nothing is waiting. One at a
+     * time: the next barcode replaces it. Every scan that answered is in Past scans whether or not a price followed.
+     */
+    let held = null;
+    /** The scan control was pressed, so the pad opens by itself; a tap on an outline shows the pill instead. */
+    let padOnScan = false;
     /** The shelf price typed at scan time, in cents, or null when skipped or not yet asked. Cleared by `reset()`. */
     let scanShelfCents = null;
     /*
@@ -3114,9 +3130,12 @@ export default {
       /* Tap to scan: the shopper tapped an outline. The read is that outline's code, taken the way a
          press of the scan control is. A second tap while the first is still opening its sheet is dropped. */
       onCodeTap: (read) => {
+        // The code whose answer is already up: the shopper wants to type its price.
+        if (!dead && !barcodeInFlight && cam.dataset.state === 'idle' && held && !held.priced && held.code === read.value) { openHeldPad(); return; }
         if (dead || cam.dataset.state !== 'idle' || barcodeInFlight || !captureAllowed(Date.now(), lastCaptureAt)) return;
         lastCaptureAt = Date.now();
         track('barcode_tapped', { frames: read.frames ?? 0 });
+        padOnScan = false;
         takeRead(read);
       },
       /*
@@ -3128,7 +3147,7 @@ export default {
        * is said plainly, with typing the name offered.
        */
       onUnreadable: (read) => {
-        if (dead || !read || cam.dataset.state !== 'idle' || barcodeInFlight) return;
+        if (dead || !read || held || cam.dataset.state !== 'idle' || barcodeInFlight) return;
         track('barcode_unreadable', { value: read.value, format: read.format, frames: read.frames ?? 0 });
         if (packReadOn() && read.value) {
           onMisread(read);
@@ -3149,7 +3168,7 @@ export default {
        * never a list of rules before anything has gone wrong.
        */
       onCoach: (key) => {
-        if (dead || cam.dataset.state !== 'idle') return;
+        if (dead || held || cam.dataset.state !== 'idle') return;
         coachKey = key;
         if (key) {
           // A real problem outranks the four-second nothing-detected nudge,
@@ -3366,6 +3385,7 @@ export default {
 
     function openManualSearch() {
       if (cam.dataset.state !== 'idle') return;
+      dropHeld();
       setState('texting');
       typedSearchPending = true;
       manualSearch = true;
@@ -3398,7 +3418,7 @@ export default {
       const btn = root.querySelector('.scan-code-btn');
       if (!btn) return;
       const idle = !cam.dataset.state || cam.dataset.state === 'idle';
-      btn.classList.toggle('is-ready', idle && Boolean(barcodeReady));
+      btn.classList.toggle('is-ready', idle && Boolean(barcodeReady || held));
     }
 
     /**
@@ -3640,7 +3660,7 @@ export default {
       if (hintEscalated) return;
       // @budget counted: unprompted, so the budget is asked first and spent after the line is shown.
       hintTimer = setTimeout(function escalate() {
-        if (dead || hintEscalated || coachKey || cam.dataset.state !== 'idle') return;
+        if (dead || held || hintEscalated || coachKey || cam.dataset.state !== 'idle') return;
         // A code is in view and outlined: nothing is missing, so the "no barcode" line waits and looks again.
         if (codesInView > 0) {
           hintTimer = setTimeout(escalate, 2000);
@@ -3907,6 +3927,10 @@ export default {
       // Decision 15, the other half: raised before anything else so a photo
       // capture landing in the same window defers to the code. `reset()`
       // lowers it again on the way back to idle.
+      const openNow = padOnScan;
+      padOnScan = false;
+      // The same code again, while its answer is held: the shopper wants to type the price.
+      if (held && !held.priced && held.code === read.value) { openHeldPad(); return; }
       barcodeInFlight = true;
       scanBarcode = read.value;
       markFirstRunTipSeen();
@@ -3923,6 +3947,10 @@ export default {
       // R-4: the frame is frozen now, so this is the one moment the capture
       // haptic may fire (never while the viewfinder is still searching).
       try { haptic('barcode-captured'); } catch (err) { reportHapticFault(err, 'barcode-captured'); }
+      /* The scan goes out NOW, with no price (the receipt design, 2026-12-20): the shopper sees what a good price is
+         before typing one. The price follows the scan later (`submitHeld`, `fileShelfPrice`). */
+      const mine = beginHeld(read.value);
+      mine.wantsPad = openNow;
       const holdGen = gen;
       // R-36: ask what this barcode is while the capture hold runs.
       nameCapturedCode(read.value);
@@ -3942,35 +3970,141 @@ export default {
         frames: read.frames,
         msSinceCameraStart: cameraStartedAt === null ? null : Date.now() - cameraStartedAt,
       });
-      // THE SHELF PRICE IS ASKED NOW, before anything is identified (item 10,
-      // 2026-09-17): "asking the user for the price as soon as they scan instead
-      // of waiting for a product identification first. This way, the price can
-      // get sent to gemini along with the rest of the prompt." The scan request
-      // is sent when the pad is confirmed or skipped (`submitScanPrice`), and it
-      // carries the price. Skipping still gets an answer.
-      // R-4: the highlight stays on the code for CAPTURE_HOLD_MS before the pad
-      // rises, so the shopper sees what was read. A reset or a leave during the
-      // hold ends this scan; the pad must not open on a screen that moved on.
+      // R-4: the highlight stays on the code for CAPTURE_HOLD_MS, so the shopper sees what was read.
       await new Promise((resolve) => { setTimeout(resolve, CAPTURE_HOLD_MS); });
-      if (dead || holdGen !== gen) return;
+      if (dead || holdGen !== gen || held !== mine) return;
+      const mineName = captureName?.code === read.value ? captureName : null;
+      if (!openNow) {
+        // The camera stays live under the pill, so another code can be tapped.
+        barcodeInFlight = false;
+        void mineName?.done?.then(() => { if (!dead && held === mine) heedPreview(mine, mineName.preview); });
+        return;
+      }
       /* 2026-11-14 (RULINGS "The shopper learns Pexi does not know a product before typing a price"): the name
          preview, about half a second, says what Pexi knows before the pad opens. Waited for briefly; a slow or
          failed preview leaves the pad as it was (the digits, named in place if the answer arrives). */
-      const mineName = captureName;
-      if (mineName?.code === read.value && mineName.done) {
+      if (mineName?.done) {
         await Promise.race([mineName.done, new Promise((resolve) => { setTimeout(resolve, PREVIEW_WAIT_MS); })]);
-        if (dead || holdGen !== gen) return;
+        if (dead || holdGen !== gen || held !== mine) return;
       }
-      const preview = mineName?.code === read.value ? mineName.preview : { missed: null, unknown: false };
+      if (mineName && heedPreview(mine, mineName.preview)) return;
+      openHeldPad();
+    }
+
+    /** What the name preview said. True when it ended the scan: a code Pexi does not know asks its name at once. */
+    function heedPreview(mine, preview) {
       const tip = preview.missed === null ? false : sessionMisses.record(preview.missed);
       if (tip) showScanNote(t('note_strongest'));
-      /* Not in the catalogue: said now, with the name field ready on this same sheet. A name this shopper
-         already gave the code answers by it (askNameForUnknownBarcode), so that is left to the pad route. */
-      if (preview.unknown && !scanFrame && !store.nameOfCode(read.value)) {
-        askNameForUnknownBarcode(null, read.value, { fresh: true });
+      /* Not in the catalogue: said now, before any price. A name this shopper already gave the code answers by it
+         (askNameForUnknownBarcode), so that is left to the scan's own answer. */
+      if (!preview.unknown || mine.answer?.identity || mine.item || padBuffer || scanFrame || store.nameOfCode(mine.code)) return false;
+      dropHeld();
+      askNameForUnknownBarcode(null, mine.code, { fresh: true });
+      return true;
+    }
+
+    /** Sends one barcode with no price and holds its answer. */
+    function beginHeld(code, name = null) {
+      gen += 1; // whatever scan was still out is over
+      scanShelfCents = null;
+      padBuffer = '';
+      shelfFiledFor = null;
+      const mine = { code, name, thumb: scanThumb, ready: false, answer: null, item: null, facts: { kind: 'out' }, rowId: null, scanId: null, priced: false, cents: null };
+      held = mine;
+      ctx.api.setScanIntent?.({ mode: effectiveAlt(null) });
+      paintHeld();
+      void resolveBarcode(code, null, mine);
+      return mine;
+    }
+
+    function dropHeld() {
+      held = null;
+      paintHeld();
+    }
+
+    function paintHeld() {
+      const el = cam.querySelector('.cam-held');
+      const on = held !== null && !held.priced && !held.failed;
+      if (on) cam.setAttribute('data-held', held.facts.kind);
+      else cam.removeAttribute('data-held');
+      if (el) el.innerHTML = on ? heldPillHtml(held) : '';
+      paintBarcodeButton();
+    }
+
+    /** Closing the pad while its answer is still good goes back to the live camera with the pill up. */
+    function closePadOverHeld() {
+      if (dead || !held || held.priced || held.failed || cam.dataset.state !== 'asking' || padItem?.pendingScan?.code !== held.code) return false;
+      slot.innerHTML = '';
+      padItem = null;
+      barcodeInFlight = false;
+      setState('idle');
+      root.querySelector('.scan-code-btn')?.focus({ preventScroll: true });
+      return true;
+    }
+
+    function openHeldPad() {
+      if (!held) return;
+      const named = captureName?.code === held.code && captureName.label;
+      askPriceFirst({ kind: 'barcode', code: held.code, label: named ? null : held.name });
+    }
+
+    /** The answer landed and no price has been confirmed: it is written to Past scans, and the pill or the open pad says it. */
+    function landHeld(mine, { answer = null, item = null }) {
+      mine.ready = true;
+      mine.answer = answer;
+      mine.item = item;
+      mine.facts = heldFacts(answer);
+      mine.scanId = Number.isInteger(answer?.scanId) ? answer.scanId : lastScanId;
+      mine.name = catalogueName(answer) || (item?.text ?? '') || mine.name || store.nameOfCode(mine.code) || null;
+      if (answer) recordHeld(mine, answer);
+      paintHeld();
+      if (cam.dataset.state !== 'asking' || padItem?.pendingScan?.code !== mine.code) return;
+      const cap = slot.querySelector('.padsheet .itemname');
+      if (mine.name && padItem.text === mine.code) {
+        padItem.text = mine.name;
+        if (cap) cap.innerHTML = padCaptionHtml(padItem);
+      }
+      paintPadLive();
+    }
+
+    /** One row in Past scans per answered scan; a price typed after it changes that row (`rowId`), never adds one. */
+    function recordHeld(mine, answer) {
+      if (mine.rowId) return;
+      const name = catalogueName(answer);
+      const code = answer.identity?.barcode ?? answer.barcode ?? mine.code;
+      const snap = usableVerdict(answer.verdict)
+        ? answerSnapshot(answer.verdict, { key: code, name, typedCents: null })
+        : answer.identity && usableRange(answer.range)
+          ? rangeAnswerSnapshot(answer.range, { key: code, name, shelfCents: null, scanId: Number.isInteger(answer.scanId) ? answer.scanId : null, code })
+          : null;
+      if (!snap) return;
+      mine.rowId = store.recordVerdict(snap, { text: name, thumb: mine.thumb, gtin: code, answered: true });
+    }
+
+    /** The pad was confirmed or skipped for the held scan. */
+    function submitHeld(code) {
+      const mine = held;
+      if (!mine || mine.failed || mine.code !== code) { void resolveBarcode(code, scanShelfCents); return; }
+      if (!mine.ready) {
+        // Still out: the price waits with it, and `resolveBarcode` draws the verdict when it lands.
+        mine.priced = true;
+        mine.cents = scanShelfCents;
+        paintHeld();
+        slot.innerHTML = '';
+        dockSay('thinking', FLAGS.photoId ? 'reading' : 'reading_barcode', {}, 'think-dots');
+        setState('framing');
         return;
       }
-      askPriceFirst({ kind: 'barcode', code: read.value, priceMissing: preview.missed === true });
+      dropHeld();
+      gen += 1;
+      lastScanId = mine.scanId;
+      scanThumb = mine.thumb;
+      if (mine.answer) {
+        fileShelfPrice(mine.answer);
+        showCatalogue(mine.answer, scanShelfCents, { rowId: mine.rowId });
+      } else {
+        proceed({ ...mine.item, scannedGtin: mine.code }, scanShelfCents ?? undefined);
+      }
     }
 
     /**
@@ -3979,6 +4113,9 @@ export default {
      * request itself waits on the pad so the price can ride in it.
      */
     function askPriceFirst(pending) {
+      // A picked or tapped product is sent while the price is typed, so the pad can say what a good price is.
+      if (pending.kind !== 'barcode') dropHeld();
+      else if (!held || held.priced || held.code !== pending.code) beginHeld(pending.code, pending.label ?? null);
       scanShelfCents = null;
       /* The name is known before the price: ask the catalogue now, so the "which one" list is ready
          when the price is confirmed instead of starting then (~365 ms on the PC, more on a phone). */
@@ -3999,7 +4136,6 @@ export default {
         notThisQuery: label ? (pending.query ?? known?.query ?? null) : null,
         pendingScan: pending,
         /* The preview said Pexi knows the product and holds no price for it: the pad says what a price here does. */
-        priceMissing: pending.priceMissing === true,
       });
     }
 
@@ -4084,6 +4220,7 @@ export default {
         if (!named) return;
         mine.label = named.label;
         mine.query = named.query;
+        if (held && held.code === code && !held.name) { held.name = named.label; paintHeld(); }
         // The pad may already be up with the digits: name it in place, and leave the buffer, the focus and the sheet alone.
         if (cam.dataset.state === 'asking' && padItem?.pendingScan?.kind === 'barcode' && padItem.pendingScan.code === code && !padItem.pendingScan.label && padItem.notThisQuery === null) {
           padItem.text = named.label;
@@ -4116,18 +4253,23 @@ export default {
         ...(pending.kind === 'photo' ? { hint: 'price_tag' } : {}),
       });
       track('scan_price_at_scan', { typed: scanShelfCents !== null, kind: pending.kind, mode: altMode });
-      if (pending.kind === 'barcode') void resolveBarcode(pending.code, scanShelfCents);
+      if (pending.kind === 'barcode') submitHeld(pending.code);
       else if (pending.kind === 'pack') void resolveBarcode(pending.code, scanShelfCents);
       else if (pending.kind === 'text') void runTypedSearch(pending.text, scanShelfCents, true);
       else void resolvePhoto(pending.crop, scanShelfCents);
     }
 
     /** The barcode's identification and answer, once the price question is settled. */
-    async function resolveBarcode(code, cents) {
-      const myGen = ++gen;
-      slot.innerHTML = '';
-      dockSay('thinking', FLAGS.photoId ? 'reading' : 'reading_barcode', {}, 'think-dots');
-      setState('framing');
+    async function resolveBarcode(code, cents, mine = null) {
+      if (!mine) dropHeld();
+      const myGen = mine ? gen : ++gen;
+      /* A held scan is over when another replaces it, not when some other request starts. */
+      const gone = () => dead || (mine ? held !== mine : myGen !== gen);
+      if (!mine) {
+        slot.innerHTML = '';
+        dockSay('thinking', FLAGS.photoId ? 'reading' : 'reading_barcode', {}, 'think-dots');
+        setState('framing');
+      }
 
       /*
        * The real catalogue, 5.18 million products, asked directly. This costs
@@ -4148,12 +4290,38 @@ export default {
          * holding the product. Nothing threw and nothing logged, which is why
          * it survived the commit that was meant to turn this path on.
          */
-        found = await catalogueLookup(code, cents);
+        found = await catalogueLookup(code, cents, gone);
       } catch {
         found = null;
       }
-      // Cancelled (reset bumps `gen`) while the lookup was out: paint nothing.
-      if (dead || myGen !== gen) return;
+      // Cancelled (reset bumps `gen`) while the lookup was out: paint nothing. A scan that answered is still kept.
+      if (gone()) {
+        if (mine && found?.catalogue) recordHeld(mine, found.catalogue);
+        return;
+      }
+      /* No price confirmed yet: an answer is held for it. Trouble, and a code nothing can name, are said at once. */
+      const live = mine !== null && !mine.priced;
+      if (mine?.priced) cents = mine.cents;
+      if (live && found?.catalogue && !(found.catalogue.outcome === 'not_in_catalogue' && found.catalogue.offerManualEntry && !store.nameOfCode(code))) {
+        landHeld(mine, { answer: found.catalogue });
+        return;
+      }
+      if (live && found && !found.catalogue && !HELD_TROUBLE.some((k) => found[k])) {
+        landHeld(mine, { item: found });
+        return;
+      }
+      /* The pad is open: trouble never takes it away from somebody typing a price. The scan is sent again with the
+         price on confirm, and says its trouble then. A code nothing knows still asks its name before the first digit
+         (RULINGS "The shopper learns Pexi does not know a product before typing a price"). */
+      const padUp = live && (mine.wantsPad || (cam.dataset.state === 'asking' && padItem?.pendingScan?.code === code));
+      if (padUp && (padBuffer || HELD_TROUBLE.some((k) => found?.[k]))) {
+        mine.failed = true;
+        mine.facts = { kind: 'none' };
+        paintHeld();
+        paintPadLive();
+        return;
+      }
+      if (mine) { barcodeInFlight = true; dropHeld(); }
 
       /*
        * Item 9: a real throttle, never shown as the offline sentence below.
@@ -4195,7 +4363,7 @@ export default {
       /* R17: a web page answered where the server's JSON should have (bot protection, a down page). "Pexi is
          busy, try again", and one retry by itself a few seconds later; a good answer resets the allowance. */
       if (found?.busy) {
-        lastLookup = { code, cents };
+        lastLookup = { code, cents, live };
         slot.innerHTML = busySheet();
         playRefusalLanding(slot);
         setState('result');
@@ -4204,14 +4372,14 @@ export default {
         if (busyRetriesUsed < BUSY_RETRIES) {
           busyRetriesUsed += 1;
           busyTimer = setTimeout(() => {
-            if (!dead && slot.querySelector('[data-busy]')) void resolveBarcode(code, cents);
+            if (!dead && slot.querySelector('[data-busy]')) lookAgain({ code, cents, live });
           }, BUSY_RETRY_MS);
         }
         return;
       }
       busyRetriesUsed = 0;
       if (found?.serverFault) {
-        lastLookup = { code, cents };
+        lastLookup = { code, cents, live };
         slot.innerHTML = serverFaultSheet();
         playRefusalLanding(slot);
         setState('result');
@@ -4219,7 +4387,7 @@ export default {
         return;
       }
       if (found?.needsConnection) {
-        lastLookup = { code, cents };
+        lastLookup = { code, cents, live };
         slot.innerHTML = needsConnectionSheet();
         playRefusalLanding(slot);
         setState('result');
@@ -4228,7 +4396,7 @@ export default {
       }
 
       if (found?.catalogue) {
-        showCatalogue(found.catalogue, cents);
+        showCatalogue(found.catalogue, cents, { fresh: live });
         return;
       }
 
@@ -4257,7 +4425,13 @@ export default {
       // Read fine, and we do not have it (D11): ask what it is called, then
       // the typed route answers. Never a screen with nowhere to go.
       track('candidates_shown', { source: 'barcode_miss', count: 0 });
-      askNameForUnknownBarcode(cents, code);
+      askNameForUnknownBarcode(cents, code, { fresh: live });
+    }
+
+    /** Try again after trouble: a scan whose price was never confirmed goes back to the pad, with the answer on its way. */
+    function lookAgain({ code, cents, live = false }) {
+      if (live) askPriceFirst({ kind: 'barcode', code });
+      else void resolveBarcode(code, cents);
     }
 
     /**
@@ -4304,7 +4478,7 @@ export default {
       return ctx.api.identifyPack({ gtin: code, frame, shelfPriceCents });
     }
 
-    async function catalogueLookup(code, shelfPriceCents) {
+    async function catalogueLookup(code, shelfPriceCents, gone = () => false) {
       // A misread's frame is used once, by this lookup (`onMisread` set it).
       const misread = misreadFrame;
       misreadFrame = null;
@@ -4344,10 +4518,10 @@ export default {
         // The row the server just wrote for this scan. Kept whatever the
         // answer was: a refused identification is exactly the case the
         // price route below exists for.
-        if (Number.isInteger(id?.scanId)) { lastScanId = id.scanId; fileShelfPrice(id); }
+        if (!gone() && Number.isInteger(id?.scanId)) { lastScanId = id.scanId; fileShelfPrice(id); }
         // The query the server already started a price search under. Held
         // exactly as it arrived; see `lastPriceQuery`.
-        lastPriceQuery = id?.priceQuery ?? null; lastPriceMatch = id?.priceMatch ?? null;
+        if (!gone()) { lastPriceQuery = id?.priceQuery ?? null; lastPriceMatch = id?.priceMatch ?? null; }
       } catch (err) {
         id = null;
         /* D17: a response that arrived with a 5xx status is the server's fault,
@@ -4533,7 +4707,10 @@ export default {
 
     function paintPad() {
       const amountEl = slot.querySelector('.pad-amount');
-      if (amountEl) amountEl.innerHTML = padAmountHtml(padBuffer, FLAGS.centsFirstPad);
+      if (amountEl) {
+        amountEl.innerHTML = padAmountHtml(padBuffer, FLAGS.centsFirstPad);
+        amountEl.classList.toggle('is-empty', !padBuffer);
+      }
       paintPadEffective();
     }
 
@@ -4555,12 +4732,24 @@ export default {
       for (const b of slot.querySelectorAll('[data-alt-mode]')) {
         b.setAttribute('aria-pressed', String(b.dataset.altMode === shownAlt));
       }
-      const effEl = slot.querySelector('[data-pad-effective]');
-      if (effEl) {
-        const label = modifierLabel(typedCents, padModifier);
-        effEl.textContent = label;
-        effEl.hidden = !label;
-      }
+      paintPadLive();
+    }
+
+    /** What the answer in hand says about the price on the pad, or null when nothing has answered. */
+    function padFacts() {
+      if (padItem?.distPrice && dist) return heldFacts({ verdict: dist.raw });
+      if (held && !held.failed && padItem?.pendingScan?.kind === 'barcode' && padItem.pendingScan.code === held.code) return held.facts;
+      return null;
+    }
+    function padLive() {
+      const typedCents = padCents(padBuffer);
+      return padLiveHtml(padFacts(), effectivePriceCents(typedCents, padModifier), modifierLabel(typedCents, padModifier));
+    }
+    function paintPadLive() {
+      const el = slot.querySelector('[data-pad-effective]');
+      if (!el) return;
+      const html = padLive();
+      if (el.innerHTML !== html) el.innerHTML = html;
     }
 
     /*
@@ -4659,6 +4848,7 @@ export default {
         padLabel,
         padItem?.pendingScan ? effectiveAlt(effectivePriceCents(padCents(padBuffer), padModifier)) : null,
         FLAGS.centsFirstPad,
+        padLive(),
       );
     }
 
@@ -4988,7 +5178,7 @@ export default {
       };
       const send = () => Promise.resolve(ctx.api.postScanPrice?.(body)).catch(() => null);
       void send().then((res) => {
-        if (res?.stored) return;
+        if (res?.stored) { if (!dead) noteContribution(res); return; }
         window.setTimeout(() => {
           if (dead) return;
           void send().then((again) => {
@@ -5592,6 +5782,7 @@ export default {
     }
 
     function reset() {
+      if (closePadOverHeld()) return;
       clearTimeout(saveCloseTimer);
       saveCloseTimer = null;
       typedAhead = null;
@@ -5614,6 +5805,8 @@ export default {
       hideUnreadableOffer();
       clearInterval(retryCountdownTimer);
       retryCountdownTimer = null;
+      dropHeld();
+      padOnScan = false;
       gen++; // Voids any in-flight proceed() continuation, including a photo capture's.
       corr = null;
       clearTimeout(corrToastTimer);
@@ -5905,11 +6098,15 @@ export default {
       if (act === 'scan-meter') { ctx.go('paywall'); return; }
       if (act === 'early-access') { showEarlyAccess(); return; }
       if (act === 'early-access-ok') { dismissEarlyAccess(); hideEarlyAccess(); return; }
+      if (act === 'held-price') { if (cam.dataset.state === 'idle') openHeldPad(); return; }
       if (act === 'scan-barcode') {
         if (cam.dataset.state !== 'idle') return;
+        // An answer is waiting for its price, and no other barcode has settled in front of the camera.
+        if (held && (!barcodeReady || barcodeReady.value === held.code)) { openHeldPad(); return; }
         if (!captureAllowed(Date.now(), lastCaptureAt)) return;
         if (barcodeLook) return; // already looking for this press
         track('barcode_scan_pressed', {});
+        padOnScan = true;
         const sent = eye?.scanBarcode?.();
         if (!sent && eye?.scanBarcode) {
           /* Aurik, 2026-11-10, build 6 on a phone: "make the capture button like an actual button
@@ -6319,7 +6516,7 @@ export default {
           // A search the catalogue could not finish is asked again as a search (`searchAgain`), never sent on to identify.
           void runTypedSearch(again.text, again.cents, again.asked, { skipPicks: !again.searchAgain });
         }
-        else void resolveBarcode(again.code, again.cents);
+        else lookAgain(again);
         return;
       }
       if (act === 'gem-retry' && last?.scenario) {
@@ -6750,18 +6947,15 @@ export default {
      * and its basis, never a typical price or a verdict word. `typed` is the
      * shopper's words when a typed name matched nothing (D-241).
      */
-    function showCatalogue(answer, cents, { typed = null } = {}) {
+    function showCatalogue(answer, cents, { typed = null, rowId = null, fresh = false } = {}) {
       noteContribution(answer);
       // The verdict bell, when the answer carries one (RULINGS.md "V1 verdict screen mechanics").
       if (usableVerdict(answer?.verdict)) {
         const id = answer.identity;
         showDistribution(answer.verdict, {
           // A barcode the catalogue lacks but a store prices (BC liquor) names the item by the store's own name.
-          name: id
-            ? candidateRow({ brand: id.brand, name: id.name, size: id.size }).label
-            : answer.storeIdentity
-              ? candidateRow({ brand: answer.storeIdentity.brand, name: answer.storeIdentity.name, size: answer.storeIdentity.size }).label
-              : '',
+          name: catalogueName(answer),
+          rowId,
           key: id?.barcode ?? answer.barcode ?? null,
           cents,
           shopperReport: answer.shopperReport ?? null,
@@ -6771,7 +6965,7 @@ export default {
       }
       // D11: a barcode nothing named, after every step was tried, asks the name at once. Never quietly.
       if (answer?.outcome === 'not_in_catalogue' && answer.offerManualEntry) {
-        askNameForUnknownBarcode(cents, answer.barcode ?? null);
+        askNameForUnknownBarcode(cents, answer.barcode ?? null, { fresh });
         reviewPrompter.noteScan(true); // not in the catalogue is a miss (review-prompt.js)
         if (Array.isArray(answer.noNameReasons)) {
           track('scan_no_name', { code: answer.barcode ?? null, reasons: answer.noNameReasons });
@@ -6789,7 +6983,8 @@ export default {
         const code = id.barcode ?? answer.barcode ?? null;
         const scanId = Number.isInteger(answer.scanId) ? answer.scanId : (Number.isInteger(lastScanId) ? lastScanId : null);
         const snap = rangeAnswerSnapshot(answer.range, { key: code ?? (name ? `name:${name}` : null), name, shelfCents: shelf, scanId, code });
-        const historyId = store.recordVerdict(snap, {
+        if (rowId) store.patchHistory(rowId, { result: snap, query: { askingCents: snap.askingCents ?? undefined } });
+        const historyId = rowId ?? store.recordVerdict(snap, {
           text: name,
           askingCents: snap.askingCents ?? undefined,
           thumb: scanThumb,
@@ -6807,6 +7002,12 @@ export default {
       else playRefusalLanding(slot);
       setState('result');
       mounted(answer.offerManualEntry ? '[data-act="typeit"]' : undefined);
+    }
+
+    /** The product an answer names, or ''. A barcode the catalogue lacks but a store prices (BC liquor) takes the store's own name. */
+    function catalogueName(answer) {
+      const id = answer?.identity ?? answer?.storeIdentity;
+      return id ? candidateRow({ brand: id.brand, name: id.name, size: id.size }).label : '';
     }
 
     /*
@@ -6957,7 +7158,7 @@ export default {
     /* R17: the one automatic retry of a "busy" answer. */
     let busyTimer = null;
     let busyRetriesUsed = 0;
-    function showDistribution(raw, { name = '', key = null, cents = null, scenario = null, shopperReport = null, historyId = null, sold = null } = {}) {
+    function showDistribution(raw, { name = '', key = null, cents = null, scenario = null, shopperReport = null, historyId = null, rowId = null, sold = null } = {}) {
       const v = usableVerdict(raw);
       dist = { raw, name, key: key ?? (name ? `name:${name}` : null), typedCents: !v?.shopper && cents ? cents : null, shopperReport, historyId, ownRow: false, sold, amount: { ...AMOUNT_DEFAULT } };
       /* D07: every answer is written to Past scans, the catalogue-first and
@@ -6968,6 +7169,11 @@ export default {
       if (snap) {
         if (historyId) {
           store.patchHistory(historyId, { answer: snap });
+        } else if (rowId) {
+          // The row this scan wrote when its answer landed, before the price (`recordHeld`).
+          dist.ownRow = true;
+          dist.historyId = rowId;
+          store.patchHistory(rowId, { result: snap, query: { askingCents: snap.askingCents ?? cents ?? undefined } });
         } else {
           dist.ownRow = true;
           const code = typeof dist.key === 'string' && !dist.key.startsWith('name:') ? dist.key : '';

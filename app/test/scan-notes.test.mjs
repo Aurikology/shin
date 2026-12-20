@@ -57,11 +57,13 @@ test('the first-run tip shows until a first barcode is read, and survives storag
   assert.doesNotThrow(() => notes.markFirstRunTipSeen(broken));
 });
 
-test('the pad says "No price here yet" only when the preview said so', () => {
+test('the pad says "No price here yet" only when the answer has none', async () => {
+  const { padLiveHtml } = await import('../public/js/screens/camera/held.js');
   const item = { id: null, text: 'Nutella 350 g', category: null, pendingScan: { kind: 'barcode', code: '1' } };
   const without = camera.pricePadSheet(item, '', null, null, null, false, '', null, true);
   assert.ok(!/data-pad-no-price/.test(without));
-  const withNote = camera.pricePadSheet({ ...item, priceMissing: true }, '', null, null, null, false, '', null, true);
+  const withNote = camera.pricePadSheet(item, '', null, null, null, false, '', null, true, padLiveHtml({ kind: 'none' }, null));
+  assert.ok(!/data-pad-no-price/.test(padLiveHtml({ kind: 'out' }, null)), 'said before the answer is back');
   assert.match(withNote, /data-pad-no-price/);
   assert.match(withNote, /No price here yet: add the shelf price and Pexi will know it next time/);
 });
@@ -89,8 +91,7 @@ test('the camera waits briefly for the preview, then says unknown / no-price bef
   assert.match(on, /Promise\.race\(\[mineName\.done,/);
   assert.match(on, /sessionMisses\.record\(preview\.missed\)/);
   assert.match(on, /showScanNote\(t\('note_strongest'\)\)/);
-  assert.match(on, /if \(preview\.unknown && !scanFrame && !store\.nameOfCode\(read\.value\)\) \{\s+askNameForUnknownBarcode\(null, read\.value, \{ fresh: true \}\);/);
-  assert.match(on, /askPriceFirst\(\{ kind: 'barcode', code: read\.value, priceMissing: preview\.missed === true \}\)/);
+  assert.match(on, /if \(!preview\.unknown \|\| mine\.answer\?\.identity \|\| mine\.item \|\| padBuffer \|\| scanFrame \|\| store\.nameOfCode\(mine\.code\)\) return false;\s+dropHeld\(\);\s+askNameForUnknownBarcode\(null, mine\.code, \{ fresh: true \}\);/);
   assert.match(on, /markFirstRunTipSeen\(\)/);
 });
 

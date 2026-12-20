@@ -196,7 +196,7 @@ test('photoId off: the camera takes the shutter off the bar and never takes or s
  * with no guard at all, the one call on this screen that ignored the flag.
  * It ran, was seen to pass against that unguarded code (the fail-before
  * evidence for the fix below), and is replaced here with the real question:
- * does a barcode read still hand its digits to `askPriceFirst` the same way,
+ * does a barcode read still look up its digits and open the price pad,
  * and does it now send a photo only when both `FLAGS.photoId` and the
  * shopper's own photo consent are on.
  *
@@ -205,8 +205,8 @@ test('photoId off: the camera takes the shutter off the bar and never takes or s
  * so the actual logic executes against mocked deps, not a string search.
  */
 function runOnBarcode(flags, consentPhotos) {
-  const src = between(CAMERA, '    async function onBarcode(read) {', '    /**\n     * The pad, opened at scan time', 'onBarcode');
-  const calls = { beginShutter: [], track: [], askPriceFirst: [] };
+  const src = between(CAMERA, '    async function onBarcode(read) {', '    /** What the name preview said', 'onBarcode');
+  const calls = { beginShutter: [], track: [] };
   const deps = {
     cam: { dataset: { camera: 'live' } },
     video: { tag: 'the-video-element' },
@@ -219,7 +219,9 @@ function runOnBarcode(flags, consentPhotos) {
     captureFrame: () => 'frame',
     // The pack read is developer-only (2026-10-10): off, as for every shopper.
     packReadOn: () => false,
-    askPriceFirst: (p) => calls.askPriceFirst.push(p),
+    openHeldPad: () => calls.opened.push(true),
+    // 2026-12-20: the read sends the scan at once and holds its answer; the pad opens over it.
+    beginHeld: (code) => { calls.sent.push(code); return {}; },
     cameraStartedAt: null,
     // UX build 1: the capture haptic and the 150 ms hold (the hold is 0 here so the test does not wait).
     haptic: (name) => calls.haptic.push(name),
@@ -230,10 +232,11 @@ function runOnBarcode(flags, consentPhotos) {
     // 2026-11-14: the first-run tip is marked seen at the first read; no preview answer is waiting here.
     markFirstRunTipSeen: () => {},
   };
-  calls.haptic = [];
+  calls.haptic = []; calls.sent = []; calls.opened = [];
   const build = new Function('deps', `
-    const { cam, video, FLAGS, store, ctx, track, captureThumb, captureFrame, packReadOn, askPriceFirst, cameraStartedAt, haptic, reportHapticFault, CAPTURE_HOLD_MS, nameCapturedCode, markFirstRunTipSeen } = deps;
-    let captureName = null;
+    const { cam, video, FLAGS, store, ctx, track, captureThumb, captureFrame, packReadOn, openHeldPad, beginHeld: begin, cameraStartedAt, haptic, reportHapticFault, CAPTURE_HOLD_MS, nameCapturedCode, markFirstRunTipSeen } = deps;
+    let captureName = null, held = null, padOnScan = true;
+    const beginHeld = (code) => { held = begin(code); return held; }, heedPreview = () => false;
     const PREVIEW_WAIT_MS = 0, sessionMisses = { record: () => false };
     let dead = false, gen = 0;
     const stopBarcodeLook = () => {}; // 2026-11-10: a read ends any press still looking
@@ -249,7 +252,8 @@ test('photoId off: a barcode read never calls beginShutter, whatever photo conse
     const { fn, calls } = runOnBarcode({ photoId: false }, consentPhotos);
     await fn({ value: '012345678905', format: 'ean13', frames: 3 });
     assert.deepEqual(calls.beginShutter, [], `photoId off, consent photos=${consentPhotos}: a barcode read sent a frame (D-147)`);
-    assert.deepEqual(calls.askPriceFirst, [{ kind: 'barcode', code: '012345678905', priceMissing: false }], 'the barcode digits still reach the price pad');
+    assert.deepEqual(calls.sent, ['012345678905'], 'the barcode digits are still what is looked up');
+    assert.deepEqual(calls.opened, [true], 'a pressed scan still opens the price pad');
     assert.deepEqual(calls.haptic, ['barcode-captured'], 'a barcode read fires exactly the capture haptic');
   }
 });
@@ -278,6 +282,6 @@ test('the stale "collecting everything" comment defending the unconditional uplo
 
 test('photoId off: submitScanPrice still resolves a barcode the same way', () => {
   const submit = between(CAMERA, '    function submitScanPrice(cents) {', '    async function resolveBarcode(', 'submitScanPrice');
-  assert.ok(submit.includes("if (pending.kind === 'barcode') void resolveBarcode(pending.code, scanShelfCents);"));
+  assert.ok(submit.includes("if (pending.kind === 'barcode') submitHeld(pending.code);"));
   assert.ok(!submit.includes('FLAGS'));
 });

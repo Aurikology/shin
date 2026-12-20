@@ -32,6 +32,9 @@ const CAMERA_CSS = readFileSync(
   'utf8',
 ).replace(/\r\n/g, '\n');
 
+// The pad has its own file since the receipt design (2026-12-20).
+const PAD_CSS = readFileSync(new URL('../public/css/screens/pad.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
 const CORRECT_CSS = readFileSync(
   new URL('../public/css/screens/correct.css', import.meta.url),
   'utf8',
@@ -82,19 +85,19 @@ test('the padsheet digit grid floors at 44px a row outside the short-viewport qu
   // The first `.padsheet .keypad` in the file is the base rule, not the
   // `@media (max-height: 640px)` one -- see the comment above the base rule
   // for why source order (not media-query nesting) decides which wins.
-  const { body } = blockAfter(CAMERA_CSS, '.padsheet .keypad {');
+  const { body } = blockAfter(PAD_CSS, '.padsheet .keypad {');
   const rows = prop(body, 'grid-template-rows');
   assert.ok(minPx(rows) >= TAP_FLOOR, `.padsheet .keypad rows floor at ${minPx(rows)}px, needs ${TAP_FLOOR}`);
 });
 
 test('the padsheet bottom row (., 0, backspace, confirm) floors at 44px outside the short-viewport query', () => {
-  const { body } = blockAfter(CAMERA_CSS, '.padsheet .keypad-bottom {');
+  const { body } = blockAfter(PAD_CSS, '.padsheet .keypad-bottom {');
   const rows = prop(body, 'grid-template-rows');
   assert.ok(minPx(rows) >= TAP_FLOOR, `.padsheet .keypad-bottom rows floor at ${minPx(rows)}px, needs ${TAP_FLOOR}`);
 });
 
 test('the price-pad modifier buttons (% off, N for $) hold a 44px min-height', () => {
-  const { body } = blockAfter(CAMERA_CSS, '.modbtn {');
+  const { body } = blockAfter(PAD_CSS, '.modbtn {');
   const mh = prop(body, 'min-height');
   assert.ok(minPx(mh) >= TAP_FLOOR, `.modbtn min-height is ${mh}, needs ${TAP_FLOOR}px`);
 });
@@ -109,19 +112,11 @@ test('Clear and Skip hold a 44px min-height and min-width', () => {
 
 /* ------------------------------------------------------- short viewports (≤640px) */
 
-test('the short-viewport override keeps the digit grid at the 44px floor, never below it', () => {
-  const mediaStart = CAMERA_CSS.indexOf('@media (max-height: 640px)', CAMERA_CSS.indexOf('.padsheet .key-confirm:disabled'));
-  assert.notEqual(mediaStart, -1, 'the moved-down short-viewport block is gone from camera.css');
-  const { body } = blockAfter(CAMERA_CSS, '.padsheet .keypad {', mediaStart);
-  const rows = prop(body, 'grid-template-rows');
-  assert.ok(minPx(rows) >= TAP_FLOOR, `short-viewport .padsheet .keypad rows are ${rows}, needs ${TAP_FLOOR}px`);
-});
-
-test('the short-viewport override keeps the bottom row at the 44px floor, never below it', () => {
-  const mediaStart = CAMERA_CSS.indexOf('@media (max-height: 640px)', CAMERA_CSS.indexOf('.padsheet .key-confirm:disabled'));
-  const { body } = blockAfter(CAMERA_CSS, '.padsheet .keypad-bottom {', mediaStart);
-  const rows = prop(body, 'grid-template-rows');
-  assert.ok(minPx(rows) >= TAP_FLOOR, `short-viewport .padsheet .keypad-bottom rows are ${rows}, needs ${TAP_FLOOR}px`);
+test('no shorter-screen rule takes a pad key under 48px', () => {
+  // Every row height the pad is ever given, media queries included (R-13: 48 on a short screen).
+  const rows = [...PAD_CSS.matchAll(/\.padsheet \.keypad(?:-bottom)?\s*\{[^}]*?grid-template-rows:\s*([^;]+);/g)].map((m) => m[1]);
+  assert.ok(rows.length >= 4, `only ${rows.length} pad row heights found: the reader is broken`);
+  for (const r of rows) assert.ok(minPx(r) >= 48, `a pad row is ${r}, needs 48px`);
 });
 
 /* ---------------------------------------------------------- the second host */

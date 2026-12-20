@@ -446,7 +446,7 @@ const PHOTO_FN = () => CAMERA.slice(CAMERA.indexOf('async function resolvePhoto'
 test('a stable barcode raises the guard, and reset() is what lowers it', () => {
   const onBarcodeStart = CAMERA.indexOf('async function onBarcode(read) {');
   assert.notEqual(onBarcodeStart, -1, 'onBarcode moved or was renamed');
-  const opening = CAMERA.slice(onBarcodeStart, onBarcodeStart + 400);
+  const opening = CAMERA.slice(onBarcodeStart, onBarcodeStart + 700);
   assert.match(opening, /barcodeInFlight = true;/, 'onBarcode does not raise the guard near the top of the function');
   const resetStart = CAMERA.indexOf('function reset() {');
   // 1200, not 800: task item 4 (2026-09-14) added abandonment tracking ahead
@@ -499,7 +499,7 @@ test('an offline answer enqueues the crop through the eye\'s own queue', () => {
 
 test('the barcode path is untouched: a stable barcode still resolves through ctx.api.identify, never the photo route', () => {
   const onBarcodeFn = CAMERA.slice(CAMERA.indexOf('async function onBarcode(read)'), CAMERA.indexOf('async function catalogueLookup'));
-  assert.match(onBarcodeFn, /catalogueLookup\(code, cents\)/);
+  assert.match(onBarcodeFn, /catalogueLookup\(code, cents, gone\)/);
   assert.doesNotMatch(onBarcodeFn, /identifyPhoto/, 'the barcode path was wired to the photo route');
   const catalogueLookupFn = CAMERA.slice(CAMERA.indexOf('async function catalogueLookup'), CAMERA.indexOf('/** Brand, name and size, without'));
   // `canSendFrame` rides beside the price since 2026-10-10 (RULINGS.md "A scan never ends with no result").

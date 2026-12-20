@@ -162,7 +162,7 @@ test('every icon button is at least 44px each way, and the scan control is the w
 const runDispatch = (...args) => new Function(
   'act', 'cam', 'track', 'eye', 'paintBarcodeButton', 'sayNoBarcode', 'buzz', 'openManualSearch', 'shoot', 'btn', 'out',
   'captureAllowed', 'lastCaptureAt', 'root', 'stopBarcodeLook', 'setInterval', 'BARCODE_LOOK_MS',
-  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; const dead = false;\ntry {\n${
+  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false; const dead = false;\ntry {\n${
     between(CAMERA, "      if (act === 'shoot') { shoot(); return; }", "      if (act === 'watchlist')", 'the click dispatch')
   }\n} finally { Object.defineProperty(out, 'barcodeReady', { get: () => barcodeReady }); }`,
 )(...args);
@@ -334,5 +334,5 @@ test('the price tag hint still rides on the photo scan, and the barcode button s
   const fn = between(CAMERA, '    function submitScanPrice(cents) {', '    /** The barcode\'s identification', 'submitScanPrice');
   assert.ok(fn.includes("...(pending.kind === 'photo' ? { hint: 'price_tag' } : {}),"), 'the camera button no longer sends the price tag hint');
   assert.ok(CAMERA.includes("askPriceFirst({ kind: 'photo', crop });"), 'a shutter photo no longer asks the shelf price first');
-  assert.ok(CAMERA.includes("askPriceFirst({ kind: 'barcode', code: read.value, priceMissing: preview.missed === true });"), 'a barcode read no longer asks the shelf price first');
+  assert.ok(between(CAMERA, '    async function onBarcode(read) {', '    /** What the name preview said', 'onBarcode').includes('openHeldPad();'), 'a pressed barcode no longer opens the price pad');
 });

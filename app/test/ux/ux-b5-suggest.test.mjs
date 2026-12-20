@@ -112,7 +112,7 @@ test('R-28: the picked suggestion is the item priced: 4 9 9 asks the server for 
   assert.equal(app.atVerdict(), true, `no verdict after the pick and the price (state=${app.state})`);
   const sent = app.server.callsTo('/api/identify').at(-1);
   assert.equal(sent?.query.gtin, '0068100084246', `the item priced was ${sent?.query.gtin}, not the suggestion tapped`);
-  assert.equal(sent?.query.shelfPriceCents, '499');
+  assert.equal(app.server.callsTo('/api/scan-price').at(-1)?.body?.priceCents, 499);
   app.takeErrors();
   app.stop();
 });

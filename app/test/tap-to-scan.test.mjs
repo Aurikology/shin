@@ -34,7 +34,7 @@ test('the outlines can be tapped and every code in view is the brand lime', () =
 });
 
 test('the screen takes a tapped code like a pressed scan, and no longer fires on its own', () => {
-  assert.match(CAMERA, /onCodeTap: \(read\) => \{\s+if \(dead \|\| cam\.dataset\.state !== 'idle' \|\| barcodeInFlight \|\| !captureAllowed\(Date\.now\(\), lastCaptureAt\)\) return;/);
+  assert.match(CAMERA, /onCodeTap: \(read\) => \{[\s\S]{0,320}?\s+if \(dead \|\| cam\.dataset\.state !== 'idle' \|\| barcodeInFlight \|\| !captureAllowed\(Date\.now\(\), lastCaptureAt\)\) return;/);
   assert.match(CAMERA, /onCodeTap: [\s\S]*?takeRead\(read\);/);
   assert.match(CAMERA, /function takeRead\(read\) \{[\s\S]*?hasValidCheckDigit\(read\.value\)[\s\S]*?onBarcode\(read\);/);
   assert.doesNotMatch(CAMERA, /createAutoFire|autoFire\./, 'the camera still fires a scan by itself when a code settles');

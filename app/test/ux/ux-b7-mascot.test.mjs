@@ -476,8 +476,9 @@ test('R-16 (build 7): sale dots are drawn in a different shape from store dots, 
 test('R-20 (keep): Try again on the offline and fault sheets sends the same barcode and the same typed price', () => {
   const handler = /if \(act === 'lookup-retry' && lastLookup\) \{([\s\S]*?)\n {6}\}/.exec(CAMERA_SRC);
   assert.ok(handler, 'the lookup-retry handler is gone');
-  assert.match(handler[1], /resolveBarcode\(again\.code, again\.cents\)/, 'retry no longer resends the code and the price');
-  const sets = [...CAMERA_SRC.matchAll(/lastLookup = \{ code, cents \};/g)].length;
+  assert.match(handler[1], /lookAgain\(again\)/, 'retry no longer resends the code and the price');
+  assert.match(CAMERA_SRC, /function lookAgain\(\{ code, cents, live = false \}\) \{[\s\S]{0,160}else void resolveBarcode\(code, cents\);/, 'retry no longer resends the code and the price');
+  const sets = [...CAMERA_SRC.matchAll(/lastLookup = \{ code, cents, live \};/g)].length;
   assert.ok(sets >= 2, `lastLookup is remembered in ${sets} place(s); both the offline and the fault branch must remember the price`);
   assert.ok(!/lastLookup = null/.test(CAMERA_SRC.slice(CAMERA_SRC.indexOf("act === 'lookup-retry'"), CAMERA_SRC.indexOf("act === 'lookup-retry'") + 400)), 'retry clears the price before using it');
 });

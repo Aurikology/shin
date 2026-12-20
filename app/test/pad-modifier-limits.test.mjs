@@ -13,7 +13,7 @@ const { pricePadSheet } = await import('../public/js/screens/camera.js');
 
 const item = { id: 'x', text: 'Oreo 303 g', category: 'grocery' };
 const line = (html) => html.match(/data-pad-effective[^>]*>([^<]*)</)?.[1] ?? '';
-const confirmOff = (html) => /class="btn btn--key key-confirm"[^>]*\sdisabled/.test(html);
+const confirmOff = (html) => /class="[^"]*\bkey-confirm"[^>]*\sdisabled/.test(html);
 
 test('D-268 E23: an out-of-range % off turns the confirm key off and says the range', () => {
   for (const pct of [96, 100, 150, 0, -5, 12.5, NaN]) {

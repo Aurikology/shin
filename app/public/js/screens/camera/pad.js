@@ -9,6 +9,7 @@ import { locale } from '../../lib/locale.js';
 import { money, currencyMark } from '../../lib/money.js';
 import { FLAGS } from '../../flags.js';
 import { centsOfDigits, centsParts } from '../../lib/pad-cents.js';
+import { icon } from '../../lib/icons.js';
 
 /**
  * The typed-price display, shared shape with `correct.js`'s own pad: a ghosted
@@ -83,45 +84,43 @@ function padAmountHtml(typed, centsFirst = false) {
  * `.padsheet .btn--key` now and the two pads cannot paint each other by
  * accident.
  *
- * The digits are one 3x3 grid and the bottom row is its own, because the confirm
- * key has to read as the keypad's own key (USAGE.md A1 0:13.4) rather than a
- * button underneath it. A pad with no confirm (the correction screen's, whose
- * commit is its page CTA) gets a three-column bottom row instead of four, so it
- * stays the same 3-wide field of keys all the way down.
+ * The digits are one 3x3 grid and the bottom row is its own: Clear, 0 and delete on a pad that confirms, 0 and
+ * delete (and the point, when the pad is not cents first) on one that does not (the correction screen's, whose
+ * commit is its page CTA).
  *
  * @param {object}  [opts]
- * @param {boolean} [opts.confirm=false]           render the confirm key.
- * @param {boolean} [opts.canConfirm=false]        whether that key is enabled.
- * @param {string}  [opts.confirmLabel] its accessible name. Defaults to the
- *   translated "Price it"; read at call time, never at module load, because
- *   the language can change under a running page (the You screen's row).
- * @returns {string} markup: `.keypad` (1-9) followed by `.keypad-bottom`
- *   (`.`, `0`, backspace, and the confirm key when asked for). Every key carries
- *   `data-pad="<char>"`, the char being one of `1`-`9`, `.`, `0`, `⌫`; the
- *   confirm key carries `data-act="pad-confirm"` and `.key-confirm`.
+ * @param {boolean} [opts.confirm=false]     render Clear and the confirm button.
+ * @param {boolean} [opts.canConfirm=false]  whether that button is enabled.
+ * @param {boolean} [opts.typed=false]       whether there is anything for Clear to take back.
+ * @param {string}  [opts.confirmLabel] its words. Defaults to "Check price"; read at call time, never at module
+ *   load, because the language can change under a running page (the You screen's row).
+ * @returns {string} markup. Every key carries `data-pad="<char>"`, the char being one of `0`-`9`, `.`, `⌫`; the
+ *   confirm button carries `data-act="pad-confirm"` and `.key-confirm`.
  */
-function keypadHtml({ confirm = false, canConfirm = false, confirmLabel = t('cam_price_it'), centsFirst = false } = {}) {
+function keypadHtml({ confirm = false, canConfirm = false, confirmLabel = t('cam_price_it'), centsFirst = false, typed = false } = {}) {
   // `label` is what the key shows; `data-pad` is what the handler reads. They
-  // differ for one key only: the decimal, which reads "," in French.
+  // differ for the decimal, which reads "," in French, and delete, which is drawn.
   const key = (char, extra = '', label = char) =>
     `<button type="button" class="btn btn--key" data-pad="${char}"${extra}>${label}</button>`;
-  /* R-26: with cents first there is no point key, so the bottom row is 0, delete
-     and confirm: three cells, the same width class the confirm-less pad uses. */
-  const threeCells = centsFirst || !confirm;
+  /* R-26: with cents first there is no point key. A pad that confirms carries Clear in the field
+     (the receipt design, 2026-12-20) and its one button under the keys. */
+  const clear = confirm
+    ? `<button type="button" class="btn btn--key key-clear" data-act="pad-clear"${typed ? '' : ' disabled'}>${escapeHtml(t('clear'))}</button>`
+    : '';
+  const point = centsFirst ? '' : key('.', ` aria-label="${escapeHtml(t('cam_decimal_point'))}"`, padSeparator());
+  const cells = 2 + (clear ? 1 : 0) + (point ? 1 : 0);
   return `
         <div class="keypad">
           ${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => key(k)).join('')}
         </div>
-        <div class="keypad keypad-bottom${threeCells ? ' keypad-bottom-3' : ''}">
-          ${centsFirst ? '' : key('.', ` aria-label="${escapeHtml(t('cam_decimal_point'))}"`, padSeparator())}
+        <div class="keypad keypad-bottom${cells === 4 ? '' : ' keypad-bottom-3'}">
+          ${clear}${point}
           ${key('0')}
-          ${key('⌫', ` aria-label="${escapeHtml(t('cam_delete_last_digit'))}"`)}
-          ${confirm
-            ? `<button type="button" class="btn btn--key key-confirm" data-act="pad-confirm" aria-label="${confirmLabel}"${canConfirm ? '' : ' disabled'}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          </button>`
-            : ''}
-        </div>`;
+          ${key('⌫', ` aria-label="${escapeHtml(t('cam_delete_last_digit'))}"`, icon('back', 24))}
+        </div>
+        ${confirm
+          ? `<button type="button" class="btn btn--primary lime key-confirm" data-act="pad-confirm"${canConfirm ? '' : ' disabled'}>${escapeHtml(confirmLabel)}</button>`
+          : ''}`;
 }
 
 /** The pad buffer, read as cents, or null if it does not parse as a usable

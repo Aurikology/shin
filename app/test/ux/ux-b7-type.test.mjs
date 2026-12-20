@@ -131,7 +131,7 @@ const lastDecl = (selector, prop) => {
 
 test('R-18 (build 7): the CSS reader sees the type scale it must audit (negative control)', () => {
   assert.ok(declarationsOf('font-size').length > 150, 'fewer than 150 font-size declarations found: the reader is broken');
-  assert.equal(fontPx(lastDecl('.modbtn', 'font-size')), 12, 'known value: .modbtn is 12 px');
+  assert.equal(fontPx(lastDecl('.modbtn', 'font-size')), 14, 'known value: .modbtn is 14 px (12 before the receipt design)');
   // Build 7 changed this control with the build, as the file header allows: R-18 moves the provenance token
   // from 11 to 12 px, so the known value the reader must reproduce is the new one.
   assert.equal(fontPx('var(--t-label-size)'), 12, 'known value: the label token is 12 px (11 before build 7)');

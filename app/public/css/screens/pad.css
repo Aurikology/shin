@@ -1,0 +1,243 @@
+/*
+ * The price pad (the receipt design, 2026-12-20): the product, the shop, the price in 68 px figures, the line that
+ * says what a good price is, the deal pills, twelve keys and one lime button. Markup: camera.js `pricePadSheet` and
+ * camera/pad.js `keypadHtml`.
+ *
+ * The button is in view with no drag at every height from 548 up (D-050, D-238): a tall phone has the design's
+ * sizes, and each block under it takes the room from spacing and figures, never from a key (48 px
+ * floor). svh, never vh or dvh, so nothing moves under the thumb when a browser bar collapses.
+ */
+.padsheet {
+  --key-h: 55px;
+  max-height: calc(100% - 56px);
+  padding: 10px 24px calc(24px + env(safe-area-inset-bottom));
+}
+.padsheet .sheet-peek { display: flex; flex-direction: column; gap: 0; }
+
+/* The tip over the camera would lie across the product. */
+.cam[data-state="asking"] .scan-note { display: none; }
+
+/* ------------------------------------------------------------- the product */
+
+.pad-product {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 62px;
+  margin: 8px 52px 6px 0; /* the close button's corner */
+  text-align: left;
+}
+.pad-product .thumb {
+  flex: none;
+  width: 56px;
+  height: 62px;
+  margin: 0;
+  border-radius: var(--r-sm);
+  object-fit: cover;
+}
+.pad-product-words { min-width: 0; flex: 1; }
+.padsheet .itemname {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.032em;
+  text-align: left;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.padsheet .itemname-tap { text-align: left; }
+.padsheet .notthis { margin: 0; padding-left: 0; justify-content: flex-start; }
+
+/* ---------------------------------------------------------------- the shop */
+
+.padsheet .pad-shop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  gap: 6px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  font-size: 15px;
+}
+.padsheet .pad-shop svg { flex: none; color: var(--ink); }
+.padsheet .pad-shop .ilist-l { flex: none; color: var(--ink-muted); font-weight: 500; }
+.padsheet .pad-shop .ilist-v {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------- the price */
+
+.padsheet .amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin: 2px 0 6px;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--f-display);
+  font-weight: var(--t-price-weight);
+  font-size: var(--t-price-size);
+  line-height: 1.1;
+  letter-spacing: var(--t-price-track);
+  font-variant-numeric: var(--figures);
+}
+.padsheet .amount-cur { color: inherit; font: inherit; letter-spacing: inherit; }
+/* French writes the mark after the digits (4,99 $), with the same breath of space cad() keeps. */
+.padsheet .amount-cur-after { margin-left: .16em; }
+.padsheet .amount.is-empty .amount-cur { color: var(--ink-faint); opacity: .8; }
+/* .8: 3:1 on every ground in both themes, still well under a typed digit. test/pad-ghost-contrast.test.mjs */
+.padsheet .amount .ghosted { color: var(--ink-faint); opacity: .8; }
+
+.pad-live {
+  min-height: 25px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 16px;
+  line-height: 25px;
+  letter-spacing: -.02em;
+  text-align: center;
+}
+.pad-live b { color: var(--ink); font-weight: 700; }
+.pad-live [data-pad-no-price] { display: block; font-size: 14px; line-height: 1.3; }
+
+/* --------------------------------------------------------------- the deals */
+
+.pad-mods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 0;
+}
+/* 48 px tall: the design draws 38, under the floor for a thumb (R-13). */
+.modbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.modbtn.on { background: var(--ink); color: var(--ground); }
+.modbtn:focus-visible {
+  outline: var(--ring-width, 2px) solid currentColor;
+  outline-offset: var(--ring-offset, 3px);
+}
+.pad-mod-field input {
+  box-sizing: border-box;
+  width: 60px;
+  min-height: 48px;
+  padding: 6px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 16px;
+  text-align: center;
+}
+.pad-mod-field input:focus-visible,
+.padsheet .pad-name input:focus-visible {
+  outline: var(--ring-width, 2px) solid currentColor;
+  outline-offset: var(--ring-offset, 3px);
+  border-color: currentColor;
+}
+
+/* "What is it?", the optional name on a pad with no product behind it. */
+.padsheet .pad-name label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  text-align: left;
+}
+.padsheet .pad-name input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: 16px;
+}
+
+/* ---------------------------------------------------------------- the keys */
+
+.padsheet .keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 55px);
+  gap: 8px;
+}
+.padsheet .keypad-bottom {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 55px;
+  margin-top: 8px;
+}
+.padsheet .keypad-bottom-3 { grid-template-columns: repeat(3, 1fr); }
+/* The cell is the size; `.btn`'s own minimum would push a short row into the next one. */
+.padsheet .btn--key { min-height: 0; }
+.padsheet .key-clear { font-size: 16px; letter-spacing: -.02em; }
+.padsheet .key-confirm { margin-top: 15px; }
+
+/* ------------------------------------------------------------ shorter phones */
+
+@media (max-height: 800px) {
+  .padsheet { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .padsheet .amount { font-size: 56px; margin-bottom: 2px; }
+  .pad-product { margin-top: 2px; }
+  .padsheet .keypad { grid-template-rows: repeat(3, 48px); }
+  .padsheet .keypad-bottom { grid-template-rows: 48px; }
+  .padsheet .key-confirm { margin-top: 10px; min-height: 54px; }
+}
+@media (max-height: 700px) {
+  .padsheet { max-height: calc(100% - 12px); }
+  .padsheet .amount { font-size: 46px; }
+  .pad-product { min-height: 48px; margin-bottom: 0; }
+  .pad-product .thumb { width: 44px; height: 48px; }
+  .padsheet .itemname { font-size: 17px; }
+  .pad-mods { padding: 6px 0; }
+}
+@media (max-height: 600px) {
+  .padsheet { max-height: 100%; padding-top: 4px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .padsheet .amount { font-size: 40px; margin: 0; }
+  .pad-live { min-height: 22px; line-height: 22px; font-size: 15px; }
+  .pad-mods { padding: 4px 0; }
+  .padsheet .key-confirm { margin-top: 8px; min-height: 48px; }
+}
+@media (max-width: 339px) {
+  .padsheet { padding-left: 16px; padding-right: 16px; }
+  .padsheet .modbtn { padding: 0 10px; font-size: 13px; }
+}

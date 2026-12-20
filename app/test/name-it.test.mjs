@@ -116,12 +116,12 @@ test('the confirm key reads the price and never the name', () => {
   // the number, exactly as it was before the field existed.
   assert.doesNotMatch(
     observationPad('4.99', ''),
-    /class="btn btn--key key-confirm"[^>]*\sdisabled/,
+    /class="[^"]*\bkey-confirm"[^>]*\sdisabled/,
     'a price was typed and confirm is dead, so the name is gating the number',
   );
   assert.match(
     observationPad('', 'Kraft Dinner'),
-    /class="btn btn--key key-confirm"[^>]*\sdisabled/,
+    /class="[^"]*\bkey-confirm"[^>]*\sdisabled/,
     'a name with no price is not a price; confirm has nothing to send',
   );
 });

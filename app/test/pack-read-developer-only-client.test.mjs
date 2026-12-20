@@ -76,9 +76,10 @@ const PRICE = (app) => (app.has('[data-pad="."]') ? ['4', '.', '9', '9'] : ['4',
 test('a shopper (switch never touched): the scan never says it holds a frame and no frame is ever sent', async () => {
   const seen = [];
   const app = await launchReturning({ server: { '/api/identify': missRoute(seen, { previewDown: true }), '/api/identify/pack': packRoute() } });
+  // 2026-12-20: the lookup goes out at the press, and an unknown barcode asks its name before a price.
   await pressScan(app, CODE);
-  await typePrice(app, PRICE(app));
-  assert.ok(seen.length >= 1, 'setup: the priced barcode lookup never reached the server');
+  assert.ok(app.has('[data-textroute-input]'), 'the name was not asked');
+  assert.ok(seen.length >= 1, 'setup: the barcode lookup never reached the server');
   assert.equal(seen.some((c) => c.query.canSendFrame === '1'), false, 'a shopper told the server it holds a camera frame: the pack read is developer-only');
   assert.equal(app.server.callsTo('/api/identify/pack').length, 0, "a shopper's camera frame was sent to be read by Claude");
   app.stop();
@@ -117,7 +118,7 @@ test('a developer device with the switch off sends no frame, from a scan or from
   const seen = [];
   const app = await launchReturning({ seed: DEV_SWITCH_OFF, server: { '/api/identify': missRoute(seen, { previewDown: true }), '/api/identify/pack': packRoute() } });
   await pressScan(app, CODE);
-  await typePrice(app, PRICE(app));
+  assert.ok(seen.length >= 1, 'setup: the barcode lookup never reached the server');
   assert.equal(seen.some((c) => c.query.canSendFrame === '1'), false, 'the developer row is showing but its switch is off, and the scan still offered the frame');
   assert.equal(app.server.callsTo('/api/identify/pack').length, 0, 'a frame was sent with the developer switch off');
   app.stop();

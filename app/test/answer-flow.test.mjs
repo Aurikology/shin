@@ -98,7 +98,7 @@ test('D11: a barcode the catalogue does not hold asks the name, with no not-foun
   const ask = fn.indexOf("answer?.outcome === 'not_in_catalogue' && answer.offerManualEntry");
   const sheet = fn.indexOf('catalogueSheet(answer');
   assert.ok(ask > 0 && sheet > ask, 'the name prompt must be chosen before the not-found sheet is built');
-  assert.match(fn.slice(ask, ask + 200), /askNameForUnknownBarcode\(cents, answer\.barcode \?\? null\)/);
+  assert.match(fn.slice(ask, ask + 200), /askNameForUnknownBarcode\(cents, answer\.barcode \?\? null, \{ fresh \}\)/);
 });
 
 test('D11: an unreadable (invalid) barcode reads the frame first, and asks the name only after, loudly', () => {
@@ -118,7 +118,7 @@ test('D11: an unreadable (invalid) barcode reads the frame first, and asks the n
 test('D11: a code nothing knows no longer ends on the stand-in candidate list', () => {
   const fn = bodyOf(CAMERA, 'async function resolveBarcode(');
   const tail = fn.slice(fn.indexOf('Read fine, and we do not have it'));
-  assert.match(tail.slice(0, 400), /askNameForUnknownBarcode\(cents, code\)/);
+  assert.match(tail.slice(0, 400), /askNameForUnknownBarcode\(cents, code, \{ fresh: live \}\)/);
   assert.doesNotMatch(tail.slice(0, 400), /candidateSheet\(/);
 });
 
@@ -239,7 +239,7 @@ test('D-241: a typed name with no match names the words and offers the barcode, 
     assert.ok(!html.includes(say('refuse_unknown_why')), `${p}: "Type what it is and I will look it up" is still said`);
     assert.ok(!html.includes(say('refuse_unknown')), `${p}: the title says Pexi could not tell what it is`);
     assert.match(html, /kraft dinner original 225g/, `${p}: the typed words are not named`);
-    assert.match(html, new RegExp(`data-act="cancel-scan"[^>]*>${t('cam_scan_barcode')}<`), `${p}: no way back to scan the barcode`);
+    assert.match(html, new RegExp(`data-act="cancel-scan"[^>]*>${t('cam_scan_the_barcode')}<`), `${p}: no way back to scan the barcode`);
   }
   setPersonality('deadpan');
   // A barcode or photo with no identity still offers the typed route.

@@ -36,6 +36,8 @@ import {
 
 const amount = (app) => app.find('.pad-amount').textContent.replace(/\s+/g, '');
 const lastIdentify = (app) => app.server.callsTo('/api/identify').at(-1);
+/* 2026-12-20: the scan goes out at the tap with no price; the price follows it to /api/scan-price. */
+const pricedCents = (app) => app.server.callsTo('/api/scan-price').at(-1)?.body?.priceCents;
 
 async function openPad() {
   const app = await launchReturning();
@@ -83,9 +85,7 @@ test('R-26: confirm sends 499 cents for 4 9 9, in 4 taps from the open pad (pass
   const base = app.taps;
   await typePrice(app, ['4', '9', '9']);
   assert.equal(app.taps - base, 4, 'a $4.99 tag took other than 3 digits and a confirm');
-  const sent = lastIdentify(app);
-  assert.ok(sent, 'no price request went out');
-  assert.equal(sent.query.shelfPriceCents, '499', `the server was told ${sent.query.shelfPriceCents} cents for a $4.99 tag`);
+  assert.equal(pricedCents(app), 499, `the server was told ${pricedCents(app)} cents for a $4.99 tag`);
   assert.equal(app.atVerdict(), true, 'the verdict is not up after confirm');
   app.stop();
 });
@@ -95,13 +95,13 @@ test('R-26: a $5.00 tag is 4 taps (5 0 0 confirm) and a $12.49 tag is 5 (1 2 4 9
   const b5 = five.taps;
   await typePrice(five, ['5', '0', '0']);
   assert.equal(five.taps - b5, 4, 'five dollars took other than 4 taps');
-  assert.equal(lastIdentify(five).query.shelfPriceCents, '500', `$5.00 was sent as ${lastIdentify(five).query.shelfPriceCents} cents`);
+  assert.equal(pricedCents(five), 500, `$5.00 was sent as ${pricedCents(five)} cents`);
   five.stop();
   const twelve = await openPad();
   const b12 = twelve.taps;
   await typePrice(twelve, ['1', '2', '4', '9']);
   assert.equal(twelve.taps - b12, 5, 'twelve forty-nine took other than 5 taps');
-  assert.equal(lastIdentify(twelve).query.shelfPriceCents, '1249', `$12.49 was sent as ${lastIdentify(twelve).query.shelfPriceCents} cents`);
+  assert.equal(pricedCents(twelve), 1249, `$12.49 was sent as ${pricedCents(twelve)} cents`);
   twelve.stop();
 });
 
@@ -114,8 +114,7 @@ test('R-26 keeps: confirm is off at $0.00 and stays off after typing zeros (pass
   await app.key('0');
   assert.match(amount(app), /^\$0+\.00$/, `zeros read ${amount(app)}`);
   assert.ok(app.find('[data-act="pad-confirm"]').hasAttribute('disabled'), 'confirm is on at $0.00');
-  // R-36 (build 5): the item is looked up at capture, with no price (query.preview). A PRICE request is one that carries a price.
-  assert.equal(app.server.callsTo('/api/identify').filter((c) => c.query.preview === undefined).length, 0, 'a price request went out with no price');
+  assert.equal(app.server.callsTo('/api/scan-price').length, 0, 'a price was filed with none typed');
   app.stop();
 });
 
@@ -135,7 +134,7 @@ test('R-26: 20% off shows the effective price under the typed one and sends it (
   const label = app.find('[data-pad-effective]').textContent.replace(/\s+/g, ' ').trim();
   assert.match(label, /\$3\.99 after 20% off/, `a $4.99 tag at 20% off reads "${label}"`);
   await app.tap('[data-act="pad-confirm"]', 'pad confirm');
-  assert.equal(lastIdentify(app).query.shelfPriceCents, '399', 'the sticker price was sent instead of the effective one');
+  assert.equal(pricedCents(app), 399, 'the sticker price was sent instead of the effective one');
   app.stop();
 });
 
@@ -146,7 +145,7 @@ test('R-26: 3 for $4.99 shows the price each and sends it (pass: $1.66 each, 166
   const label = app.find('[data-pad-effective]').textContent.replace(/\s+/g, ' ').trim();
   assert.match(label, /\$1\.66 each/, `3 for $4.99 reads "${label}"`);
   await app.tap('[data-act="pad-confirm"]', 'pad confirm');
-  assert.equal(lastIdentify(app).query.shelfPriceCents, '166', 'the whole deal price was sent instead of the price each');
+  assert.equal(pricedCents(app), 166, 'the whole deal price was sent instead of the price each');
   app.stop();
 });
 
@@ -161,7 +160,7 @@ test('R-26: a $499.00 price (4 9 9 0 0) is asked back as "did you mean $4.99" an
   for (const k of ['4', '9', '9']) await app.key(k);
   await app.tap('[data-act="pad-confirm"]', 'pad confirm');
   assert.equal(app.atVerdict(), true, 'setup: $4.99 did not reach a verdict');
-  assert.equal(lastIdentify(app).query.shelfPriceCents, '499', `the control price 4 9 9 was sent as ${lastIdentify(app).query.shelfPriceCents} cents, so the guard below cannot be told apart from a wrong pad`);
+  assert.equal(pricedCents(app), 499, `the control price 4 9 9 was sent as ${pricedCents(app)} cents, so the guard below cannot be told apart from a wrong pad`);
   assert.equal(app.all('[data-act="dist-suspect"]').length, 0, 'a normal price was asked back as "did you mean"');
   app.stop();
 
@@ -172,7 +171,7 @@ test('R-26: a $499.00 price (4 9 9 0 0) is asked back as "did you mean $4.99" an
   for (const k of ['4', '9', '9', '0', '0']) await bad.key(k);
   assert.equal(amount(bad), '$499.00', `4 9 9 0 0 reads ${amount(bad)}`);
   await bad.tap('[data-act="pad-confirm"]', 'pad confirm');
-  assert.equal(lastIdentify(bad).query.shelfPriceCents, '49900', `five digits sent ${lastIdentify(bad).query.shelfPriceCents} cents`);
+  assert.equal(pricedCents(bad), 49900, `five digits sent ${pricedCents(bad)} cents`);
   const ask = bad.find('[data-act="dist-suspect"]');
   assert.equal(ask.dataset.cents, '499');
   assert.match(ask.textContent, /4\.99/, 'the question does not name $4.99');
