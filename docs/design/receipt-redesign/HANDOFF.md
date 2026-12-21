@@ -15,7 +15,7 @@ Remaining reachable screens in SCREENS.md, most used first. Push after every scr
 each to the comparison sheet when the kit has the screen (`built/sheet.mjs`), a progress note at least hourly. When all 80 are
 converted: the full test run (below), results mailed. Branch `jamin/receipt-redesign` only. Commits carry no attribution lines.
 
-## Converted: 55 of 80 (SCREENS.md is the count of record)
+## Converted: 60 of 80 (SCREENS.md is the count of record)
 Camera and scanner, price pad, verdict page, every sheet over the camera (one shared look in `camera.css`, the block at the end:
 paper with a round top; the pastel tone fills the sheet only when sure; thin is hollow with a tone outline; refusals dashed on
 paper, never red; opened detail torn off under the tone), Progress, Settings, Pexi Plus (with the yearly saving line from the
@@ -32,9 +32,8 @@ rows), every reopened scan and saved item (range lavender, refusal on paper with
 2. Lists: error states a55 a60 a65 only. They use the empty state's `.list-state` (converted), but are not seen: a corrupt
    store also loses the agreement, so the app routes to Terms first. To see them, accept the terms, then corrupt only the lists.
 3. The rest (the four follow-up questions a3 a4 a6 a117 are done: a card over the camera, follow-up.js, in the sheet slot):
-   deal rules a30, country and region pickers a67 a92 a93, correction a71 a72, share a73 a74, render failure a75,
-   no-JS a76, Savings overview a85 a86, Plus in a browser a95.
-   Agreement a112.
+   country and region pickers a67 a92 a93, correction thank-you a72, share a73 a74, render failure a75,
+   no-JS a76, Plus in a browser a95. (Seen and in the look: deal rules a30, correction a71, agreement a112, Savings a85 a86.)
 After each: mark the tag in BUILT (screens-md.mjs), regenerate SCREENS.md, run the touched tests, commit, pull, push, update this
 file.
 

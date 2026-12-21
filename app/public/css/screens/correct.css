@@ -181,10 +181,11 @@
 .page-correct .btn--key {
   min-height: 0;
   font-size: clamp(20px, 3.4svh, 26px);
-  background: var(--surface);
-  border: 1px solid var(--hairline);
+  /* Receipt design 2026-12-21: the same filled keys as the price pad, so the two pads read as one control. */
+  background: var(--raised);
+  border: 0;
 }
-.page-correct .btn--key:active { background: var(--raised); }
+.page-correct .btn--key:active { background: var(--brand); color: var(--brand-ink); }
 
 /*
  * Short-viewport trim, 375x575 -- see the header comment. Chrome only.

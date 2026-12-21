@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 55 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 60 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -38,7 +38,7 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a27 | Welcome tip: PEXI evaluates your item | no (not in the flow) |  |  |  |
 | a28 | Welcome tip: adjust shelf price or store | no (not in the flow) |  |  |  |
 | a29 | Welcome tip: for highest accuracy | no (not in the flow) |  |  |  |
-| a30 | Pick your Pexi (attitude and your three price ranges) | yes | Deal rules | no |  |
+| a30 | Pick your Pexi (attitude and your three price ranges) | yes | Deal rules | yes |  |
 | a31 | Retired: Your data (photos and location switches) | retired |  |  |  |
 | a32 | Camera (where the app opens) | yes | Scanner | yes | sheet: scanner |
 | a33 | Camera, barcode found, barcode button lit | yes | Scanner | yes | sheet: scanner |
@@ -79,7 +79,7 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a68 | Retired: Where this comes from (data sources list) | retired |  |  |  |
 | a69 | Retired: Where this comes from, loading | retired |  |  |  |
 | a70 | Retired: Where this comes from, could not load (Try again) | retired |  |  |  |
-| a71 | Tell Pexi the price (correction form) | yes | ours | no |  |
+| a71 | Tell Pexi the price (correction form) | yes | ours | yes |  |
 | a72 | Tell Pexi the price, thank-you state | yes | ours | no |  |
 | a73 | Share (the card image) | yes | ours | no |  |
 | a74 | Share, card drawn as plain text | yes | ours | no |  |
@@ -93,8 +93,8 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a82 | Answer sheet with your earlier prices (price history chart) | yes | ours | no |  |
 | a83 | Price pad with the good-price or better-buy choice | yes | Price entry | no |  |
 | a84 | Welcome: Evaluating Deal (progress bar, last welcome step) | no (not in the flow) |  |  |  |
-| a85 | Savings Overview (recently scanned, measured savings) | yes | ours | no |  |
-| a86 | Savings Overview, nothing scanned yet | yes | ours | no |  |
+| a85 | Savings Overview (recently scanned, measured savings) | yes | ours | yes |  |
+| a86 | Savings Overview, nothing scanned yet | yes | ours | yes |  |
 | a87 | Answer sheet, first look (headline and figures) | yes | ours | yes |  |
 | a88 | Answer sheet, half open (sources, other options, correct it) | yes | ours | yes |  |
 | a89 | Answer sheet, fully open (thumbs, Done) | yes | ours | yes |  |
@@ -120,7 +120,7 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a109 | Price saved toast after a correction, back on the viewfinder | yes | ours | no |  |
 | a110 | Past scan detail, a price range with no verdict (read only) | yes | History | yes |  |
 | a111 | Saved item detail, a price range with no verdict | yes | ours | yes |  |
-| a112 | Terms, Privacy and Data (the one document, Accept and continue) | yes | Privacy | no |  |
+| a112 | Terms, Privacy and Data (the one document, Accept and continue) | yes | Privacy | yes |  |
 | a113 | Everyday groceries banner over the camera | yes | Scanner | no |  |
 | a114 | Pexi is busy sheet (a web page came back instead of an answer) | yes | ours | yes |  |
 | a115 | Please update Pexi (this build is too old) | yes | ours | no |  |
