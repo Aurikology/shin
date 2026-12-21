@@ -1,11 +1,11 @@
 # Every screen tag, and where the receipt redesign stands on it
 
 Written by `built/screens-md.mjs` from `app/public/js/screen-tags.js`; do not edit by hand. Reachable is worked out:
-a live tag in the app, and for onboarding only the steps the flow shows (welcome, permissions) and the follow-up questions
+a live tag in the app whose screen this build's flags allow, and for onboarding only the steps the flow shows (welcome, permissions) and the follow-up questions
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 73 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 77: 33 in the kit, 44 ours to design. Converted 77 of 77.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -75,15 +75,15 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a64 | Recently removed, nothing removed | yes | ours | yes |  |
 | a65 | Recently removed, could not be read (Try again) | yes | ours | yes |  |
 | a66 | You (settings, data, language) | yes | Settings | yes | sheet: settings |
-| a67 | Where do you shop? (country picker) | yes | Settings (region) | no |  |
+| a67 | Where do you shop? (country picker) | no (switched off by a flag) | Settings (region) |  |  |
 | a68 | Retired: Where this comes from (data sources list) | retired |  |  |  |
 | a69 | Retired: Where this comes from, loading | retired |  |  |  |
 | a70 | Retired: Where this comes from, could not load (Try again) | retired |  |  |  |
 | a71 | Tell Pexi the price (correction form) | yes | ours | yes |  |
-| a72 | Tell Pexi the price, thank-you state | yes | ours | no |  |
+| a72 | Tell Pexi the price, thank-you state | yes | ours | yes |  |
 | a73 | Share (the card image) | yes | ours | yes |  |
-| a74 | Share, card drawn as plain text | yes | ours | no |  |
-| a75 | This screen could not open (render failure page) | yes | ours | no |  |
+| a74 | Share, card drawn as plain text | yes | ours | yes |  |
+| a75 | This screen could not open (render failure page) | yes | ours | yes |  |
 | a76 | Pexi cannot open (JavaScript off) | yes | ours | yes |  |
 | a77 | Page: The Terminating Loop (master plan) | not in the app |  |  |  |
 | a78 | Page: First Scan to Habit (walkthrough) | not in the app |  |  |  |
@@ -100,10 +100,10 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a89 | Answer sheet, fully open (thumbs, Done) | yes | ours | yes |  |
 | a90 | Answer sheet, could not answer (Try again) | yes | ours | yes |  |
 | a91 | Past scan detail, an answer (read only) | yes | History | yes |  |
-| a92 | Where do you shop, region step | yes | Settings (region) | no |  |
-| a93 | Where do you shop, no country matches the search | yes | Settings (region) | no |  |
+| a92 | Where do you shop, region step | no (switched off by a flag) | Settings (region) |  |  |
+| a93 | Where do you shop, no country matches the search | no (switched off by a flag) | Settings (region) |  |  |
 | a94 | Pexi Plus (subscription screen) | yes | Plus | yes | sheet: paywall |
-| a95 | Pexi Plus, in a browser (Subscribe in the app) | yes | Plus | no |  |
+| a95 | Pexi Plus, in a browser (Subscribe in the app) | yes | Plus | yes |  |
 | a96 | Pexi Plus, the two plans with store prices | yes | Plus | yes | sheet: paywall |
 | a97 | Camera and location permissions, on its own | yes | ours | yes |  |
 | a98 | Catalogue answer sheet (the product and its price range) | yes | Verdict (range) | yes |  |

@@ -324,3 +324,7 @@
   letter-spacing: -.02em;
   max-width: 22ch;
 }
+/* Receipt design 2026-12-21: the thank-you's Done is the page's full-width black pill, as the form's Save is, not a
+   button shrunk to its word in the middle of the page. */
+.saved-note .page-foot { align-self: stretch; }
+.saved-note .page-foot .cta { width: 100%; }

@@ -61,10 +61,30 @@ html[data-keyboard="open"] .page-bar { display: none; }
   overflow: hidden;
 }
 
+/* Receipt design 2026-12-21: on the paper, in ink, never red (red is a verdict colour here, and this is the app's own
+   fault, not the price's). The display face for the title, the way out as the black pill. */
 .screen-error {
-  padding: 24px var(--pad);
-  color: var(--walk-bright);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: max(22px, env(safe-area-inset-top)) var(--pad) calc(22px + env(safe-area-inset-bottom));
+  background: var(--ground);
+  color: var(--ink);
   font-family: var(--f-ui);
+}
+.screen-error h2 { margin: 0; font: 700 32px/1.05 var(--f-display); letter-spacing: -.04em; }
+.screen-error p { margin: 0 0 12px; font-size: 16px; line-height: 1.45; color: var(--ink-muted); }
+.screen-error .btn {
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  font: 700 16px/1 var(--f-ui);
+  letter-spacing: -.02em;
 }
 
 /* ------------------------------------------------------------------- pages */

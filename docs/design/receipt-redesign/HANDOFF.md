@@ -15,7 +15,11 @@ Remaining reachable screens in SCREENS.md, most used first. Push after every scr
 each to the comparison sheet when the kit has the screen (`built/sheet.mjs`), a progress note at least hourly. When all 80 are
 converted: the full test run (below), results mailed. Branch `jamin/receipt-redesign` only. Commits carry no attribution lines.
 
-## Converted: 73 of 80 (SCREENS.md is the count of record)
+## Converted: 77 of 77 reachable (SCREENS.md is the count of record)
+
+The 80 became 77 on 2026-12-21: the country picker and its two states (a67 a92 a93) cannot be reached in this build.
+The market flag is off, so You has no market row and ?s=market goes to the camera (checked in the running app).
+screens-md.mjs now asks the router, so they come back into the count the day the flag goes on. Assumed, not asked.
 Camera and scanner, price pad, verdict page, every sheet over the camera (one shared look in `camera.css`, the block at the end:
 paper with a round top; the pastel tone fills the sheet only when sure; thin is hollow with a tone outline; refusals dashed on
 paper, never red; opened detail torn off under the tone), Progress, Settings, Pexi Plus (with the yearly saving line from the
@@ -30,10 +34,8 @@ pad choice (drawn only when switching answers, SWITCHING_ON). Pictures: the scra
 1. (done 2dca8d6e) Camera sheets.
 2. (done) List error states a55 a60 a65: the empty state's shape, Pexi unsure, Try again as the black pill. Seen by keeping
    the agreement and corrupting only the lists inside the running app (store.reload() then store.update(the rest)).
-3. The rest (the four follow-up questions a3 a4 a6 a117 are done: a card over the camera, follow-up.js, in the sheet slot):
-   country and region pickers a67 a92 a93, correction thank-you a72, share as text a74, render failure a75,
-   Plus in a browser a95. (Seen and in the look: deal rules a30, correction a71, agreement a112, Savings a85 a86,
-   share card a73 with the pastel band, no-JS a76.)
+3. (done) Render failure page (paper, ink, never red, the black pill), correction thank-you (Done full width), share as
+   text and Plus in a browser (already in the look, seen EN/FR light/dark).
 After each: mark the tag in BUILT (screens-md.mjs), regenerate SCREENS.md, run the touched tests, commit, pull, push, update this
 file.
 
