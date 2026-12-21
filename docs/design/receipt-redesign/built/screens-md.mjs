@@ -34,6 +34,7 @@ const BUILT = {
   // The shared camera-sheet look (camera.css, 2026-12-21), seen on the recorded sheets of answer-sheets.json.
   a38: '', a42: '', a44: '', a52: '', a87: '', a90: '',
   a97: '',
+  a56: '', a57: '', a111: '', a62: '', a91: '', a110: '', a63: '',
   a41: '', a48: '', a98: '', a99: '', a101: '', a102: '', a107: '',
   a37: '', a45: '', a50: '', a51: '', a108: '', a114: '',
   a39: '', a40: '', a43: '', a46: '', a88: '', a89: '',

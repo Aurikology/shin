@@ -503,7 +503,7 @@
 .wrow[data-conf="thin"] > .face, .wrow[data-conf="refuses"] > .face, .wrow[data-conf="reading"] > .face {
   background: none;
   box-shadow: inset 0 0 0 2px var(--tone, var(--tone-none));
-  color: var(--ink);
+  color: var(--tone-ink);   /* the receipt body is white paper in both themes, so its strokes stay dark */
 }
 .prow .row-title { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
 /* The kit's names are whole; ours wrap to two lines (as Saved's do, D20) instead of being cut to "Kettle ch...". */
@@ -570,3 +570,13 @@
 .pmodal-card > :not(.face-block):not(h2) { margin-left: 20px; margin-right: 20px; }
 .pmodal-card .said { font-size: 16px; }
 .pmodal-card .linky { margin-top: 6px; font-weight: 700; }
+/* A range price ("$4.99 to $6.99") used to take the row's width and leave the name a letter wide ("Myste / ry jar"): the
+   figure now gives way first and wraps, and a name breaks only between words. */
+.prow-pw { flex: 0 1 auto; max-width: 42%; }
+.prow-pw .prow-p { white-space: normal; text-wrap: balance; }
+.prow .row-title { overflow-wrap: normal; word-break: normal; }
+/* A refusal reopened is no verdict: paper with a dashed edge, as the camera's refusal sheet, never a tone field. */
+.pmodal[data-pmodal="refusal"] .pmodal-card > .face-block { background: var(--ground); color: var(--ink); border-bottom: 2px dashed var(--hairline); }
+.pmodal[data-pmodal="refusal"] .pmodal-card > h2::before { content: none; }
+.pmodal[data-pmodal="refusal"] .pmodal-card { box-shadow: inset 0 0 0 2px var(--hairline); }
+.prow[data-range] > .prow-p { flex: 0 1 auto; max-width: 42%; white-space: normal; text-align: right; line-height: 1.15; text-wrap: balance; }
