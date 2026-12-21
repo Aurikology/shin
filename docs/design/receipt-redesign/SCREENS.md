@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 36 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 37 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -105,7 +105,7 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a94 | Pexi Plus (subscription screen) | yes | Plus | yes | sheet: paywall |
 | a95 | Pexi Plus, in a browser (Subscribe in the app) | yes | Plus | no |  |
 | a96 | Pexi Plus, the two plans with store prices | yes | Plus | yes | sheet: paywall |
-| a97 | Camera and location permissions, on its own | yes | ours | no |  |
+| a97 | Camera and location permissions, on its own | yes | ours | yes |  |
 | a98 | Catalogue answer sheet (the product and its price range) | yes | Verdict (range) | no |  |
 | a99 | Not in the catalogue (type the product name) | yes | Search | no |  |
 | a100 | Price verdict bell, first look (his word, the bell, Save) | yes | Verdict | yes | sheet: great |

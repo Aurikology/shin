@@ -1,57 +1,57 @@
-# Where the receipt redesign stands (2026-12-20)
+# Where the receipt redesign stands (2026-12-21, 01:10 Toronto)
 
-The session that started it hit its usage limit. NO SCREEN IS CONVERTED YET. Read BRIEF.md first, then this, then MAP.md.
+Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
+`node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
+pexi-redesign --all`; the PC's open order is 20261221052347-pc-2c09f4 (taken by the Mac, ack it when the order is finished).
 
-## The logo changed (Jamin, 2026-12-20 afternoon)
-"that's not the logo chatgpt designed, check the newest version, the current one is the avatar". The receipt face came from an
-old copy of the chat. The real logo is `kit/Logo/`: the price-tag P with a checkmark, and plain bold lowercase "pexi" (BRIEF.md
-section 1). It replaces the receipt face everywhere bb350660, 6453ec5d and c6bd9c24 put it.
-The receipt character stays inside the screens for now, as ONE removable component, never as logo, icon, launch screen or link
-preview. Jamin is being asked whether it stays at all, so no screen may only work with it, and the 39 moods get no more work.
+## If you were started by the Mac's resumer
+`~/bin/pexi-resume.sh` started you because nobody was on the job after a usage limit. It wrote `~/.worker-state/pexi-redesign/owner`
+naming your pid, and it will not start another session while yours writes its transcript or runs a command. Just carry on from
+"Next" below. When the whole order is done, post `mail progress --to pc --job pexi-redesign --done --note "<result>"`: that mark
+is what stands the resumer down for good.
 
-## Done
-- The shared drawing source and its test for the logo exist, still holding the receipt face until the swap lands.
-- The shared base: `tokens.css`, `shell.css`, `components.css`, `lib/icons.js`, the dock, the fonts with their licences, the
-  receipt mascot in 13 moods and 3 voices (`face-art.js`, `public/faces`), the five full-body pictures in `public/img/pexi/`.
-  Light is the design; dark is ours. Seen on screen: Settings, Progress, Saved (empty) and the camera, light, English, 390 wide.
-- The start-up reset of the voice to Deadpan is gone from `main.js`.
+## The order being worked (PC, 2026-12-21 00:23, Jamin's words relayed)
+Remaining reachable screens in SCREENS.md, most used first. Push after every screen (named paths only, never `git add -A`), add
+each to the comparison sheet when the kit has the screen (`built/sheet.mjs`), a progress note at least hourly. When all 80 are
+converted: the full test run (below), results mailed. Branch `jamin/receipt-redesign` only. Commits carry no attribution lines.
 
-## Half done: the late shelf price (server)
-`app/src/shopper-contribution.ts` and `price/src/shopper-prices.ts` now share one filing function (`fileShopperPrice`), and a
-second price for the same scan replaces the first. `/api/scan-price` in `server.ts` does NOT call it yet, and there is NO test for
-any of it. The brief wants the failing test first: scan with no price, send it through `/api/scan-price`, and a second shopper's
-scan must count it exactly as a price that rode in the scan request. Also needed: the same price twice files once, another
-device's scan is refused, and the answer carries `contributed` and `pricesAdded` as `/api/identify` does.
-`img/sample-can.svg` is a first drawing of the unbranded can, not yet seen on a screen.
+## Converted: 37 of 80 (SCREENS.md is the count of record)
+Camera and scanner, price pad, verdict page, every sheet over the camera (one shared look in `camera.css`, the block at the end:
+paper with a round top; the pastel tone fills the sheet only when sure; thin is hollow with a tone outline; refusals dashed on
+paper, never red; opened detail torn off under the tone), Progress, Settings, Pexi Plus (with the yearly saving line from the
+store's own prices), welcome and the onboarding steps, How Pexi works, Past scans, Saved, Recently removed (empty).
 
-## The plan for the camera and the verdict (decided, not built)
-1. A tap on a barcode sends the scan at once, with no price. The feed stays live. A pill says "Good at $X or less"
-   (`zoneCuts(centre, thresholds).good`); while the answer is out, the pill is the waiting state. A range with no verdict
-   (`fixed_prior`) has no crossing point, so its pill says the usual range and no colour.
-2. "Check price" opens the pad. The verdict is then worked out on the phone (`shopperFor`) and the price is filed late
-   (`fileShelfPrice`). Not in the catalogue: the name is asked at once, before any price. Limit, busy, offline and fault sheets stay.
-3. The verdict is a full page as in the kit, scrolling, with no grabber. Below the first screen: correct it, share, confidence and
-   where the price comes from, notes, thumbs. The bookmark is Save; the black button is Mark as bought (`store.setBought`).
-4. Ruler: 55 bars coloured by `zoneCuts`, so the bar under the marker always agrees with the word; the axis must reach past the
-   great and pricey cuts or a pinned marker would sit on the wrong colour. Low confidence is hollow, not full colour.
-5. Compare stores lists only `verdict.dots`. Product photos are camera frames, not cut-outs: show them as a tilted card.
-6. Tap counts: a priced verdict is 6 taps from the camera, so first launch may spend 2 (Agree, Skip) to stay within 8. For that the
-   How Pexi works walkthrough stops opening by itself; it stays in Settings. This is our reading, not a ruling: log it in decisions.md.
+## Next, in this order
+1. Camera sheets not yet seen: candidates a47 a48 a107, thanks toast a41, correction toast a109, a82, pad choice a83, catalogue
+   answer a98, not in catalogue a99, bell a101 a102, update gate a115, early-access banner a113, no-feed and frozen a35 a36.
+   How to see them: a scratch script that imports `app/public/js/screens/camera.js` like `app/test/answer-snapshot-regen.mjs`
+   (stub localStorage and navigator.languages, pin Date.now), calls the exported builders, and drops each HTML into `.sheet-slot`
+   of the live camera in headless Chrome at 390x844. French needs navigator.languages = fr-CA before the import.
+2. Lists: error states a55 a60 a65, Saved detail a56 a57 a111, past detail refusal/answer/range a62 a91 a110, Recently removed
+   with rows a63.
+3. The rest: welcome questions a3 a4 a6 a117 (check whether the onboarding commit covered them; BUILT in screens-md.mjs does not
+   list them), deal rules a30, country and region pickers a67 a92 a93, correction a71 a72, share a73 a74, render failure a75,
+   no-JS a76, Savings overview a85 a86, Plus in a browser a95, permissions on its own a97 (rows and switch converted 01:10).
+   Agreement a112.
+After each: mark the tag in BUILT (screens-md.mjs), regenerate SCREENS.md, run the touched tests, commit, pull, push, update this
+file.
 
-## Still to do, in order
-- Camera, pad, verdict, all camera sheets (`camera.js`, `camera/trouble.js`, `camera.css`). `camera.css` still needs the glass
-  styles that were in the deleted `depth.css`, and loses its old pink.
-- Activity, Past scans, Saved, Recently removed. Onboarding, setup, permissions, guide, agreement, paywall. Settings, deal rules,
-  market, correction, share card (its colour tables must match `tokens.css`), notices.
-- About 50 uses of `var(--brand)` as text or a line, mostly camera and onboarding: lime cannot be read on paper.
-- Status bar icons must be dark over a pastel field (`lib/system-bars.js`).
-- Tests that pin the old look, where the pin is a colour, size, font or icon only: ux-b7-lists, ux-b7-motion, ux-b7-touch,
-  ux-b7-type, ux-b2-paywall, cheaper-rings, share-tokens, camera-icons, camera-glass-ink, design-doc, snapshots/answer-sheets.json.
-- `SCREENS.md` with every tag; the test that fails on a screen still in the old look, seen failing first; a picture of every
-  reachable tag, EN and FR, light and dark.
-- decisions.md, RULINGS.md (bell replaced by the ruler), DESIGN.md, AVATAR.md.
-- Then `scripts/full-test.mjs` (on GitLab main once the December release is live), and a weekly unattended run of it.
-- Real phone, by hand: a real barcode, buying and restoring Plus, airplane mode, vibration.
+## Then
+- Pictures of every reachable tag, light and dark, EN and FR.
+- `PEXI_GATE_PREV=<commit shoppers have> node scripts/full-test.mjs --out <folder>` under caffeinate, after the setup in the PC's
+  mail 20261220170459-pc-c1168a (~/pexi-playwright, catalogue and prices). Run `--only iphone-rules,iphone-allow,phone-planted,phone`
+  first. Fix the runner, never the proof; raise floors, never lower them. Read summary.md, mail the result.
+- Make that run unattended under the Mac's one supervisor (the ticker in ~/bin/worker-ticker.sh plus a jobs.census row): weekly
+  at night and before any TestFlight build, result mailed pass or fail, a missed run as loud as a failed one, skip and say so on
+  low memory or a heavy job.
+- The real-phone checklist: a real barcode on the camera, buying and restoring Plus, airplane mode, haptics.
 
-## Screen counts
-118 tags, 9 retired. Reachable, in the kit and ours to design are not counted yet. Done: 0.
+## Tests, as of 7c1aa022
+`npm test` in app: 2910 pass, 0 fail. `npm run test:ux`: 574 pass, 0 fail. The old-look test (de9b98e3) fails on a reachable
+screen still in an old colour, font, logo or a character drawn outside shin.js.
+
+## Standing points
+- The logo is the price-tag P and lowercase "pexi" (`kit/Logo/`). The receipt character is one removable part inside screens,
+  never logo, icon, launch screen or link preview. No screen may only work with it.
+- Light is the design; dark is ours. Lime cannot be read on paper: never `var(--brand)` as text or a line on paper.
+- Late shelf price: filed for the next shopper since 056eca09.

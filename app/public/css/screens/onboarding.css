@@ -291,6 +291,15 @@
 
 .onb-perm-note, .onb-perm-note-location { margin: 0; }
 
+/* Receipt design 2026-12-21: the rows on the paper as Settings draws them, and the design's switch (components.css
+   .switch: grey off, black with a lime knob on; light on black in dark). Same 52 x 32 draw, same 44 px reach. */
+.onb-perm { background: none; border: 0; border-radius: 0; padding: 14px 0; border-bottom: 1px solid var(--hairline); }
+.onb-perm .onb-opt-text b { font-size: 17px; letter-spacing: -.02em; }
+.onb-switch { background: var(--switch-off); border: 0; }
+.onb-switch::after { top: 4px; left: 4px; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0, 0, 0, .13); }
+.onb-switch.on { background: var(--switch-on); border: 0; }
+.onb-switch.on::after { background: var(--switch-knob); }
+
 .onb-notnow { display: block; margin: var(--s-2) auto 0; }
 
 /* ------------------------------------------------------- the demo scan -- */
