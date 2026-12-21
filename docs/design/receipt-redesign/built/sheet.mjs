@@ -23,6 +23,7 @@ const ROWS = [
   ['progress', 'Progress (the design\'s Activity)', 'Never "Saved": the honest "less than the typical shopper". Range chips instead of a menu; a Bought switch on each row; the comparison line opens the receipt.'],
   ['settings', 'Settings', 'Same look; more rows than the kit, because ours carries Plus, saved items, sharing, language, privacy and help. The deal-rules tile opens the ranges in place.'],
   ['welcome', 'Welcome (first screen of onboarding)', 'Same look. Ours opens on the approved wordmark and keeps "Get started": our next steps are the camera and location choice and How Pexi works, not the kit\'s sample scan.'],
+  ['guide', 'How Pexi works (onboarding)', 'Not in the kit as such; drawn from its onboarding cards: a tone band with Pexi, the torn edge, the step on the paper. Ours teaches the four steps; the kit\'s plays a sample scan.'],
   ['paywall', 'Pexi Plus', 'Prices are the store\'s own (a stand-in store here, at the kit\'s prices). No "Save 37%" line: no savings figures (hard rule). Our heading and button words kept.'],
 ];
 
