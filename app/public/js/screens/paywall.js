@@ -28,7 +28,7 @@
  */
 
 import { escapeHtml, on } from '../lib/dom.js';
-import { shinSay, headingWithFace } from '../shin.js';
+import { shinSay, headingWithFace, poseHtml } from '../shin.js';
 import { t } from '../ui-strings.js';
 import { localeTag, locale } from '../lib/locale.js';
 import { goBack } from '../lib/pagebar.js';
@@ -236,12 +236,14 @@ export function paywallBody(state, { plans = [], chosen = null, message = '', pl
       const pick = chosen ?? defaultPlan(plans);
       if (!plans.some((p) => p?.id === pick)) throw new Error(`paywall: the chosen plan ${JSON.stringify(pick)} is not on the screen`);
       if (new Set(plans.map((p) => p.id)).size !== plans.length) throw new Error('paywall: the same plan is listed twice');
-      // Monthly on the left, yearly (preselected) on the right, as in the Cal AI layout.
-      const shown = [...plans].sort((a, b) => (a?.id === 'yearly') - (b?.id === 'yearly'));
+      // Receipt design 2026-12-20: yearly (preselected) on top, monthly under it, as the kit's Plus screen.
+      const shown = [...plans].sort((a, b) => (b?.id === 'yearly') - (a?.id === 'yearly'));
       const chosenPlan = plans.find((p) => p.id === pick);
       const trial = chosenPlan.trialDays > 0 ? chosenPlan.trialDays : 0;
       return `<div data-pw-state="plans">
-          ${stepsHtml(chosenPlan, { platform, now })}
+          ${/* Receipt design 2026-12-20: the kit says what Plus is in one centred line. A trial keeps its timeline,
+               which is the trial's own disclosure (when it starts, when it is charged). */
+            trial ? stepsHtml(chosenPlan, { platform, now }) : `<p class="pw-sub" data-pw-sub>${escapeHtml(t('paywall_sub'))}</p>`}
           <h2 class="sr-only" id="pw-plans-l">${escapeHtml(t('paywall_plans'))}</h2>
           <div class="pw-plans" role="radiogroup" aria-labelledby="pw-plans-l">
             ${shown.map((p) => planRow(p, pick)).join('')}
@@ -338,14 +340,17 @@ export default {
       : (() => { const line = limitLine(params); return line ? `<p class="fineprint pw-limit" data-pw-limit>${escapeHtml(line)}</p>` : ''; })();
 
     root.innerHTML = `
-      <div class="page paywall-page" data-paywall>
-        <header class="page-head">
+      <div class="page paywall-page${spent ? '' : ' pw-has-hero'}" data-paywall>
+        ${/* Receipt design 2026-12-20: opened with scans left, the kit's Plus screen, a lavender band with Pexi pushing a
+             cart, the close on it, and the offer on the paper below its torn edge. Spent keeps the speaking face. */ ''}
+        <header class="page-head${spent ? '' : ' pw-head'}">
+          ${spent ? '' : '<div class="pw-hero">'}
           <button type="button" class="pbk pw-close" data-act="close" aria-label="${escapeHtml(t('paywall_close'))}">${CLOSE_ICON}</button>
-          ${/* Opened with scans left the mascot sits beside the heading, saying nothing (audit row 38: never a
-               face on a row of its own), larger for the Cal AI layout (2026-11-11). Spent, it speaks below. */
+          ${/* Spent, the heading sits under the close and Pexi speaks below it. Opened with scans left, Pexi pushes a
+               cart in the band and says nothing (audit row 38: the heading is the whole offer). */
             spent
               ? `<h1>${escapeHtml(t('paywall_spent_heading'))}</h1>`
-              : headingWithFace('pleased', `<h1>${escapeHtml(t('paywall_heading'))}</h1>`, { size: 'face-verdict' })}
+              : `${poseHtml('cart', 'pw-cart')}</div><div class="pw-paper paper tear"><h1>${escapeHtml(t('paywall_heading'))}</h1></div>`}
         </header>
         ${/* Opened with scans left, the heading is the whole offer: the kicker and the
              bubble both said it again (2026-10-10 audit row 38), so neither is drawn;

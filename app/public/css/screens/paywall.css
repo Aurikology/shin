@@ -271,3 +271,63 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* ------------------------------------------------ receipt design 2026-12-20 */
+/* The kit's Plus screen: a lavender band with Pexi pushing a cart and the close on it, the offer on the paper below
+   the torn edge, the plans stacked with the chosen one lime, then the button, the terms and the three links. */
+.paywall-page.pw-has-hero { padding-top: 0; }
+.paywall-page .pw-head { display: block; margin: 0; padding: 0; text-align: center; }
+.paywall-page .pw-hero {
+  position: relative;
+  background: var(--tone-violet);
+  color: var(--tone-ink);
+  margin: 0 calc(var(--pad) * -1);
+  padding: max(22px, env(safe-area-inset-top)) var(--pad) 22px;
+  display: block;
+  min-height: 300px;
+}
+.paywall-page .pw-hero .pw-close {
+  position: absolute;
+  left: var(--pad);
+  top: max(22px, env(safe-area-inset-top));
+  z-index: 1;
+  background: #FFFFFF;
+  color: var(--tone-ink);
+}
+.pw-cart { display: block; width: 236px; height: auto; margin: 26px auto 0; }
+.pw-paper { margin: 0 calc(var(--pad) * -1); padding: 26px var(--pad) 0; text-align: center; }
+.pw-paper h1 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.pw-sub { margin: 4px 0 0; font-size: 17px; line-height: 1.45; text-align: center; color: var(--ink); text-wrap: balance; }
+.pw-plans { grid-template-columns: 1fr; gap: 12px; }
+.pw-plan {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  row-gap: 3px;
+  align-items: center;
+  min-height: 84px;
+  padding: 14px 18px;
+  border-radius: 22px;
+}
+.pw-plan.on { padding: 13px 17px; background: var(--brand); color: var(--brand-ink); border-color: var(--brand-ink); }
+.pw-plan .pw-tick { position: static; grid-column: 1; grid-row: 1 / span 2; width: 26px; height: 26px; }
+.pw-plan .ilist-l { grid-column: 2; grid-row: 1; padding-right: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+.pw-plan.on .ilist-l, .pw-plan.on [data-pw-price], .pw-plan.on [data-pw-equiv] { color: var(--brand-ink); }
+.pw-plan.on .pw-tick { background: var(--brand-ink); border-color: var(--brand-ink); color: var(--brand); }
+.pw-plan [data-pw-price] { grid-column: 3; grid-row: 1 / span 2; font-size: 19px; text-align: right; text-wrap: nowrap; }
+.pw-plan [data-pw-equiv] { grid-column: 2; grid-row: 2; margin: 0; }
+.pw-plan:not(:has([data-pw-equiv])) .ilist-l { grid-row: 1 / span 2; }
+.pw-paper { margin-top: 0; }
+.pw-plan .ilist-l { font-size: 16px; line-height: 1.2; }
+.pw-plan [data-pw-price] { font-size: 18px; }
+.pw-plan [data-pw-equiv] { font-size: 12px; }
+.pw-has-hero .pw-seller { margin: 0; font-size: 11.5px; line-height: 1.4; text-align: center; color: var(--ink-muted); }

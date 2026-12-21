@@ -22,13 +22,14 @@ const plans = (trialDays = 0) => [
   { id: 'yearly', priceString: 'CA$29.99', title: 'Pexi Plus Yearly', period: 'year', perMonthString: 'CA$2.50', ...(trialDays ? { trialDays } : {}) },
 ];
 
-test('no store trial: no trial words anywhere, the steps say what free and Plus give', () => {
+// Receipt design 2026-12-20: with no trial the kit's one centred line replaces the three steps; cancelling is in the renewal terms.
+test('no store trial: no trial words anywhere, one line says what free and Plus give', () => {
   const html = paywallBody('plans', { plans: plans(), now: NOW });
   const words = text(html);
   assert.doesNotMatch(words, /trial|days free|No payment due|free trial/i, `a trial is promised that the store does not offer: ${words}`);
-  assert.match(words, /10 barcode scans every week/);
   assert.match(words, /100 barcode scans every week/);
-  assert.match(words, /Cancel anytime/);
+  assert.match(words, /free plan includes 10/);
+  assert.match(words, /cancel at least 24 hours/);
   assert.match(html, /data-act="subscribe"[^>]*>Subscribe</);
 });
 
@@ -52,9 +53,10 @@ test('the trial follows the chosen plan: choosing monthly (no trial) drops every
   assert.match(words, /3 days free/);
 });
 
-test('monthly sits on the left, yearly on the right, yearly preselected', () => {
+// Receipt design 2026-12-20: the kit stacks the plans, yearly on top. It was monthly left, yearly right (Cal AI layout).
+test('yearly on top, monthly under it, yearly preselected', () => {
   const html = paywallBody('plans', { plans: plans(), now: NOW });
-  assert.ok(html.indexOf('data-plan="monthly"') < html.indexOf('data-plan="yearly"'));
+  assert.ok(html.indexOf('data-plan="yearly"') < html.indexOf('data-plan="monthly"'));
   assert.match(html, /data-plan="yearly"/);
   assert.match(html.slice(html.indexOf('data-plan="yearly"') - 120), /aria-checked="true"/);
 });

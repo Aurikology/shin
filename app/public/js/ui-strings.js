@@ -99,6 +99,7 @@ const EN = {
   paywall_title: 'Pexi Plus',
   /* 2026-11-21 readiness review (business rank 5): the heading sells the result; the 100 a week is the Plus step below. */
   paywall_heading: 'Check every price in your cart',
+  paywall_sub: 'Get 100 barcode scans every week. The free plan includes 10.',
   /* Under the count on the limit-spent screen: the result, then what Plus is. */
   paywall_buys: 'Check every price in your cart with Pexi Plus: 100 barcode scans a week.',
   paywall_limit: (f) => `The ${f.limit} free scans for this week are used.`,
@@ -1038,6 +1039,7 @@ const FR = {
 
   paywall_title: 'Pexi Plus',
   paywall_heading: 'Vérifie chaque prix de ton panier',
+  paywall_sub: 'Obtiens 100 scans de codes-barres par semaine. Le forfait gratuit en compte 10.',
   paywall_buys: 'Vérifie chaque prix de ton panier avec Pexi Plus : 100 scans de codes-barres par semaine.',
   paywall_limit: (f) => `Les ${f.limit} scans gratuits de cette semaine sont utilisés.`,
   paywall_limit_bare: 'Les scans gratuits de cette semaine sont utilisés.',

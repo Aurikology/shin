@@ -335,7 +335,8 @@ test('row 38: the web paywall is the h1 and the one instruction, no kicker and n
   assert.match(html, /<h1>/);
   assert.doesNotMatch(html, /class="kicker"/, 'the kicker repeats the h1');
   assert.doesNotMatch(html, /class="bubble/, 'the bubble repeats the h1');
-  assertInlineFace(html, 'paywall');
+  // Receipt design 2026-12-20: Pexi is the cart pose in the band above the heading, not a face beside it.
+  assert.match(html, /class="pose pw-cart"/, 'paywall: no Pexi in the band');
   assert.equal(loneFaces(html), 0, 'a face with no line is left under the heading');
   const web = body || paywall.paywallBody('web');
   assert.match(web, /Subscribe in the app/);
