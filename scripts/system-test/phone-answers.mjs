@@ -177,6 +177,12 @@ export function rows(c, H) {
     restore: [async () => { await c.ask('stub', { name: 'Purchases', mode: 'store', scenario: 'free' }, 8000); await c.sleep(2500); await c.relaunch(); await c.ask('open', { id: 'paywall' }); return H.has('restore'); }, (a, b, calls, r) => r.storeCalls.includes('restorePurchases')],
     'screen-error-home': [async () => { await H.val(`const m = await import('/js/router.js'); m.register({ id: 'systest-broken', title: 'x', render() { throw new Error('systest planted'); } }); m.go('systest-broken'); await h.sleep(600); return 1;`); return H.has('screen-error-home'); }, (a, b) => b.screen === 'camera'],
     'agree-go': [async () => { await H.val(`const s = JSON.parse(localStorage.getItem('shin.v1')); delete s.agreement; localStorage.setItem('shin.v1', JSON.stringify(s)); return 1;`); await c.relaunch(); return H.has('agree-go'); }, (a, b) => b.agreed && b.screen !== 'agree'],
+    // 2026-12-21 (full test on c04e6380: ref-share offline "changed nothing"). Both hand the words to the phone's own share
+    // sheet, which the page cannot see, so "something changed on the page" proved nothing either way. Right when the share
+    // or the clipboard was handed the invite (navigator.share and clipboard.writeText are counted in H.fresh), or a native
+    // call went out. Offline is set after You has painted the invite, so it is the press with no network, not a hidden row.
+    'tell-friend': [async () => { await c.ask('open', { id: 'you' }); return H.has('tell-friend'); }, (a, b, calls, r) => b.shared > a.shared || b.copied > a.copied || r.pluginCalls > 0],
+    'ref-share': [async () => { await c.ask('open', { id: 'you' }); return H.until(`h.shown('[data-act="ref-share"]') && Boolean(document.querySelector('[data-ref-code]')?.textContent)`, 8000); }, (a, b, calls, r) => b.shared > a.shared || b.copied > a.copied || r.pluginCalls > 0],
     sale: [async () => { if (!(await history())) return false; await c.ask('open', { id: 'correct' }); await H.val(`const i = h.q('[data-pick-item]')[0]; if (i) i.click(); await h.sleep(700); return 1;`); return H.has('sale'); }, (a, b) => a.pressed !== b.pressed],
   };
 }
