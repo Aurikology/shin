@@ -2324,3 +2324,34 @@
 }
 .sheet:not(.vpage)[data-conf="certain"] .shin-say .bubble-text,
 .sheet:not(.vpage)[data-conf="sure"] .shin-say .bubble-text { color: var(--tone-ink); }
+/* Opened further, the detail is the receipt torn off under the tone: paper edge to edge (the sheet's own 22 px pad),
+   square, with the zigzag eating into the field. On a paper sheet the same part is the page's raised paper. */
+.sheet:not(.vpage)[data-detent="half"] .sheet-half,
+.sheet:not(.vpage)[data-detent="full"] .sheet-half,
+.sheet:not(.vpage)[data-detent="full"] .sheet-full {
+  margin-left: -22px;
+  margin-right: -22px;
+  padding-left: 22px;
+  padding-right: 22px;
+}
+.sheet:not(.vpage)[data-conf="certain"][data-detent] .sheet-half,
+.sheet:not(.vpage)[data-conf="sure"][data-detent] .sheet-half,
+.sheet:not(.vpage)[data-conf="certain"][data-detent] .sheet-full,
+.sheet:not(.vpage)[data-conf="sure"][data-detent] .sheet-full {
+  position: relative;
+  background: var(--ground);
+  border-radius: 0;
+}
+.sheet:not(.vpage)[data-conf="certain"][data-detent] .sheet-half::before,
+.sheet:not(.vpage)[data-conf="sure"][data-detent] .sheet-half::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 10px;
+  background:
+    linear-gradient(45deg, var(--ground) 50%, transparent 51%) 0 0 / 18px 18px repeat-x,
+    linear-gradient(-45deg, var(--ground) 50%, transparent 51%) 0 0 / 18px 18px repeat-x;
+  pointer-events: none;
+}

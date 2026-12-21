@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 30 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 36 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -47,14 +47,14 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a36 | Camera, frame frozen while Pexi reads it | yes | Scanner | no |  |
 | a37 | Working sheet, the three-step wait | yes | ours | yes |  |
 | a38 | Verdict sheet, first look (word and price) | yes | ours | yes |  |
-| a39 | Verdict sheet, half open (rail, why, correct and share) | yes | ours | no |  |
-| a40 | Verdict sheet, fully open (Pexi's lines, thumbs, Done) | yes | ours | no |  |
+| a39 | Verdict sheet, half open (rail, why, correct and share) | yes | ours | yes |  |
+| a40 | Verdict sheet, fully open (Pexi's lines, thumbs, Done) | yes | ours | yes |  |
 | a41 | Thanks toast after the thumbs, with Undo | yes | ours | no |  |
 | a42 | Refusal sheet, first look (Pexi will not call this) | yes | ours | yes |  |
-| a43 | Refusal sheet, half open (evidence and cheaper swaps) | yes | ours | no |  |
+| a43 | Refusal sheet, half open (evidence and cheaper swaps) | yes | ours | yes |  |
 | a44 | Needs a connection sheet (scan with no signal) | yes | ours | yes |  |
 | a45 | Going rate card, first look (range, no shelf price typed) | yes | ours | yes |  |
-| a46 | Going rate card, half open (the sellers behind the range) | yes | ours | no |  |
+| a46 | Going rate card, half open (the sellers behind the range) | yes | ours | yes |  |
 | a47 | Which one is it? (stand-in item list) | yes | Search | no |  |
 | a48 | Not this? (other search results) | yes | Search | no |  |
 | a49 | Price pad (type the shelf price) | yes | Price entry | yes | sheet: pad |
@@ -96,8 +96,8 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a85 | Savings Overview (recently scanned, measured savings) | yes | ours | no |  |
 | a86 | Savings Overview, nothing scanned yet | yes | ours | no |  |
 | a87 | Answer sheet, first look (headline and figures) | yes | ours | yes |  |
-| a88 | Answer sheet, half open (sources, other options, correct it) | yes | ours | no |  |
-| a89 | Answer sheet, fully open (thumbs, Done) | yes | ours | no |  |
+| a88 | Answer sheet, half open (sources, other options, correct it) | yes | ours | yes |  |
+| a89 | Answer sheet, fully open (thumbs, Done) | yes | ours | yes |  |
 | a90 | Answer sheet, could not answer (Try again) | yes | ours | yes |  |
 | a91 | Past scan detail, an answer (read only) | yes | History | no |  |
 | a92 | Where do you shop, region step | yes | Settings (region) | no |  |
