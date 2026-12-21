@@ -45,9 +45,14 @@ file.
 - `PEXI_GATE_PREV=<commit shoppers have> node scripts/full-test.mjs --out <folder>` under caffeinate, after the setup in the PC's
   mail 20261220170459-pc-c1168a (~/pexi-playwright, catalogue and prices). Run `--only iphone-rules,iphone-allow,phone-planted,phone`
   first. Fix the runner, never the proof; raise floors, never lower them. Read summary.md, mail the result.
-- Make that run unattended under the Mac's one supervisor (the ticker in ~/bin/worker-ticker.sh plus a jobs.census row): weekly
-  at night and before any TestFlight build, result mailed pass or fail, a missed run as loud as a failed one, skip and say so on
-  low memory or a heavy job.
+- (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
+  `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
+  old, and at any hour when `~/.worker-state/pexi-fulltest/request` exists (`~/bin/pexi-fulltest.sh request` before a
+  TestFlight build). Skips and mails why (once a day) on memory under 35% free, disk under 10 GB, or another heavy job.
+  Own clone `~/pexi-fulltest/repo` detached at `~/.worker-state/pexi-fulltest/ref` (default origin/main), data copied by
+  sqlite backup and deleted after, result mailed pass or fail, a failure also in the problems drop-box. Census rows
+  `pexi fulltest done` (9 days, so a missed run goes loud) and `pexi fulltest beat`. Dry-run selftest: PEXI_FT_DRY=1 with
+  PEXI_FT_STATE/HOUR/MINFREE/MINDISK seams, six cases seen.
 - The real-phone checklist: a real barcode on the camera, buying and restoring Plus, airplane mode, haptics.
 
 ## Tests, as of 7c1aa022
