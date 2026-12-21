@@ -1,4 +1,4 @@
-# Where the receipt redesign stands (2026-12-21, 08:00 Toronto)
+# Where the receipt redesign stands (2026-12-21, 10:00 Toronto)
 
 Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
 `node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
@@ -52,6 +52,15 @@ file.
   Those three re-run by hand on b5995fd9. The run mails its own result to the PC when it ends. No PEXI_GATE_PREV known
   (the commit shoppers have), so iphone-extras says it could not run: write it to ~/.worker-state/pexi-fulltest/prev.
   Load-sensitive: app's scan-lock-wait test failed once at load average 14 (1279 ms against its limit), passes alone 3 of 3.
+- 09:05 note: on c04e6380 settings hit its 60 min limit and prices and routes failed with the test server stalling at load
+  14, read as unproven. 09:38 resumed session: those three re-running from this worktree on a69e23dd (has 20cf2622) at load
+  about 3, data as cp -c clones in the session scratchpad (`full-test.mjs --only prices,routes,settings`).
+- The whole run's iPhone pass (step phone) still going at 09:40, plugin-failure rounds. One FAIL so far: ref-share offline
+  "changed nothing". Not an app fault as far as can be read: both invite buttons hand their words to the phone's own share
+  sheet, which the page cannot see (tell-friend passed only on a client-error call). The checker now has a row for each
+  (a69e23dd, phone-answers.mjs): right when navigator.share or the clipboard got the invite. The running pass uses the old
+  script, so after it ends: `PHONE_ROWS=ref-share,tell-friend` with `run-phone.mjs --phases answers`.
+- PEXI_GATE_PREV written: 2001dab (build 16, 1.0.1, the newest build any mail names). Assumed that is what shoppers have.
 - (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
   `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
   old, and at any hour when `~/.worker-state/pexi-fulltest/request` exists (`~/bin/pexi-fulltest.sh request` before a
