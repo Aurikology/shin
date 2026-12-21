@@ -1,0 +1,63 @@
+/**
+ * Writes ../SCREENS.md: every tag in app/public/js/screen-tags.js, whether a shopper can reach it, whether the kit draws
+ * it or we design it in the kit's style, whether it is converted, and where its picture is.
+ *
+ *   node docs/design/receipt-redesign/built/screens-md.mjs
+ *
+ * Reachable is worked out, not typed: a live tag in the app, and for onboarding only the steps in FLOW and FOLLOW_UPS.
+ * KIT and BUILT below are this redesign's own record; update them as screens are converted.
+ */
+import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const APP = join(HERE, '../../../../app/public/js/');
+const { SCREEN_TAGS } = await import(pathToFileURL(APP + 'screen-tags.js').href);
+const { FLOW, FOLLOW_UPS } = await import(pathToFileURL(APP + 'onboarding-flow.js').href);
+const SHEET = new Set(['scanner', 'pad', 'great', 'good', 'fair', 'pricey', 'nophoto', 'progress', 'settings', 'welcome', 'guide', 'paywall']);
+
+/** Which kit screen each tag follows; a tag not listed is ours to design in the kit's style. */
+const KIT = {
+  a1: 'Welcome', a32: 'Scanner', a33: 'Scanner', a34: 'Scanner', a35: 'Scanner', a36: 'Scanner', a113: 'Scanner',
+  a49: 'Price entry', a83: 'Price entry', a50: 'Price entry (store)',
+  a100: 'Verdict', a101: 'Verdict', a102: 'Verdict', a98: 'Verdict (range)', a99: 'Search',
+  a118: 'Activity', a66: 'Settings', a30: 'Deal rules', a67: 'Settings (region)', a92: 'Settings (region)', a93: 'Settings (region)',
+  a58: 'History', a59: 'History', a60: 'History', a61: 'History', a62: 'History', a91: 'History', a110: 'History',
+  a94: 'Plus', a95: 'Plus', a96: 'Plus', a112: 'Privacy', a52: 'Search', a107: 'Search', a47: 'Search', a48: 'Search',
+};
+/** Converted to the receipt design, with the sheet row that shows it when there is one. */
+const BUILT = {
+  a1: 'welcome', a24: '', a32: 'scanner', a33: 'scanner', a34: 'scanner', a49: 'pad', a100: 'great',
+  a118: 'progress', a66: 'settings', a94: 'paywall', a96: 'paywall', a116: 'guide',
+};
+
+const rows = [];
+let reach = 0; let inKit = 0; let ours = 0; let done = 0;
+for (const [tag, e] of Object.entries(SCREEN_TAGS)) {
+  const step = /data-step="([a-z_]+)"/.exec(e.sel ?? '')?.[1];
+  const inApp = !e.retired && (e.file?.startsWith('app/public/') ?? false);
+  const reachable = inApp && (e.route !== 'onboarding' || (step && (FLOW.includes(step) || FOLLOW_UPS.includes(step))));
+  const why = e.retired ? 'retired' : !inApp ? 'not in the app' : reachable ? 'yes' : 'no (not in the flow)';
+  const kit = KIT[tag] ?? (reachable ? 'ours' : '');
+  const built = tag in BUILT;
+  if (reachable) { reach += 1; if (KIT[tag]) inKit += 1; else ours += 1; if (built) done += 1; }
+  const pic = BUILT[tag] && SHEET.has(BUILT[tag]) ? `sheet: ${BUILT[tag]}` : '';
+  rows.push(`| ${tag} | ${e.title.replace(/\|/g, '/')} | ${why} | ${kit} | ${reachable ? (built ? 'yes' : 'no') : ''} | ${pic} |`);
+}
+
+const md = `# Every screen tag, and where the receipt redesign stands on it
+
+Written by \`built/screens-md.mjs\` from \`app/public/js/screen-tags.js\`; do not edit by hand. Reachable is worked out:
+a live tag in the app, and for onboarding only the steps the flow shows (${FLOW.join(', ')}) and the follow-up questions
+(${FOLLOW_UPS.join(', ')}). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
+in the kit's style. "Picture" points at the comparison sheet (\`built/screens.jpg\`).
+
+**Counts:** ${Object.keys(SCREEN_TAGS).length} tags, ${Object.values(SCREEN_TAGS).filter((e) => e.retired).length} retired. Reachable ${reach}: ${inKit} in the kit, ${ours} ours to design. Converted ${done} of ${reach}.
+
+| Tag | Screen | Reachable | Kit | Converted | Picture |
+|---|---|---|---|---|---|
+${rows.join('\n')}
+`;
+writeFileSync(join(HERE, '../SCREENS.md'), md);
+console.log(`SCREENS.md: reachable ${reach}, in the kit ${inKit}, ours ${ours}, converted ${done}`);
