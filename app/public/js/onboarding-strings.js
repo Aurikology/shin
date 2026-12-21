@@ -27,6 +27,7 @@ export const ONB_EN = {
 
   /* 1 and 2 */
   onb_welcome_name: 'PEXI',
+  onb_welcome_title: 'Is that a good price?',
   onb_welcome_line: 'Know a good price before you pay.',
   onb_get_started: 'Get started',
   onb_promise: 'Scan a product and see if the price is a good one',
@@ -256,6 +257,7 @@ export const ONB_FR = {
   onb_replay_row: 'Revoir l’accueil',
 
   onb_welcome_name: 'PEXI',
+  onb_welcome_title: 'Est-ce un bon prix ?',
   onb_welcome_line: 'Sache si c’est un bon prix avant de payer.',
   onb_get_started: 'Commencer',
   onb_gender_q: 'Choisis ton genre',

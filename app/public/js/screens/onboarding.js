@@ -21,7 +21,8 @@
  * who answers and leaves has still answered.
  */
 
-import { faceSvg } from '../shin.js';
+import { faceSvg, poseHtml } from '../shin.js';
+import { wordmarkSvg } from '../lib/brand-art.js';
 import * as store from '../store.js';
 import { track } from '../track.js';
 import { escapeHtml, on } from '../lib/dom.js';
@@ -259,8 +260,11 @@ function trialBody() {
 function bodyFor(step, answers, replay) {
   switch (step.kind) {
     case 'welcome':
-      return `${face('pleased', 168)}<h1 class="onb-brand">${escapeHtml(t('onb_welcome_name'))}<i aria-hidden="true">.</i></h1>
-        <p class="onb-sub onb-welcome-line">${escapeHtml(t('onb_welcome_line'))}</p>`;
+      // Receipt design 2026-12-20: the kit's welcome, the wordmark and Pexi waving on lime, the question on the paper below
+      // its torn edge. The wordmark carries the name for a screen reader; the pose is decoration.
+      return `<div class="onb-hero">${wordmarkSvg({ cls: 'onb-word', label: t('onb_welcome_name') })}${poseHtml('warm', 'onb-pose')}</div>
+        <div class="onb-paper paper tear"><h1 class="onb-q">${escapeHtml(t('onb_welcome_title'))}</h1>
+        <p class="onb-sub onb-welcome-line">${escapeHtml(t('onb_welcome_line'))}</p></div>`;
     case 'info':
       return step.id === 'thanks'
         ? `${face('proud', 120)}<h1>${escapeHtml(t('onb_thanks_title'))}</h1><p class="onb-sub">${escapeHtml(t('onb_thanks_sub'))}</p>`
