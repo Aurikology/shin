@@ -135,11 +135,12 @@ export default {
       if (phase === 'loading') {
         body = html`<div class="list-state"><p class="fineprint">${say('removed_loading')}</p></div>`;
       } else if (phase === 'error') {
-        // Same shape and voice as you.js's engine failure.
+        // Receipt design 2026-12-21: the empty state's shape (Pexi, the line, the black pill), Pexi unsure, not asleep.
         body = html`
-          <div class="list-state">
-            <p class="fineprint">${say('removed_failed')}</p>
-            <button type="button" class="linky linky-retry" data-act="retry" data-fk="retry:removed">${t('try_again')}</button>
+          <div class="list-state empty">
+            ${raw(faceBlock('unknown', { size: 'face-verdict' }))}
+            <p>${say('removed_failed')}</p>
+            <button type="button" class="btn btn--primary linky-retry" data-act="retry" data-fk="retry:removed">${t('try_again')}</button>
           </div>`;
       } else if (list.length) {
         body = html`<div class="rlist">${raw(list.map((r) => row(r, confirmKey)).join(''))}</div>`;

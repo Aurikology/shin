@@ -15,7 +15,7 @@ Remaining reachable screens in SCREENS.md, most used first. Push after every scr
 each to the comparison sheet when the kit has the screen (`built/sheet.mjs`), a progress note at least hourly. When all 80 are
 converted: the full test run (below), results mailed. Branch `jamin/receipt-redesign` only. Commits carry no attribution lines.
 
-## Converted: 70 of 80 (SCREENS.md is the count of record)
+## Converted: 73 of 80 (SCREENS.md is the count of record)
 Camera and scanner, price pad, verdict page, every sheet over the camera (one shared look in `camera.css`, the block at the end:
 paper with a round top; the pastel tone fills the sheet only when sure; thin is hollow with a tone outline; refusals dashed on
 paper, never red; opened detail torn off under the tone), Progress, Settings, Pexi Plus (with the yearly saving line from the
@@ -28,8 +28,8 @@ pad choice (drawn only when switching answers, SWITCHING_ON). Pictures: the scra
 
 ## Next, in this order
 1. (done 2dca8d6e) Camera sheets.
-2. Lists: error states a55 a60 a65 only. They use the empty state's `.list-state` (converted), but are not seen: a corrupt
-   store also loses the agreement, so the app routes to Terms first. To see them, accept the terms, then corrupt only the lists.
+2. (done) List error states a55 a60 a65: the empty state's shape, Pexi unsure, Try again as the black pill. Seen by keeping
+   the agreement and corrupting only the lists inside the running app (store.reload() then store.update(the rest)).
 3. The rest (the four follow-up questions a3 a4 a6 a117 are done: a card over the camera, follow-up.js, in the sheet slot):
    country and region pickers a67 a92 a93, correction thank-you a72, share as text a74, render failure a75,
    Plus in a browser a95. (Seen and in the look: deal rules a30, correction a71, agreement a112, Savings a85 a86,

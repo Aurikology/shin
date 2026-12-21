@@ -325,12 +325,12 @@ export default {
       if (phase === 'loading') {
         body = html`<div class="list-state"><p class="fineprint">${say('watchlist_loading')}</p></div>`;
       } else if (phase === 'error') {
-        // Same shape and the same voice as you.js's engine failure, which is
-        // the only other place in the app that admits a read did not work.
+        // Receipt design 2026-12-21: the empty state's shape (Pexi, the line, the black pill), Pexi unsure, not asleep.
         body = html`
-          <div class="list-state">
-            <p class="fineprint">${say('watchlist_failed')}</p>
-            <button type="button" class="linky linky-retry" data-act="retry" data-fk="retry:watchlist">${t('try_again')}</button>
+          <div class="list-state empty">
+            ${raw(faceBlock('unknown', { size: 'face-verdict' }))}
+            <p>${say('watchlist_failed')}</p>
+            <button type="button" class="btn btn--primary linky-retry" data-act="retry" data-fk="retry:watchlist">${t('try_again')}</button>
           </div>`;
       } else if (list.length) {
         body = html`
