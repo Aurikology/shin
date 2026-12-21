@@ -152,8 +152,8 @@ try {
 
   // The typed path: the name sheet, the price pad, the which-one picker.
   for (const q of ['oreo', 'kraft dinner original 225g']) {
-    const ms = p.getByRole('button', { name: /Type name|Manual Search/ }).first();
-    if (!(await ms.count())) { problems.push('no Type name button on the camera'); break; }
+    const ms = p.getByRole('button', { name: /Find a product|Type name|Manual Search/ }).first();
+    if (!(await ms.count())) { problems.push('no Find a product button on the camera'); break; }
     await ms.click().catch(() => {}); await p.waitForTimeout(500); await visit('type name');
     await p.fill('[data-textroute-input]', q).catch(() => {});
     await p.locator('form.textroute-form button[type=submit]').click().catch(() => {}); await p.waitForTimeout(2500);

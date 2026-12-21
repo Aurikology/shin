@@ -43,9 +43,9 @@ mkdirSync(OUT, { recursive: true });
 
 // The labels the walk taps, per language (ui-strings.js and onboarding-strings.js are the source).
 const LABELS = {
-  en: { locale: 'en-CA', go: /Continue|Get started|Start|Allow|OK|Next/, type: /Type name|Manual Search/, skip: /^\s*Skip\s*$/,
+  en: { locale: 'en-CA', go: /Continue|Get started|Start|Allow|OK|Next/, type: /Find a product|Type name|Manual Search/, skip: /^\s*Skip\s*$/,
     settings: 'Settings', progress: 'Progress', saved: 'Saved items', past: 'All past scans' },
-  fr: { locale: 'fr-CA', go: /Continuer|C’est parti|Commencer|Autoriser|OK|Suivant/, type: /Écrire le nom|Recherche manuelle/, skip: /^\s*Passer\s*$/,
+  fr: { locale: 'fr-CA', go: /Continuer|C’est parti|Commencer|Autoriser|OK|Suivant/, type: /Trouver un produit|Écrire le nom|Recherche manuelle/, skip: /^\s*Passer\s*$/,
     settings: 'Réglages', progress: 'Progrès', saved: 'Articles gardés', past: 'Tous les scans' },
 };
 const L10N = LABELS[args.lang];

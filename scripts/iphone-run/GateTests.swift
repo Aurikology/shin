@@ -232,7 +232,7 @@ final class GateTests: XCTestCase {
     func testSaveItem() {
         phase = "save"
         freshLaunch()
-        press("Type name")
+        press("Find a product")
         let field = app.webViews.textFields.firstMatch.exists ? app.webViews.textFields.firstMatch
             : app.webViews.searchFields.firstMatch
         field.tap()

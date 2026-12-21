@@ -100,7 +100,7 @@ try {
       await p.waitForTimeout(700);
     }
     for (const q of ['oreo', 'kraft dinner original 225g']) {
-      const ms = p.getByRole('button', { name: 'Manual Search' });
+      const ms = p.getByRole('button', { name: /Find a product|Manual Search/ }).first();
       if (!(await ms.count())) continue;
       await ms.click().catch(() => {}); await p.waitForTimeout(400);
       await p.fill('[data-textroute-input]', q).catch(() => {});
