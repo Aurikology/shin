@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROWS = [
   ['scanner', 'Scanner', 'The design shows the pill before any tap; ours shows it after the tap.'],
   ['pad', 'Price pad'],
-  ['great', 'Verdict: great', 'Ours shows the photo the phone just took, not a cut-out.'],
+  ['great', 'Verdict: great', 'Ours shows the photo the phone just took, not a cut-out (here a stand-in picture in the app\'s own photo card: the test camera gives no photo).'],
   ['nophoto', 'Verdict with no photo', 'Pexi stands in. The design has no such screen.'],
   ['good', 'Verdict: good'],
   ['fair', 'Verdict: fair'],
