@@ -1,4 +1,4 @@
-# Where the receipt redesign stands (2026-12-21, 05:30 Toronto)
+# Where the receipt redesign stands (2026-12-21, 08:00 Toronto)
 
 Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
 `node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
@@ -42,15 +42,22 @@ file.
 ## Then
 - (done) Pictures of every reachable tag, light and dark, EN and FR: `built/tags/index.md`, one JPEG a tag (74 of 77; a83 is
   not drawn in this build, a94 and a96 need the App Store's prices inside the phone app).
-- `PEXI_GATE_PREV=<commit shoppers have> node scripts/full-test.mjs --out <folder>` under caffeinate, after the setup in the PC's
-  mail 20261220170459-pc-c1168a (~/pexi-playwright, catalogue and prices). Run `--only iphone-rules,iphone-allow,phone-planted,phone`
-  first. Fix the runner, never the proof; raise floors, never lower them. Read summary.md, mail the result.
+- Full test, first pass (Mac-only steps, cb21f65e, 05:38-06:57): iPhone rules, iPhone allow, planted faults all PASS; the
+  whole-app iPhone pass stopped at 210 of 250 results because its update check needs the previous version (b7cd94c) built:
+  built since (`scripts/iphone-run/run.sh build b7cd94c`, cached in ~/.cache/pexi-iphone-gate). It found Settings' invite
+  "Use" doing nothing on an empty press: fixed c04e6380.
+- Full test, whole run (in progress since 07:17, via the unattended runner, on c04e6380, folder ~/pexi-fulltest/runs/20261221-0717):
+  every code suite PASS. walk-en, walk-fr, a11y failed there on the camera's renamed search button (the walks looked for "Type
+  name"): fixed c527e712; walk-fr also found the frame under a three-line French camera line on the 375 phone: fixed b5995fd9.
+  Those three re-run by hand on b5995fd9. The run mails its own result to the PC when it ends. No PEXI_GATE_PREV known
+  (the commit shoppers have), so iphone-extras says it could not run: write it to ~/.worker-state/pexi-fulltest/prev.
+  Load-sensitive: app's scan-lock-wait test failed once at load average 14 (1279 ms against its limit), passes alone 3 of 3.
 - (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
   `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
   old, and at any hour when `~/.worker-state/pexi-fulltest/request` exists (`~/bin/pexi-fulltest.sh request` before a
   TestFlight build). Skips and mails why (once a day) on memory under 35% free, disk under 10 GB, or another heavy job.
-  Own clone `~/pexi-fulltest/repo` detached at `~/.worker-state/pexi-fulltest/ref` (default origin/main), data copied by
-  sqlite backup and deleted after, result mailed pass or fail, a failure also in the problems drop-box. Census rows
+  Own clone `~/pexi-fulltest/repo` detached at `~/.worker-state/pexi-fulltest/ref` (default origin/main; set to origin/jamin/receipt-redesign until the merge), data as copy-on-write clones
+  (cp -c; sqlite backup if a clone will not open), category files copied from ~/shin-live/catalogue/data, deleted after, result mailed pass or fail, a failure also in the problems drop-box. Census rows
   `pexi fulltest done` (9 days, so a missed run goes loud) and `pexi fulltest beat`. Dry-run selftest: PEXI_FT_DRY=1 with
   PEXI_FT_STATE/HOUR/MINFREE/MINDISK seams, six cases seen.
 - The real-phone checklist: a real barcode on the camera, buying and restoring Plus, airplane mode, haptics.
