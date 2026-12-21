@@ -28,11 +28,11 @@
 /* Per scan: 48. */
 .pad-textbtn { min-height: 48px; }
 
-/* The switch is drawn 52 x 32 and answers a thumb 52 x 44. */
+/* The switch is drawn 48 x 29, as the design, and answers a thumb 52 x 45. */
 .switch::before {
   content: "";
   position: absolute;
-  inset: -6px 0;
+  inset: -8px -2px;
 }
 
 /* R-14: the grabber is drawn 36 x 5 and its hit area is 48 tall (5 + 2 x 21.5). It reaches 2.5 px into

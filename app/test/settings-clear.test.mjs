@@ -69,17 +69,18 @@ test('inside Settings the ranges never say "Changeable any time in Settings"', (
   setLocale('en');
 });
 
-/* 2026-12-09 Cal AI pass (polish-loop ledger C10): Cal AI's settings open on an upgrade card, a dark
-   card with one line and one pill, not a plain row. The way to Plus is still one button, data-act="plus". */
-test('Pexi Plus is a card with the paywall line and one pill, still one button to the paywall', () => {
+/* 2026-12-09 Cal AI pass (polish-loop ledger C10) made Plus a dark card. Receipt design 2026-12-20: the kit draws it
+   as a row under "Your account", a star, "Pexi Plus" and "View plans". The way to Plus is still one button, data-act="plus". */
+test('Pexi Plus is the kit row, a star, its name and "View plans", still one button to the paywall', () => {
   for (const loc of ['en', 'fr']) {
     setLocale(loc);
     const html = render();
     const block = html.match(/<section[^>]*data-plus-block[\s\S]*?<\/section>/)?.[0] ?? '';
-    const card = block.match(/<button[^>]*class="plus-card"[^>]*data-act="plus"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
-    assert.ok(card, `${loc}: no Plus card`);
-    assert.ok(card.includes(t('paywall_heading')), `${loc}: the card does not say what Plus is for`);
-    assert.match(card, new RegExp(`<span class="plus-card-pill">${t('you_plus_row')}</span>`), `${loc}: no pill`);
+    const row = block.match(/<button[^>]*class="ilist-row"[^>]*data-act="plus"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+    assert.ok(row, `${loc}: no Plus row`);
+    assert.match(row, /class="ilist-i"/, `${loc}: no leading icon`);
+    assert.ok(row.includes(`<span class="ilist-l">${t('paywall_title')}</span>`), `${loc}: the row does not name Pexi Plus`);
+    assert.ok(row.includes(`<span class="ilist-v">${t('you_plus_value')}</span>`), `${loc}: no "View plans"`);
     assert.equal((block.match(/data-act="plus"/g) ?? []).length, 1, `${loc}: two ways to the paywall`);
   }
   setLocale('en');
@@ -92,7 +93,9 @@ test('the Pexi Plus row does not repeat its heading, and the scan allowance sits
     const block = html.match(/<section[^>]*data-plus-block[\s\S]*?<\/section>/)?.[0] ?? '';
     const row = block.match(/<button[^>]*data-act="plus"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
     assert.ok(row, loc);
-    assert.doesNotMatch(row, new RegExp(`>${t('paywall_title')}<`), `${loc}: the row says something the heading does not`);
+    const heading = block.match(/<h2 class="sect-h">([^<]*)<\/h2>/)?.[1] ?? '';
+    assert.ok(heading, `${loc}: the block has no heading`);
+    assert.doesNotMatch(row, new RegExp(`>${heading}<`), `${loc}: the row repeats its heading`);
     assert.match(block, /data-no-meter/, `${loc}: "No scan limit." belongs with Plus`);
   }
   setLocale('en');

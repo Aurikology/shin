@@ -41,6 +41,7 @@ import { wireRadioGroup } from '../lib/radiogroup.js';
 import { storagePersists } from '../lib/persistence.js';
 import { pageBar, rowChevron, rowCheck } from '../lib/pagebar.js';
 import { getDeviceId } from '../device.js';
+import { icon } from '../lib/icons.js';
 import { t } from '../ui-strings.js';
 import { LOCALES, locale, setLocale, localePinned } from '../lib/locale.js';
 import { countryLabel, regionText } from './market.js';
@@ -247,11 +248,28 @@ export default {
      * rather than in a list below one that describes both.
      */
     root.innerHTML = `
-      <div class="page page-list">
+      <div class="page page-list set-page">
         ${/* 2026-11-22 (Aurik): "It should only be settings and take out the other word". */ ''}
-        <header class="page-head">
+        ${/* Receipt design 2026-12-20: the title with a round "How Pexi works" button beside it, as the kit's Settings. */ ''}
+        <header class="page-head set-head">
           <h1>${escapeHtml(t('you_title'))}</h1>
+          <button type="button" class="set-info" data-act="guide" aria-label="${escapeHtml(t('you_guide_row'))}">${icon('info', 22)}</button>
         </header>
+
+        ${/* Receipt design 2026-12-20: the price ranges open from the lime "Your deal rules" tile at the top, as the kit
+             draws it; the same control (data-act="ranges-open") and the same picker in place under it. */ ''}
+        <section class="block set-rules">
+          <button type="button" class="set-tile" data-act="ranges-open" aria-expanded="false" aria-controls="you-ranges">
+            <span class="set-tile-t">
+              <span class="set-tile-h">${escapeHtml(t('you_rules_h'))}</span>
+              <span class="set-tile-s" data-ranges-summary>${escapeHtml(rangesSummary(store.get()))}</span>
+            </span>
+            ${icon('tune', 28)}
+          </button>
+          <div class="setting ranges-panel" id="you-ranges" hidden>
+            ${rangePickerHtml(store.get(), 'you')}
+          </div>
+        </section>
 
         ${/* 2026-11-22 (Aurik: "the setting screen needs improvement because theres no flow"): one long
              "Settings" block held eleven unrelated controls, so the page is grouped the way a shopper looks
@@ -268,15 +286,18 @@ export default {
              store's own subscription page, which is the only place a
              subscription is changed or cancelled. */ ''}
         <section class="block" data-plus-block>
-          <h2 class="sect-h">${escapeHtml(t('paywall_title'))}</h2>
+          <h2 class="sect-h">${escapeHtml(t('you_account_h'))}</h2>
           ${/* R-35: the paywall is one tap from here and two from the camera, with Restore purchases on it.
                2026-12-09 Cal AI pass (polish-loop ledger C10): a dark card with the paywall's own line and one
                pill, as Cal AI's settings open on their upgrade card; still the one button to the paywall. */ ''}
-          <button type="button" class="plus-card" data-act="plus">
-            <span class="plus-card-l">${escapeHtml(t('paywall_heading'))}</span>
-            <span class="plus-card-pill">${escapeHtml(t('you_plus_row'))}</span>
-          </button>
+          ${/* Receipt design 2026-12-20: the dark card became the kit's row, a star, "Pexi Plus" and "View plans". */ ''}
           <div class="ilist plus-list">
+            <button type="button" class="ilist-row" data-act="plus">
+              <span class="ilist-i">${icon('star', 21)}</span>
+              <span class="ilist-l">${escapeHtml(t('paywall_title'))}</span>
+              <span class="ilist-v">${escapeHtml(t('you_plus_value'))}</span>
+              ${rowChevron()}
+            </button>
             ${/* 2026-11-22: no Savings overview row; Progress is where the shopper's record grows (screens/progress.js). */ ''}
             <div class="ilist-row" data-quota-row hidden><span class="ilist-l" data-quota-text></span></div>
             ${/* D29: the store page is a dead end anywhere but the Android store build, so no row. */ manageUrl ? `<a class="ilist-row" href="${escapeHtml(manageUrl)}" target="_blank" rel="noopener noreferrer" data-manage-sub>
@@ -295,10 +316,12 @@ export default {
           <div class="ilist">
             ${/* The same two screens Progress opens; a shopper looks for their saved list in Settings too. */ ''}
             <button type="button" class="ilist-row" data-act="watchlist">
+              <span class="ilist-i">${icon('save', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('prog_saved_items'))}</span>
               ${rowChevron()}
             </button>
             <button type="button" class="ilist-row" data-act="pastscans">
+              <span class="ilist-i">${icon('history', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('prog_all_scans'))}</span>
               ${rowChevron()}
             </button>
@@ -311,10 +334,12 @@ export default {
             ${/* The phone's own share sheet with one line and the App Store link. Pexi never holds the friend's
                  number or address, so nothing here is a message Pexi sends (CASL). */ ''}
             <button type="button" class="ilist-row" data-act="tell-friend">
+              <span class="ilist-i">${icon('share', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_tell_friend'))}</span>
               ${rowChevron()}
             </button>
             ${rate ? `<a class="ilist-row" href="${escapeHtml(rate)}" target="_blank" rel="noopener noreferrer" data-rate-pexi>
+              <span class="ilist-i">${icon('thumb', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_rate'))}</span>
               ${rowChevron()}
             </a>` : ''}
@@ -330,10 +355,12 @@ export default {
           <div class="ilist">
             <div class="ilist-row"><span class="ilist-l">${escapeHtml(t('ref_code_row'))}</span><span class="ilist-v ref-code" data-ref-code></span></div>
             <button type="button" class="ilist-row" data-act="ref-share">
+              <span class="ilist-i">${icon('share', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('ref_share_row'))}</span>
               ${rowChevron()}
             </button>
             <button type="button" class="ilist-row" data-act="ref-enter" aria-expanded="false" aria-controls="you-ref-form" data-ref-enter>
+              <span class="ilist-i">${icon('keyboard', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('ref_enter_row'))}</span>
               ${rowChevron()}
             </button>
@@ -434,6 +461,7 @@ export default {
           </div>
           <div class="ilist">
             <button type="button" class="ilist-row" data-act="legal">
+              <span class="ilist-i">${icon('lock', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('legal_title'))}</span>
               ${rowChevron()}
             </button>
@@ -462,6 +490,7 @@ export default {
 
           <div class="ilist">
             <a class="ilist-row" href="${deleteMyDataHref()}">
+              <span class="ilist-i">${icon('trash', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_delete_my_data'))}</span>
               <span class="ilist-v">${escapeHtml(t('you_email'))}</span>
               ${rowChevron()}
@@ -474,19 +503,23 @@ export default {
           <div class="ilist">
             ${/* 2026-11-22: the new-user walkthrough, again (screens/guide.js; RULINGS: watchable more than once). */ ''}
             <button type="button" class="ilist-row" data-act="guide">
+              <span class="ilist-i">${icon('info', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_guide_row'))}</span>
               ${rowChevron()}
             </button>
             ${/* FLAGS.onboarding off: no welcome to watch again. */ FLAGS.onboarding ? `<button type="button" class="ilist-row" data-act="welcome">
+              <span class="ilist-i">${icon('play', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('onb_replay_row'))}</span>
               ${rowChevron()}
             </button>` : ''}
             <a class="ilist-row" href="${escapeHtml(contactHref())}" data-contact>
+              <span class="ilist-i">${icon('keyboard', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_contact'))}</span>
               <span class="ilist-v">${escapeHtml(t('you_email'))}</span>
               ${rowChevron()}
             </a>
             <button type="button" class="ilist-row" data-act="report">
+              <span class="ilist-i">${icon('edit', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_report'))}</span>
               <span class="ilist-v">${escapeHtml(t('you_report_fastest'))}</span>
               ${rowChevron()}
@@ -494,7 +527,7 @@ export default {
           </div>
         </section>
 
-        <section class="block">
+        ${!store.marketPinned() ? `<section class="block">
           <h2 class="sect-h">${escapeHtml(t('you_prices_h'))}</h2>
           <!--
             The user's two lines, item added 2026-09-14. Setup asks them once;
@@ -513,26 +546,18 @@ export default {
                same control setup uses. -->
           ${/* Gap 106 (Jamin, 2026-12-03, "the settings screen is unintuitive"): the page opened on 21 percentage
                chips. Now one row says the three ranges and opens the same picker in place. */ ''}
-          <div class="ilist">
-            <button type="button" class="ilist-row" data-act="ranges-open" aria-expanded="false" aria-controls="you-ranges">
-              <span class="ilist-l">${escapeHtml(t('ranges_row'))}</span>
-              <span class="ilist-v" data-ranges-summary>${escapeHtml(rangesSummary(store.get()))}</span>
-              ${rowChevron()}
-            </button>
-          </div>
-          <div class="setting ranges-panel" id="you-ranges" hidden>
-            ${rangePickerHtml(store.get(), 'you')}
-          </div>
+          ${/* The ranges row moved to the lime tile at the top (receipt design 2026-12-20). */ ''}
 
           ${/* FLAGS.market off pins Canada at boot, so no picker row and no caption. */ !store.marketPinned() ? `<div class="ilist">
             <button type="button" class="ilist-row" data-act="market">
+              <span class="ilist-i">${icon('pin', 21)}</span>
               <span class="ilist-l">${escapeHtml(t('you_market'))}</span>
               <span class="ilist-v">${escapeHtml((market.country ? countryLabel(market.country) : t('you_market_unset')) + (regionText(market) ? `, ${regionText(market)}` : ''))}</span>
               ${rowChevron()}
             </button>
           </div>
           <p class="fineprint">${escapeHtml(t('you_market_caption'))}</p>` : ''}
-        </section>
+        </section>` : ''}
 
         <section class="block">
           <h2 class="sect-h">${escapeHtml(t('you_scanning_h'))}</h2>
