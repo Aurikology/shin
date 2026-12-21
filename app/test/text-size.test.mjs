@@ -11,19 +11,20 @@ import { applyPhoneTextSize, clampTextZoom, TEXT_ZOOM_RANGE } from '../public/js
 function fakeWin(platform, preferred, { plugin = true, fails = false } = {}) {
   const calls = [];
   const body = { style: {} };
+  const root = { dataset: {} };
   const TextZoom = {
     getPreferred: async () => { if (fails) throw new Error('bridge down'); return { value: preferred }; },
     set: async (o) => { calls.push(['set', o.value]); },
   };
   const win = {
-    document: { body, visibilityState: 'visible', addEventListener: () => {} },
+    document: { body, documentElement: root, visibilityState: 'visible', addEventListener: () => {} },
     Capacitor: {
       getPlatform: () => platform,
       isPluginAvailable: (n) => plugin && n === 'TextZoom',
       Plugins: plugin ? { TextZoom } : {},
     },
   };
-  return { win, body, calls };
+  return { win, body, calls, root };
 }
 
 test('the zoom is held between the range ends, and nonsense is 1', () => {
@@ -44,6 +45,15 @@ test('iPhone at the largest accessibility size: capped, not 312%', async () => {
   const { win, body } = fakeWin('ios', 3.12);
   await applyPhoneTextSize(win);
   assert.equal(body.style.webkitTextSizeAdjust, `${Math.round(TEXT_ZOOM_RANGE.max * 100)}%`);
+});
+
+test('large text marks the page, so a row too tight for two columns can stack (full test 2026-12-21: the Plus plans)', async () => {
+  for (const [platform, value, want] of [['ios', 1.5, 'large'], ['ios', 3.12, 'large'], ['android', 1.3, 'large'], ['ios', 1.24, undefined], ['ios', 1, undefined]]) {
+    const { win, root } = fakeWin(platform, value);
+    root.dataset.textZoom = 'stale';
+    await applyPhoneTextSize(win);
+    assert.equal(root.dataset.textZoom, want, `${platform} at ${value}`);
+  }
 });
 
 test('Android: the native set is asked with the capped value', async () => {

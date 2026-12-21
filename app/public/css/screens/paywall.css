@@ -328,6 +328,13 @@
 .pw-plan [data-pw-price] { grid-column: 3; grid-row: 1 / span 2; font-size: 19px; text-align: right; text-wrap: nowrap; }
 .pw-plan [data-pw-equiv] { grid-column: 2; grid-row: 2; margin: 0; }
 .pw-plan:not(:has([data-pw-equiv])) .ilist-l { grid-row: 1 / span 2; }
+/* Large phone text (lib/text-size.js): the price goes under the name instead of beside it, so neither is squeezed. */
+html[data-text-zoom="large"] .pw-plan { grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto auto; }
+html[data-text-zoom="large"] .pw-plan .pw-tick { grid-row: 1 / span 3; }
+html[data-text-zoom="large"] .pw-plan .ilist-l,
+html[data-text-zoom="large"] .pw-plan:not(:has([data-pw-equiv])) .ilist-l { grid-row: 1; }
+html[data-text-zoom="large"] .pw-plan [data-pw-price] { grid-column: 2; grid-row: 2; text-align: left; text-wrap: balance; }
+html[data-text-zoom="large"] .pw-plan [data-pw-equiv] { grid-row: 3; }
 .pw-paper { margin-top: 0; }
 .pw-plan .ilist-l { font-size: 16px; line-height: 1.2; }
 .pw-plan [data-pw-price] { font-size: 18px; }

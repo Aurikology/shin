@@ -21,6 +21,11 @@ import { track } from '../track.js';
 
 export const TEXT_ZOOM_RANGE = Object.freeze({ min: 0.85, max: 1.5 });
 
+/* From here up the page carries data-text-zoom="large", for a row that only fits two columns at ordinary sizes. The
+   Plus plans at 150% squeezed the plan's name to one word a line beside a price that would not wrap (iPhone, full
+   test, 2026-12-21). 1.25 is iOS's second step above the default; a CSS media query cannot see this size on iOS. */
+const LARGE_FROM = 1.25;
+
 /** The preferred size, held inside the range; anything that is not a finite number is 1. */
 export function clampTextZoom(value) {
   const n = Number(value);
@@ -45,6 +50,11 @@ export async function applyPhoneTextSize(win = globalThis.window) {
   try {
     const { value } = await found.plugin.getPreferred();
     const zoom = clampTextZoom(value);
+    const root = win.document.documentElement;
+    if (root?.dataset) {
+      if (zoom >= LARGE_FROM) root.dataset.textZoom = 'large';
+      else delete root.dataset.textZoom;
+    }
     if (found.platform === 'ios') win.document.body.style.webkitTextSizeAdjust = `${Math.round(zoom * 100)}%`;
     else await found.plugin.set({ value: zoom });
     return zoom;
