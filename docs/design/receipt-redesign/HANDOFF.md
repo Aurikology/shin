@@ -1,4 +1,4 @@
-# Where the receipt redesign stands (2026-12-21, 11:10 Toronto)
+# Where the receipt redesign stands (2026-12-21, 12:10 Toronto)
 
 Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
 `node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
@@ -68,6 +68,14 @@ file.
   Node server): fixed d5e310de. Open, being re-run with the Mac idle (simulator shut down): routes warm-up (slowest health
   answer 6.8 s against 1.1 s on 12-03), a third identify waiting 17 s with outside services slow or refusing (8.4 s on 12-03),
   and settings (60 min limit hit at 113 rows, scattered identify no-answer in 20 s, PORT unset ended code 1).
+- 12:05, idle Mac (simulator shut down, load about 2.5), on 0cadf9e0: settings 218 results, 0 failed, 50 min (PORT unset said
+  not proven: this Mac's own server holds 4173; run from a temp folder now, so no files named on/-1 land in app/; step limit
+  90 min, 72fd1af4). Routes: everything passes but the warm-up, slowest health answer 3.0 s against a 2 s limit (1.1 s on
+  12-03; 4.8 and 6.8 s with the Mac loaded). Read as a server fault on main, not this branch (the branch changes no warm-up
+  code): app/src/warm-caches.ts builds the price caches and the typed-name index (3.9 s) on the main thread with
+  DatabaseSync, pausing only between steps. Reported, not fixed here: moving it off the main thread is server work for main.
+- 12:10: iphone-extras running by hand (`PEXI_GATE_PREV=2001dab run.sh test c04e6380 extras`): install over build 16 with a
+  saved item, cold start, no server, largest text. Then the results mail, the order's ack, and --done.
 - PEXI_GATE_PREV written: 2001dab (build 16, 1.0.1, the newest build any mail names). Assumed that is what shoppers have.
 - (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
   `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
