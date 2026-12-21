@@ -134,9 +134,13 @@ const panelDecl = (conf) => {
 const TIERS = ['good', 'fair', 'walk_away', 'unknown'];
 /** certain/sure are the solid panels, thin the hollow one; refuses and reading are the sheets
     that carry only the unknown tier. */
+// 2026-12-20: the verdict is a page, and a solid or thin page always has a price and so always has a tier of its own;
+// "unknown" is only ever the "reading" page (checked in the test below). The solid pairs with the unknown tier
+// no longer exist, and the page's own Save is the round bookmark, so this matrix keeps the range sheet's Save pill.
+const PRICED = ['good', 'fair', 'walk_away'];
 const CONFS = [
-  ['certain', TIERS],
-  ['sure', TIERS],
+  ['certain', PRICED],
+  ['sure', PRICED],
   ['thin', TIERS],
   ['refuses', ['unknown']],
   ['reading', ['unknown']],
@@ -181,7 +185,18 @@ test('D-234: the Save pill label is at least 4.5:1 against its fill on every tie
 test('D-234: the check can go red (a near-black pill on a dark green tint is under 3:1)', () => {
   const panel = mix(DARK['--good'], DARK['--ground'], 0.12);
   assert.ok(ratio(DARK['--good-on'], panel) < 3, 'the old good-on-tint pairing must measure under 3:1');
-  assert.ok(cases.length >= 2 * (3 * 4 + 2), 'the matrix lost cases');
+  assert.ok(cases.length >= 2 * (3 * 2 + 4 + 2), 'the matrix lost cases');
+});
+
+test('D-234: a solid page never has the unknown tier, so the solid-unknown pairs are not a real sheet', async () => {
+  const { FX, render } = await import('./ux/ux-b6-support.mjs');
+  for (const [name, v] of Object.entries(FX)) {
+    const html = render(v);
+    const conf = /data-conf="(\w+)"/.exec(html)[1];
+    const tier = /data-tier="(\w+)"/.exec(html)[1];
+    if (conf === 'certain' || conf === 'sure') assert.notEqual(tier, 'unknown', `${name}: a solid page with no tier`);
+    if (tier === 'unknown') assert.equal(conf, 'reading', `${name}: an unpriced page that is not the going-rate card`);
+  }
 });
 
 test('D-234: worst measured case (informational)', () => {

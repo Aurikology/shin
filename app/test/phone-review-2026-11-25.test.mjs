@@ -34,7 +34,10 @@ test('2. a Save that adds the item closes the answer sheet; an un-save does not'
   const watch = between(CAMERA, "if (act === 'watch' && last?.result?.kind === 'verdict') {", '/* D09 (2026-10-06)', 'the verdict Save');
   assert.match(watch, /if \(!wasSaved\) closeAfterSave\(\);/, 'the verdict Save leaves the sheet up');
   const rng = between(CAMERA, "if ((act === 'dist-save' && dist?.key) || (act === 'range-save' && cat?.snap?.id)) {", "if (act === 'correct-save')", 'the price and range Save');
-  assert.match(rng, /if \(!wasSaved\) closeAfterSave\(\);/, 'the price verdict Save leaves the sheet up');
+  // 2026-12-20: the verdict page's bookmark is a toggle on a page the shopper is still reading, so it never closes it;
+  // a range sheet's Save still closes after it adds the item, and an un-save never closes anything.
+  assert.match(rng, /if \(act === 'range-save' && !wasSaved\) closeAfterSave\(\); else clearTimeout\(saveCloseTimer\);/, 'a range Save that adds the item leaves the sheet up, or the price page Save closes the page');
+  assert.doesNotMatch(rng, /act === 'dist-save'[^\n]*closeAfterSave/, 'the price page Save closes the page');
   const helper = between(CAMERA, 'function closeAfterSave() {', '\n    }\n', 'closeAfterSave');
   assert.match(helper, /dismissSheet\(sheet, reset\)/, 'the close does not run the sheet exit and return to the camera');
   const reset = between(CAMERA, '    function reset() {', 'slot.innerHTML = \'\';', 'reset');

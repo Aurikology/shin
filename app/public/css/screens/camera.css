@@ -46,14 +46,13 @@
    * reticle, the focus wash) sit that much lower, in this one edit.
    */
   --dock-band-bottom: calc(var(--cam-bar-h) + var(--dock-gap) + var(--dock-h));
-  /* The free space between the two bands, centred. With T = top band bottom
-     and D = the bottom band's total height, the midpoint of (T, 100% - D) is
-     50% + (T - D) / 2. Holds at every height, tall or 575, because it is the
-     same two boundaries every time. Both the reticle and the focus wash read
-     it, so they cannot drift apart. While a line sits over the feed
-     (.scan-note), its bottom is the top boundary if it reaches lower
-     (--note-bottom, set by camera.js showScanNote; 2026-12-08). */
-  --reticle-y: calc(50% + (max(var(--top-band-bottom), var(--note-bottom, 0px)) - var(--dock-band-bottom)) / 2);
+  /* The frame's centre: the design's 60.85% of the height, where a held item's
+     barcode sits, kept 76px (half the frame and a margin) clear of both bands,
+     so a short phone lifts it. Both the reticle and the focus wash read it, so
+     they cannot drift apart. While a line sits over the feed (.scan-note), its
+     bottom is the top boundary if it reaches lower (--note-bottom, set by
+     camera.js showScanNote; 2026-12-08). */
+  --reticle-y: max(max(var(--top-band-bottom), var(--note-bottom, 0px)) + 76px, min(60.85%, 100% - var(--dock-band-bottom) - 76px));
 }
 
 /* ------------------------------------------------------------------- feed */
@@ -250,8 +249,7 @@
   position: absolute;
   z-index: 3;
   left: 50%;
-  /* Centred in the space actually left between the top band and the bottom
-     band (bar plus dock) -- the derivation is on --reticle-y on .cam. */
+  /* The design's height, clear of both bands: --reticle-y on .cam. */
   top: var(--reticle-y);
   /* The design's frame: wide and low, the shape of a barcode. */
   width: min(61%, 238px);
@@ -1084,7 +1082,7 @@
 /* The one-tap correctness signal, full detent only (DESIGN.md section 4). It
    earns nothing (GAMIFICATION.md M12): the pressed state is the whole effect. */
 .thumbs { display: flex; gap: 10px; }
-.thumb {
+.thumbs .thumb {
   width: var(--tap); height: var(--tap);
   border-radius: 50%;
   border: 1px solid currentColor;
@@ -1095,8 +1093,8 @@
   place-items: center;
   cursor: pointer;
 }
-.thumb.picked { opacity: 1; background: rgba(0,0,0,.14); }
-.thumb:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.thumbs .thumb.picked { opacity: 1; background: rgba(0,0,0,.14); }
+.thumbs .thumb:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* Row 68: one obvious Done at the sheet's full detent, inside .sheet-full,
    which CSS already shows only when data-detent="full" -- no extra gating

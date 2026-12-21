@@ -8,8 +8,8 @@
  *        thresholds), so word and picture cannot disagree anywhere across the bell.
  *   D13  low confidence keeps the answer but is drawn hollow, with the plain face,
  *        a neutral line and a short "not fully confident: why" beside the word.
- *   D39  the 12-dot maximum never overlaps its labels.
- *   and  the shopper's pending report is its own dot on the chart, outside the bell.
+ *   D39  (deleted 2026-12-20 with the dot labels: the chart is the ruler, the list has a row per price)
+ *   and  the shopper's pending report is its own labelled line, outside the estimate.
  *
  * A test of a fix must fail without the fix: each assertion below was run against
  * the code as it stood before (20/10/10 client defaults, the server's zone shown as
@@ -32,7 +32,7 @@ const F = await import('./verdict-fixtures.mjs');
 const { distributionSheet, distFace } = await import('../public/js/screens/camera.js');
 const { say } = await import('../public/js/voice.js');
 
-const { usableVerdict, zoneFor, zoneCuts, zoneAtX, shopperOf, bellGeometry, bellSvg, placeLabels, labelWidth } = VC;
+const { usableVerdict, zoneFor, zoneCuts, shopperOf } = VC;
 
 /* ------------------------------------------------------------------- D10 */
 
@@ -100,46 +100,29 @@ const WIDE = (() => {
   return { ...base, centreCents, sigmaLog, p10Cents: 323, p90Cents: 5999, confidence: 'medium', dots: [{ cents: 2499, store: 'BC Liquor', city: 'Victoria', seenOn: '2026-09-20', kind: 'regular', quantity: '750 ml' }, { cents: 2699, store: 'Save-On-Foods', city: 'Victoria', seenOn: '2026-09-21', kind: 'regular', quantity: '750 ml' }], shopper: { cents: 1700, zone: 'reasonable', offByPct: 22.1, beyond: null, suspect: null } };
 })();
 
-test('D12: the word is the zone strip under the marker, at every price across the bell', () => {
-  for (const raw of [WIDE, F.GOOD, F.NO_PRICE, F.LOW_CONFIDENCE, { ...F.GOOD, thresholds: { greatPct: 40, goodPct: 10, badPct: 5, fromShopper: true } }]) {
-    const v = usableVerdict(raw);
-    const g = bellGeometry(v);
-    const cuts = zoneCuts(v.centreCents, v.thresholds);
-    let checked = 0;
-    for (let i = 0; i <= 400; i += 1) {
-      const logPrice = g.domain.lo + ((g.domain.hi - g.domain.lo) * i) / 400;
-      const cents = Math.max(1, Math.round(Math.exp(logPrice)));
-      const x = g.x(cents);
-      // Skip the sliver at a boundary where rounding the x position to a tenth of a unit could land either side.
-      if ([cuts.great, cuts.good, cuts.bad].some((cut) => Math.abs(g.x(cut) - x) < 0.3)) continue;
-      assert.equal(zoneFor(cents, v.centreCents, v.thresholds), zoneAtX(x, g), `price ${cents} on a bell centred ${v.centreCents}: the word and the strip under the marker disagree`);
-      checked += 1;
-    }
-    assert.ok(checked > 300, 'the walk covered the bell');
-  }
-});
+// Deleted 2026-12-20: "D12: the word is the zone strip under the marker, at every price across the bell". The bell and
+// zoneAtX are gone; the same claim, for the ruler's bars, is walked at every price in price-ruler.test.mjs.
 
-test('D12: the zone sent by the server never overrides the bell that is drawn', () => {
-  // The server said "bad" for a price the drawn bell puts in the middle (a stale or differently-centred zone).
+test('D12: the zone sent by the server never overrides the price that is drawn', () => {
+  // The server said "bad" for a price the drawn estimate puts in the middle (a stale or differently-centred zone).
   const stale = usableVerdict({ ...WIDE, shopper: { ...WIDE.shopper, cents: 1392, zone: 'bad', offByPct: 0 } });
   assert.equal(shopperOf(stale).zone, 'reasonable');
   const html = distributionSheet({ ...WIDE, shopper: { ...WIDE.shopper, cents: 1392, zone: 'bad', offByPct: 0 } });
   assert.match(html, /data-zone="reasonable"/);
-  assert.match(html, />Reasonable price</);
-  assert.doesNotMatch(html, />Bad price</);
+  assert.match(html, />Fair price</);
+  assert.doesNotMatch(html, />Pricey!</);
+  assert.match(html, /data-ruler-mark[^>]*data-z="reasonable"/, 'the ruler marks the zone the word names');
 });
 
-test('D12: the cuts that change the word are ticked on the curve, one per cut that is on the axis', () => {
+test('D12: on a very wide spread a price just past the pricey cut is still called Pricey, and the ruler marks it so', () => {
+  // Re-aimed 2026-12-20 from "the cuts are ticked on the curve": the page draws no cut ticks; what it owes is the word.
   const v = usableVerdict(WIDE);
-  const g = bellGeometry(v);
-  assert.equal(g.cutTicks.length, 3);
-  const svg = bellSvg(v);
-  assert.equal((svg.match(/class="vb-cut"/g) ?? []).length, 3);
-  // The marker at +22% on this very wide bell sits within a few units of the centre line, and the tick shows it is past the cut.
   const cuts = zoneCuts(v.centreCents, v.thresholds);
-  assert.ok(g.x(1700) > g.x(cuts.bad), 'the marker is right of the "bad" cut');
-  assert.ok(g.x(1700) - g.centreX < 12, 'and it is near the centre line, which is why the cut has to be drawn');
+  assert.ok(1700 > cuts.bad, 'fixture: $17.00 is past the pricey cut');
   assert.equal(zoneFor(1700, v.centreCents, v.thresholds), 'bad');
+  const html = distributionSheet(WIDE);
+  assert.match(html, />Pricey!</);
+  assert.match(html, /data-ruler-mark[^>]*data-z="bad"/);
 });
 
 /* ------------------------------------------------------------------- D13 */
@@ -215,63 +198,35 @@ test('D12: the basis line says the centre blends this item\'s prices with its ca
 
 /* ------------------------------------------------- the shopper's own report */
 
-test("the shopper's pending report is its own labelled dot, outside the bell and unlike a store dot", () => {
+test("the shopper's pending report is its own labelled line, outside the estimate", () => {
   const report = { cents: 549, store: 'Save-On-Foods', seenOn: '2026-10-06', status: 'waiting_for_second_source' };
   const html = distributionSheet(F.GOOD, { name: 'Peanut Butter', shopperReport: report });
-  assert.match(html, /class="vb-report" data-vb-report="549"/);
-  assert.match(html, /class="vb-reportdot"/);
-  assert.match(html, />Your report</);
-  // Amended 2026-11-11 (D-268 B4): plain words instead of "counts once a second source agrees".
-  assert.match(html, /<title>Your report: \$5\.49 at Save-On-Foods\. Pexi uses it once someone else sees the same price\.<\/title>/);
-  // A diamond path, not the store dots' circle.
-  assert.doesNotMatch(html.match(/class="vb-reportdot"[^>]*/)[0], /<circle/);
-  // The bell is the same with or without it: the report moves nothing (same curve, same centre).
+  const line = html.match(/<p class="detail vd-yourreport" data-your-report>([^<]*)<\/p>/);
+  assert.ok(line, 'the pending report is not its own line');
+  // Plain words instead of "counts once a second source agrees" (D-268 B4).
+  assert.match(line[1], /\$5\.49/);
+  assert.match(line[1], /Save-On-Foods/);
+  // The estimate is the same with or without it: the report moves nothing (same ruler, same words).
   const without = distributionSheet(F.GOOD, { name: 'Peanut Butter' });
-  const curve = (s) => s.match(/class="vb-curve" d="([^"]*)"/)[1];
-  assert.equal(curve(html), curve(without));
-  assert.doesNotMatch(without, /vb-report/);
-  // Store dots are unchanged: the report is not one of them.
-  assert.equal((html.match(/class="vb-dot /g) ?? []).length, (without.match(/class="vb-dot /g) ?? []).length);
-  // French.
-  assert.match(distributionSheet(F.GOOD, { shopperReport: report }), /vb-report/);
+  const ruler = (s) => s.match(/<div class="ruler[\s\S]*?<div class="ruler-labels">[\s\S]*?<\/div>/)[0];
+  assert.equal(ruler(html), ruler(without));
+  assert.doesNotMatch(without, /data-your-report/);
+  // Store prices are unchanged: the report is not one of the rows.
+  assert.equal((html.match(/class="vd-dotrow/g) ?? []).length, (without.match(/class="vd-dotrow/g) ?? []).length);
+  // The agreed report says so, and French has its own words.
+  const agreed = distributionSheet(F.GOOD, { shopperReport: { ...report, status: 'second_source_agrees' } });
+  assert.match(agreed, /data-your-report/);
+  assert.notEqual(agreed.match(/data-your-report>([^<]*)</)[1], line[1]);
 });
 
-test('the pending report widens the axis rather than being cut off, and a far one is pinned at the edge', () => {
-  const v = usableVerdict(F.GOOD);
-  const near = bellGeometry(v, { report: { cents: 400 } });
-  assert.equal(near.report.pinned, null);
-  assert.ok(near.report.x >= near.side && near.report.x <= near.width - near.side);
-  const far = bellGeometry(v, { report: { cents: 1_000_000 } });
-  assert.equal(far.report.pinned, 'high');
-  assert.equal(far.report.x, far.width - far.side);
-});
+// Deleted 2026-12-20: "the pending report widens the axis rather than being cut off, and a far one is pinned at the edge".
+// The report is no longer a dot on a chart, so there is no axis to widen; a far price is pinned on the ruler (case 25).
 
 /* ------------------------------------------------------------------- D39 */
 
-test('D39: with the 12-dot maximum no two dot labels touch, and none runs off the chart', () => {
-  const names = ['Save-On-Foods', 'Walmart Supercentre', 'METRO', 'Sobeys', 'Loblaws', 'FreshCo', 'No Frills', 'Real Canadian Superstore', 'Shoppers Drug Mart', 'Costco Wholesale', 'Giant Tiger', 'T&T Supermarket'];
-  for (const spread of [0.5, 2, 30, 80]) {
-    const items = names.map((n, i) => ({ i, x: 20 + i * spread, text: `${n} 750 ml`.slice(0, 20) }));
-    const placed = placeLabels(items, { rows: 3, width: 340 });
-    assert.ok(placed.length >= 3, 'a crowded chart still labels some of them');
-    for (const a of placed) {
-      const w = labelWidth(a.text);
-      assert.ok(a.x - w / 2 >= -0.01 && a.x + w / 2 <= 340.01, `${a.text} runs off the chart`);
-      for (const b of placed) {
-        if (a === b || a.row !== b.row) continue;
-        const gap = Math.abs(a.x - b.x) - (labelWidth(a.text) + labelWidth(b.text)) / 2;
-        assert.ok(gap >= 7.9, `${a.text} and ${b.text} touch in row ${a.row} (gap ${gap.toFixed(1)})`);
-      }
-    }
-  }
-  // The whole sheet, with 12 real dots.
+test('D39 (re-aimed): with the 12-price maximum the page lists every price and draws no labels to collide', () => {
+  // Deleted with the dot labels: placeLabels, labelWidth and the row spacing of labels under the bell.
   const html = distributionSheet(F.CROWDED, { name: 'X' });
-  const labels = [...html.matchAll(/class="vb-dotlbl" x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</g)].map((m) => ({ x: +m[1], y: +m[2], text: m[3] }));
-  assert.ok(labels.length > 0);
-  for (const a of labels) {
-    for (const b of labels) {
-      if (a === b || a.y !== b.y) continue;
-      assert.ok(Math.abs(a.x - b.x) - (labelWidth(a.text) + labelWidth(b.text)) / 2 >= 7.9, 'two labels in one row touch');
-    }
-  }
+  assert.doesNotMatch(html, /vb-dotlbl|data-vb-dot/);
+  assert.equal((html.match(/class="vd-dotrow/g) ?? []).length, 12, 'the list lost a price');
 });

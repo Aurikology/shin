@@ -3,14 +3,13 @@
  * the reference: "show the users they are saving more than the average person. documenting every
  * purchase. the plus is where they can click to open their camera again."
  *
- * What is on it, top to bottom:
- *   1. Two cards: scans this week (with the all-time count), and the total under the typical price on
- *      the scans the shopper marked Bought.
- *   2. That total as a line over time, 30 days / 6 months / everything.
- *   3. One sentence against the typical shopper: what share less (or more) they paid on their buys.
- *   4. Recent scans, each with a Bought switch: that is how a purchase is documented.
- *   5. Ways on: every past scan, and the saved items.
- * The bar below holds Progress, the + that opens the camera, and Settings.
+ * What is on it, top to bottom (the receipt design's Activity, 2026-12-20):
+ *   1. The violet field: 30 days / 6 months / everything, the total under the typical price on the scans
+ *      marked Bought, the running receipt, and that total as six barcodes. A tapped barcode shows its own
+ *      total and its own purchases.
+ *   2. The torn receipt: one sentence against the typical shopper, the recent scans with a Bought switch
+ *      each (that is how a purchase is documented), and the ways on: every past scan, the saved items.
+ * The dock below holds Progress, the scan button and Settings.
  *
  * The number's rules (honest spread, sure scans only, never the word "saved") are lib/progress.js's.
  * All text is chrome, t('prog_*'), English and French.
@@ -19,12 +18,14 @@
 import * as store from '../store.js';
 import { escapeHtml, on, ago } from '../lib/dom.js';
 import { t } from '../ui-strings.js';
+import { locale } from '../lib/locale.js';
 import { money } from '../lib/money.js';
 import { pageBar, rowChevron } from '../lib/pagebar.js';
 import { progressStats, countable, RANGES } from '../lib/progress.js';
 import { answerOf, answerWord, answerLook } from '../lib/history-answer.js';
 import { track } from '../track.js';
-import { faceBlock } from '../shin.js';
+import { faceBlock, poseHtml } from '../shin.js';
+import { icon } from '../lib/icons.js';
 import { countUp } from '../lib/count-up.js';
 
 const RANGE_KEY = 'pexi.progress.range';
@@ -32,7 +33,7 @@ const RANGE_KEY = 'pexi.progress.range';
 function savedRange() {
   try {
     const r = localStorage.getItem(RANGE_KEY);
-    return Object.hasOwn(RANGES, r) ? r : '30d';
+    return RANGES.includes(r) ? r : '30d';
   } catch { return '30d'; }
 }
 
@@ -42,60 +43,48 @@ function nameOf(h) {
   return (a?.label || h?.query?.name || h?.query?.text || '').trim() || t('cam_unlabelled_item');
 }
 
-/** The line chart of the running total, drawn from the points and nothing else. */
-export function chartSvg(points, currency) {
-  if (points.length === 0) return `<p class="prog-empty">${escapeHtml(t('prog_chart_empty'))}</p>`;
-  const W = 320;
-  const H = 140;
-  const pad = 8;
-  const max = Math.max(...points.map((p) => p.cents), 1);
-  const pts = points.length === 1 ? [{ ...points[0], t: points[0].t - 1 }, points[0]] : points;
-  const t0 = pts[0].t;
-  const t1 = pts.at(-1).t;
-  // By time; when every point shares one instant (several buys marked at once), by order. Both
-  // span the chart: the old fallback put every point at the centre, so a first buy drew a vertical
-  // stroke (test/progress-chart-shape.test.mjs).
-  const xAt = (p, i) => pad + (t1 === t0 ? i / (pts.length - 1) : (p.t - t0) / (t1 - t0)) * (W - pad * 2);
-  const y = (p) => H - pad - (p.cents / max) * (H - pad * 2);
-  const xs = pts.map(xAt);
-  const line = pts.map((p, i) => `${xs[i].toFixed(1)},${y(p).toFixed(1)}`).join(' ');
-  const area = `${xs[0].toFixed(1)},${H - pad} ${line} ${xs.at(-1).toFixed(1)},${H - pad}`;
-  const last = points.at(-1);
-  return `<svg class="prog-chart" viewBox="0 0 ${W} ${H}" role="img"
-      aria-label="${escapeHtml(t('prog_chart_label', { amount: money(last.cents, currency) }))}">
-      <defs><linearGradient id="prog-fade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" class="prog-fade-top"/><stop offset="1" class="prog-fade-end"/>
-      </linearGradient></defs>
-      <polygon class="prog-area" points="${area}"/>
-      <polyline class="prog-line" points="${line}" fill="none"/>
-      <circle class="prog-dot" cx="${xs.at(-1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="4.5"/>
-    </svg>
-    <div class="prog-axis"><span>${escapeHtml(money(0, currency))}</span><span>${escapeHtml(money(max, currency))}</span></div>`;
+/** A bar's date: "Dec 5" on the first bar and whenever the month turns, "10" between; a month is its short name. */
+function barDay(at, opts) {
+  return new Intl.DateTimeFormat(locale() === 'fr' ? 'fr-CA' : 'en-CA', opts).format(new Date(at));
+}
+function barLabel(bars, i) {
+  const { from, unit } = bars[i];
+  if (unit === 'month') return barDay(from, { month: 'short' });
+  if (unit === 'months') return barDay(from, { month: 'short', year: '2-digit' });
+  const turned = i === 0 || new Date(from).getMonth() !== new Date(bars[i - 1].from).getMonth();
+  return barDay(from, turned ? { month: 'short', day: 'numeric' } : { day: 'numeric' });
+}
+/** The same span in full, for a screen reader: "Dec 5 to Dec 9", "December 2026". */
+function barSpan({ from, to, unit }) {
+  if (unit === 'month') return barDay(from, { month: 'long', year: 'numeric' });
+  const opts = unit === 'day' ? { month: 'short', day: 'numeric' } : { month: 'short', year: 'numeric' };
+  return t('prog_bar_span', { from: barDay(from, opts), to: barDay(to - 1, opts) });
+}
+
+/**
+ * The period's total as six barcodes, each as tall as its share of the tallest. The tallest is black until one is
+ * tapped; then that one is. A span with no buy keeps a stub, so the dates have something to stand under.
+ */
+export function chartHtml(bars, currency, picked = null) {
+  const max = Math.max(...bars.map((b) => b.underCents), 1);
+  const top = bars.findIndex((b) => b.underCents === max);
+  return `<div class="prog-chart" role="group" aria-label="${escapeHtml(t('prog_chart_h'))}">${bars.map((b, i) => `
+      <button type="button" class="prog-bar${i === (picked ?? top) ? ' on' : ''}" data-bar="${i}" aria-pressed="${i === picked}"
+          aria-label="${escapeHtml(t('prog_bar_label', { span: barSpan(b), amount: money(b.underCents, currency), n: String(b.buys) }))}">
+        <span class="prog-code" style="--h:${Math.max(5, Math.round((b.underCents * 100) / max))}%">${'<i></i>'.repeat(6)}</span>
+        <span class="prog-bar-l">${escapeHtml(barLabel(bars, i))}</span>
+      </button>`).join('')}</div>`;
 }
 
 function vsLine(s) {
   /* 2026-11-25 (Aurik: "how much they have saved compared to the typical shopper"): shown from the
      first visit, so the comparison is there before the first Bought mark says how to fill it. */
-  if (!s.buys || s.vsTypicalPct === null) return `<p class="prog-vs prog-vs-even">${escapeHtml(t('prog_vs_none'))}</p>`;
+  if (!s.buys || s.vsTypicalPct === null) return `<p class="prog-vs prog-vs-none">${escapeHtml(t('prog_vs_none'))}</p>`;
   const pct = Math.abs(s.vsTypicalPct);
   const key = s.vsTypicalPct < 0 ? 'prog_vs_less' : s.vsTypicalPct > 0 ? 'prog_vs_more' : 'prog_vs_even';
-  const tone = s.vsTypicalPct < 0 ? 'good' : s.vsTypicalPct > 0 ? 'bad' : 'even';
-  return `<p class="prog-vs prog-vs-${tone}">${escapeHtml(t(key, { pct: String(pct) }))}</p>`;
-}
-
-/** The running total as a line, with its range buttons. Drawn only once there is a buy to draw. */
-function panelHtml(s, range, cur) {
-  return `<section class="prog-panel">
-          <div class="prog-panel-top">
-            <h2 class="sect-h">${escapeHtml(t('prog_chart_h'))}</h2>
-            <span class="prog-pill">${escapeHtml(t('prog_beat', { beat: String(s.beat), n: String(s.buys) }))}</span>
-          </div>
-          ${chartSvg(s.series(range), cur)}
-          <div class="seg prog-ranges" role="radiogroup" aria-label="${escapeHtml(t('prog_chart_h'))}">
-            ${Object.keys(RANGES).map((r) => `<button type="button" class="btn seg-o${r === range ? ' on' : ''}" role="radio"
-                aria-checked="${r === range}" data-range="${r}">${escapeHtml(t(`prog_range_${r}`))}</button>`).join('')}
-          </div>
-        </section>`;
+  const tier = s.vsTypicalPct < 0 ? 'good' : s.vsTypicalPct > 0 ? 'walk_away' : 'fair';
+  const [before, mark, after = ''] = t(key, { pct: String(pct) }).split('|');
+  return `<p class="prog-vs" data-tier="${tier}">${escapeHtml(before)}${mark ? `<span class="highlight">${escapeHtml(mark)}</span>` : ''}${escapeHtml(after)}</p>`;
 }
 
 function rowHtml(h) {
@@ -107,13 +96,16 @@ function rowHtml(h) {
     ? t('prog_row_vs', { paid: money(a.askingCents, a.currency), typical: money(a.centreCents, a.currency) })
     : t('prog_row_noprice');
   const bought = h.bought === true;
-  return `<li class="prog-row" data-row="${escapeHtml(h.id)}">
+  const name = nameOf(h);
+  return `<li class="prog-row" data-row="${escapeHtml(h.id)}" data-tier="${escapeHtml(tier)}">
+      <span class="thumb" aria-hidden="true">${escapeHtml([...name][0].toUpperCase())}</span>
       <div class="prog-row-t">
-        <div class="prog-row-n"><b>${escapeHtml(nameOf(h))}</b>${h.at ? `<time class="prog-time" datetime="${escapeHtml(h.at)}">${escapeHtml(ago(h.at))}</time>` : ''}</div>
-        <span>${word ? `<em class="prog-tier prog-tier-${escapeHtml(tier)}">${escapeHtml(word)}</em> · ` : ''}${escapeHtml(line)}</span>
+        <b>${escapeHtml(name)}</b>
+        <span>${escapeHtml(line)}</span>
+        <span>${word ? `<em class="prog-tier">${escapeHtml(word)}</em>` : ''}${h.at ? `<time class="prog-time" datetime="${escapeHtml(h.at)}">${escapeHtml(ago(h.at))}</time>` : ''}</span>
       </div>
       ${a ? `<button type="button" class="prog-bought${bought ? ' on' : ''}" data-bought="${escapeHtml(h.id)}" role="switch"
-          aria-checked="${bought}" aria-label="${escapeHtml(t('prog_mark_bought', { name: nameOf(h) }))}">${escapeHtml(t('prog_bought'))}</button>` : ''}
+          aria-checked="${bought}" aria-label="${escapeHtml(t('prog_mark_bought', { name }))}"><span>${icon(bought ? 'tick' : 'bag', 19)}</span>${escapeHtml(t('prog_bought'))}</button>` : ''}
     </li>`;
 }
 
@@ -125,36 +117,47 @@ export default {
   render(root, ctx) {
     const ac = new AbortController();
     let range = savedRange();
+    /** The barcode tapped, or null for the whole period. */
+    let picked = null;
 
     function paint({ roll = false } = {}) {
       const st = store.get();
       const s = progressStats(st.history, { scanCount: st.scanCount });
       const cur = s.currency ?? (store.market()?.currency || null); // money() prints a bare number with none
-      const recent = (st.history ?? []).slice(0, 20);
+      const all = st.history ?? [];
+      const period = s.period(range);
+      if (picked !== null && !period.bars[picked].buys) picked = null;
+      const shown = picked === null ? period : period.bars[picked];
+      const rows = picked === null ? all.slice(0, 20) : all.filter((h) => shown.ids.includes(h.id));
       root.innerHTML = `
       <div class="page page-list prog-page">
-        <header class="page-head"><h1>${escapeHtml(t('prog_title'))}</h1></header>
+        <section class="prog-field tone" data-tier="unknown">
+          <header class="page-head"><h1>${escapeHtml(t('prog_title'))}</h1>
+            <button type="button" class="round page-act" data-act="watchlist" aria-label="${escapeHtml(t('prog_saved_items'))}">${icon('save', 20)}</button>
+          </header>
+          ${s.buys ? `<div class="chips prog-ranges" role="radiogroup" aria-label="${escapeHtml(t('prog_chart_h'))}">
+            ${RANGES.map((r) => `<button type="button" class="chip${r === range ? ' on' : ''}" role="radio"
+                aria-checked="${r === range}" data-range="${r}">${escapeHtml(t(`prog_range_${r}`))}</button>`).join('')}
+          </div>` : ''}
+          <div class="prog-sum${s.buys ? '' : ' prog-none'}">
+            <p class="prog-under" data-prog-under>${escapeHtml(money(shown.underCents, cur))}</p>
+            <p class="prog-under-h">${escapeHtml(t('prog_under_h'))}</p>
+            <p class="prog-under-sub">${escapeHtml(picked === null ? t('prog_under_sub', { n: String(shown.buys) }) : `${barSpan(shown)}, ${t('prog_under_sub', { n: String(shown.buys) })}`)}</p>
+            ${poseHtml('coin', 'prog-who')}
+          </div>
+          ${s.buys ? chartHtml(period.bars, cur, picked) : '' /* 2026-12-09: before the first buy there is nothing to chart */}
+        </section>
 
-        <div class="prog-cards">
-          <section class="prog-card">
-            <p class="prog-card-h">${escapeHtml(t('prog_scans_h'))}</p>
-            <p class="prog-big">${s.scansWeek}</p>
-            <p class="prog-card-sub">${escapeHtml(t('prog_scans_total', { n: String(s.scansTotal) }))}</p>
-          </section>
-          <section class="prog-card prog-card-under${s.buys ? '' : ' prog-none'}">
-            <p class="prog-card-h">${escapeHtml(t('prog_under_h'))}</p>
-            <p class="prog-big">${escapeHtml(money(s.underCents, cur))}</p>
-            <p class="prog-card-sub">${escapeHtml(t('prog_under_sub', { n: String(s.buys) }))}</p>
-          </section>
-        </div>
-        ${vsLine(s)}
-        ${s.buys ? panelHtml(s, range, cur) : '' /* 2026-12-09: before the first buy it only repeated the line above, over range buttons that changed nothing */}
-
-        <section class="block">
-          <h2 class="sect-h">${escapeHtml(t('prog_recent_h'))}</h2>
-          ${recent.length
-            ? `<ul class="prog-list ilist">${recent.map(rowHtml).join('')}</ul>`
-            : /* Cal AI ledger C6 (2026-12-09): one card with the way on in it, as Past scans and Saved draw */
+        <section class="prog-paper paper tear">
+          ${vsLine(shown)}
+          <div class="prog-h">
+            <h2 class="sect-h">${escapeHtml(t(picked === null ? 'prog_recent_h' : 'prog_bar_h'))}</h2>
+            ${picked === null ? '' : `<button type="button" class="linky" data-act="bar-clear">${escapeHtml(t('prog_bar_clear'))}</button>`}
+          </div>
+          ${picked === null ? `<p class="meta prog-count"><span data-prog-week>${s.scansWeek}</span> ${escapeHtml(t('prog_scans_week'))} · ${escapeHtml(t('prog_scans_total', { n: String(s.scansTotal) }))}</p>` : ''}
+          ${rows.length
+            ? `<ul class="prog-list">${rows.map(rowHtml).join('')}</ul>`
+            : /* Cal AI ledger C6 (2026-12-09): the way on is in it, as Past scans and Saved draw */
               `<div class="empty prog-empty-card">
                 ${faceBlock('asleep', { size: 'face-ack' })}
                 <p>${escapeHtml(t('prog_empty'))}</p>
@@ -172,11 +175,20 @@ export default {
       if (roll && root.querySelector) {
         /* Cal AI ledger C8: the scan count rolls up when the screen opens; a Bought tap repaints still.
            Never the dollar total: a price never counts up (DESIGN.md section 6). */
-        countUp(root.querySelector('.prog-card:not(.prog-card-under) .prog-big'), s.scansWeek, String);
+        countUp(root.querySelector('[data-prog-week]'), s.scansWeek, String);
       }
     }
 
     paint({ roll: true });
+
+    /** Draw again where the shopper is: the page keeps its scroll and the pressed control its focus. */
+    function repaint(focus) {
+      const keep = root.querySelector('.page')?.scrollTop ?? 0;
+      paint();
+      const page = root.querySelector('.page');
+      if (page) page.scrollTop = keep;
+      root.querySelector(focus)?.focus?.({ preventScroll: true });
+    }
 
     on(root, 'click', (e) => {
       const b = e.target.closest('[data-bought]');
@@ -185,21 +197,30 @@ export default {
         const now = b.getAttribute('aria-checked') !== 'true';
         store.setBought(id, now);
         track('purchase_mark', { on: now });
-        const keep = root.querySelector('.page')?.scrollTop ?? 0;
-        paint();
-        const page = root.querySelector('.page');
-        if (page) page.scrollTop = keep;
+        repaint(`[data-bought="${CSS.escape(id)}"]`);
         return;
       }
       const r = e.target.closest('[data-range]');
       if (r && root.contains(r)) {
         range = r.dataset.range;
+        picked = null;
         try { localStorage.setItem(RANGE_KEY, range); } catch { /* private window */ }
-        paint();
+        repaint(`[data-range="${range}"]`);
+        return;
+      }
+      const bar = e.target.closest('[data-bar]');
+      if (bar) {
+        const i = Number(bar.dataset.bar);
+        picked = picked === i ? null : i;
+        repaint(`[data-bar="${i}"]`);
         return;
       }
       const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'camera') ctx.go('camera');
+      if (act === 'bar-clear') {
+        const was = picked;
+        picked = null;
+        repaint(`[data-bar="${was}"]`);
+      } else if (act === 'camera') ctx.go('camera');
       else if (act === 'you') ctx.go('you');
       else if (act === 'pastscans') ctx.go('pastscans');
       else if (act === 'watchlist') ctx.go('watchlist');

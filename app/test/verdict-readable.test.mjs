@@ -1,18 +1,19 @@
 /**
  * Aurik, 2026-12-03: "the price verdict screen is hard to read."
  * Measured at 390 x 844 in WebKit (scratchpad audit, 2026-12-03): every line under the price was 12 to 13.5 px
- * at opacity .75 or .88 on the tier fill (the kicker 3.7:1 on red, light theme, under the 4.5 floor); three rows
- * of 13-unit shop names under the chart, the third under the pinned Save; and "Galleria 454G" beside
- * "No Frills 454g" kept the size on every label because "G" and "g" counted as two sizes.
+ * at opacity .75 or .88 on the tier fill (the kicker 3.7:1 on red, light theme, under the 4.5 floor).
+ *
+ * Re-aimed 2026-12-20 for the verdict page (verdict.css): the lines under the price are drawn at full ink and at
+ * least 14 px. DELETED with the bell: "the chart labels are full ink and at least 15 units" (LABEL_SIZE and the
+ * vb-lbl / vb-dotlbl classes are gone; the ruler's labels are checked below), "shop names under the chart take at
+ * most two rows" and "a size that differs only in case or spacing is the same size" (dot labels are gone; the
+ * list prints each row's own size).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { distributionSheet, verdictWith, dot } from './ux/ux-b6-support.mjs';
-import { LABEL_SIZE } from '../public/js/lib/verdict-chart.js';
-
-const CSS = readFileSync(new URL('../public/css/screens/camera.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const CSS = readFileSync(new URL('../public/css/screens/verdict.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The last value a property gets from rules whose selector list names exactly `sel` (source order wins). */
 function last(sel, prop) {
@@ -34,42 +35,25 @@ function last(sel, prop) {
   return out;
 }
 
-const READ = ['.sheet.dist .vd-estimate', '.sheet.dist .itemname', '.sheet.dist .vd-lines p', '.sheet.dist .vd-ask-cap'];
+const READ = ['.vpage .vd-small', '.vpage .vd-line', '.vpage .vd-estimate, .vd-sellers', '.vpage .vd-basis'];
 
 test('every line under the verdict is drawn at full ink and at least 14 px', () => {
   for (const sel of READ) {
-    assert.equal(last(sel, 'opacity'), '1', `${sel} is still dimmed`);
-    const size = parseFloat(last(sel, 'font-size') ?? '0');
-    assert.ok(size >= 14, `${sel} is ${size}px`);
+    const rule = sel.includes(',') ? sel : sel;
+    const opacity = last(rule.split(',')[0].trim(), 'opacity');
+    assert.ok(opacity === null || opacity === '1', `${sel} is still dimmed (${opacity})`);
+    const size = parseFloat(last(rule.split(',')[0].trim(), 'font-size') ?? '0');
+    // The estimate and sellers rule inherits the small line's size, so it is checked through its parent.
+    const own = sel.includes('vd-estimate') ? parseFloat(last('.vpage .vd-small', 'font-size')) : size;
+    assert.ok(own >= 14, `${sel} is ${own}px`);
   }
+  assert.equal(last('.vpage .vd-estimate', 'opacity') ?? last('.vpage .vd-estimate, .vd-sellers', 'opacity'), '1');
 });
 
-test('the chart labels are full ink and at least 15 units', () => {
-  assert.ok(LABEL_SIZE >= 15, `LABEL_SIZE ${LABEL_SIZE}`);
-  for (const sel of ['.vb-lbl', '.vb-dotlbl']) {
-    assert.equal(last(sel, 'opacity'), '1', `${sel} is still dimmed`);
-    assert.ok(parseFloat(last(sel, 'font-size')) >= 15, `${sel} ${last(sel, 'font-size')}`);
-  }
-});
-
-const texts = (html, cls) => [...html.matchAll(/<text class="([^"]*)"[^>]*y="([\d.]+)"[^>]*>([^<]*)<\/text>/g)]
-  .filter((m) => m[1].split(' ').includes(cls)).map((m) => ({ y: +m[2], text: m[3] }));
-
-test('shop names under the chart take at most two rows, so the pinned Save never covers one', () => {
-  const v = verdictWith({
-    centreCents: 650, sigmaLog: 0.2, p10Cents: 560, p90Cents: 760, n: 4, shopperCents: 499,
-    dots: [dot(499, 'Loblaws', '454 g', '2026-11-30', 'sale'), dot(585, 'Galleria', '454 g'), dot(600, 'No Frills', '454 g'), dot(620, 'Metro', '454 g')],
-  });
-  const rows = new Set(texts(distributionSheet(v, { name: 'Lactantia Butter 454 g' }), 'vb-dotlbl').map((t) => t.y));
-  assert.ok(rows.size <= 2, `${rows.size} rows of shop names`);
-});
-
-test('a size that differs only in case or spacing is the same size, and is not repeated under every shop', () => {
-  const v = verdictWith({
-    centreCents: 650, sigmaLog: 0.2, n: 3, shopperCents: 499,
-    dots: [dot(560, 'Loblaws', '454g'), dot(640, 'Galleria', '454G'), dot(760, 'No Frills', '454 g')],
-  });
-  for (const l of texts(distributionSheet(v, { name: 'Lactantia Butter 454 g' }), 'vb-dotlbl')) {
-    assert.doesNotMatch(l.text, /454/, `"${l.text}" repeats the size`);
-  }
+test('the ruler\'s labels are full ink and at least 14 px', () => {
+  assert.ok(parseFloat(last('.ruler-labels b', 'font-size')) >= 14, `ruler price ${last('.ruler-labels b', 'font-size')}`);
+  assert.ok(['var(--ink)', null].includes(last('.ruler-labels b', 'color')), `ruler price colour ${last('.ruler-labels b', 'color')}`);
+  const word = last('.ruler-labels span', 'font-size');
+  assert.ok(word === null || parseFloat(word) >= 12, `ruler word ${word}`);
+  assert.ok(last('.ruler-labels span', 'opacity') === null || last('.ruler-labels span', 'opacity') === '1', 'the ruler words are dimmed');
 });

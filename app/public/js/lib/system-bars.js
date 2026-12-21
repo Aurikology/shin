@@ -18,8 +18,8 @@
 const PLUGIN = 'SystemBars';
 /** Screens whose top is dark whatever the theme. */
 const ALWAYS_DARK = new Set(['camera']);
-/** A verdict's pastel field is light in both themes. */
-const ALWAYS_LIGHT = new Set(['field']);
+/** A pastel field is light in both themes: a verdict's ('field'), and the one Progress opens on. */
+const ALWAYS_LIGHT = new Set(['field', 'progress']);
 /** Last style sent, per window, so a theme or screen change sends one call and a repaint sends none. */
 const lastSent = new WeakMap();
 

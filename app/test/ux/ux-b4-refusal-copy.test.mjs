@@ -143,7 +143,9 @@ function priceLines() {
       for (const confidence of ['high', 'medium', 'low']) {
         const html = camera.distributionSheet({ ...raw, confidence }, { name: 'Item' });
         for (const marker of ['data-dist-headline', 'data-dist-line']) {
-          const s = unesc(new RegExp(`${marker}>([^<]*)<`).exec(html)?.[1] ?? '');
+          // The money sentence has a highlighted part (2026-12-20), so the whole element is read as text.
+          const tag = marker === 'data-dist-line' ? '<p[^>]*data-dist-line[^>]*>([\\s\\S]*?)</p>' : `${marker}[^>]*>([^<]*)<`;
+          const s = unesc((new RegExp(tag).exec(html)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/[ \t\r\n]+/g, ' ').trim());
           out.push({ k: `${zone}/${confidence}/${marker}`, who, zone, marker, s });
         }
       }
@@ -165,10 +167,11 @@ test('R-22: no price line says why the store priced it that way, in any personal
 
 test('R-22 (KEEP): the great, good, reasonable and bad answers state the comparison with the usual price', () => {
   const said = (zone) => priceLines().find((l) => l.zone === zone && l.marker === 'data-dist-line' && l.who === 'deadpan').s;
-  assert.match(said('great'), /under the typical price/i);
-  assert.match(said('good'), /under the typical price/i);
-  assert.match(said('reasonable'), /typical price/i);
-  assert.match(said('bad'), /over the typical price/i);
+  // 2026-12-20: the comparison is in money ("You pay $1.31 less than usual."), not a percent of the typical price.
+  assert.match(said('great'), /less than usual/i);
+  assert.match(said('good'), /less than usual/i);
+  assert.match(said('reasonable'), /(?:more|less) than usual|typical price/i);
+  assert.match(said('bad'), /more than usual/i);
 });
 
 test('R-22 (KEEP): no price line, save line or acknowledgement promises an alert or a re-check', () => {

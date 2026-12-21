@@ -35,7 +35,7 @@
   height: 46vh;
   height: 46svh;
   min-height: 236px;
-  padding-top: env(safe-area-inset-top);
+  padding-top: calc(10px + env(safe-area-inset-top));
   text-align: center;
 }
 .v-bar {
@@ -47,10 +47,11 @@
 }
 .v-logo { height: 25px; width: auto; color: var(--tone-ink); }
 .vpage .vword {
-  margin: 8px 12px 0;
+  margin: 14px 12px 0;
   font-size: calc(var(--t-hero-size) * var(--fit, 1));
   line-height: 1.04;
   letter-spacing: var(--t-hero-track);
+  -webkit-text-stroke: .022em currentColor; /* the design's extra weight: Inter's heaviest cut here is 700 */
   white-space: nowrap;
 }
 
@@ -66,8 +67,8 @@
 /* A photo off the camera is not a cut-out, so it is a print: white border, tilted. */
 .v-photo {
   position: absolute;
-  top: 5%;
-  bottom: 3%;
+  top: 15%;
+  bottom: -12px; /* over the torn edge, as the design's product stands */
   left: 50%;
   max-height: 200px;
   aspect-ratio: 1;
@@ -353,6 +354,8 @@
 @media (max-height: 700px) {
   .v-hero { height: 40svh; min-height: 214px; }
   .v-paper { gap: 8px; padding-top: 24px; }
+  .v-hero { padding-top: env(safe-area-inset-top); }
+  .vpage .vword { margin-top: 4px; }
   .v-bar { min-height: 52px; padding-top: 4px; }
   .v-pic .stamp { width: 66px; height: 66px; font-size: 19px; }
 }

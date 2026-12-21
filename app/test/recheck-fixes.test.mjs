@@ -117,7 +117,7 @@ test('N02: a medium or low share card never claims to be sure, and prints no hed
 test('N02: a saved low answer reopens with no confidence claim', () => {
   const a = { kind: 'distribution', id: 'k', label: 'Milk', zone: 'reasonable', confidence: 'low', basis: 'claude_typical', p10Cents: 100, p90Cents: 900, centreCents: 400, currency: 'CAD', askingCents: 400, offByPct: 0 };
   const html = detailModal({ id: 'k', label: 'Milk', lastCents: 400, usualCents: 400, savedAt: new Date().toISOString(), answer: a }, null);
-  assert.match(html, /Reasonable price/);
+  assert.match(html, /Fair price/);
   assert.doesNotMatch(html, /Confident|Not fully confident|pmodal-conf/);
 });
 

@@ -35,16 +35,19 @@ const F = await import('./verdict-fixtures.mjs');
 const { distributionSheet } = await import('../public/js/screens/camera.js');
 
 const unesc = (s) => s?.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const peekOf = (html) => html.slice(html.indexOf('<div class="sheet-peek">'), html.indexOf('<div class="sheet-half">'));
+const peekOf = (html) => html.slice(html.indexOf('<div class="sheet-peek'), html.indexOf('<div class="sheet-half">'));
 const halfOf = (html) => html.slice(html.indexOf('<div class="sheet-half">'), html.indexOf('<div class="sheet-full">'));
 /** The text of every <p> under the verdict word in the peek, in order (the mascot's bubble sits above the word). */
 const peekLines = (html) => [...peekOf(html).slice(peekOf(html).indexOf('data-dist-headline')).matchAll(/<p class="([^"]*)"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => ({ cls: m[1], text: unesc(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) }));
 // Build 6 (2026-10-13, docs/design/ux-evidence-2026-10-09.md section 13): under the word come the price on the tag (R-41), then how far off and
 // the typical price, rounded, the market named (R-42, R-52): "22% under Typical price in Canada, Pexi's estimate: $6.00".
-const USEFUL = /^\d+% (under|over) the typical price$/;
+const USEFUL = /^You pay \$[\d.]+ (less|more) than usual\.$/;
 // The market is named once the boot pins it (flags-boot.js); this file never pins one, so the line has none.
 // Changed 2026-11-14 (build 7 store walk, section 2): one plain "Usually $a to $b" line replaces the estimate caption.
-const TYPICAL = /^Usually \$[\d.]+ to \$[\d.]+$/;
+const TYPICAL = /^Low \$[\d.]+ Typical \$[\d.]+ High \$[\d.]+$/;
+// 2026-12-20: the paragraphs under the word are the item name, the money sentence and the small estimate line; the range is the ruler's labels.
+const usefulOf = (html) => peekLines(html).find((l) => l.cls === 'vd-line');
+const rulerText = (html) => unesc(html.match(/<div class="ruler-labels">([\s\S]*?)<\/div>/)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
 const sheet = (v, opts, locale = 'en') => inLocale(locale, () => distributionSheet(v, opts));
 
 test('the peek of a low-confidence verdict carries no confidence line, in either language', () => {
@@ -61,16 +64,17 @@ test('the peek of a medium-confidence verdict carries no confidence line either'
   assert.doesNotMatch(peek, /not fully confident/i);
 });
 
-test('the second line of the peek is the percent-and-estimate line, at every confidence level', () => {
+test('under the word the page says how far off in money, then the estimate, then the ruler, at every confidence level', () => {
   for (const [name, v] of [['low', F.LOW_CONFIDENCE], ['medium', F.MEDIUM_SALE_BULK], ['high', F.BAD]]) {
     const html = sheet(v);
-    // Amended 2026-12-10 (Aurik, C2): the price sits above the word now, so the useful line is the first under it.
-    const [first, typical] = peekLines(html);
-    assert.ok(html.indexOf('class="vd-ask"') < html.indexOf('data-dist-headline'), `${name}: the price on the tag leads`);
-    assert.equal(first.cls, 'sub vd-line', `${name}: the first line under the word is the useful one`);
+    // 2026-12-20: the price is on the receipt under the word; the money sentence is the useful line.
+    const first = usefulOf(html);
+    assert.ok(first, `${name}: no money sentence`);
     assert.match(first.text, USEFUL, name);
-    assert.match(typical.text, TYPICAL, name);
+    assert.match(rulerText(html), TYPICAL, name);
     assert.ok(html.indexOf('data-dist-headline') < html.indexOf('data-dist-line'), name);
+    assert.ok(html.indexOf('data-dist-line') < html.indexOf('data-vd-estimate'), name);
+    assert.ok(html.indexOf('data-vd-estimate') < html.indexOf('class="ruler'), name);
   }
 });
 
@@ -80,7 +84,7 @@ test('the second line of the peek is the percent-and-estimate line, at every con
 test('a wide spread adds no sentence after the useful line', () => {
   const html = sheet({ ...F.LOW_CONFIDENCE, p10Cents: 300, p90Cents: 3000 });
   const lines = peekLines(html);
-  assert.equal(lines[0].cls, 'sub vd-line');
+  assert.equal(usefulOf(html).cls, 'vd-line');
   assert.ok(!lines.some((l) => /vd-spread|vd-doubt/.test(l.cls) || /vary a lot/.test(l.text)), JSON.stringify(lines));
 });
 
@@ -123,9 +127,8 @@ test('a medium-confidence verdict carries one basis line in the half detent and 
 test('a confident verdict is unchanged: no reason line anywhere, the same two peek lines', () => {
   const html = sheet(F.GOOD);
   assert.doesNotMatch(html, /data-vd-reason|data-dist-conf/);
-  const lines = peekLines(html);
-  assert.equal(lines[0].cls, 'sub vd-line');
-  assert.match(lines[0].text, USEFUL);
+  assert.match(usefulOf(html).text, USEFUL);
+  assert.deepEqual(peekLines(html).map((l) => l.cls), ['vd-line', 'vd-small']);
 });
 
 /* Changed 2026-10-10 (RULINGS.md "V1 verdict screen mechanics", the later call that day):

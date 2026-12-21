@@ -609,6 +609,18 @@ export function headingWithFace(state, heading, opts = {}) {
   return `<div class="head-row"><span class="head-face" data-state="${state}">${faceSvg(state, { size: opts.size ?? 'face-row', who })}</span>${heading}</div>`;
 }
 
+/** The full-body poses (public/img/pexi/): the design's pictures, not drawn from face-art.js. */
+const POSES = new Set(['coin', 'cart', 'warm', 'deadpan', 'blunt']);
+
+/**
+ * One full-body Pexi. Decoration: the screen's own words say what it is about, so a reader skips it.
+ * Every pose in the app comes through here, so he can be taken out in one place.
+ */
+export function poseHtml(name, cls = '') {
+  if (!POSES.has(name)) throw new Error(`poseHtml: ${JSON.stringify(name)} is not a pose; expected ${[...POSES].join(', ')}`);
+  return `<img class="pose${cls ? ` ${cls}` : ''}" src="/img/pexi/${name}.webp" alt="" width="600" height="600" decoding="async">`;
+}
+
 export function shinFace(state, opts = {}) {
   const who = opts.who ?? personality();
   const tierAttr = opts.tier ? ` data-tier="${opts.tier}"` : '';

@@ -134,7 +134,7 @@ const unent = (s) => s.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => ENT[m]);
 
 /** The three detents of a sheet's markup. */
 export function parts(html) {
-  const a = html.indexOf('<div class="sheet-peek">');
+  const a = html.indexOf('<div class="sheet-peek');
   const b = html.indexOf('<div class="sheet-half">');
   const c = html.indexOf('<div class="sheet-full">');
   if (a < 0 || b < 0 || c < 0 || !(a < b && b < c)) throw new Error('parts(): the sheet has no peek, half and full in that order');
@@ -227,6 +227,7 @@ const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)),
 export const CSS_FILES = {
   tokens: read('../../public/css/tokens.css'),
   camera: read('../../public/css/screens/camera.css'),
+  verdict: read('../../public/css/screens/verdict.css'),
   components: read('../../public/css/components.css'),
   shell: read('../../public/css/shell.css'),
   share: read('../../public/css/screens/share.css'),

@@ -136,7 +136,7 @@ test('D07: Past scans draws a bell row and reopens it with its zone word', () =>
   assert.match(row, /face-fair/, 'the row does not wear the zone word\'s face');
   assert.match(row, /5\.49/);
   const detail = pastscans.detail(entry);
-  assert.match(detail, /Reasonable price/);
+  assert.match(detail, /Fair price/);
   // 2026-12-04: the label says "Pexi's estimate" once and the line gives the typical price ($5.55) without repeating it.
   assert.match(detail, /\(\$5\.55\)/);
   assert.equal((detail.match(/Pexi(&#39;|'|’)s estimate/g) ?? []).length, 1, 'said once');
@@ -154,11 +154,11 @@ test('D07: Saved opens with the verdict on file, never "no verdict on file"', ()
   const answer = H.answerSnapshot(WIRE, { key: '0055773000795', name: "McCain Tasti Tater's 800g" });
   const w = { id: '0055773000795', label: "McCain Tasti Tater's 800g", lastCents: 549, usualCents: 554, savedAt: new Date().toISOString(), answer };
   const modal = watchlist.detailModal(w, null);
-  assert.match(modal, /Reasonable price/);
+  assert.match(modal, /Fair price/);
   assert.ok(!modal.includes(say('watchlist_no_history_note')), 'Saved still says there is no verdict on file');
   // Saved from before the answer travelled with the row: the scan left in history is enough.
   const legacy = { id: '0055773000795', label: 'X', lastCents: 549, usualCents: 554, savedAt: new Date().toISOString() };
-  assert.match(watchlist.detailModal(legacy, bellEntry()), /Reasonable price/);
+  assert.match(watchlist.detailModal(legacy, bellEntry()), /Fair price/);
   // And a row with nothing on file still says so, honestly.
   assert.ok(watchlist.detailModal(legacy, null).includes(say('watchlist_no_history_note')));
 });
@@ -206,7 +206,7 @@ test('D08: the bell sheet has Share at the half detent, with Correct, and not in
   const half = html.slice(html.indexOf('class="sheet-half"'), html.indexOf('class="sheet-full"'));
   assert.match(half, /data-act="share"/, 'no Share control at the half detent');
   assert.match(half, /data-act="correct"/);
-  const peek = html.slice(html.indexOf('class="sheet-peek"'), html.indexOf('class="sheet-half"'));
+  const peek = html.slice(html.indexOf('class="sheet-peek'), html.indexOf('class="sheet-half"'));
   assert.ok(!/data-act="share"/.test(peek), 'Share is in the peek, where Save is the one action');
   assert.match(peek, /data-act="dist-save"/);
   assert.match(CAMERA, /act === 'share' && dist\?\.key && last\?\.result\?\.kind === 'distribution'/, 'the Share tap is not wired');

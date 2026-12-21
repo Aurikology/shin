@@ -38,7 +38,7 @@ function inLocale(id, fn) {
   }
 }
 const unesc = (s) => s?.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const peekOf = (html) => html.slice(html.indexOf('<div class="sheet-peek">'), html.indexOf('<div class="sheet-half">'));
+const peekOf = (html) => html.slice(html.indexOf('<div class="sheet-peek'), html.indexOf('<div class="sheet-half">'));
 const halfOf = (html) => html.slice(html.indexOf('<div class="sheet-half">'), html.indexOf('<div class="sheet-full">'));
 const faceStateOf = (html) => /<div class="shin-say" data-state="(\w+)"/.exec(html)?.[1];
 const between = (html, marker) => unesc(new RegExp(`${marker}[^>]*>([^<]*)<`).exec(html)?.[1]);
@@ -115,8 +115,8 @@ test('rows 1 and 2 (the mood ruling holds): the face still follows the tier and 
 
 test('rows 1 and 2: the lone verdict face holds no row open for words (the stylesheet sizes it to the face)', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../public/css/screens/camera.css', import.meta.url), 'utf8');
-  assert.match(css, /\.sheet-head \.shin-say\[data-face-only\]\s*\{\s*flex:\s*0 0 auto;\s*\}/, 'the face-only unit still grows to fill the row');
+  const css = readFileSync(new URL('../public/css/screens/verdict.css', import.meta.url), 'utf8');
+  assert.match(css, /\.v-say \.shin-say\s*\{\s*flex:\s*none;\s*\}/, 'the face beside the sentence still grows to fill the row');
 });
 
 /* ================================================================ row 3 == */
@@ -184,7 +184,7 @@ test('row 10 (mascot ruling): the range answer\'s face follows the zone, the way
 
 test('row 11: the range answer speaks the bell\'s verdict words against the shopper\'s own thresholds', () => {
   // Middle $10.00; defaults great 30% under, good 20% under, bad 20% over (his 2026-09-17 numbers).
-  const cases = [[650, 'great', 'Great price'], [800, 'good', 'Good price'], [1000, 'reasonable', 'Reasonable price'], [1200, 'bad', 'Bad price']];
+  const cases = [[650, 'great', 'Great price'], [800, 'good', 'Good price'], [1000, 'reasonable', 'Fair price'], [1200, 'bad', 'Pricey']];
   for (const [cents, zone, word] of cases) {
     const html = camera.catalogueSheet(hit(RANGE()), { shelfCents: cents, state: DEFAULT_LINES });
     assert.equal(between(html, 'data-cat-headline'), word, `${cents}`);
@@ -193,7 +193,7 @@ test('row 11: the range answer speaks the bell\'s verdict words against the shop
   }
   // The shopper's own lines move the word: 15% under is Good at good=10, Reasonable at the default 20.
   assert.equal(between(camera.catalogueSheet(hit(RANGE()), { shelfCents: 850, state: { lineUnit: 'percent', lineGreatPct: 30, lineUnderPct: 10, lineOverPct: 20 } }), 'data-cat-headline'), 'Good price');
-  assert.equal(between(camera.catalogueSheet(hit(RANGE()), { shelfCents: 850, state: DEFAULT_LINES }), 'data-cat-headline'), 'Reasonable price');
+  assert.equal(between(camera.catalogueSheet(hit(RANGE()), { shelfCents: 850, state: DEFAULT_LINES }), 'data-cat-headline'), 'Fair price');
   // And in French, the bell's French words.
   assert.equal(between(inLocale('fr', () => camera.catalogueSheet(hit(RANGE()), { shelfCents: 800, state: DEFAULT_LINES })), 'data-cat-headline'), 'Bon prix');
 });
@@ -309,7 +309,7 @@ test('row 29: a saved or past answer reopens as verdict, percentage, item and da
   ];
   for (const [name, html] of modals) {
     const text = unesc(html);
-    assert.match(text, /Reasonable price/, `${name}: the verdict`);
+    assert.match(text, /Fair price/, `${name}: the verdict`);
     assert.match(text, /under the typical price|about the typical price/, `${name}: the percentage line`);
     assert.ok(text.includes(LABEL), `${name}: the item`);
     assert.doesNotMatch(text, /Not fully confident|vary a lot|Nothing here changes/, `${name}: a hedge or a repeated range line`);

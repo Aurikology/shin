@@ -26,8 +26,46 @@ import { answerOf } from './history-answer.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** The ranges the chart offers, in days (null is everything on record). */
-export const RANGES = Object.freeze({ '30d': 30, '6m': 182, all: null });
+/** The periods the screen offers: the last 30 days, the last six calendar months, everything on record. */
+export const RANGES = Object.freeze(['30d', '6m', 'all']);
+
+/** Bars in a period. Six fit across a 320 px phone with a date under each. */
+const BARS = 6;
+
+/** The spans a period is cut into, oldest first, the last one holding today: five whole days each, or whole calendar months. */
+function spansOf(range, firstAt, now) {
+  const d = new Date(now);
+  if (range === '30d') {
+    const midnight = (back) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1 - back).getTime();
+    return Array.from({ length: BARS }, (_, i) => ({ from: midnight((BARS - i) * 5), to: midnight((BARS - 1 - i) * 5), unit: 'day' }));
+  }
+  const month = (back) => new Date(d.getFullYear(), d.getMonth() - back, 1).getTime();
+  let months = BARS;
+  if (range === 'all' && Number.isFinite(firstAt)) {
+    const f = new Date(firstAt);
+    months = Math.max(BARS, (d.getFullYear() - f.getFullYear()) * 12 + d.getMonth() - f.getMonth() + 1);
+  }
+  const each = Math.ceil(months / BARS);
+  return Array.from({ length: BARS }, (_, i) => {
+    const back = (BARS - i) * each - 1;
+    return { from: month(back), to: month(back - each), unit: each === 1 ? 'month' : 'months' };
+  });
+}
+
+/** The figures for a set of counted buys. `underCents` adds only the gaps above zero; nothing is netted off it. */
+function sum(buys) {
+  let underCents = 0;
+  let beat = 0;
+  let paid = 0;
+  let typical = 0;
+  for (const { a } of buys) {
+    const gap = a.centreCents - a.askingCents;
+    if (gap > 0) { underCents += gap; beat += 1; }
+    paid += a.askingCents;
+    typical += a.centreCents;
+  }
+  return { buys: buys.length, ids: buys.map((r) => r.h.id), underCents, beat, vsTypicalPct: typical > 0 ? Math.round(((paid - typical) / typical) * 100) : null };
+}
 
 /** A history row's answer when it can be counted: sure enough, with a price the shopper gave. */
 export function countable(entry) {
@@ -56,7 +94,8 @@ function mainCurrency(rows) {
  *   underCents                  the sum of the positive gaps (typical minus paid)
  *   beat                        how many of those buys were under the typical price
  *   vsTypicalPct                (paid - typical) / typical over all counted buys, rounded; negative = paid less
- *   series(range)               cumulative underCents by day, [{ t, cents }], oldest first
+ *   period(range)               the same four for one period, the `ids` of its buys, and its six `bars`, oldest
+ *                               first, each the same figures for its own span: { from, to, unit, buys, ids, ... }
  */
 export function progressStats(history, { scanCount = null, now = Date.now() } = {}) {
   const rows = Array.isArray(history) ? history : [];
@@ -71,30 +110,14 @@ export function progressStats(history, { scanCount = null, now = Date.now() } = 
   const currency = bought.length ? mainCurrency(bought) : null;
   const buys = bought.filter((r) => r.a.currency === currency).sort((x, y) => x.at - y.at);
 
-  let underCents = 0;
-  let beat = 0;
-  let paid = 0;
-  let typical = 0;
-  for (const { a } of buys) {
-    const gap = a.centreCents - a.askingCents;
-    if (gap > 0) { underCents += gap; beat += 1; }
-    paid += a.askingCents;
-    typical += a.centreCents;
-  }
-  const vsTypicalPct = typical > 0 ? Math.round(((paid - typical) / typical) * 100) : null;
-
-  function series(range = 'all') {
-    if (!Object.hasOwn(RANGES, range)) throw new Error(`progressStats.series: ${JSON.stringify(range)} is not a range; expected ${Object.keys(RANGES).join(', ')}`);
-    const days = RANGES[range];
-    const from = days === null ? -Infinity : now - days * DAY;
-    let running = 0;
-    const out = [];
-    for (const { a, at } of buys) {
-      running += Math.max(0, a.centreCents - a.askingCents);
-      if (at >= from) out.push({ t: at, cents: running });
-    }
-    return out;
+  function period(range = 'all') {
+    if (!RANGES.includes(range)) throw new Error(`progressStats.period: ${JSON.stringify(range)} is not a range; expected ${RANGES.join(', ')}`);
+    const spans = spansOf(range, buys[0]?.at, now);
+    // A mark made this instant belongs to the last bar, so the last span has no end.
+    const inside = (r, span, i) => r.at >= span.from && (i === spans.length - 1 || r.at < span.to);
+    const bars = spans.map((span, i) => ({ ...span, ...sum(buys.filter((r) => inside(r, span, i))) }));
+    return { ...sum(buys.filter((r) => r.at >= spans[0].from)), bars };
   }
 
-  return { scansWeek, scansTotal, buys: buys.length, currency, underCents, beat, vsTypicalPct, series };
+  return { scansWeek, scansTotal, currency, ...sum(buys), period };
 }

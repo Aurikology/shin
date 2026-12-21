@@ -48,8 +48,7 @@ function inLocale(id, fn) {
 
 const VC = await import('../public/js/lib/verdict-chart.js');
 const {
-  Z90, Z99, usableVerdict, zoneFor, shopperFor, shopperOf, multipleOf, bellHeight, logDomain, bellGeometry, bellSvg,
-  placeLabels, spreadLabels, tweenVerdict, ZONE_TIER, DEFAULT_THRESHOLDS, YOU_SIZE,
+  Z90, Z99, usableVerdict, zoneFor, shopperFor, shopperOf, multipleOf, ZONE_TIER, DEFAULT_THRESHOLDS,
 } = VC;
 const F = await import('./verdict-fixtures.mjs');
 const { distributionSheet, catalogueSheet, distFace } = await import('../public/js/screens/camera.js');
@@ -57,9 +56,14 @@ const { t } = await import('../public/js/ui-strings.js');
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 const unesc = (s) => s?.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const attr = (html, name) => html.match(new RegExp(`<section class="sheet verdict dist"[^>]*\\b${name}="([^"]*)"`))?.[1];
-const between = (html, marker) => unesc(html.match(new RegExp(`${marker}>([^<]*)<`))?.[1]);
-const ariaOf = (html) => unesc(html.match(/data-verdict-bell[^>]*>\s*<svg[^>]*aria-label="([^"]*)"/)?.[1]);
+const attr = (html, name) => html.match(new RegExp(`<section class="sheet verdict dist[^"]*"[^>]*\\b${name}="([^"]*)"`))?.[1];
+const between = (html, marker) => unesc(html.match(new RegExp(`${marker}[^>]*>([^<]*)<`))?.[1]);
+const ariaOf = (html) => unesc(html.match(/<div class="ruler[^"]*" role="group" aria-label="([^"]*)"/)?.[1]);
+const plainOf = (frag) => unesc(frag.replace(/<[^>]+>/g, ' ').replace(/[ \t\r\n]+/g, ' ').trim());
+const lineOf = (html) => plainOf(html.match(/<p class="vd-line"[\s\S]*?<\/p>/)[0]);
+const smallOf = (html) => plainOf(html.match(/<p class="vd-small"[\s\S]*?<\/p>/)[0]);
+const pctOf = (html) => html.match(/data-dist-pct>([^<]*)</)?.[1];
+const labelsOf = (html) => Object.fromEntries([...html.matchAll(/<span style="left:[\d.]+%">(\w+)<b>([^<]*)<\/b><\/span>/g)].map((m) => [m[1], m[2]]));
 const NB = ' ';
 
 /** Standard normal CDF (Abramowitz and Stegun 7.1.26, error under 1.5e-7). */
@@ -79,19 +83,15 @@ test('the constants are the normal\'s own 90th and 99th percentiles, checked aga
   assert.ok(Math.abs(phi(0.6745) - 0.9) > 0.1);
 });
 
-test('on the log axis the bell is an exact normal: p10 and p90 are exp(mu -/+ 1.2816 sigma), a tenth of the mass outside each', () => {
+test('on the log axis the spread is an exact normal: p10 and p90 are exp(mu -/+ 1.2816 sigma), a tenth of the mass outside each', () => {
   const v = usableVerdict(F.NO_PRICE);
   const mu = Math.log(v.centreCents);
   assert.ok(Math.abs(Math.log(v.p10Cents) - (mu - Z90 * v.sigmaLog)) < 0.002);
   assert.ok(Math.abs(Math.log(v.p90Cents) - (mu + Z90 * v.sigmaLog)) < 0.002);
   assert.ok(Math.abs(phi((Math.log(v.p10Cents) - mu) / v.sigmaLog) - 0.1) < 0.002);
-  // Height: 1 at the centre, exp(-1/2) one sigma out on log price, symmetric in the log.
-  assert.equal(bellHeight(v.centreCents, mu, v.sigmaLog), 1);
+  // And it is NOT symmetric in dollars, which is what a linear-axis bug would draw.
   const up = Math.exp(mu + v.sigmaLog);
   const down = Math.exp(mu - v.sigmaLog);
-  assert.ok(Math.abs(bellHeight(up, mu, v.sigmaLog) - Math.exp(-0.5)) < 1e-12);
-  assert.ok(Math.abs(bellHeight(down, mu, v.sigmaLog) - bellHeight(up, mu, v.sigmaLog)) < 1e-12);
-  // And it is NOT symmetric in dollars, which is what a linear-axis bug would draw.
   assert.ok(up - v.centreCents > v.centreCents - down);
 });
 
@@ -161,61 +161,48 @@ test('the multiple a pinned price is of the typical price', () => {
   assert.equal(multipleOf(900, 600), '1.5');
 });
 
-test('the axis spans centre -/+ 3 sigma on log price, widens for evidence, pins what is past 4.5 sigma', () => {
-  const v = usableVerdict(F.BEYOND_HIGH);
-  const d = logDomain(v);
-  assert.ok(d.hi < Math.log(1799), 'the beyond price stretched the axis');
-  const g = bellGeometry(v);
-  assert.equal(g.shopper.x, g.width - g.side, 'a beyond-high price is pinned at the right edge');
-  assert.equal(g.shopper.pinned, 'high');
-  const low = bellGeometry(usableVerdict(F.BEYOND_LOW));
-  assert.equal(low.shopper.x, low.side);
-  // A dot inside 4.5 sigma widens the axis rather than being pinned.
-  const wide = usableVerdict({ ...F.NO_PRICE, dots: [{ cents: Math.round(599 * Math.exp(3.8 * 0.18)), store: 'Far', kind: 'regular' }] });
-  const gw = bellGeometry(wide);
-  assert.equal(gw.dots[0].pinned, null);
-  assert.ok(gw.dots[0].x < gw.width - gw.side);
+test('a price past either end of the range is pinned at that end of the ruler; one inside is not', () => {
+  // Deleted with the bell: logDomain, the 3 sigma axis span and the dot lanes (no subject). What the page owes is the pin.
+  const high = inLocale('en', () => distributionSheet(F.BEYOND_HIGH));
+  assert.match(high, /data-ruler-mark[^>]*data-pinned="high"/, 'a beyond-high price is pinned at the right end');
+  const low = inLocale('en', () => distributionSheet(F.BEYOND_LOW));
+  assert.match(low, /data-ruler-mark[^>]*data-pinned="low"/);
+  assert.doesNotMatch(inLocale('en', () => distributionSheet(F.GOOD)), /data-pinned/, 'an ordinary price is pinned');
+  assert.equal(usableVerdict(F.BEYOND_HIGH).shopper.beyond, 'high');
 });
 
-test('geometry: the bell peaks at the centre, sale dots sit on their own lane, zones follow the thresholds', () => {
+test('geometry: the ruler runs great, good, reasonable, bad in that order and the zones follow the thresholds', () => {
+  const html = inLocale('en', () => distributionSheet(F.MEDIUM_SALE_BULK));
+  const zones = [...html.matchAll(/<i data-tick="\d" data-z="(\w+)">/g)].map((m) => m[1]);
+  assert.equal(zones.length, 55);
+  assert.deepEqual([...new Set(zones)], ['great', 'good', 'reasonable', 'bad']);
+  assert.deepEqual([...zones].sort((a, b) => ['great', 'good', 'reasonable', 'bad'].indexOf(a) - ['great', 'good', 'reasonable', 'bad'].indexOf(b)), zones, 'zones are not in order from cheap to dear');
+  // Sale prices stay on the list, never in the estimate: the ruler's labels are the same with and without them.
   const v = usableVerdict(F.MEDIUM_SALE_BULK);
-  const g = bellGeometry(v);
-  const sale = g.dots.filter((d) => d.kind === 'sale');
-  const reg = g.dots.filter((d) => d.kind === 'regular');
-  assert.equal(sale.length, 1);
-  assert.ok(sale.every((d) => d.y === g.saleY) && reg.every((d) => d.y === g.baseY) && g.saleY > g.baseY);
-  assert.deepEqual(g.zones.map((z) => z.zone), ['great', 'good', 'reasonable', 'bad']);
-  const good = g.zones.find((z) => z.zone === 'good');
-  assert.ok(Math.abs(good.x2 - g.x(v.centreCents * 0.8)) < 0.2);
-  // Peak: the sampled curve's highest point (smallest y) sits at the centre's x.
-  const pts = g.curve.slice(1).split('L').map((p) => p.split(' ').map(Number));
-  const top = pts.reduce((a, b) => (b[1] < a[1] ? b : a));
-  assert.ok(Math.abs(top[0] - g.centreX) < (g.width / 72) * 1.1);
+  assert.ok(v.dots.some((d) => d.kind === 'sale'));
+  const without = inLocale('en', () => distributionSheet({ ...F.MEDIUM_SALE_BULK, dots: F.MEDIUM_SALE_BULK.dots.filter((d) => d.kind !== 'sale') }));
+  assert.deepEqual(labelsOf(without), labelsOf(html));
 });
 
-test('dot labels: store and quantity, never overlapping, the rest left to the list', () => {
-  const placed = placeLabels([{ x: 100, text: 'Walmart 1 kg' }, { x: 104, text: 'Metro 1 kg' }, { x: 108, text: 'Sobeys 1 kg' }], { rows: 2 });
-  assert.equal(placed.length, 2, 'a third label on two rows at the same spot overlapped');
-  assert.notEqual(placed[0].row, placed[1].row);
-  const svg = inLocale('en', () => distributionSheet(F.CROWDED, { name: 'X' }));
-// Build 6 (2026-10-13, docs/design/ux-evidence-2026-10-09.md section 13): a sale dot is a diamond path (R-47), so a dot is any shape with data-vb-dot.
-  const titles = [...svg.matchAll(/<(?:circle|path) class="vb-dot[^>]*data-vb-dot="\d+"[^>]*><title>([^<]*)<\/title>/g)].map((m) => m[1]);
-  assert.equal(titles.length, 12, 'every dot carries its store, quantity and price in its title');
-  assert.ok(titles.every((x) => /Store \d+, 1 kg, \$\d+\.\d\d/.test(x)));
-  const rows = svg.match(/class="vd-dotrow/g) ?? [];
-  assert.equal(rows.length, 12, 'the list under the chart has every dot');
-  const s = spreadLabels([100, 102, 104], { minGap: 54, width: 340 });
-  assert.ok(s[1] - s[0] >= 53.9 && s[2] - s[1] >= 53.9);
+test('the list: every price has its row with store, quantity and price, however crowded', () => {
+  // Deleted with the bell: placeLabels and spreadLabels (labels on dots no longer exist).
+  const html = inLocale('en', () => distributionSheet(F.CROWDED, { name: 'X' }));
+  assert.doesNotMatch(html, /data-vb-dot|vb-dotlbl/, 'dots are drawn on the page');
+  const rows = html.match(/class="vd-dotrow/g) ?? [];
+  assert.equal(rows.length, 12, 'the list has every price');
+  const half = html.slice(html.indexOf('<div class="sheet-half">'), html.indexOf('<div class="sheet-full">'));
+  assert.ok(/Store \d+/.test(half) && (half.match(/1 kg/g) ?? []).length >= 12, 'a row lacks its store or quantity');
+  assert.ok((half.match(/\$\d+\.\d\d/g) ?? []).length >= 12, 'a row lacks its price');
 });
 
 /* ======================================================= the screen, case by case == */
 
 test('good, reasonable, bad, great: his word, the tier, one face per tier, the right bubble', () => {
   const cases = [
-    [F.GOOD, 'good', 'good', 'good', 'Good price'],
-    [F.REASONABLE, 'reasonable', 'fair', 'fair', 'Reasonable price'],
-    [F.BAD, 'bad', 'walk_away', 'walk', 'Bad price'],
-    [F.GREAT, 'great', 'good', 'delighted', 'Great price'],
+    [F.GOOD, 'good', 'good', 'good', 'Good price!'],
+    [F.REASONABLE, 'reasonable', 'fair', 'fair', 'Fair price'],
+    [F.BAD, 'bad', 'walk_away', 'walk', 'Pricey!'],
+    [F.GREAT, 'great', 'good', 'delighted', 'Great price!'],
   ];
   for (const [fx, zone, tier, face, word] of cases) {
     const html = inLocale('en', () => distributionSheet(fx, { name: 'Kraft Peanut Butter 1 kg' }));
@@ -224,7 +211,7 @@ test('good, reasonable, bad, great: his word, the tier, one face per tier, the r
     assert.match(html, new RegExp(`<div class="shin-say" data-state="${face}"`), zone);
     assert.equal(between(html, 'data-dist-headline'), word);
     assert.equal(between(html, 'data-dist-name'), 'Kraft Peanut Butter 1 kg');
-    assert.match(html, /data-vb-you=/);
+    assert.match(html, new RegExp(`data-ruler-mark data-bar="\\d+" data-z="${zone}"[^>]*>You<`), `${zone}: the You mark is not in its own zone`);
   }
   // Great with low confidence is not the intense face (AVATAR.md's gate).
   assert.equal(distFace('great', 'low'), 'fair'); // build 7 R-72: a not-confident price is never a smiling face
@@ -232,75 +219,70 @@ test('good, reasonable, bad, great: his word, the tier, one face per tier, the r
 
 // Build 6 (2026-10-13, docs/design/ux-evidence-2026-10-09.md section 13): the line is how far off, then the typical price
 // rounded (R-42, 599 shows $6.00 and the percent is from it) with the market named (R-52).
-test('the line beside the answer: how far off, against Pexi\'s estimate of the typical price', async (t_) => {
-  const line = (html) => html.match(/data-dist-line>([\s\S]*?)<\/p>/)[1].replace(/<[^>]+>/g, '').replace(/[ \t\r\n]+/g, ' ').trim().replace(/&#39;/g, "'");
-  const typ = (html) => html.match(/data-dist-typical>([\s\S]*?)<\/p>/)[1].replace(/&#39;/g, "'");
-  // Changed 2026-11-14 (build 7 store walk, section 2): one plain "Usually $a to $b" line, no market named, no "Pexi's estimate" caption.
-  assert.equal(typ(inLocale('en', () => distributionSheet(F.GOOD))), 'Usually $4.75 to $7.55');
-  // The boot pins the market to Canada (flags-boot.js); pinned here the same way, and unpinned after.
+test('the line beside the answer: how far off in money, the percent on the stamp, against Pexi\'s estimate', async (t_) => {
+  // Changed 2026-12-20: the sentence is money ("You pay $1.31 less than usual."), the percent is the stamp,
+  // the range is the ruler's Low and High, and "Pexi's estimate" is the small line under the sentence.
   const store = await import('../public/js/store.js');
   store.pinMarket('CA');
   t_.after(() => store.pinMarket(null));
-  assert.equal(line(inLocale('en', () => distributionSheet(F.GOOD))), '22% under the typical price');
-  assert.equal(line(inLocale('en', () => distributionSheet(F.BAD))), '25% over the typical price');
-  assert.equal(line(inLocale('en', () => distributionSheet(F.FLOOR))), 'about the typical price');
-  assert.equal(typ(inLocale('en', () => distributionSheet(F.GOOD))), 'Usually $4.75 to $7.55');
-  assert.equal(line(inLocale('fr', () => distributionSheet(F.GOOD))), `22${NB}% sous le prix habituel`);
-  assert.equal(typ(inLocale('fr', () => distributionSheet(F.GOOD))), `En général de 4,75${NB}$ à 7,55${NB}$`);
+  const en = (fx) => inLocale('en', () => distributionSheet(fx));
+  assert.equal(lineOf(en(F.GOOD)), 'You pay $1.31 less than usual.');
+  assert.equal(pctOf(en(F.GOOD)), '\u221222');
+  assert.equal(lineOf(en(F.BAD)), 'You pay $1.49 more than usual.');
+  assert.equal(pctOf(en(F.BAD)), '+25');
+  assert.equal(lineOf(en(F.FLOOR)), 'Right at the typical price.');
+  assert.equal(smallOf(en(F.GOOD)), 'Pexi\u2019s estimate');
+  assert.deepEqual(labelsOf(en(F.GOOD)), { Low: '$4.75', Typical: '$6.00', High: '$7.55' });
+  const fr = (fx) => inLocale('fr', () => distributionSheet(fx));
+  assert.equal(lineOf(fr(F.GOOD)), `Tu paies 1,31${NB}$ de moins que d\u2019habitude.`);
+  assert.equal(pctOf(fr(F.GOOD)), '\u221222');
+  assert.equal(smallOf(fr(F.GOOD)), 'Estimation de Pexi');
+  assert.deepEqual(labelsOf(fr(F.GOOD)), { Bas: `4,75${NB}$`, Habituel: `6,00${NB}$`, Haut: `7,55${NB}$` });
 });
 
-test('case 23, no price yet: the bell, no dot, a price field; a typed price drops the dot in and places it', () => {
+test('case 23, no price yet: the ruler, no You mark, a price button; a typed price puts the mark in and places it', () => {
   const html = inLocale('en', () => distributionSheet(F.NO_PRICE, { name: 'Kraft Peanut Butter 1 kg' }));
-  assert.match(html, /data-verdict-bell/);
-  assert.doesNotMatch(html, /data-vb-you=/);
-  // Build 6 (2026-10-13, docs/design/ux-evidence-2026-10-09.md section 13): R-70: the going-rate card has one button, "Tell me the price", which opens the pad; no form on the card.
-  assert.doesNotMatch(html, /<form|<input/);
-  assert.match(html, /data-act="dist-price"[^>]*>Tell me the price</);
-  assert.equal(between(html, 'data-dist-headline'), 'Kraft Peanut Butter 1 kg');
-  assert.match(html, /data-dist-range>\$4\.75 to \$7\.55</, 'the range, rounded, is on the card');
+  assert.match(html, /<div class="ruler"/);
+  assert.doesNotMatch(html, />You<\/span>/);
+  // R-70: the going-rate card has one button, "Enter shelf price", which opens the pad; no form on the card.
+  assert.doesNotMatch(html, /<form|<input type="(?:text|number)/);
+  assert.match(html, /data-act="dist-price"[^>]*>Enter shelf price</);
+  assert.equal(between(html, 'data-dist-headline'), 'Target price');
+  assert.match(lineOf(html), /^Aim for \$[\d.]+ or less\.$/);
+  assert.deepEqual(labelsOf(html), { Low: '$4.75', Typical: '$6.00', High: '$7.55' }, 'the range, rounded, is on the card');
   assert.equal(attr(html, 'data-tier'), 'unknown');
   const typed = inLocale('en', () => distributionSheet(F.NO_PRICE, { name: 'Kraft Peanut Butter 1 kg', typedCents: 469, still: true }));
-  assert.match(typed, /data-vb-you="469"/);
+  assert.match(typed, /data-ruler-mark[^>]*>You</);
   assert.equal(attr(typed, 'data-zone'), 'good');
-  assert.doesNotMatch(typed, /data-act="dist-price"/, 'the price button stays after the price is placed');
-  assert.match(typed, /class="vd-chart vd-still"/, 'the repaint redrew the whole bell instead of dropping only the dot');
+  assert.match(typed, /<span class="price">\$4\.69<\/span>/, 'the typed price is not on the receipt');
+  assert.doesNotMatch(typed, /<button type="button" class="cta" data-act="dist-price"/, 'the Enter shelf price button stays after the price is placed');
+  assert.match(typed, /<div class="ruler is-still"/, 'the repaint redrew the ruler with its entry motion');
 });
 
-test('case 24, suspect: one tap "Did you mean", and the chart still shows', () => {
+test('case 24, suspect: one tap "Did you mean", and the ruler still shows', () => {
   const html = inLocale('en', () => distributionSheet(F.SUSPECT));
-  assert.match(html, /data-verdict-bell/);
+  assert.match(html, /<div class="ruler"/);
   assert.match(html, /data-act="dist-suspect" data-cents="599">Did you mean \$5\.99\?</);
   const fr = inLocale('fr', () => distributionSheet(F.SUSPECT));
   assert.match(fr, new RegExp(`>Voulais-tu dire 5,99${NB}\\$${NB}\\?<`)); // French spaces before ? (2026-11-21, ops 17)
   // The tap draws the suggested price in place of the one read.
   const fixed = inLocale('en', () => distributionSheet(F.SUSPECT, { typedCents: 599 }));
-  assert.match(fixed, /data-vb-you="599"/);
+  assert.match(fixed, /<span class="price">\$5\.99<\/span>/);
   assert.equal(attr(fixed, 'data-zone'), 'reasonable');
   assert.doesNotMatch(fixed, /dist-suspect/);
 });
 
-test('case 25, beyond: pinned at the edge with the multiple', () => {
+test('case 25, beyond: pinned at the end of the ruler with the multiple', () => {
   const html = inLocale('en', () => distributionSheet(F.BEYOND_HIGH));
-  assert.match(html, /data-vb-pin="high"/);
-  // Build 6 (2026-10-13, docs/design/ux-evidence-2026-10-09.md section 13): R-67, the pinned price and its multiple are one label: "$17.99, 3x the typical price".
-  assert.match(html, />\$[\d.]+, 3x the typical price</);
+  assert.match(html, /data-ruler-mark[^>]*data-pinned="high"/);
+  // The multiple is the small line's first part, before the estimate label (it was the pinned label on the bell).
+  assert.equal(smallOf(html), '3x the typical price \u00b7 Pexi\u2019s estimate');
   const low = inLocale('fr', () => distributionSheet(F.BEYOND_LOW));
-  assert.match(low, /data-vb-pin="low"/);
-  assert.match(low, /, 0,2 fois le prix habituel</);
+  assert.match(low, /data-ruler-mark[^>]*data-pinned="low"/);
+  assert.equal(smallOf(low), '0,2 fois le prix habituel \u00b7 Estimation de Pexi');
 });
 
-/* D-244 (2026-10-28): a price pinned past an end put "$8.99, 0.8x the typical price" just above the
-   baseline, running across the curve and the shaded band. A pinned label sits above the bell's peak. */
-test('D-244: a pinned shopper label sits above the curve, never across it', () => {
-  for (const fx of [F.BEYOND_LOW, F.BEYOND_HIGH]) {
-    const v = usableVerdict(fx);
-    const g = bellGeometry(v);
-    const svg = bellSvg(v, { format: (c) => `$${(c / 100).toFixed(2)}`, multiple: '3x the typical price' });
-    const y = Number(svg.match(/class="vb-youlbl" x="[^"]*" y="([^"]*)"/)[1]);
-    assert.ok(y <= g.top - 6, `label baseline ${y} is not above the peak at ${g.top}`);
-    assert.ok(y - YOU_SIZE >= 0, 'the label was lifted out of the chart');
-  }
-});
+// Deleted: D-244 (a pinned label sits above the curve). The bell, its curve and its label are gone; the pin itself is checked in case 25.
 
 test('low confidence carries the reason in the half detent, none under the word; medium and high carry none (D13, 2026-10-10)', () => {
   // The top of the verdict is for useful information only: no doubt line in the peek at any level.
@@ -321,21 +303,21 @@ test('low confidence carries the reason in the half detent, none under the word;
 test('sale dots, the bigger pack, notes and where the estimate came from, in the half detent', () => {
   const html = inLocale('en', () => distributionSheet(F.MEDIUM_SALE_BULK, { name: 'Gin 750 ml' }));
   const half = html.slice(html.indexOf('<div class="sheet-half">'), html.indexOf('<div class="sheet-full">'));
-  assert.match(html, /class="vb-dot vb-dot-sale/);
-  // Changed 2026-11-14 (build 7 store walk, section 2): no lone "Sale" at the chart's edge; the sale shop says it in its own label.
-  assert.doesNotMatch(html, /class="vb-lane"/);
-  assert.match(html, /class="vb-dotlbl[^"]*"[^>]*>Sale /);
+  // Dots are gone from the page: the sale shows as a tagged row in the list.
+  assert.match(half, /<li class="vd-dotrow[^"]*\bsale\b[^"]*"/);
+  assert.match(plainOf(half), /\bSale\b/);
   assert.equal(between(half, 'data-vd-bigger'), 'A bigger pack, 1.75 L at BC Liquor, works out to $1.31 per 100 ml.');
   assert.deepEqual([...half.matchAll(/data-vd-note="([^"]+)"/g)].map((m) => m[1]), ['old_prices', 'other_region', 'few_prices']);
   // Build 6 (2026-10-13, docs/design/ux-evidence-2026-10-09.md section 13): R-56, the provenance row in plain words.
   assert.equal(between(half, 'data-vd-basis'), 'Typical for its category');
   assert.match(half, /data-act="correct"/, 'Correct is not at half');
-  const peek = html.slice(html.indexOf('<div class="sheet-peek">'), html.indexOf('<div class="sheet-half">'));
-  assert.match(peek, /data-act="dist-save"/, 'the primary action is not in the peek');
-  assert.equal((peek.match(/class="pill solid/g) ?? []).length, 1, 'the peek has one primary action');
+  const peek = html.slice(html.indexOf('<div class="sheet-peek'), html.indexOf('<div class="sheet-half">'));
+  assert.match(peek, /data-act="dist-save"/, 'the bookmark is not at the top');
+  const foot = html.slice(html.indexOf('<div class="v-foot'));
+  assert.equal((foot.match(/class="cta"/g) ?? []).length, 1, 'the foot has one primary action');
   const fr = inLocale('fr', () => distributionSheet(F.MEDIUM_SALE_BULK));
   assert.match(fr, new RegExp(`Un plus grand format, 1\\.75 L chez BC Liquor, revient à 1,31${NB}\\$ les 100${NB}ml\\.`));
-  assert.match(fr, /class="vb-dotlbl[^"]*"[^>]*>Solde /);
+  assert.match(plainOf(fr.slice(fr.indexOf('<div class="sheet-half">'))), /\bSolde\b/);
 });
 
 test('the accessible name says in words where the price falls, English and French', () => {
@@ -347,23 +329,12 @@ test('the accessible name says in words where the price falls, English and Frenc
   );
   assert.equal(
     ariaOf(inLocale('fr', () => distributionSheet(F.BAD))),
-    `Mauvais prix. Ton prix, 7,49${NB}$, est 25${NB}% au-dessus du prix habituel. Pexi estime le prix habituel à 6,00${NB}$, avec 8 prix sur 10 entre 4,75${NB}$ et 7,55${NB}$. L’estimation de Pexi pour 8 prix sur 10, de 4,75${NB}$ à 7,55${NB}$.`,
+    `Trop cher. Ton prix, 7,49${NB}$, est 25${NB}% au-dessus du prix habituel. Pexi estime le prix habituel à 6,00${NB}$, avec 8 prix sur 10 entre 4,75${NB}$ et 7,55${NB}$. L’estimation de Pexi pour 8 prix sur 10, de 4,75${NB}$ à 7,55${NB}$.`,
   );
   assert.equal(ariaOf(inLocale('en', () => distributionSheet(F.NO_PRICE))), "Pexi estimates the typical price at $6.00, with 8 in 10 prices between $4.75 and $7.55. Pexi's estimate of 8 in 10 prices, $4.75 to $7.55.");
 });
 
-test('case 28, a better answer later: the bell eases on log price; the axis words are only ever a real answer\'s', () => {
-  const a = usableVerdict(F.GOOD);
-  const b = usableVerdict(F.BETTER_LATER);
-  const mid = tweenVerdict(a, b, 0.5);
-  assert.ok(mid.centreCents < a.centreCents && mid.centreCents > b.centreCents);
-  assert.ok(mid.sigmaLog < a.sigmaLog && mid.sigmaLog > b.sigmaLog);
-  assert.deepEqual(tweenVerdict(a, b, 1).centreCents, b.centreCents);
-  assert.equal(tweenVerdict(a, b, 0).centreCents, a.centreCents);
-  const svg = bellSvg(mid, { format: (c) => `$${(c / 100).toFixed(2)}`, labels: b });
-  assert.match(svg, /data-vb-centre>\$5\.69</, 'an in-between centre was printed');
-  assert.match(svg, new RegExp(`data-vb-p10>\\$${(Math.round(b.p10Cents) / 100).toFixed(2).replace('.', '\\.')}<`));
-});
+// Deleted: case 28 (the bell eases between two answers on log price; tweenVerdict is removed with the bell, no subject left).
 
 /* ================================================= every route ends in the bell == */
 
@@ -417,21 +388,12 @@ test('every bell string exists in both languages, the French is French, no em da
   }
 });
 
-test('motion: CSS resting on the final state, all of it off under prefers-reduced-motion, the dot drops and never slides', () => {
-  const css = read('../public/css/screens/camera.css');
-  const block = css.slice(css.indexOf('THE VERDICT BELL'));
-  for (const cls of ['vb-curve', 'vb-area', 'vb-band', 'vb-zone', 'vb-dot', 'vb-you']) {
-    assert.match(block, new RegExp(`\\.${cls}[^{]*\\{[^}]*animation:[^}]*backwards`), `${cls} does not rest on its own final style`);
-  }
-  const reduce = block.slice(block.indexOf('@media (prefers-reduced-motion: reduce)'));
-  const rule = reduce.slice(0, reduce.indexOf('}', reduce.indexOf('animation')) + 1);
-  for (const cls of ['vb-curve', 'vb-area', 'vb-band', 'vb-zone', 'vb-dot', 'vb-you']) assert.match(rule, new RegExp(`\\.${cls}\\b`), `${cls} still moves under reduced motion`);
-  assert.match(rule, /animation:\s*none/);
-  const settle = block.match(/@keyframes vb-settle \{[^}]*\}/)?.[0] ?? '';
-  assert.match(settle, /translateY/);
-  assert.doesNotMatch(settle, /translateX|translate\(/);
-  assert.match(bellSvg(usableVerdict(F.GOOD), {}), /class="vb-curve"[^>]*pathLength="1"/);
-  // A later answer under reduced motion is redrawn, not tweened.
-  const src = cameraSource();
-  assert.match(src, /if \(!from \|\| reduced \|\| typeof requestAnimationFrame !== 'function'\) \{\s*host\.innerHTML = distBell\(toV, \{ report \}\);/);
+test('motion: the page\'s motion is CSS that is off under prefers-reduced-motion', () => {
+  // Deleted with the bell: the curve, area, band, zone and dot animations and "the dot drops and never slides".
+  const css = read('../public/css/screens/verdict.css');
+  assert.match(css, /@keyframes v-pop/);
+  const reduce = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.ok(reduce.length > 40, 'verdict.css has no reduced-motion block');
+  assert.match(reduce, /animation:\s*none/);
+  assert.match(reduce, /\.v-photo/, 'the photo still pops under reduced motion');
 });

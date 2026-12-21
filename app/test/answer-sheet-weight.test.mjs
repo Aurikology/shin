@@ -20,7 +20,8 @@ const BANANAS = verdictWith({
   shopperCents: 158,
 });
 const sheet = (o = {}) => distributionSheet(BANANAS, { name: 'Bananas', sold: 'lb', ...o });
-const peekOf = (html) => html.slice(html.indexOf('<div class="sheet-peek">'), html.indexOf('<div class="sheet-half">'));
+const peekOf = (html) => html.slice(html.indexOf('<div class="sheet-peek'), html.indexOf('<div class="sheet-half">'));
+const askOf = (html) => html.match(/class="v-price"[\s\S]*?<\/button>/)[0];
 const total = (html) => plain(html.match(/data-amount-total[^>]*>([\s\S]*?)<\/b>/)[1]);
 const inFrench = (fn) => {
   const store = globalThis.localStorage;
@@ -61,14 +62,14 @@ test('switching the unit keeps the same weight, so the total does not move', () 
   assert.deepEqual(cleanAmount({ qty: -3, unit: 'stone' }), { qty: 1, unit: 'lb' });
 });
 
-test('a by-weight answer carries the amount between the name and the chart, with its two controls and the total', () => {
+test('a by-weight answer carries the amount between the name and the ruler, with its two controls and the total', () => {
   const peek = peekOf(sheet());
   const at = (n) => {
     const i = peek.indexOf(n);
     assert.ok(i >= 0, `missing ${n}`);
     return i;
   };
-  const order = ['data-dist-name', 'data-vd-amount', 'data-dist-chart', 'data-act="dist-save"'].map(at);
+  const order = ['data-dist-name', 'data-vd-amount', 'data-dist-chart', 'data-act="dist-more"'].map(at);
   assert.deepEqual(order, [...order].sort((a, b) => a - b), `peek order ${order}`);
   assert.match(peek, /data-act="amount-step"[^>]*data-dir="-1"/);
   assert.match(peek, /data-act="amount-step"[^>]*data-dir="1"/);
@@ -79,7 +80,7 @@ test('a by-weight answer carries the amount between the name and the chart, with
 
 test('the verdict stays per pound: the price says per lb and the total follows the amount', () => {
   const html = sheet({ amount: { qty: 2.5, unit: 'lb' } });
-  assert.match(plain(peekOf(html).match(/class="vd-ask"[\s\S]*?<\/p>/)[0]), /\$1\.58\s*On the tag, per lb/);
+  assert.match(plain(askOf(html)), /\$1\.58\s*On the tag, per lb/);
   assert.equal(total(html), '$3.95');
   assert.match(peekOf(html), /data-amount-qty[^>]*>2\.5\s*lb</);
   assert.match(html, /data-zone="bad"/, 'the zone is judged on the per pound price, not the total');
@@ -90,7 +91,7 @@ test('the kg switch shows kilograms, marks itself on, and the price per lb is un
   assert.equal(total(html), '$3.48');
   assert.match(peekOf(html), /data-amount-qty[^>]*>1\s*kg</);
   assert.match(peekOf(html), /data-act="amount-unit"[^>]*data-unit="kg"[^>]*aria-checked="true"|aria-checked="true"[^>]*data-act="amount-unit"[^>]*data-unit="kg"/);
-  assert.match(plain(peekOf(html).match(/class="vd-ask"[\s\S]*?<\/p>/)[0]), /\$1\.58/);
+  assert.match(plain(askOf(html)), /\$1\.58/);
 });
 
 test('without a by-weight unit there is no amount block', () => {
@@ -106,7 +107,7 @@ test('with no price on the tag yet there is nothing to total, so no amount block
 
 test('French: per pound is "la livre", the amount uses a decimal comma', () => {
   const html = inFrench(() => sheet({ amount: { qty: 1.5, unit: 'lb' } }));
-  assert.match(plain(peekOf(html).match(/class="vd-ask"[\s\S]*?<\/p>/)[0]), /Sur l’étiquette, la livre/);
+  assert.match(plain(askOf(html)), /Sur l’étiquette, la livre/);
   assert.match(peekOf(html), /data-amount-qty[^>]*>1,5\s*lb</);
   assert.match(total(html), /^2,37\s\$$/);
 });
