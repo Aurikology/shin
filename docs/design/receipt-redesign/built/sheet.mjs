@@ -20,6 +20,7 @@ const ROWS = [
   ['good', 'Verdict: good'],
   ['fair', 'Verdict: fair'],
   ['pricey', 'Verdict: pricey'],
+  ['progress', 'Progress (the design\'s Activity)', 'Never "Saved": the honest "less than the typical shopper". Range chips instead of a menu; a Bought switch on each row; the comparison line opens the receipt.'],
 ];
 
 const HERE = dirname(fileURLToPath(import.meta.url));
