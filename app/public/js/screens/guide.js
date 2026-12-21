@@ -21,17 +21,18 @@
 
 import { escapeHtml, on } from '../lib/dom.js';
 import { t } from '../ui-strings.js';
-import { faceSvg } from '../shin.js';
+import { poseHtml } from '../shin.js';
 import { track } from '../track.js';
 import { dismissEarlyAccess } from '../early-access.js';
 import { markGuideSeen } from '../guide-state.js';
 
 /** The cards, in the order a scan happens. `face` is the mascot state drawn above each. */
 export const GUIDE_CARDS = Object.freeze([
-  Object.freeze({ id: 1, face: 'idle', art: 'barcode' }),
-  Object.freeze({ id: 2, face: 'asking', art: 'tag' }),
-  Object.freeze({ id: 3, face: 'delighted', art: 'verdict' }),
-  Object.freeze({ id: 4, face: 'pleased', art: 'search' }),
+  // Receipt design 2026-12-20: each card is a band in one of the design's two tones with a full-body Pexi on it.
+  Object.freeze({ id: 1, pose: 'warm', tone: 'lime', art: 'barcode' }),
+  Object.freeze({ id: 2, pose: 'deadpan', tone: 'violet', art: 'tag' }),
+  Object.freeze({ id: 3, pose: 'coin', tone: 'lime', art: 'verdict' }),
+  Object.freeze({ id: 4, pose: 'cart', tone: 'violet', art: 'search' }),
 ]);
 
 /* Simple line drawings, one per card, in currentColor so both themes draw them. */
@@ -63,6 +64,7 @@ export default {
       const last = at === total - 1;
       root.innerHTML = `
         <div class="page guide-page">
+          <div class="guide-hero guide-${card.tone}">
           <header class="guide-top">
             ${at > 0
               ? `<button type="button" class="linky guide-back" data-act="back">${escapeHtml(t('guide_back'))}</button>`
@@ -71,11 +73,12 @@ export default {
             ${last ? '<span class="guide-back-gap"></span>'
               : `<button type="button" class="linky guide-skip" data-act="skip">${escapeHtml(t('guide_skip'))}</button>`}
           </header>
-          <section class="guide-card" aria-live="polite" data-card="${card.id}">
             <div class="guide-visual">
-              <div class="guide-face" aria-hidden="true">${faceSvg(card.face, { size: 72 })}</div>
-              ${artSvg(card.art)}
+              ${poseHtml(card.pose, 'guide-pose')}
+              <span class="guide-badge">${artSvg(card.art)}</span>
             </div>
+          </div>
+          <section class="guide-card paper tear" aria-live="polite" data-card="${card.id}">
             <p class="guide-step">${escapeHtml(t('guide_step', { n: String(at + 1), total: String(total) }))}</p>
             <h1 tabindex="-1">${escapeHtml(t(`guide_${card.id}_title`))}</h1>
             <p class="guide-body">${escapeHtml(t(`guide_${card.id}_body`))}</p>

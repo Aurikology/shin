@@ -407,3 +407,28 @@
   text-wrap: balance;
 }
 .onb-paper .onb-welcome-line { margin-top: 14px; }
+
+/* The design's frame on every step after the welcome: a round back button, the progress as ink dashes, and the
+   display headline. The bar keeps its one scaled fill; a mask cuts it and its track into dashes. */
+.onb .onb-back {
+  margin-left: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--ink);
+}
+.onb .onb-bar {
+  height: 5px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(20% - 6px), transparent calc(20% - 6px) 20%);
+  mask: repeating-linear-gradient(90deg, #000 0 calc(20% - 6px), transparent calc(20% - 6px) 20%);
+}
+.onb .onb-bar > i { background: var(--ink); border-radius: 0; }
+.onb:not(.onb-welcome) .onb-body h1 {
+  font-family: var(--f-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}

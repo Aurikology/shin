@@ -94,3 +94,59 @@
   .guide-card { animation: none; }
   .guide-dots i { transition: none; }
 }
+
+/* ------------------------------------------------ receipt design 2026-12-20 */
+/* A band in the card's tone with Pexi on it, the torn edge, then the step on the paper. The band's colours are the
+   design's tones in both schemes, so its words stay ink. */
+.guide-page { padding-top: 0; }
+.guide-hero {
+  margin: 0 calc(var(--pad) * -1);
+  padding: max(8px, env(safe-area-inset-top)) var(--pad) 18px;
+  color: var(--tone-ink);
+}
+.guide-hero.guide-lime { background: var(--brand); }
+.guide-hero.guide-violet { background: var(--tone-violet); }
+.guide-hero .kicker,
+.guide-hero .linky { color: var(--tone-ink); }
+.guide-hero .guide-visual {
+  width: auto;
+  height: auto;
+  margin: 6px auto 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--tone-ink);
+}
+.guide-pose { display: block; width: min(220px, 30svh); height: auto; animation: guide-in var(--t-rise, 240ms) var(--ease-land, ease-out); }
+.guide-badge {
+  position: absolute;
+  right: -18px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid var(--tone-ink);
+  color: var(--tone-ink);
+  transform: rotate(8deg);
+}
+.guide-badge .guide-art { width: 46px; height: 46px; color: var(--tone-ink); }
+.guide-card.paper {
+  margin: 0 calc(var(--pad) * -1);
+  padding: 26px var(--pad) 0;
+  justify-content: flex-start;
+}
+.guide-card h1 {
+  font-family: var(--f-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.guide-dots i.on { background: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .guide-pose { animation: none; }
+}
