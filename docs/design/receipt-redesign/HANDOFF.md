@@ -1,4 +1,4 @@
-# Where the receipt redesign stands (2026-12-21, 10:00 Toronto)
+# Where the receipt redesign stands (2026-12-21, 11:10 Toronto)
 
 Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
 `node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
@@ -60,6 +60,14 @@ file.
   sheet, which the page cannot see (tell-friend passed only on a client-error call). The checker now has a row for each
   (a69e23dd, phone-answers.mjs): right when navigator.share or the clipboard got the invite. The running pass uses the old
   script, so after it ends: `PHONE_ROWS=ref-share,tell-friend` with `run-phone.mjs --phases answers`.
+- 11:10: the whole run ended FAIL (runner mailed it). Its iPhone pass stopped at 211 of 250 because the update phase could
+  not find the built b7cd94c (run.sh named the folder b7cd94cf): fixed d5e310de. Re-run on the c04e6380 build with the new
+  script (`PHONE_ROWS=ref-share,tell-friend run-phone.mjs --phases answers,update`): both invite buttons proven normal, twice
+  fast and offline; after an update 14 of 21 screens proven, 0 failing (the 7 others are the same 7 every condition lists).
+  Prices PASS on a69e23dd. Routes' 60 KB address check read Node's own 431-then-close race as a failure (25 of 300 on a bare
+  Node server): fixed d5e310de. Open, being re-run with the Mac idle (simulator shut down): routes warm-up (slowest health
+  answer 6.8 s against 1.1 s on 12-03), a third identify waiting 17 s with outside services slow or refusing (8.4 s on 12-03),
+  and settings (60 min limit hit at 113 rows, scattered identify no-answer in 20 s, PORT unset ended code 1).
 - PEXI_GATE_PREV written: 2001dab (build 16, 1.0.1, the newest build any mail names). Assumed that is what shoppers have.
 - (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
   `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
