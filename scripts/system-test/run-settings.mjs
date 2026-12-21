@@ -6,6 +6,7 @@
  *   node scripts/system-test/run-settings.mjs --catalogue FILE --prices FILE --commit SHA --out FILE [--port 4198] [--only A,B]
  */
 import { writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { start, stop, send, arg, bad, resultBook } from './copy.mjs';
 
 const { SETTINGS } = await import('../../settings/src/index.ts');
@@ -40,10 +41,15 @@ async function tryStart(extra) {
   } finally { await stop(s); }
 }
 
+/* PORT unset means the server's own 4173 (copy.mjs). On a machine whose own Pexi server holds 4173 (the Mac, 2026-12-21)
+   that case can only ever say "port taken", so it is said, not counted either way. */
+const portFree = (port) => new Promise((done) => { const t = createServer(); t.once('error', () => done(false)); t.listen(port, '127.0.0.1', () => t.close(() => done(true))); });
+
 const ONLY = (arg('only') ?? '').split(',').filter(Boolean);
 for (const row of SETTINGS.filter((r) => ONLY.length === 0 || ONLY.includes(r.env))) {
   const cases = [['unset', [undefined]], ['valid', [valid(row)]], ['garbage value', GARBAGE]];
   for (const [condition, values] of cases) {
+    if (row.env === 'PORT' && condition === 'unset' && !(await portFree(4173))) { console.log('NOT PROVEN PORT | unset | 4173, the default, is held by another server on this machine'); continue; }
     const said = [];
     let ok = true;
     for (const v of values) {

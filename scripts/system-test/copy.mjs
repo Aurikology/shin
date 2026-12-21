@@ -82,7 +82,9 @@ export async function start(net, { extra = {} } = {}) {
   for (const [k, v] of Object.entries(extra)) { if (v === undefined && !(k in writes)) delete env[k]; else if (v !== undefined) env[k] = v; }
   const portSet = 'PORT' in extra ? Number(extra.PORT ?? 4173) : PORT;
   ask = Number.isInteger(portSet) && portSet > 0 && portSet < 65536 ? portSet : PORT;
-  const child = spawn(process.execPath, ['--no-warnings', '--import', pathToFileURL(join(import.meta.dirname, 'net-double.mjs')).href, 'server.ts'], { cwd: join(ROOT, 'app'), env, stdio: ['ignore', log, log] });
+  // Run from the temp folder (2026-12-21): a setting holding a bare word ("on", "-1") is a path relative to the working
+  // folder, and from app/ the settings run left files named on, -1 and 999... in the checkout.
+  const child = spawn(process.execPath, ['--no-warnings', '--import', pathToFileURL(join(import.meta.dirname, 'net-double.mjs')).href, join(ROOT, 'app', 'server.ts')], { cwd: dir, env, stdio: ['ignore', log, log] });
   const state = { dir, child, ended: null, net, scans: writes.SHIN_SCANS };
   child.on('exit', (code, signal) => { state.ended = `the server ended, code ${code} signal ${signal}`; });
   const refuse = (why) => { rmSync(dir, { recursive: true, force: true }); throw new Error(why); };

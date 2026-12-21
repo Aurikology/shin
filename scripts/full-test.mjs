@@ -93,7 +93,9 @@ export function steps({ out, sha, env, platform = process.platform }) {
     { id: 'live', about: 'this app against the live server, as a test phone', needs: pw, cmd: node, args: ['scripts/e2e-phone-live.mjs', '--out', join(out, 'live')], ms: 60 * MIN, proof: line(String.raw`DONE PASS (\d+) of \d+ steps`, 20) },
     { id: 'prices', about: 'real products in every data state', needs: data, cmd: node, args: ['scripts/scenarios/scenario-check.mts', '--catalogue', env.PEXI_TEST_CATALOGUE, '--prices', join(out, 'prices-copy.db'), '--out', join(out, 'prices')], ms: 45 * MIN, proof: scenarioProof(join(out, 'prices')) },
     { id: 'routes', about: 'every server route in every condition', needs: data, cmd: node, args: ['scripts/system-test/run-routes.mjs', ...files(ev('routes'))], ms: 90 * MIN, proof: evidenceProof(ev('routes'), 400) },
-    { id: 'settings', about: 'every setting missing, right and wrong', needs: data, cmd: node, args: ['scripts/system-test/run-settings.mjs', ...files(ev('settings')), '--port', '4198'], ms: 60 * MIN, proof: evidenceProof(ev('settings'), 200) },
+    // 90 min: 218 results took 50 min on an idle Mac on 2026-12-21 (five server starts a setting, each with the 4.5 GB
+    // catalogue), and the same step ran past 60 min twice that day with other runs on the machine.
+    { id: 'settings', about: 'every setting missing, right and wrong', needs: data, cmd: node, args: ['scripts/system-test/run-settings.mjs', ...files(ev('settings')), '--port', '4198'], ms: 90 * MIN, proof: evidenceProof(ev('settings'), 200) },
     { id: 'iphone-rules', about: 'the iPhone checks fail when they should', needs: mac, cmd: node, args: ['scripts/iphone-run/judge.mjs', '--selftest'], ms: 2 * MIN, proof: line(String.raw`^selftest ok \((\d+) cases\)`, 3) },
     ...['allow', 'deny', 'once', 'off', 'extras'].map((s) => ({
       id: `iphone-${s}`, about: `the installed iPhone app, ${s}`, needs: s === 'extras' ? () => mac() ?? (env.PEXI_GATE_PREV ? null : 'no PEXI_GATE_PREV (the commit shoppers have)') : mac,
