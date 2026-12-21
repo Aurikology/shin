@@ -133,9 +133,12 @@ export function row(h) {
           <b class="row-title">${label}</b>
           <span class="row-sub">${sub}</span>
         </span>
+        <span class="prow-pw">
         ${raw(typeof askingCents === 'number'
           ? html`<span class="prow-p">${money(askingCents)}</span>`
           : html`<span class="prow-p prow-p--none">${t('past_scans_no_price')}</span>`)}
+        ${raw(answer?.zone ? html`<span class="prow-w">${answerWord(answer)}</span><span class="prow-est">${answerEstimateLabel(answer)}</span>` : '')}
+        </span>
         ${raw(rowChevron())}
       </button>
       <button type="button" class="rowdel prow-del" data-remove="${h.id}" data-fk="del:${h.id}">
@@ -306,7 +309,8 @@ export default {
         return lastAnswer ? answerLook(lastAnswer).face : last?.result?.kind === 'verdict' ? tierOf(last.result.tier).face : 'unknown';
       }
       const heading = `<h1>${escapeHtml(t('past_scans'))}</h1>`;
-      const title = phase === 'ready' && list.length ? headingWithFace(headFace(), heading) : heading;
+      // Receipt design 2026-12-20: the kit's centred title, with no face beside it (headFace stays for the empty state's mood).
+      const title = heading;
       let body;
       if (phase === 'loading') {
         body = html`<div class="list-state"><p class="fineprint">${say('pastscans_loading')}</p></div>`;

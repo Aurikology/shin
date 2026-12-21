@@ -319,7 +319,8 @@ export default {
         return firstAnswer ? answerLook(firstAnswer).face : moved === null || moved === 0 ? 'fair' : moved < 0 ? 'good' : 'walk';
       }
       const heading = `<h1>${escapeHtml(t('saved_title'))}</h1>`;
-      const title = phase === 'ready' && list.length ? headingWithFace(headFace(), heading) : heading;
+      // Receipt design 2026-12-20: the kit's centred title, with no face beside it.
+      const title = heading;
       let body;
       if (phase === 'loading') {
         body = html`<div class="list-state"><p class="fineprint">${say('watchlist_loading')}</p></div>`;
