@@ -144,8 +144,12 @@ const DONE = {
       return record(id, 'oversized body', ok, `30 MB body: ${cut ? `cut off (${r.text})` : r.status} in ${r.ms} ms`);
     }
     const r = await send({ ...spec, path: `${spec.path}${spec.path.includes('?') ? '&' : '?'}z=${'a'.repeat(60_000)}`, headers: own(c.device) });
-    const ok = (r.status === 431 || r.status === 414 || (r.status > 0 && r.status < 500)) && await alive();
-    record(id, 'oversized body', ok, `60 KB address: ${r.status} in ${r.ms} ms`);
+    // Node answers an address past its header limit with 431 and closes at once, so the client can still be writing the
+    // 60 KB and see the close first (ECONNRESET / EPIPE, status 0 in 0 ms): a refusal too, if the server stays up. The full
+    // test on 2026-12-21 failed a different route each run on exactly that race; 2026-12-03 saw 431 every time.
+    const cut = r.status === 0 && /ECONNRESET|EPIPE|broke off/.test(r.text);
+    const ok = (cut || r.status === 431 || r.status === 414 || (r.status > 0 && r.status < 500)) && await alive();
+    record(id, 'oversized body', ok, `60 KB address: ${cut ? `cut off (${r.text})` : r.status} in ${r.ms} ms`);
   },
   'wrong method': async (id) => {
     const c = await context();

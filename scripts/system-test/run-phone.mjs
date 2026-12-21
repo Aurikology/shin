@@ -20,7 +20,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { parseArgs } from 'node:util';
@@ -104,9 +104,19 @@ function ask(op, more = {}, ms = 30000) {
 const SIMNAME = process.env.PHONE_SIM || 'pexi-iphone-gate';
 const UD = sh(`xcrun simctl list devices available | sed -n "s/^ *${SIMNAME} (\\([0-9A-F-]*\\)).*/\\1/p" | head -1`).stdout.trim() || die('no simulator named pexi-iphone-gate (run scripts/iphone-run/run.sh once)');
 const builtApp = (sha) => join(WORK, sha, 'dd', 'Build', 'Products', 'Debug-iphonesimulator', 'App.app');
-function appCopy(sha, broken) {
+/* run.sh names a build's folder by `git rev-parse --short` in its own clone, and a short name grows with the clone (b7cd94c
+   was built as b7cd94cf), so the update phase died "not built" on a built commit (full test, 2026-12-21). The folder is the
+   one whose name the commit's full id starts with. */
+function builtName(ref) {
+  const full = spawnSync('git', ['-C', ROOT, 'rev-parse', `${ref}^{commit}`], { encoding: 'utf8' }).stdout.trim();
+  if (!full) return ref;
+  const names = existsSync(WORK) ? readdirSync(WORK).filter((n) => /^[0-9a-f]{7,40}$/.test(n) && full.startsWith(n) && existsSync(join(WORK, n, 'built'))) : [];
+  return names.sort((a, b) => b.length - a.length)[0] ?? ref;
+}
+function appCopy(ref, broken) {
+  const sha = builtName(ref);
   // PHONE_APP: another build of this same commit (the ML Kit x86_64 try, pexi-phonetest-9).
-  const from = sha === SHA && process.env.PHONE_APP ? process.env.PHONE_APP : builtApp(sha);
+  const from = ref === SHA && process.env.PHONE_APP ? process.env.PHONE_APP : builtApp(sha);
   if (!existsSync(from) || !existsSync(join(WORK, sha, 'built'))) die(`commit ${sha} is not built: scripts/iphone-run/run.sh build ${sha}`);
   const to = join(OUT, `App-${sha}.app`);
   cpSync(from, to, { recursive: true });
