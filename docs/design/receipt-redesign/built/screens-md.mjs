@@ -31,6 +31,8 @@ const BUILT = {
   a1: 'welcome', a24: '', a32: 'scanner', a33: 'scanner', a34: 'scanner', a49: 'pad', a100: 'great',
   a118: 'progress', a66: 'settings', a94: 'paywall', a96: 'paywall', a116: 'guide',
   a58: 'pastscans', a59: '', a61: '', a53: '', a54: '', a64: '',
+  // The shared camera-sheet look (camera.css, 2026-12-21), seen on the recorded sheets of answer-sheets.json.
+  a38: '', a42: '', a44: '', a52: '', a87: '', a90: '',
 };
 
 const rows = [];

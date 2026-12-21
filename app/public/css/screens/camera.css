@@ -2260,3 +2260,67 @@
 .fu-done[disabled] { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .fu { animation: none; transition: none; } }
 .fu-why { margin: -4px 0 0; font: 400 13px/1.35 var(--f-ui); color: var(--ink-muted); }
+
+/* ============================================================ the receipt design on every camera sheet (2026-12-21)
+
+   The verdict page (verdict.css) is the kit's; the sheets that still rise over the camera (working, refusal, the
+   trouble sheets, the range card, which one, name it, the older verdict sheet) follow it here, in one place:
+   paper with a round top and a soft lift, and tokens.css's rule, hue is the verdict and fill is the confidence:
+   - certain and fairly sure: the answer's pastel tone as the field, tone ink on it (the old saturated tier field
+     with white text is gone), the action a black pill;
+   - thin: bare paper, the tier as an outline, the words in ink;
+   - refused, reading, or no verdict at all: bare paper, the refusal keeps its dashed outline (never red).
+   --tier-on is bound to the tone ink on a tone field, so every part that inverted out of the old field (pills, dots,
+   the face label) reads on the pastel without a rule of its own. */
+.sheet:not(.vpage) {
+  --sheet-lift: 0 -10px 30px -14px rgba(0, 0, 0, .45);
+  border-radius: 28px 28px 0 0;
+  padding: 12px 22px calc(22px + env(safe-area-inset-bottom));
+  background: var(--ground);
+  color: var(--ink);
+}
+.sheet:not(.vpage)[data-conf="certain"],
+.sheet:not(.vpage)[data-conf="sure"] {
+  --tier-on: var(--tone-ink);
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+.sheet:not(.vpage)[data-conf="thin"] {
+  background: var(--ground);
+  color: var(--ink);
+  border: 2px solid var(--tier);
+  border-bottom: 0;
+}
+.sheet:not(.vpage)[data-conf="refuses"] {
+  background: var(--ground);
+  color: var(--ink);
+  border: 2px dashed var(--hairline);
+  border-bottom: 0;
+}
+.sheet:not(.vpage)[data-conf="reading"] { background: var(--ground); color: var(--ink); border-top: 0; }
+/* The one action: the kit's black pill on paper and on a tone; light on black paper in dark. */
+.sheet:not(.vpage) .pill.solid {
+  background: var(--ink);
+  color: var(--ground);
+  box-shadow: none;
+}
+.sheet:not(.vpage)[data-conf="certain"] .pill.solid,
+.sheet:not(.vpage)[data-conf="sure"] .pill.solid {
+  background: var(--tone-ink);
+  color: #F6F7F1;
+}
+.sheet:not(.vpage) .pill { font-weight: 700; letter-spacing: -.02em; }
+/* The grabber and the close: quiet marks in the sheet's own ink. */
+.sheet:not(.vpage) .grabber { opacity: .35; }
+.sheet:not(.vpage) .sheet-close { color: currentColor; }
+/* Pexi's line on a tone field is a slip of white paper in both themes (the field is pastel in both), outlined in ink. */
+.sheet:not(.vpage)[data-conf="certain"] .shin-say .bubble,
+.sheet:not(.vpage)[data-conf="sure"] .shin-say .bubble,
+.sheet:not(.vpage)[data-conf="certain"] .shin-say .bubble::before,
+.sheet:not(.vpage)[data-conf="sure"] .shin-say .bubble::before {
+  background: #FFFFFF;
+  border-color: var(--tone-ink);
+  box-shadow: none;
+}
+.sheet:not(.vpage)[data-conf="certain"] .shin-say .bubble-text,
+.sheet:not(.vpage)[data-conf="sure"] .shin-say .bubble-text { color: var(--tone-ink); }
