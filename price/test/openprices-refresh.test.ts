@@ -1,7 +1,7 @@
 /* The weekly refresh: retries that ride out a slow spell, and incremental runs (2026-12-20). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchPage, planRun, pageUrl, RETRY_WAITS_MS, FULL_EVERY_DAYS, OVERLAP_DAYS } from '../src/openprices.ts';
+import { fetchPage, planRun, pageUrl, pullCurrency, RETRY_WAITS_MS, FULL_EVERY_DAYS, OVERLAP_DAYS, MAX_PAGE } from '../src/openprices.ts';
 
 const PAGE = { items: [], page: 1, pages: 1, total: 0 };
 
@@ -68,6 +68,52 @@ test('otherwise only rows added since the last good refresh, less the overlap', 
 test('a failed week is covered next week: since follows the last GOOD refresh, not the last attempt', () => {
   /* The mark moves only when a run finished, so two weeks after the last good one the window is 17 days. */
   assert.equal(planRun(ago(14), ago(21), NOW).since, ago(14 + OVERLAP_DAYS));
+});
+
+/* A fake feed that behaves like the API on 2026-12-20: oldest-added first, `created__gte` inclusive,
+ * and HTTP 400 for any page past the cap. */
+function feed(createdTimes: string[], size: number, maxPage: number) {
+  const items = createdTimes.map((created, i) => ({ id: i + 1, created }));
+  const asked: Array<{ page: number; since: string | null }> = [];
+  const get = async (_c: string, page: number, since: string | null) => {
+    asked.push({ page, since });
+    if (page > maxPage) throw new Error('openprices USD page ' + page + ' failed after 4 attempts: Error: HTTP 400');
+    const rows = items.filter((it) => since === null || it.created >= since);
+    return { items: rows.slice((page - 1) * size, page * size) as any, page, pages: Math.ceil(rows.length / size), total: rows.length };
+  };
+  return { get, asked };
+}
+const t0 = Date.parse('2026-01-01T00:00:00Z');
+const minutes = (n: number) => Array.from({ length: n }, (_, i) => new Date(t0 + i * 60_000).toISOString());
+
+test('the cap is the 50,000th row: 500 pages of 100', () => {
+  assert.equal(MAX_PAGE, 500);
+});
+
+test('a feed longer than the page cap is read whole, never asking past the cap (the 2026-12-20 page 501 failure)', async () => {
+  const f = feed(minutes(23), 2, 3);
+  const seen = new Set<number>();
+  const r = await pullCurrency('USD', null, (items) => items.forEach((i: any) => seen.add(i.id)), f.get, async () => {}, 3);
+  assert.equal(seen.size, 23);
+  assert.ok(f.asked.every((a) => a.page <= 3));
+  assert.ok(r.windows > 1);
+  assert.equal(r.total, 23);
+});
+
+test('an incremental pull starts from its since, and a restart moves to the last row it got', async () => {
+  const times = minutes(10);
+  const f = feed(times, 2, 2);
+  const seen = new Set<number>();
+  await pullCurrency('USD', times[4], (items) => items.forEach((i: any) => seen.add(i.id)), f.get, async () => {}, 2);
+  assert.deepEqual([...seen].sort((a, b) => a - b), [5, 6, 7, 8, 9, 10]);
+  assert.equal(f.asked[0].since, times[4]);
+  assert.equal(f.asked[2].since, times[7]);
+});
+
+test('more rows on one timestamp than the cap holds fails loudly instead of looping', async () => {
+  const f = feed(Array(7).fill('2026-01-01T00:00:00.000Z'), 2, 1);
+  await assert.rejects(pullCurrency('USD', null, () => {}, f.get, async () => {}, 1), /cannot page past 1 pages/);
+  assert.ok(f.asked.length < 5);
 });
 
 test('the page asks oldest-added first, and an incremental page carries the since filter', () => {

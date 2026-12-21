@@ -122,6 +122,8 @@ interface ApiItem {
   readonly location_id: number | null;
   readonly location_osm_id: number | null;
   readonly location: ApiLocation | null;
+  /** When the row was added to Open Prices; the feed is paged in this order (see pullCurrency). */
+  readonly created?: string;
 }
 
 export interface ApiPage {
@@ -187,6 +189,60 @@ export async function fetchPage(
       }
       await wait(RETRY_WAITS_MS[attempt]);
     }
+  }
+}
+
+/**
+ * The API refuses any page past its 50,000th row: HTTP 400 "Maximum page reached", seen 2026-12-20 at
+ * USD page 501 of 510 (50,956 USD rows), and the same at size 50 page 1001. A pass that needs more
+ * starts again from the `created` time of the last row it got (see pullCurrency).
+ */
+export const MAX_PAGE = Math.floor(50_000 / PAGE_SIZE);
+
+type PageGetter = (currency: string, page: number, since: string | null) => Promise<ApiPage>;
+
+/**
+ * One currency, oldest-added first, every row at or after `since` (every row when null). Pages up to
+ * `maxPage`, then restarts with `since` set to the last row's `created`, so the 50,000-row cap never
+ * stops it. The restart re-reads the row(s) on that exact time; storing is an upsert on
+ * (seller, seller_sku, seen_on), so a re-read row is written once. Throws, loudly, if a restart would
+ * not move forward (more than a cap's worth of rows on one timestamp), instead of looping.
+ */
+export async function pullCurrency(
+  currency: string,
+  since: string | null,
+  onItems: (items: readonly ApiItem[]) => void,
+  get: PageGetter = fetchPage,
+  pause: () => Promise<unknown> = () => sleep(DELAY_MS),
+  maxPage: number = MAX_PAGE,
+): Promise<{ rows: number; requests: number; total: number; windows: number }> {
+  let from = since;
+  let total = -1;
+  let rows = 0;
+  let requests = 0;
+  for (let windows = 1; ; windows += 1) {
+    let page = 1;
+    let batch = await get(currency, page, from);
+    requests += 1;
+    if (total < 0) total = batch.total;
+    const pages = Math.max(1, batch.pages);
+    let last: string | null = null;
+    for (;;) {
+      onItems(batch.items);
+      rows += batch.items.length;
+      if (batch.items.length > 0) last = batch.items[batch.items.length - 1].created ?? null;
+      if (page >= pages) return { rows, requests, total, windows };
+      if (page >= maxPage) break;
+      page += 1;
+      await pause();
+      batch = await get(currency, page, from);
+      requests += 1;
+    }
+    if (last === null || last === from) {
+      throw new Error(`openprices ${currency}: cannot page past ${maxPage} pages from ${from ?? 'the start'} (last row added ${last})`);
+    }
+    from = last;
+    await pause();
   }
 }
 
@@ -535,19 +591,10 @@ async function main(): Promise<void> {
   const plan = planRun(readMeta(db, OPENPRICES_REFRESHED_KEY), readMeta(db, OPENPRICES_FULL_KEY), new Date(), process.argv.includes('--full'));
   console.log(plan.full ? '  mode: full (every row)' : `  mode: incremental (rows added since ${plan.since})`);
   for (const currency of CURRENCIES.filter((c) => only === null || c === only)) {
-    const before = t.pulled;
-    const first = await fetchPage(currency, 1, plan.since);
-    const pages = Math.max(1, first.pages);
-    let page = 1;
-    let batch: ApiPage = first;
-    for (;;) {
-      for (const item of batch.items) importItem(db, cat, item, currency, t);
-      if (page >= pages) break;
-      page += 1;
-      await sleep(DELAY_MS);
-      batch = await fetchPage(currency, page, plan.since);
-    }
-    console.log(`  ${currency}: ${t.pulled - before} rows over ${pages} pages (API total ${first.total})`);
+    const r = await pullCurrency(currency, plan.since, (items) => {
+      for (const item of items) importItem(db, cat, item, currency, t);
+    });
+    console.log(`  ${currency}: ${r.rows} rows over ${r.requests} pages in ${r.windows} window(s) (API total ${r.total})`);
   }
   /* Only a full pull of BOTH currencies counts as full. */
   if (plan.full && only === null) {
