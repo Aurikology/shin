@@ -12,9 +12,15 @@ test('the camera is black in both themes, so its status bar icons are light (sty
 });
 
 test('every other screen follows the theme in force: light ground, dark icons', () => {
-  assert.equal(systemBarStyle('progress', 'light'), 'LIGHT');
-  assert.equal(systemBarStyle('progress', 'dark'), 'DARK');
+  assert.equal(systemBarStyle('you', 'light'), 'LIGHT');
+  assert.equal(systemBarStyle('you', 'dark'), 'DARK');
   assert.equal(systemBarStyle(undefined, 'light'), 'LIGHT');
+});
+
+/* Receipt design 2026-12-20: Progress opens on the violet field, pastel in both themes, so its icons stay dark. */
+test('Progress opens on a pastel field in both themes, so its status bar icons are dark (style LIGHT)', () => {
+  assert.equal(systemBarStyle('progress', 'light'), 'LIGHT');
+  assert.equal(systemBarStyle('progress', 'dark'), 'LIGHT');
 });
 
 function fakeWin(platform, { available = true } = {}) {

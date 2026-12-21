@@ -75,7 +75,7 @@ test('D14: Progress shows only this phone\'s numbers, from one source, and Setti
   store.reset();
   store.recordVerdict({ kind: 'verdict', tier: 'fair' }, {});
   const html = await progressMarkup();
-  assert.match(html, /<p class="prog-big">1<\/p>/);
+  assert.match(html, /<span data-prog-week>1<\/span>/);
   assert.doesNotMatch(html, /named|I could call/);
   for (const fleet of [t('you_scans_named_row'), t('you_week_two_row'), t('you_corrections_row'), t('you_reading_scan_log')]) {
     assert.ok(!html.includes(fleet), `a fleet-wide row is back: ${fleet}`);
@@ -89,7 +89,7 @@ test('D14: an empty week counts zero, and says how to start', async () => {
   storage.clear();
   store.reset();
   const html = await progressMarkup();
-  assert.match(html, /<p class="prog-big">0<\/p>/);
+  assert.match(html, /<span data-prog-week>0<\/span>/);
   assert.ok(html.includes(t('prog_empty')), 'the empty record does not say how to start');
 });
 

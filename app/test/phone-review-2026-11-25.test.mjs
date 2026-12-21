@@ -80,8 +80,9 @@ test('5. Progress leads with the comparison against the typical shopper, and sho
   const PROG = read('../public/js/screens/progress.js');
   const vs = between(PROG, 'function vsLine(s) {', '\n}\n', 'vsLine');
   assert.match(vs, /prog_vs_none/, 'with no buys the comparison says nothing');
-  const cardsEnd = PROG.indexOf("${vsLine(s)}");
-  assert.ok(cardsEnd > PROG.indexOf('prog-card-under') && cardsEnd < PROG.indexOf('${s.buys ? panelHtml('), 'the comparison is not right under the cards');
+  // Receipt design 2026-12-20: the total sits on the coloured field; the comparison opens the torn receipt under it.
+  const vsAt = PROG.indexOf('${vsLine(shown)}');
+  assert.ok(vsAt > PROG.indexOf('data-prog-under') && vsAt > PROG.indexOf('prog-paper') && vsAt < PROG.indexOf("'prog_recent_h'"), 'the comparison is not right under the total');
   for (const k of ['prog_under_h', 'prog_vs_none', 'prog_vs_less', 'prog_under_sub']) {
     const en = String(typeof t(k) === 'function' ? '' : t(k, { pct: '5', n: '2' }));
     assert.ok(!/\bsav(e|ed|ing)\b/i.test(en), `${k} says "saved"`);

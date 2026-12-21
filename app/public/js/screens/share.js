@@ -52,20 +52,20 @@ const H = 1350;
  * the test fails and the table is what gets fixed.
  */
 const TOKENS = {
-  '--ground':     { dark: '#0B0C0E', light: '#EEF2F6' },
-  '--surface':    { dark: '#16181C', light: '#FFFFFF' },
-  '--hairline':   { dark: '#2E333A', light: '#DCE2E9' },
-  '--ink':        { dark: '#F7F5F2', light: '#14161A' },
-  '--ink-muted':  { dark: '#A5ADB8', light: '#5E6570' },
-  '--ink-faint':  { dark: '#848D99', light: '#606771' },
-  '--good':       { dark: '#12B76A', light: '#109F5C' },
-  '--fair':       { dark: '#E8A020', light: '#BA801A' },
-  '--walk':       { dark: '#C23619', light: '#C23619' },
-  '--unknown':    { dark: '#5E6770', light: '#5E6770' },
-  '--good-on':    { dark: '#04140C', light: '#04140C' },
-  '--fair-on':    { dark: '#1A1204', light: '#1A1204' },
-  '--walk-on':    { dark: '#FFFFFF', light: '#FFFFFF' },
-  '--unknown-on': { dark: '#F7F5F2', light: '#F7F5F2' },
+  '--ground':     { dark: '#111210', light: '#FFFFFF' },
+  '--surface':    { dark: '#1B1C19', light: '#FFFFFF' },
+  '--hairline':   { dark: '#34362F', light: '#E7E8E3' },
+  '--ink':        { dark: '#F6F7F1', light: '#111210' },
+  '--ink-muted':  { dark: '#B4B7AB', light: '#5E6058' },
+  '--ink-faint':  { dark: '#A0A397', light: '#676961' },
+  '--good':       { dark: '#8FD97A', light: '#377723' },
+  '--fair':       { dark: '#F3CF74', light: '#896327' },
+  '--walk':       { dark: '#FF9479', light: '#B53D26' },
+  '--unknown':    { dark: '#A0A397', light: '#5E6058' },
+  '--good-on':    { dark: '#111210', light: '#FFFFFF' },
+  '--fair-on':    { dark: '#111210', light: '#FFFFFF' },
+  '--walk-on':    { dark: '#111210', light: '#FFFFFF' },
+  '--unknown-on': { dark: '#111210', light: '#FFFFFF' },
   /*
    * The bright variants, added for the price figure in the ELSEWHERE column
    * (see `col()` below). `--tier` is a FIELD colour -- it is what the verdict
@@ -86,10 +86,10 @@ const TOKENS = {
    * both, just for different tiers: dark walk-bright 6.26, dark unknown-
    * bright 6.66, light good-bright 7.55, light fair-bright 7.65.
    */
-  '--good-bright':    { dark: '#38E08B', light: '#0A6138' },
-  '--fair-bright':    { dark: '#FFC24D', light: '#6F4D0F' },
-  '--walk-bright':    { dark: '#FF6A45', light: '#9A2B14' },
-  '--unknown-bright': { dark: '#93A0AC', light: '#4C535A' },
+  '--good-bright':    { dark: '#A9EC95', light: '#2E661D' },
+  '--fair-bright':    { dark: '#FFDD8C', light: '#73521E' },
+  '--walk-bright':    { dark: '#FFAB95', light: '#A33520' },
+  '--unknown-bright': { dark: '#B4B7AB', light: '#55574F' },
 };
 
 /*
@@ -102,19 +102,19 @@ const TOKENS = {
  * fixed 1080px artboard and must not change with the phone it was made on.
  */
 const TYPE = {
-  '--f-display': '-apple-system, "SF Pro Display", BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif',
-  '--f-ui': '-apple-system, "SF Pro Text", BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif',
-  '--f-mono': '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
-  '--t-price-weight': '800',
-  '--t-price-track': '-.03em',
-  '--t-verdict-weight': '800',
-  '--t-verdict-track': '-.02em',
+  '--f-display': '"Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif',
+  '--f-ui': '"DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif',
+  '--f-mono': '"DM Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  '--t-price-weight': '700',
+  '--t-price-track': '-.058em',
+  '--t-verdict-weight': '700',
+  '--t-verdict-track': '-.06em',
   '--t-body-weight': '400',
   '--t-body-leading': '1.45',
-  '--t-row-weight': '600',
+  '--t-row-weight': '700',
   '--t-label-size': '12px',
-  '--t-label-weight': '600',
-  '--t-label-track': '.12em',
+  '--t-label-weight': '500',
+  '--t-label-track': '.035em',
 };
 
 /**

@@ -8,9 +8,11 @@
  *   2. A thin answer, a scan with no price, and a scan not marked Bought count for nothing.
  *   3. Currencies never mix: the main currency's buys only.
  *   4. Against the typical shopper: (paid - typical) / typical over the buys.
- *   5. The chart is the running total, oldest first, cut by range; an unknown range throws.
+ *   5. The chart (receipt design, 2026-12-20): a period cut into six spans, oldest first, the last holding
+ *      today; each span carries its own figures; an unknown range throws.
  *   6. Bought survives the hundred-row cap; setBought writes and unwrites the mark.
- *   7. The screen: two cards, the chart, the Bought switch, the bar with Progress, + and Settings, and
+ *   7. The screen: the coloured field with the total, the torn receipt with the scans, the chart, the
+ *      Bought switch, the bar with Progress, + and Settings, and
  *      never the word "saved" next to money.
  */
 import { test } from 'node:test';
@@ -56,7 +58,9 @@ test('2. a thin answer, a scan with no price, and a scan not marked Bought count
   assert.equal(s.underCents, 0);
   assert.equal(s.buys, 0);
   assert.equal(s.vsTypicalPct, null);
-  assert.deepEqual(s.series('all'), []);
+  const all = s.period('all');
+  assert.equal(all.underCents, 0);
+  assert.ok(all.bars.every((b) => b.buys === 0 && b.underCents === 0), 'a bar counts something that does not count');
 });
 
 test('3. currencies never mix', () => {
@@ -72,11 +76,19 @@ test('4. against the typical shopper: paid 900 where typical was 1000 is 10% les
   assert.equal(s.vsTypicalPct, -10);
 });
 
-test('5. the chart is the running total, oldest first, cut by range; an unknown range throws', () => {
-  const s = P.progressStats([row('new', 1, ans(400, 500)), row('old', 100, ans(300, 400))], { now: NOW });
-  assert.deepEqual(s.series('all').map((p) => p.cents), [100, 200]);
-  assert.deepEqual(s.series('30d').map((p) => p.cents), [200], 'the 30-day line keeps the running total, not a reset one');
-  assert.throws(() => s.series('1y'));
+test('5. the chart is six spans, oldest first, the last holding today, cut by range; an unknown range throws', () => {
+  const s = P.progressStats([row('new', 1, ans(400, 500)), row('old', 100, ans(300, 400)), row('now', 0, ans(450, 500))], { now: NOW });
+  const all = s.period('all');
+  assert.equal(all.bars.length, 6);
+  assert.equal(all.underCents, 250, 'everything on record');
+  assert.ok(all.bars.every((b, i) => i === 0 || b.from >= all.bars[i - 1].to - 1), 'spans out of order or overlapping');
+  assert.ok(all.bars.at(-1).ids.includes('now') && all.bars.at(-1).ids.includes('new'), 'this month is the last bar');
+  assert.ok(all.bars.some((b) => b.ids.includes('old')), 'a buy on record fell outside every bar of "all"');
+  const d30 = s.period('30d');
+  assert.equal(d30.underCents, 150, 'the 30-day total leaves out the buy from 100 days ago');
+  assert.deepEqual(d30.bars.at(-1).ids.sort(), ['new', 'now'], 'a mark made today belongs to the last bar');
+  assert.equal(d30.bars.reduce((n, b) => n + b.buys, 0), d30.buys, 'the bars and the period disagree');
+  assert.throws(() => s.period('1y'));
 });
 
 test('5b. counts: this week from the record, all time from scanCount', () => {
@@ -99,14 +111,15 @@ test('6. Bought survives the hundred-row cap, and setBought writes and unwrites 
   assert.equal(store.get().history[0].bought, false);
 });
 
-test('7. the screen: two cards, chart, Bought switch, the bar, and no "saved" beside money', () => {
+test('7. the screen: the field and the receipt, chart, Bought switch, the bar, and no "saved" beside money', () => {
   store.reset();
   const id = store.recordVerdict(ans(400, 500), {});
   store.setBought(id, true);
   const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
   const stop = screen.render(root, { go() {}, params: {} });
   const html = root.innerHTML;
-  assert.match(html, /class="prog-cards"/);
+  assert.match(html, /class="prog-field /);
+  assert.match(html, /class="prog-paper /);
   assert.match(html, /class="prog-chart"/);
   assert.match(html, /data-bought="[^"]+" role="switch"\s+aria-checked="true"/);
   assert.match(html, /data-act="progress"[^>]*aria-current="page"/);
@@ -127,24 +140,24 @@ test('7. the screen: two cards, chart, Bought switch, the bar, and no "saved" be
 /* 2026-12-09 walk, read by eye at 360 px: a first visit stacked the comparison line ("Mark a scan as
    Bought to see how you compare"), then a chart panel saying the same thing again ("...Bought below...",
    with nothing below it) over three range buttons that change nothing, under a brand-pink "$0.00".
-   Before the first buy the panel stays out and the zero is drawn quiet; the cards and the comparison
-   line stay from the first visit (Aurik, 2026-11-25). */
-test('8. before the first buy: no chart panel, no range buttons, a quiet zero; after it, all three back', () => {
+   Before the first buy the chart stays out and the zero is drawn quiet; the total and the comparison
+   line stay from the first visit (Aurik, 2026-11-25). Receipt design 2026-12-20: the panel is the barcode chart. */
+test('8. before the first buy: no chart, no range buttons, a quiet zero; after it, all three back', () => {
   store.reset();
   const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
   let stop = screen.render(root, { go() {}, params: {} });
   let html = root.innerHTML;
-  assert.match(html, /class="prog-cards"/, 'the cards show from the first visit');
+  assert.match(html, /data-prog-under/, 'the total shows from the first visit');
   assert.match(html, /class="prog-vs /, 'the comparison line shows from the first visit');
-  assert.doesNotMatch(html, /class="prog-panel"/, 'an empty chart panel repeats the comparison line');
+  assert.doesNotMatch(html, /class="prog-chart"/, 'an empty chart repeats the comparison line');
   assert.doesNotMatch(html, /data-range=/, 'range buttons with no buys change nothing');
-  assert.match(html, /prog-card-under prog-none/, 'the zero total is drawn in the brand colour');
+  assert.match(html, /prog-sum prog-none/, 'the zero total is not drawn quiet');
   stop();
   const id = store.recordVerdict(ans(400, 500), {});
   store.setBought(id, true);
   stop = screen.render(root, { go() {}, params: {} });
   html = root.innerHTML;
-  assert.match(html, /class="prog-panel"/);
+  assert.match(html, /class="prog-chart"/);
   assert.match(html, /data-range="30d"/);
   assert.doesNotMatch(html, /prog-none/);
   stop();
@@ -176,6 +189,7 @@ test('10. each recent row says when, beside the name', () => {
   store.recordVerdict(ans(400, 500), {});
   const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
   const stop = screen.render(root, { go() {}, params: {} });
-  assert.match(root.innerHTML, /<div class="prog-row-n"><b>[^<]+<\/b><time class="prog-time" datetime="[^"]+">0 min ago<\/time><\/div>/);
+  // Receipt design 2026-12-20: name, then the prices, then the answer's word and when, as the kit's rows.
+  assert.match(root.innerHTML, /<div class="prog-row-t">\s*<b>[^<]+<\/b>[\s\S]*?<time class="prog-time" datetime="[^"]+">0 min ago<\/time>/);
   stop();
 });
