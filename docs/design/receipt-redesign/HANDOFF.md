@@ -40,7 +40,8 @@ After each: mark the tag in BUILT (screens-md.mjs), regenerate SCREENS.md, run t
 file.
 
 ## Then
-- Pictures of every reachable tag, light and dark, EN and FR.
+- (done) Pictures of every reachable tag, light and dark, EN and FR: `built/tags/index.md`, one JPEG a tag (74 of 77; a83 is
+  not drawn in this build, a94 and a96 need the App Store's prices inside the phone app).
 - `PEXI_GATE_PREV=<commit shoppers have> node scripts/full-test.mjs --out <folder>` under caffeinate, after the setup in the PC's
   mail 20261220170459-pc-c1168a (~/pexi-playwright, catalogue and prices). Run `--only iphone-rules,iphone-allow,phone-planted,phone`
   first. Fix the runner, never the proof; raise floors, never lower them. Read summary.md, mail the result.

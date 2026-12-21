@@ -1,0 +1,82 @@
+# Every reachable screen, English and French, light and dark
+
+Taken 2026-12-21 at 390 x 844 from the branch, by the scratch driver tags.mjs (headless Chrome, a still aisle
+picture as the camera). Left to right: English light, English dark, French light, French dark.
+
+- [a1](a1.jpg) Welcome, the PEXI name
+- [a3](a3.jpg) Welcome question: where do you shop most
+- [a4](a4.jpg) Welcome question: how often per week
+- [a6](a6.jpg) Welcome question: where did you hear about us
+- [a24](a24.jpg) Welcome: camera and location permissions
+- [a30](a30.jpg) Pick your Pexi (attitude and your three price ranges)
+- [a32](a32.jpg) Camera (where the app opens)
+- [a33](a33.jpg) Camera, barcode found, barcode button lit (same frame as a32: the test camera shows a barcode)
+- [a34](a34.jpg) Camera at rest (photo button) (same frame as a32)
+- [a35](a35.jpg) Camera with no live feed (drawn shelf instead)
+- [a36](a36.jpg) Camera, frame frozen while Pexi reads it
+- [a37](a37.jpg) Working sheet, the three-step wait
+- [a38](a38.jpg) Verdict sheet, first look (word and price)
+- [a39](a39.jpg) Verdict sheet, half open (rail, why, correct and share)
+- [a40](a40.jpg) Verdict sheet, fully open (Pexi's lines, thumbs, Done)
+- [a41](a41.jpg) Thanks toast after the thumbs, with Undo
+- [a42](a42.jpg) Refusal sheet, first look (Pexi will not call this)
+- [a43](a43.jpg) Refusal sheet, half open (evidence and cheaper swaps)
+- [a44](a44.jpg) Needs a connection sheet (scan with no signal)
+- [a45](a45.jpg) Going rate card, first look (range, no shelf price typed)
+- [a46](a46.jpg) Going rate card, half open (the sellers behind the range)
+- [a47](a47.jpg) Which one is it? (stand-in item list)
+- [a48](a48.jpg) Not this? (other search results)
+- [a49](a49.jpg) Price pad (type the shelf price)
+- [a50](a50.jpg) Which shop are you in? (store picker)
+- [a51](a51.jpg) Price written down card (price saved with no verdict)
+- [a52](a52.jpg) Type what it is (name the item)
+- [a53](a53.jpg) Saved (the list)
+- [a54](a54.jpg) Saved, nothing saved yet
+- [a55](a55.jpg) Saved, could not be read (Try again)
+- [a56](a56.jpg) Saved item detail, with its scan (read only)
+- [a57](a57.jpg) Saved item detail, saved facts only
+- [a58](a58.jpg) Past scans (the list)
+- [a59](a59.jpg) Past scans, nothing scanned yet
+- [a60](a60.jpg) Past scans, could not be read (Try again)
+- [a61](a61.jpg) Past scan detail, a verdict (read only)
+- [a62](a62.jpg) Past scan detail, a refusal (read only)
+- [a63](a63.jpg) Recently removed (the list)
+- [a64](a64.jpg) Recently removed, nothing removed
+- [a65](a65.jpg) Recently removed, could not be read (Try again)
+- [a66](a66.jpg) You (settings, data, language)
+- [a71](a71.jpg) Tell Pexi the price (correction form)
+- [a72](a72.jpg) Tell Pexi the price, thank-you state
+- [a73](a73.jpg) Share (the card image)
+- [a74](a74.jpg) Share, card drawn as plain text
+- [a75](a75.jpg) This screen could not open (render failure page)
+- [a76](a76.jpg) Pexi cannot open (JavaScript off)
+- [a82](a82.jpg) Answer sheet with your earlier prices (price history chart)
+- a83 Price pad with the good-price or better-buy choice: not drawn in this build: the choice shows only when "Find a better buy" answers (SWITCHING_ON is false)
+- [a85](a85.jpg) Savings Overview (recently scanned, measured savings)
+- [a86](a86.jpg) Savings Overview, nothing scanned yet
+- [a87](a87.jpg) Answer sheet, first look (headline and figures)
+- [a88](a88.jpg) Answer sheet, half open (sources, other options, correct it)
+- [a89](a89.jpg) Answer sheet, fully open (thumbs, Done)
+- [a90](a90.jpg) Answer sheet, could not answer (Try again)
+- [a91](a91.jpg) Past scan detail, an answer (read only)
+- a94 Pexi Plus (subscription screen): no picture here: the plans and prices come from the App Store, only inside the phone app (a browser gets a95)
+- [a95](a95.jpg) Pexi Plus, in a browser (Subscribe in the app)
+- a96 Pexi Plus, the two plans with store prices: no picture here: as a94
+- [a97](a97.jpg) Camera and location permissions, on its own
+- [a98](a98.jpg) Catalogue answer sheet (the product and its price range)
+- [a99](a99.jpg) Not in the catalogue (type the product name)
+- [a100](a100.jpg) Price verdict bell, first look (his word, the bell, Save)
+- [a101](a101.jpg) Price verdict bell, half open (notes, prices seen, correct it)
+- [a102](a102.jpg) Price verdict bell, fully open (thumbs, Done)
+- [a107](a107.jpg) Which one is it? (the typed name's top three catalogue matches)
+- [a108](a108.jpg) Pexi hit a problem sheet (server fault on a scan)
+- [a109](a109.jpg) Price saved toast after a correction, back on the viewfinder
+- [a110](a110.jpg) Past scan detail, a price range with no verdict (read only)
+- [a111](a111.jpg) Saved item detail, a price range with no verdict
+- [a112](a112.jpg) Terms, Privacy and Data (the one document, Accept and continue)
+- [a113](a113.jpg) Everyday groceries banner over the camera
+- [a114](a114.jpg) Pexi is busy sheet (a web page came back instead of an answer)
+- [a115](a115.jpg) Please update Pexi (this build is too old)
+- [a116](a116.jpg) How Pexi works, the new-user walkthrough
+- [a117](a117.jpg) Welcome: choose your gender
+- [a118](a118.jpg) Progress: scans, under the typical price, chart, Bought
