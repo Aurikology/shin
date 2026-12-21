@@ -1,4 +1,4 @@
-# Where the receipt redesign stands (2026-12-21, 12:10 Toronto)
+# Where the receipt redesign stands (2026-12-21, 13:10 Toronto): THE ORDER IS FINISHED
 
 Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
 `node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
@@ -76,6 +76,12 @@ file.
   DatabaseSync, pausing only between steps. Reported, not fixed here: moving it off the main thread is server work for main.
 - 12:10: iphone-extras running by hand (`PEXI_GATE_PREV=2001dab run.sh test c04e6380 extras`): install over build 16 with a
   saved item, cold start, no server, largest text. Then the results mail, the order's ack, and --done.
+- 12:51: iphone-extras GREEN on c04e6380 over build 16 (2001dab), after the check learnt the redesign's words (54a30748):
+  the item saved in build 16 is listed before and after the update, cold start 4.9-6.0 s, no-server opens on the camera.
+  Its largest-text paywall showed the plan's name one word a line beside the price: fixed 6b46ed5a (price under the name
+  from 125% text; WebKit at 390 seen, not yet on an iPhone at the largest size). app 2913/0, ux 576/0.
+- 13:10: FINISHED. Results mailed to the PC, order 20261221052347-pc-2c09f4 acked, job marked --done.
+  Open, none of it this branch's: the server's warm-up stall on main (above); the real-phone checklist (below), a person's.
 - PEXI_GATE_PREV written: 2001dab (build 16, 1.0.1, the newest build any mail names). Assumed that is what shoppers have.
 - (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
   `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
