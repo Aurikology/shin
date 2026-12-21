@@ -682,7 +682,9 @@ export default {
       const input = root.querySelector('#you-ref-input');
       const btn = root.querySelector('[data-act="ref-use"]');
       const code = (input?.value ?? '').trim();
-      if (!code || !ctx.api?.redeemReferral) return;
+      // An empty press used to change nothing (full test, 2026-12-21): say what a code is, cursor to the box.
+      if (!code) { refStatus(t('ref_bad_code')); input?.focus(); return; }
+      if (!ctx.api?.redeemReferral) return;
       if (btn) btn.disabled = true;
       const res = await ctx.api.redeemReferral(code);
       if (ac.signal.aborted) return;

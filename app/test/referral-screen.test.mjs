@@ -78,3 +78,33 @@ test('a spent week offers the invite on the paywall, and it leads to the invite 
   assert.doesNotMatch(t('paywall_invite'), /\bvous\b/);
   setLocale('en');
 });
+
+test('pressing Use with no code typed says what a code is and puts the cursor in the box (the full test saw it change nothing)', async () => {
+  setLocale('en');
+  const els = new Map();
+  const stub = (sel) => {
+    if (!els.has(sel)) {
+      const listeners = {};
+      els.set(sel, {
+        sel, value: '', textContent: '', hidden: false, disabled: false, dataset: {}, style: {}, focused: 0,
+        focus() { this.focused += 1; }, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, toggleAttribute() {},
+        classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+        querySelector: (s) => stub(`${sel} ${s}`), querySelectorAll: () => [], closest: () => null,
+        addEventListener(type, fn) { (listeners[type] ??= []).push(fn); }, removeEventListener() {}, listeners,
+      });
+    }
+    return els.get(sel);
+  };
+  const root = { innerHTML: '', querySelector: stub, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {}, contains: () => false };
+  const asked = [];
+  try {
+    you.render(root, { api: { quota: () => new Promise(() => {}), referral: () => new Promise(() => {}), redeemReferral: async (c) => { asked.push(c); return { ok: false, reason: 'unknown_code' }; } }, go() {}, replace() {}, params: {}, build: 'test' });
+  } catch { /* wiring past the form may want more of a page */ }
+  const submit = stub('[data-ref-form]').listeners.submit?.[0];
+  assert.ok(submit, 'the invite form has a submit handler');
+  stub('#you-ref-input').value = '   ';
+  await submit({ preventDefault() {} });
+  assert.equal(asked.length, 0, 'an empty code is never sent');
+  assert.equal(stub('[data-ref-status]').textContent, t('ref_bad_code'));
+  assert.equal(stub('#you-ref-input').focused, 1, 'the cursor goes to the code box');
+});
