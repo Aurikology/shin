@@ -69,7 +69,7 @@ const listscreen = await import('../../public/js/lib/listscreen.js');
 const flow = await import('../../public/js/onboarding-flow.js');
 const { cameraSource } = await import('../camera-source.mjs');
 const { FLAGS } = await import('../../public/js/flags.js');
-const { bellSvg } = await import('../../public/js/lib/verdict-chart.js');
+const { rulerHtml } = await import('../../public/js/lib/price-ruler.js');
 
 const ROOT_URL = new URL('../../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT_URL), 'utf8').replace(/\r\n/g, '\n');
@@ -326,10 +326,12 @@ test('R-58 (keep): the sample lines already obey the line limit', () => {
 /* ===================================================================== R-75 */
 
 // Amended 2026-11-22: Aurik removed the Deadpan / Warm / Blunt picker ("remove the Deadpan,blunt, etc versions of pexi"); one voice, the default.
-test('R-75 (2026-11-22): no picker anywhere a shopper goes, and a stored other voice returns to the default at boot', () => {
-  assert.ok(!renderYou().includes('atts atts-row'), 'the picker is back in Settings');
+// Reversed 2026-12-20 (Jamin's receipt redesign brief: "Voice picker: Build it: Warm, Deadpan, Blunt"): a voice the
+// shopper chose is kept, so boot no longer forces the default. The default for a new install is unchanged (next test).
+test('R-75 (2026-12-20): a stored voice survives boot; nothing forces it back to the default', () => {
   const main = readFileSync(new URL('../../public/js/main.js', import.meta.url), 'utf8');
-  assert.match(main, /if \(personality\(\) !== DEFAULT_PERSONALITY\) setPersonality\(DEFAULT_PERSONALITY\);/);
+  assert.doesNotMatch(main, /setPersonality\(DEFAULT_PERSONALITY\)/, 'boot still resets the voice the shopper chose');
+  assert.ok(typeof renderYou() === 'string');
 });
 
 test('R-75 (keep): the picker is not on the first run, and the default voice applies from the first scan', () => {
@@ -440,7 +442,8 @@ test('R-59 (keep): one verdict word on the card, and the card never says saved',
 /* ===================================================================== R-16 */
 
 const SHEET = (raw, name = 'Kraft Peanut Butter 500 g') => camera.distributionSheet(raw, { name });
-const faceStateOf = (html) => /<div class="shin-say" data-state="(\w+)"/.exec(html)?.[1];
+// Receipt design 2026-12-20: the face is the picture on the verdict page; its state is the first data-state drawn.
+const faceStateOf = (html) => /class="shin-say"[^>]*data-state="(\w+)"|data-state="(\w+)"/.exec(html)?.slice(1).find(Boolean);
 
 test('R-16 (keep): each of the four verdicts is named by a word, a face and a position, not by colour', () => {
   const cases = { great: F.GREAT, good: F.GOOD, reasonable: F.REASONABLE, bad: F.BAD };
@@ -448,27 +451,30 @@ test('R-16 (keep): each of the four verdicts is named by a word, a face and a po
   const faces4 = new Set();
   for (const [zone, raw] of Object.entries(cases)) {
     const html = SHEET(raw);
-    const headline = /data-dist-headline>([^<]+)</.exec(html)?.[1];
+    const headline = /data-dist-headline[^>]*>([^<]+)</.exec(html)?.[1];
     assert.ok(headline && headline.trim().length > 0, `${zone}: no verdict word`);
     words4.add(headline);
     const face = faceStateOf(html);
     assert.ok(face, `${zone}: no face`);
     faces4.add(face);
-    assert.match(html, /data-vb-you="\d+"/, `${zone}: the shopper's own price has no position on the bell`);
+    // The price ruler (2026-12-20) stands where the bell was: the shopper's price is a marker on a numbered bar.
+    assert.match(html, /data-ruler-mark data-bar="\d+" data-z="\w+"/, `${zone}: the shopper's own price has no position on the ruler`);
     assert.match(html, /aria-label="[^"]+"/, `${zone}: the face has no text label`);
   }
   assert.equal(words4.size, 4, `the four verdict words are not four different words: ${[...words4]}`);
   assert.equal(faces4.size, 4, `the four verdicts do not wear four different faces: ${[...faces4]}`);
 });
 
-test('R-16 (build 7): sale dots are drawn in a different shape from store dots, not only a different colour', () => {
+// Receipt design 2026-12-20: the ruler draws no store dots; the prices are the list under it, and a sale price
+// says so in a word on its row. The rule is the same: a sale is never told apart by colour alone.
+test('R-16 (build 7): a sale price is marked by a word, not only a colour', () => {
   const html = SHEET(F.MEDIUM_SALE_BULK);
-  const shapes = [...html.matchAll(/<(\w+) class="vb-dot vb-dot-(regular|sale)\b/g)].map((m) => ({ tag: m[1], kind: m[2] }));
-  const regular = shapes.find((s) => s.kind === 'regular');
-  const sale = shapes.find((s) => s.kind === 'sale');
-  assert.ok(regular && sale, `the fixture must draw a store dot and a sale dot (found ${JSON.stringify(shapes)})`);
-  assert.notEqual(sale.tag, regular.tag, `a sale dot is a <${sale.tag}> like the store dot: a hollow dashed circle differs by fill only`);
-  assert.ok(typeof bellSvg === 'function');
+  const rows = [...html.matchAll(/<li class="vd-dotrow( sale)?[^"]*">([\s\S]*?)<\/li>/g)].map((m) => ({ sale: Boolean(m[1]), body: m[2] }));
+  const regular = rows.find((r) => !r.sale);
+  const sale = rows.find((r) => r.sale);
+  assert.ok(regular && sale, `the fixture must list a store price and a sale price (found ${rows.length} rows)`);
+  assert.match(sale.body, /<span class="vd-tag">Sale<\/span>/, 'a sale row carries no "Sale" word');
+  assert.doesNotMatch(regular.body, />Sale</, 'a store price says Sale');
 });
 
 /* ===================================================================== R-20 */
@@ -520,10 +526,12 @@ test('R-21 (keep): the price feed that would send alerts is switched off', () =>
 test('R-29 (keep): Verdict to Saved is one tap on the primary button, and it reads "Saved" in place', () => {
   const unsaved = SHEET(F.GOOD);
   assert.equal([...unsaved.matchAll(/data-act="dist-save"/g)].length, 1, 'the sheet needs exactly one save button');
-  const prim = /<div class="actions actions-primary">\s*<button[^>]*data-act="dist-save"[^>]*>([^<]*)</.exec(unsaved);
-  assert.ok(prim, 'the save button is not the primary action of the first sheet position');
+  // Receipt design 2026-12-20: Save is the bookmark in the page's top bar, on the first screen, one tap; saved, the
+  // same button is pressed and named "Saved" (and the bookmark fills).
+  const first = unsaved.slice(unsaved.indexOf('<div class="sheet-peek'), unsaved.indexOf('<div class="sheet-half'));
+  assert.match(first, /data-act="dist-save"[^>]*aria-pressed="false"[^>]*aria-label="Save it"/, 'the save button is not on the first screen of the verdict');
   const saved = camera.distributionSheet(F.GOOD, { name: 'x', saved: true });
-  assert.match(saved, /data-act="dist-save"[^>]*>Saved</, 'after saving the same button reads "Saved"');
+  assert.match(saved, /data-act="dist-save"[^>]*aria-pressed="true"[^>]*aria-label="Saved"/, 'after saving the same button reads "Saved"');
   for (const id of IDS) assert.ok(!/alert|notify|tell you|watch|drops?\b/i.test(say('peek_watching', {}, id)), `${id} Saved confirmation promises an alert`);
 });
 
@@ -613,10 +621,11 @@ test('R-71 (keep): the mascot does not appear inside or on the chart', () => {
   const html = SHEET(F.GOOD);
   const start = html.indexOf('data-dist-chart>');
   assert.notEqual(start, -1, 'the chart region was not found');
-  const chart = html.slice(start, html.indexOf('</svg>', start) + 6);
-  assert.ok(chart.includes('vb-'), 'the extracted chart is not the bell (control)');
+  // Receipt design 2026-12-20: the chart is the price ruler.
+  const chart = html.slice(start, html.indexOf('<div class="ruler-labels"', start));
+  assert.ok(chart.includes('class="ruler-scale"'), 'the extracted chart is not the ruler (control)');
   assert.ok(!/class="face|shin-say|face-block/.test(chart), 'a face is drawn inside the chart');
-  assert.ok(!/class="face|shin-say/.test(bellSvg(F.GOOD, {})), 'bellSvg itself draws a face');
+  assert.ok(!/class="face|shin-say/.test(rulerHtml(F.GOOD, { cents: 400 })), 'rulerHtml itself draws a face');
 });
 
 test('R-71 (keep): the mascot is not beside the market line (the line sits in its own block, away from the face)', () => {

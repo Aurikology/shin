@@ -28,7 +28,7 @@
  *
  * Run: node --test --test-global-setup=test/setup/global.mjs test/ux/ux-b7-motion.test.mjs
  */
-import { test, mock } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -330,68 +330,50 @@ test('R-88 (keep): the confidence dots and the word arrive with the verdict, wit
 
 /* ===================================================================== R-89 */
 
-function makeRaf() {
-  const state = { clock: 0, queue: [] };
-  globalThis.requestAnimationFrame = (fn) => { state.queue.push(fn); return state.queue.length; };
-  globalThis.cancelAnimationFrame = () => { state.queue.length = 0; };
-  mock.method(globalThis.performance, 'now', () => state.clock);
-  state.step = (dt) => { state.clock += dt; const q = state.queue.splice(0); for (const fn of q) fn(state.clock); };
-  state.restore = () => { delete globalThis.requestAnimationFrame; delete globalThis.cancelAnimationFrame; mock.restoreAll(); };
-  return state;
-}
-
-function runMorph(options = {}) {
-  const raf = makeRaf();
-  try {
-    const host = new MiniElement('div', doc);
-    camera.morphBell(host, F.GOOD, F.BAD, { reduced: false, ...options });
-    const frames = [{ t: 0, html: host.innerHTMLRaw, morphing: host.classList.contains('vd-morphing') }];
-    for (let t = 0; t < 1500; t += 20) {
-      raf.step(20);
-      frames.push({ t: raf.clock, html: host.innerHTMLRaw, morphing: host.classList.contains('vd-morphing') });
-      if (!host.classList.contains('vd-morphing') && raf.queue.length === 0) break;
-    }
-    return frames;
-  } finally { raf.restore(); }
-}
-
-test('R-89 (build 7): a better answer moves the bell in at most 400 ms', () => {
-  const frames = runMorph();
-  const done = frames.find((f) => f.t > 0 && !f.morphing);
-  assert.ok(done, 'the morph never finished within 1.5 s');
-  assert.ok(done.t <= 400, `the bell morph runs ${done.t} ms; R-89 allows 400`);
-});
-
-test('R-89 (keep): the morph is drawn still under reduced motion', () => {
-  const raf = makeRaf();
-  try {
-    const host = new MiniElement('div', doc);
-    camera.morphBell(host, F.GOOD, F.BAD, { reduced: true });
-    assert.equal(raf.queue.length, 0, 'a frame was queued under reduced motion');
-    assert.ok(host.innerHTMLRaw.length > 100, 'nothing was drawn');
-    assert.ok(!host.classList.contains('vd-morphing'));
-  } finally { raf.restore(); }
-});
-
-test('R-89 (keep): numbers appear once and never count through other values while the bell moves', () => {
-  const frames = runMorph();
-  assert.ok(frames.length > 5, 'too few frames to judge');
-  // The first frame is the host before the first animation frame has run (empty); every drawn frame is compared.
-  const texts = frames.map((f) => f.html.replace(/<(style|defs)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
-  assert.ok(texts.length > 5, 'too few drawn frames');
-  const distinct = [...new Set(texts)];
-  assert.equal(distinct.length, 1, `the visible text changes during the morph (a counting number): ${distinct.slice(0, 3).join(' | ')}`);
-});
-
-test('R-89 (build 7): the first draw of the chart is complete within 260 ms, with the sheet', () => {
-  const ends = [];
+/*
+ * Receipt design 2026-12-20: the price ruler replaced the bell, and the bell's morph (camera.morphBell) went with it.
+ * A better answer now redraws the page in place, still (.is-still: no entrance animation), and the ruler's marker
+ * simply stands on its new bar. R-89's four rules are kept against what is drawn now.
+ */
+const RULER_SRC = readFileSync(new URL('../../public/js/lib/price-ruler.js', import.meta.url), 'utf8');
+const vpageAnimations = () => {
+  const out = [];
   for (const r of RULES.filter((x) => !isReduce(x) && !isNoPref(x))) {
-    if (!selectorsOf(r).some((s) => /\.vb-/.test(s))) continue;
-    for (const a of animationsOf(r)) if (Number.isFinite(a.durationMs) && a.iterations !== Infinity) ends.push({ end: a.durationMs + a.delayMs, name: a.name, from: where(r) });
+    if (!selectorsOf(r).some((sel) => /\.vpage|\.ruler/.test(sel))) continue;
+    for (const a of animationsOf(r)) if (Number.isFinite(a.durationMs) && a.iterations !== Infinity) out.push({ end: a.durationMs + a.delayMs, name: a.name, from: where(r), sel: selectorsOf(r).join(', ') });
   }
-  assert.ok(ends.length > 3, 'cannot find the chart animations');
+  return out;
+};
+
+test('R-89 (build 7): a better answer moves nothing for more than 400 ms: the ruler has no animation of its own, and an in-place redraw is still', () => {
+  const ruler = vpageAnimations().filter((a) => /\.ruler/.test(a.sel));
+  assert.deepEqual(ruler, [], 'the ruler animates; R-89 allows a move of at most 400 ms and none is designed');
+  const moving = vpageAnimations().filter((a) => /sheet-peek/.test(a.sel));
+  assert.ok(moving.length >= 1, 'control: the first draw of the page animates, so the check below can see it');
+  assert.ok(moving.every((a) => /:not\(\.is-still\)/.test(a.sel)), `an animation inside the page runs on a redraw too: ${moving.map((a) => a.sel).join(' | ')}`);
+  const long = vpageAnimations().filter((a) => a.end > 400);
+  assert.deepEqual(long.map((a) => a.from), [], 'something on the verdict page moves for more than 400 ms');
+  const CAMERA = readFileSync(new URL('../../public/js/screens/camera.js', import.meta.url), 'utf8');
+  assert.match(CAMERA, /distRuler\(v, \{ trying, still \}\)/, 'the ruler is no longer drawn still on a redraw');
+});
+
+test('R-89 (keep): the page is drawn still under reduced motion', () => {
+  const reduced = RULES.filter((x) => isReduce(x) && selectorsOf(x).some((sel) => /\.vpage/.test(sel)));
+  assert.ok(reduced.length >= 1, 'no reduced-motion rule for the verdict page');
+  const decls = reduced.map((r) => r.decls.get('animation') ?? '').join(' ');
+  assert.match(decls, /\bnone\b/, 'the page entrance still animates under reduced motion');
+});
+
+test('R-89 (keep): numbers appear once and never count through other values', () => {
+  assert.doesNotMatch(RULER_SRC, /requestAnimationFrame|setInterval|countUp/, 'the ruler counts or animates a number');
+  assert.ok(RULER_SRC.includes('export function rulerHtml'), 'control: the ruler source was read');
+});
+
+test('R-89 (build 7): the first draw of the page, ruler included, is complete within 260 ms', () => {
+  const ends = vpageAnimations();
+  assert.ok(ends.length >= 3, 'cannot find the page animations');
   const longest = ends.reduce((a, b) => (b.end > a.end ? b : a));
-  assert.ok(longest.end <= 260, `the chart finishes drawing at ${longest.end} ms (${longest.name}, ${longest.from}); R-89 asks for 260 with the sheet`);
+  assert.ok(longest.end <= 260, `the page finishes drawing at ${longest.end} ms (${longest.name}, ${longest.from}); R-89 asks for 260 with the sheet`);
 });
 
 /* ===================================================================== R-90 */

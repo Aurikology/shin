@@ -129,13 +129,14 @@ const SCAN = (over = {}) => ({ id: 'h1', at: iso(2), result: { kind: 'refusal', 
 
 /* ===================================================================== R-92 */
 
+// Receipt design 2026-12-20: the settings rows are the design's 62 px options, with a full-width rule between them.
 test('R-92 (build 7): the CSS reader sees the row rules it must audit (negative control)', () => {
-  assert.equal(px(declared('.ilist-row', 'min-height')), 52, 'known value: .ilist-row is 52 px');
-  assert.equal(declared('.ilist-row + .ilist-row::before', 'left'), '16px', 'known value: hairline inset 16');
+  assert.equal(px(declared('.ilist-row', 'min-height')), 62, 'known value: .ilist-row is 62 px');
+  assert.equal(declared('.ilist-row + .ilist-row::before', 'left'), '0', 'known value: hairline runs edge to edge');
 });
 
-test('R-92 (keep): single-line rows are 52 px (settings, shop picks) and candidate rows 56 px', () => {
-  assert.equal(px(declared('.ilist-row', 'min-height')), 52);
+test('R-92 (keep): single-line rows are at least 52 px (settings 62 in the receipt design, shop picks 52) and candidate rows 56 px', () => {
+  assert.equal(px(declared('.ilist-row', 'min-height')), 62);
   assert.equal(px(declared('.shop-row', 'min-height')), 52);
   assert.equal(px(declared('.cand', 'min-height')), 56);
 });
@@ -149,24 +150,25 @@ test('R-92 (build 7): two-line rows (Saved, Past scans, the price list) are 72 p
   assert.deepEqual(bad, [], 'R-92: two-line rows are 72');
 });
 
-test('R-92 (keep): the hairline between rows keeps its 16 px inset', () => {
-  assert.equal(declared('.ilist-row + .ilist-row::before', 'left'), '16px');
+test('R-92 (keep): the hairline between rows keeps its 16 px inset (settings rows: edge to edge, as the receipt design)', () => {
+  assert.equal(declared('.ilist-row + .ilist-row::before', 'left'), '0');
   for (const sel of ['.wrow-wrap + .wrow-wrap::before', '.prow-wrap + .prow-wrap::before', '.rrow-wrap + .rrow-wrap::before']) {
     assert.equal(declared(sel, 'left'), '16px', sel);
   }
 });
 
 test('R-92 (build 7): a row that goes somewhere (Saved, Past scans) ends in a 16 px chevron', () => {
-  const chevron = /<svg[^>]*width="16"[^>]*height="16"[^>]*>\s*<path d="M9 18l6-6-6-6"/;
+  // The receipt design's icon set draws the chevron as M9 5l7 7-7 7 (was M9 18l6-6-6-6); still 16 px.
+  const chevron = /<svg[^>]*width="16"[^>]*height="16"[^>]*>\s*<path d="(?:M9 18l6-6-6-6|M9 5l7 7-7 7)"/;
   assert.match(pagebar.rowChevron(), chevron, 'the chevron itself is 16 px (keep)');
-  assert.match(watchlist.row(WATCH(), []), /ilist-c|M9 18l6-6-6-6/, 'a Saved row opens a detail view and shows no chevron');
-  assert.match(pastscans.row(SCAN()), /ilist-c|M9 18l6-6-6-6/, 'a Past scans row opens a detail view and shows no chevron');
+  assert.match(watchlist.row(WATCH(), []), /ilist-c|M9 18l6-6-6-6|M9 5l7 7-7 7/, 'a Saved row opens a detail view and shows no chevron');
+  assert.match(pastscans.row(SCAN()), /ilist-c|M9 18l6-6-6-6|M9 5l7 7-7 7/, 'a Past scans row opens a detail view and shows no chevron');
 });
 
 test('R-92 (keep): the rows that lead to other pages already carry the chevron', async () => {
   const { html, cleanup } = await renderScreen(watchlist);
-  assert.match(html(), /data-act="pastscans"[\s\S]*?M9 18l6-6-6-6/);
-  assert.match(html(), /data-act="removed"[\s\S]*?M9 18l6-6-6-6/);
+  assert.match(html(), /data-act="pastscans"[\s\S]*?(?:M9 18l6-6-6-6|M9 5l7 7-7 7)/);
+  assert.match(html(), /data-act="removed"[\s\S]*?(?:M9 18l6-6-6-6|M9 5l7 7-7 7)/);
   cleanup();
 });
 

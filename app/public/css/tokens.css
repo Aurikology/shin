@@ -89,7 +89,8 @@
   --pad: 24px;
   --tap: 48px;
   --cta: 60px;
-  --round: 44px;
+  /* The design draws 44; the round buttons carry Save and Saved, touched on every scan, so 48 (R-13). */
+  --round: 48px;
   --shutter: 76px;
 
   /* --- spacing --- */

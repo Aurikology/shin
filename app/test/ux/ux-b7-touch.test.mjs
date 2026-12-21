@@ -528,7 +528,8 @@ test('R-14 (keep): the X is 44 x 44 and stays on every sheet that offers a way b
     assert.ok(start > -1, `camera.js no longer defines ${fn}`);
     const next = camera.indexOf('\nfunction ', start + 10);
     const body = camera.slice(start, next === -1 ? undefined : next);
-    assert.ok(/backButton\(|sheet-close/.test(body), `${fn} draws no close X (R-14 keep: every sheet keeps its X)`);
+    // The receipt design's verdict page (2026-12-20) draws its X as a round button in its top bar.
+    assert.ok(/backButton\(|sheet-close|data-act="cancel-scan"[^>]*>\$\{icon\('close'/.test(body), `${fn} draws no close X (R-14 keep: every sheet keeps its X)`);
   }
 });
 

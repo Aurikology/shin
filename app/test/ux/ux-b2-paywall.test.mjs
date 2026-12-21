@@ -264,9 +264,11 @@ test('R-81 (fails loudly): a chosen plan that is not on the screen throws instea
 
 /* ------------------------------------------------------------------ R-83 */
 
-test('R-83 (KEEP): the close X is 44 by 44 px', () => {
-  assert.equal(px(declared(['.pbk'], 'width')), 44);
-  assert.equal(px(declared(['.pbk'], 'height')), 44);
+// Amended 2026-12-20: round buttons went to 48 (R-13, they carry Save on every scan), so the X is at least 44, and square.
+test('R-83 (KEEP): the close X is at least 44 by 44 px', () => {
+  const w = px(declared(['.pbk'], 'width'));
+  assert.ok(w >= 44, `the close X is ${w} px wide`);
+  assert.equal(px(declared(['.pbk'], 'height')), w);
   assert.match(paywall.render.toString(), /class="pbk pw-close"/, 'the paywall close is no longer the 44 px .pbk control');
 });
 

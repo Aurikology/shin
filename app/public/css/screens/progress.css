@@ -32,6 +32,8 @@
 .prog-bar {
   flex: 1 1 0;
   min-width: 0;
+  /* The whole column is the tap target, as tall as the chart (128 px, 104 on a short phone): never under 44. */
+  min-height: 104px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
