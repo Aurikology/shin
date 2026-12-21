@@ -2260,6 +2260,19 @@
 .fu-done[disabled] { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .fu { animation: none; transition: none; } }
 .fu-why { margin: -4px 0 0; font: 400 13px/1.35 var(--f-ui); color: var(--ink-muted); }
+/* Receipt design 2026-12-21: the question card is a piece of the paper, as the sheets are. Mono kicker, the display
+   headline, options as outlined chips (lime when chosen, as the setup page's), and Done as the black pill with Not now
+   under it: side by side they squeezed "Not now" onto two lines and pushed Done past the card's edge. */
+.fu { background: var(--ground); border: 0; border-radius: 28px; padding: 20px 18px 8px; gap: 12px;
+  box-shadow: 0 -2px 0 rgba(17, 18, 16, .04), 0 18px 44px -16px rgba(0, 0, 0, .55); }
+.fu-kicker { font: 500 11px/1.2 var(--f-mono); letter-spacing: .08em; }
+.fu-q { font: 700 24px/1.08 var(--f-display); letter-spacing: -.04em; }
+.fu-opt { border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 16px; font-weight: 700; }
+.fu-opt.on { border-color: var(--brand); }
+.fu-foot { flex-direction: column-reverse; align-items: stretch; gap: 2px; }
+.fu-done { width: 100%; min-height: 52px; border: 0; border-radius: 999px; background: var(--ink); color: var(--ground);
+  font: 700 16px/1 var(--f-ui); }
+.fu-later { align-self: center; }
 
 /* ============================================================ the receipt design on every camera sheet (2026-12-21)
 

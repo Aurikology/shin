@@ -5,16 +5,16 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 51 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 55 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
 | a1 | Welcome, the PEXI name | yes | Welcome | yes | sheet: welcome |
 | a2 | Welcome, the one-line promise | no (not in the flow) |  |  |  |
-| a3 | Welcome question: where do you shop most | yes | ours | no |  |
-| a4 | Welcome question: how often per week | yes | ours | no |  |
+| a3 | Welcome question: where do you shop most | yes | ours | yes |  |
+| a4 | Welcome question: how often per week | yes | ours | yes |  |
 | a5 | Welcome question: main shopping priority | no (not in the flow) |  |  |  |
-| a6 | Welcome question: where did you hear about us | yes | ours | no |  |
+| a6 | Welcome question: where did you hear about us | yes | ours | yes |  |
 | a7 | Welcome question: tried other price apps | no (not in the flow) |  |  |  |
 | a8 | Welcome: savings trend chart | no (not in the flow) |  |  |  |
 | a9 | Welcome question: percent or dollar deal threshold | no (not in the flow) |  |  |  |
@@ -125,5 +125,5 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a114 | Pexi is busy sheet (a web page came back instead of an answer) | yes | ours | yes |  |
 | a115 | Please update Pexi (this build is too old) | yes | ours | no |  |
 | a116 | How Pexi works, the new-user walkthrough | yes | ours | yes | sheet: guide |
-| a117 | Welcome: choose your gender | yes | ours | no |  |
+| a117 | Welcome: choose your gender | yes | ours | yes |  |
 | a118 | Progress: scans, under the typical price, chart, Bought | yes | Activity | yes | sheet: progress |
