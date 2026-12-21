@@ -1,4 +1,4 @@
-# Where the receipt redesign stands (2026-12-21, 01:10 Toronto)
+# Where the receipt redesign stands (2026-12-21, 05:30 Toronto)
 
 Kept current after every screen, so a fresh session loses nothing. Read BRIEF.md first, then this, then SCREENS.md (generated:
 `node docs/design/receipt-redesign/built/screens-md.mjs`). The job's mail history is `node ~/claude-mailbox/mail.mjs job
@@ -15,20 +15,19 @@ Remaining reachable screens in SCREENS.md, most used first. Push after every scr
 each to the comparison sheet when the kit has the screen (`built/sheet.mjs`), a progress note at least hourly. When all 80 are
 converted: the full test run (below), results mailed. Branch `jamin/receipt-redesign` only. Commits carry no attribution lines.
 
-## Converted: 62 of 80 (SCREENS.md is the count of record)
+## Converted: 70 of 80 (SCREENS.md is the count of record)
 Camera and scanner, price pad, verdict page, every sheet over the camera (one shared look in `camera.css`, the block at the end:
 paper with a round top; the pastel tone fills the sheet only when sure; thin is hollow with a tone outline; refusals dashed on
 paper, never red; opened detail torn off under the tone), Progress, Settings, Pexi Plus (with the yearly saving line from the
 store's own prices), welcome and the onboarding steps, How Pexi works, Past scans, Saved, Recently removed (empty and with
-rows), every reopened scan and saved item (range lavender, refusal on paper with a dashed edge), permissions.
+rows), every reopened scan and saved item (range lavender, refusal on paper with a dashed edge), permissions; the camera
+states and overlays (2dca8d6e): stand-in list, earlier-prices chart, correction toast as the black pill above the bar,
+groceries banner on paper, update screen (it threw in a real browser before: fixed, with French), no feed, frozen frame,
+pad choice (drawn only when switching answers, SWITCHING_ON). Pictures: the scratch drivers `left-sheets.mjs` and `shots.mjs`
+(lib from the 01:00 session's `shots/lib.mjs`) in the session scratchpad; rebuild them from this note if it is gone.
 
 ## Next, in this order
-1. Camera sheets not yet seen: candidates a47 (candidateSheet, not exported; same .cands rows as a107), correction toast a109,
-   a82, pad choice a83, update gate a115, early-access banner a113, no-feed and frozen a35 a36. A toast lives in the sheet's own
-   [data-toast-slot], so render it inside a sheet, not over the camera.
-   How to see them: a scratch script that imports `app/public/js/screens/camera.js` like `app/test/answer-snapshot-regen.mjs`
-   (stub localStorage and navigator.languages, pin Date.now), calls the exported builders, and drops each HTML into `.sheet-slot`
-   of the live camera in headless Chrome at 390x844. French needs navigator.languages = fr-CA before the import.
+1. (done 2dca8d6e) Camera sheets.
 2. Lists: error states a55 a60 a65 only. They use the empty state's `.list-state` (converted), but are not seen: a corrupt
    store also loses the agreement, so the app routes to Terms first. To see them, accept the terms, then corrupt only the lists.
 3. The rest (the four follow-up questions a3 a4 a6 a117 are done: a card over the camera, follow-up.js, in the sheet slot):
