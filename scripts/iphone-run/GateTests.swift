@@ -91,6 +91,12 @@ final class GateTests: XCTestCase {
             && !app.buttons["Continue"].exists
     }
 
+    /// The camera's scan button, in this checkout's words and the older ones ("Scan the barcode" became "Check price" in
+    /// the receipt redesign, 2026-12-21): the extras check runs the version shoppers have and this one in the same pass.
+    var scanButton: XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["Check price", "Scan the barcode"])).firstMatch
+    }
+
     func tapIfThere(_ label: String) -> Bool {
         let b = app.buttons[label].firstMatch
         if b.exists && b.isEnabled && b.isHittable { b.tap(); return true }
@@ -228,11 +234,21 @@ final class GateTests: XCTestCase {
         sleep(wait)
     }
 
+    /// The first of these labels on screen. The extras check saves an item in the version shoppers have, whose words
+    /// can be older than this checkout's ("Type name" became "Find a product" in the receipt redesign, 2026-12-21).
+    func pressAny(_ labels: [String], _ wait: UInt32 = 3) {
+        let b = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@ AND elementType IN %@", labels,
+            [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue])).firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 20), "no control \(labels.joined(separator: " / "))")
+        b.tap()
+        sleep(wait)
+    }
+
     /// From the camera: type a product, give a shelf price, save the answer.
     func testSaveItem() {
         phase = "save"
         freshLaunch()
-        press("Find a product")
+        pressAny(["Find a product", "Type name"])
         let field = app.webViews.textFields.firstMatch.exists ? app.webViews.textFields.firstMatch
             : app.webViews.searchFields.firstMatch
         field.tap()
@@ -278,7 +294,7 @@ final class GateTests: XCTestCase {
             let launched = Date().timeIntervalSince(start)
             var seconds = -1.0
             while Date().timeIntervalSince(start) < 40 {
-                if app.buttons["Scan the barcode"].exists { seconds = Date().timeIntervalSince(start); break }
+                if scanButton.exists { seconds = Date().timeIntervalSince(start); break }
                 if handlePrompt() { continue }
                 usleep(100_000)
             }
@@ -294,7 +310,7 @@ final class GateTests: XCTestCase {
         sleep(8)
         let words = app.webViews.staticTexts.count
         shot("launch")
-        log(["type": "no-server", "texts": words, "camera": app.buttons["Scan the barcode"].exists])
+        log(["type": "no-server", "texts": words, "camera": scanButton.exists])
     }
 
     /// Clean install at the current text size: first-run screens, camera, paywall.
@@ -306,7 +322,8 @@ final class GateTests: XCTestCase {
         log(["type": "screens-walk", "camera": arrived])
         press("Settings")
         shot("settings")
-        let plus = app.buttons["Pexi Plus"].firstMatch
+        // The row reads "Pexi Plus" and then its value ("View plans") as one label since the redesign.
+        let plus = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pexi Plus")).firstMatch
         for _ in 0..<14 where !(plus.exists && plus.isHittable) { app.swipeUp() }
         XCTAssertTrue(plus.isHittable, "cannot reach Pexi Plus in Settings")
         plus.tap()
