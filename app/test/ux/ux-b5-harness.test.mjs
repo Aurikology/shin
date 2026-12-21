@@ -1185,7 +1185,9 @@ function assertTappable(el, why) {
   assert.ok(!(control && control.hasAttribute('disabled')), `tapped a disabled control (${why}); a shopper's tap would do nothing`);
   const part = el.closest('.sheet-half, .sheet-full');
   const sheet = el.closest('.sheet');
-  if (part && sheet) {
+  /* Receipt design 2026-12-20: the verdict is a full page that scrolls (.vpage), with no grabber; everything on it
+     is reached by scrolling, which is not a tap. Sheets that still open by detents keep the rule. */
+  if (part && sheet && !sheet.classList.contains('vpage')) {
     const order = ['peek', 'half', 'full'];
     const at = order.indexOf(sheet.dataset.detent || 'peek');
     const need = part.classList.contains('sheet-full') ? 2 : 1;
@@ -1437,15 +1439,18 @@ if (isMain) {
     await assert.rejects(app.tap('[data-act="pad-confirm"]'), /disabled control/, 'the confirm key is off until a price is typed');
     await typePrice(app, ['4', '9', '9']);
     assert.equal(app.atVerdict(), true);
-    await assert.rejects(app.tap('[data-act="correct"]'), /half detent/, 'Correct it lives at the half detent');
+    // The detent rule, on a sheet that still opens by detents: the same markup without the page class.
+    const sheet = app.find('.sheet');
+    sheet.classList.remove('vpage');
+    await assert.rejects(app.tap('[data-act="correct"]'), /half detent/, 'a control at a detent not yet open was tapped');
+    sheet.classList.add('vpage');
     const before = app.taps;
-    await app.tap('[data-act="detent-step"]', 'grabber');
-    assert.equal(app.find('.sheet').dataset.detent, 'half', 'a pointer tap on the grabber must open the half detent');
+    // Receipt design 2026-12-20: the verdict is a scrolling page, so Correct it is one tap from the answer.
     await app.tap('[data-act="correct"]');
-    // Since build 5 (R-30) Correct it opens a detent of the verdict sheet, not the correct screen.
+    // Since build 5 (R-30) Correct it opens the correction inside the verdict, not the correct screen.
     assert.equal(app.screen, 'camera');
     assert.equal(app.has('[data-corr]'), true, 'Correct it did not open the correction in the sheet');
-    assert.equal(app.taps, before + 2, 'a refused tap must not be counted');
+    assert.equal(app.taps, before + 1, 'a refused tap must not be counted');
     app.stop();
   });
 

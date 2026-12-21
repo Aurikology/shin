@@ -40,10 +40,9 @@ import { launchReturning, reachVerdict } from './ux-b5-harness.test.mjs';
 const SHARE_SHEET = '[data-act="share-sheet"], [data-act="send"], [data-act="share-image"]';
 const LINK = /https?:\/\/|www\.|\.com\b|\.app\b/i;
 
-/** From the verdict: the grabber and Share, two counted taps. The share card is up and drawn. */
+/** From the verdict: Share, one counted tap (the verdict is a scrolling page since 2026-12-20). The share card is up and drawn. */
 async function openShare(app) {
   await reachVerdict(app);
-  await app.tap('[data-act="detent-step"]', 'grabber');
   await app.tap('[data-act="share"]', 'Share');
   await app.wait(60);
 }

@@ -63,17 +63,18 @@ test('the probe goes red on a silent renderer and green on a loud one', () => {
 });
 
 test('CONTROL: every valid fixture renders a non-empty sheet, and so do the inputs the contract documents as optional', () => {
+  // Receipt design 2026-12-20: the chart is the price ruler (class="ruler"), where the bell (vbell) was.
   for (const [name, v] of [...ALL, ['CROWDED', F.CROWDED], ['SUSPECT', F.SUSPECT], ['BEYOND_LOW', F.BEYOND_LOW]]) {
     const html = render(v);
     assert.ok(html.length > 500 && html.includes('class="sheet'), `${name}: did not render a sheet`);
   }
   const { p10Cents, p90Cents, ...noEnds } = FX.HIGH;
-  assert.ok(render(noEnds).includes('vbell'), 'p10 and p90 absent: worked out from the centre and spread, as the contract says');
-  assert.ok(render(withShopper(FX.HIGH, null)).includes('vbell'), 'no shopper price is valid (R-70)');
-  assert.ok(render({ ...FX.HIGH, shopper: undefined }).includes('vbell'), 'shopper absent is valid');
-  assert.ok(render(FX.HIGH, { typedCents: null }).includes('vbell') && render(FX.HIGH, { typedCents: undefined }).includes('vbell'), 'no typed price is valid');
-  assert.ok(render({ ...FX.HIGH, dots: [] }).includes('vbell'), 'no dots is valid (low confidence from a category)');
-  for (const kind of ['regular', 'sale']) assert.ok(render({ ...FX.HIGH, dots: [dot(500, 'Metro', '1 kg', '2026-10-01', kind)] }).includes('vbell'), kind);
+  assert.ok(render(noEnds).includes('class="ruler'), 'p10 and p90 absent: worked out from the centre and spread, as the contract says');
+  assert.ok(render(withShopper(FX.HIGH, null)).includes('class="ruler'), 'no shopper price is valid (R-70)');
+  assert.ok(render({ ...FX.HIGH, shopper: undefined }).includes('class="ruler'), 'shopper absent is valid');
+  assert.ok(render(FX.HIGH, { typedCents: null }).includes('class="ruler') && render(FX.HIGH, { typedCents: undefined }).includes('class="ruler'), 'no typed price is valid');
+  assert.ok(render({ ...FX.HIGH, dots: [] }).includes('class="ruler'), 'no dots is valid (low confidence from a category)');
+  for (const kind of ['regular', 'sale']) assert.ok(render({ ...FX.HIGH, dots: [dot(500, 'Metro', '1 kg', '2026-10-01', kind)] }).includes('class="ruler'), kind);
 });
 
 /* ------------------------------------------------------------- R-45 */
@@ -200,7 +201,8 @@ test('R-44 CONTROL: whatever the shelf price, the headline is one of the four wo
   for (const cents of [1, 100, 300, 399, 470, 600, 720, 760, 5000, 100000]) {
     const html = render(verdictWith({ confidence: 'high', n: 4, dots: goodDots, shopperCents: cents }));
     const word = /<h2 class="vword[^"]*"[^>]*>([^<]*)<\/h2>/.exec(html)?.[1];
-    assert.ok(['Great price', 'Good price', 'Reasonable price', 'Bad price'].includes(word), `${cents} cents: headline "${word}"`);
+    // The design's four headline words (2026-12-20), were Great / Good / Reasonable / Bad price.
+    assert.ok(['Great price!', 'Good price!', 'Fair price', 'Pricey!'].includes(word), `${cents} cents: headline "${word}"`);
   }
 });
 
@@ -250,7 +252,8 @@ test('R-41 throws on a typed price that is not a price (negative, NaN, text); nu
 test('R-40..R-70 nothing a valid verdict renders is an empty element or a placeholder word', () => {
   for (const [name, v] of ALL) {
     const html = render(v);
-    assert.doesNotMatch(html, /<(?:h2|p|b|span|li)\b[^>]*>\s*<\/(?:h2|p|b|span|li)>/, `${name}: an empty element`);
+    // A data-live slot (the % stamp) is a holder a live update fills, not a field left blank.
+    assert.doesNotMatch(html, /<(?:h2|p|b|span|li)\b(?![^>]*data-live)[^>]*>\s*<\/(?:h2|p|b|span|li)>/, `${name}: an empty element`);
     assert.doesNotMatch(html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' '), /\b(?:undefined|null|NaN|Infinity)\b/, `${name}: placeholder text`);
     assert.doesNotMatch(html, /="(?:undefined|null|NaN)"/, `${name}: a placeholder attribute value`);
   }

@@ -111,17 +111,17 @@ async function chooseKnownShop(app) {
   assert.equal(shops.chosenName(), 'Loblaws', 'setup: the shop was not remembered');
 }
 
-test('J6 target: verdict to a correction submitted is 3 taps with the shop known: grabber, Correct it, Save (pass: 3; today 8)', async () => {
+// Amended 2026-12-20 (receipt design): the verdict is a scrolling page with no grabber, so J6 is one tap shorter.
+test('J6 target: verdict to a correction submitted is 2 taps with the shop known: Correct it, Save (pass: 2; was 3 with the grabber, 8 before build 5)', async () => {
   const app = await launchReturning();
   await chooseKnownShop(app);
   await reachVerdict(app);
   const base = app.taps;
-  await app.tap('[data-act="detent-step"]', 'grabber');
   await app.tap('[data-act="correct"]', 'Correct it');
-  assert.equal(app.screen, 'camera', 'Correct it left the camera for its own screen; the correction must be a detent of the verdict sheet');
-  assert.equal(findSave(app).hasAttribute('disabled'), false, 'Save is off right after Correct it: the $4.99 the shopper just typed was not prefilled, so a third tap cannot be Save');
+  assert.equal(app.screen, 'camera', 'Correct it left the camera for its own screen; the correction must stay inside the verdict');
+  assert.equal(findSave(app).hasAttribute('disabled'), false, 'Save is off right after Correct it: the $4.99 the shopper just typed was not prefilled, so the next tap cannot be Save');
   await app.tap(findSave(app), 'Save');
-  assert.equal(app.taps - base, 3, `J6 counted ${app.taps - base}, target 3. Log: ${app.log.slice(base).join(' | ')}`);
+  assert.equal(app.taps - base, 2, `J6 counted ${app.taps - base}, target 2. Log: ${app.log.slice(base).join(' | ')}`);
   await app.wait(50);
   assert.equal(app.screen, 'camera', 'Save did not return to the camera');
   assert.equal(app.state, 'idle', 'Save did not land on the live viewfinder');
@@ -131,7 +131,7 @@ test('J6 target: verdict to a correction submitted is 3 taps with the shop known
   app.stop();
 });
 
-test('J6 target: verdict to a correction submitted is 4 taps when a shop button must be tapped (pass: 4; today 10)', async () => {
+test('J6 target: verdict to a correction submitted is 3 taps when a shop button must be tapped (pass: 3; was 4 with the grabber, 10 before build 5)', async () => {
   const stores = { stores: ['Loblaws', 'No Frills', 'Metro', 'FreshCo', 'Walmart'].map((name, i) => ({ id: `node/${i + 1}`, name, hint: `${i + 1} km` })) };
   const app = await launchReturning({
     seed: { 'shin.v1': { ...RETURNING['shin.v1'], consent: { photos: false, location: true } } },
@@ -139,29 +139,28 @@ test('J6 target: verdict to a correction submitted is 4 taps when a shop button 
   });
   await reachVerdict(app);
   const base = app.taps;
-  await app.tap('[data-act="detent-step"]', 'grabber');
   await app.tap('[data-act="correct"]', 'Correct it');
   const buttons = app.all('[data-pick-shop], [data-shop]');
   assert.ok(buttons.length >= 1 && buttons.length <= 3, `expected 1 to 3 nearest-shop buttons showing without a field tap, found ${buttons.length}`);
   await app.tap(buttons[0], 'a nearest-shop button');
   assert.equal(findSave(app).hasAttribute('disabled'), false, 'Save is still off after the price was prefilled and a shop button was tapped');
   await app.tap(findSave(app), 'Save');
-  assert.equal(app.taps - base, 4, `J6 (shop button) counted ${app.taps - base}, target 4. Log: ${app.log.slice(base).join(' | ')}`);
+  assert.equal(app.taps - base, 3, `J6 (shop button) counted ${app.taps - base}, target 3. Log: ${app.log.slice(base).join(' | ')}`);
   app.stop();
 });
 
 /* ----------------------------------------------------------------- J7 */
 
-test('J7 target: verdict to share is 3 taps and the third opens the phone share sheet with the card image attached (pass: 3)', async () => {
+// Amended 2026-12-20 (receipt design): no grabber on the verdict page, so share is one tap shorter.
+test('J7 target: verdict to share is 2 taps and the second opens the phone share sheet with the card image attached (pass: 2)', async () => {
   const app = await launchReturning();
   await reachVerdict(app);
   const base = app.taps;
-  await app.tap('[data-act="detent-step"]', 'grabber');
   await app.tap('[data-act="share"]', 'Share');
   await app.wait(50);
   await app.tap(findShareSheetControl(app), 'open the share sheet');
-  assert.equal(app.taps - base, 3, `J7 counted ${app.taps - base}, target 3`);
-  assert.equal(app.phone.shares.length, 1, 'the third tap did not call navigator.share');
+  assert.equal(app.taps - base, 2, `J7 counted ${app.taps - base}, target 2`);
+  assert.equal(app.phone.shares.length, 1, 'the second tap did not call navigator.share');
   const sent = app.phone.shares[0];
   assert.equal(sent.files?.length, 1, 'the share sheet was opened without the card image attached');
   assert.match(sent.files[0].type, /^image\/png$/, 'the attached file is not a PNG');

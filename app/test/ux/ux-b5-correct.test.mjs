@@ -61,10 +61,9 @@ async function chooseShop(app, name = 'Loblaws') {
   shops.chooseShop({ id: `chain:${name.toLowerCase()}`, name });
 }
 
-/** From the verdict: the grabber and "Correct it", two counted taps. Then the correction is the thing under test. */
+/** From the verdict: "Correct it", one counted tap (the verdict is a scrolling page since 2026-12-20). Then the correction is the thing under test. */
 async function openCorrection(app) {
   await reachVerdict(app);
-  await app.tap('[data-act="detent-step"]', 'grabber');
   await app.tap('[data-act="correct"]', 'Correct it');
 }
 
