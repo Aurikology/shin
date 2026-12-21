@@ -2921,6 +2921,18 @@ export default {
     // listener this render owns, and the cleanup aborts it, so a screen
     // reached the sixth time behaves identically to the first.
     const listeners = new AbortController();
+    /* 2026-12-21, full test: in French on a 375-wide phone the camera-off line ran to three lines, and the
+       fixed two-line reserve (--dock-h, camera.css) let the frame's bottom corners sit under it. The reserve
+       is now the line's real height whenever that is taller, measured as it changes. */
+    if (camShin && typeof ResizeObserver === 'function') {
+      const dockFit = new ResizeObserver(() => {
+        const h = Math.ceil(camShin.getBoundingClientRect().height);
+        if (h > 60) cam.style.setProperty('--dock-h', `${h}px`);
+        else cam.style.removeProperty('--dock-h');
+      });
+      dockFit.observe(camShin);
+      listeners.signal.addEventListener('abort', () => dockFit.disconnect());
+    }
     let torchOn = false;
     let hintEscalated = false;
     let hintTimer = null;
