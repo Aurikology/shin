@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 60 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 62 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -81,10 +81,10 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a70 | Retired: Where this comes from, could not load (Try again) | retired |  |  |  |
 | a71 | Tell Pexi the price (correction form) | yes | ours | yes |  |
 | a72 | Tell Pexi the price, thank-you state | yes | ours | no |  |
-| a73 | Share (the card image) | yes | ours | no |  |
+| a73 | Share (the card image) | yes | ours | yes |  |
 | a74 | Share, card drawn as plain text | yes | ours | no |  |
 | a75 | This screen could not open (render failure page) | yes | ours | no |  |
-| a76 | Pexi cannot open (JavaScript off) | yes | ours | no |  |
+| a76 | Pexi cannot open (JavaScript off) | yes | ours | yes |  |
 | a77 | Page: The Terminating Loop (master plan) | not in the app |  |  |  |
 | a78 | Page: First Scan to Habit (walkthrough) | not in the app |  |  |  |
 | a79 | Page: The Hard Dozen | not in the app |  |  |  |

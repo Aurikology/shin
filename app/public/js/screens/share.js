@@ -90,6 +90,13 @@ const TOKENS = {
   '--fair-bright':    { dark: '#FFDD8C', light: '#73521E' },
   '--walk-bright':    { dark: '#FFAB95', light: '#A33520' },
   '--unknown-bright': { dark: '#B4B7AB', light: '#55574F' },
+  /* Receipt design 2026-12-21: the band is the pastel tone with the tone ink on it, the same in both themes, as the
+     verdict page and the sheets draw it. The deep light-theme tier fills drew a white face that vanished on a pale disc. */
+  '--tone-ink':     { dark: '#111210', light: '#111210' },
+  '--tone-good':    { dark: '#BEF6AD', light: '#BEF6AD' },
+  '--tone-fair':    { dark: '#FFE299', light: '#FFE299' },
+  '--tone-pricey':  { dark: '#FFAB95', light: '#FFAB95' },
+  '--tone-none':    { dark: '#E7E8E3', light: '#E7E8E3' },
 };
 
 /*
@@ -177,6 +184,7 @@ function reader() {
 /** Read the live theme, so the card matches the app the user is looking at. */
 function palette(read, tierId) {
   const tierVar = { good: '--good', fair: '--fair', walk_away: '--walk' }[tierId] ?? '--unknown';
+  const toneVar = { good: '--tone-good', fair: '--tone-fair', walk_away: '--tone-pricey' }[tierId] ?? '--tone-none';
   return {
     ground: read('--ground'),
     surface: read('--surface'),
@@ -184,8 +192,8 @@ function palette(read, tierId) {
     ink: read('--ink'),
     muted: read('--ink-muted'),
     faint: read('--ink-faint'),
-    tier: read(tierVar),
-    tierOn: read(`${tierVar}-on`),
+    tier: read(toneVar),
+    tierOn: read('--tone-ink'),
     // Text ON --surface, not a field fill -- see the block comment on the
     // TOKENS table above.
     tierBright: read(`${tierVar}-bright`),
@@ -346,7 +354,8 @@ async function drawCard(canvas, card) {
     g.strokeRect(3, 3, W - 6, 757);
     g.setLineDash([]);
   }
-  const onBand = solid ? pal.tierOn : pal.tier;
+  // Hollow: the tone is the outline only, so the words inside are the page's ink (a pastel word on paper cannot be read).
+  const onBand = solid ? pal.tierOn : pal.ink;
 
   g.textAlign = 'center';
 

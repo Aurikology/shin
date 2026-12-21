@@ -434,6 +434,13 @@ button.ilist-row { cursor: pointer; }
   margin: 0 0 12px;
 }
 .noscript p { margin: 0 0 10px; color: var(--ink-muted); font-size: 16px; line-height: 1.5; }
+/* Seen 2026-12-21 with scripting off: the empty .device is a full screen tall, so the message sat below the fold and
+   the page looked blank. With no script there is no app to frame, so the frame goes and the message is the page. */
+@media (scripting: none) {
+  .device { display: none; }
+  .noscript { padding-top: max(56px, env(safe-area-inset-top)); }
+  .noscript hr { border: 0; border-top: 2px dashed var(--hairline); margin: 28px 0; }
+}
 
 /* The small screen number in the corner, for reporting a screen by name (screen-tag-badge.js). */
 .screen-tag {
