@@ -2003,7 +2003,7 @@ function candidateSheet(items) {
               (i) => `<button type="button" class="cand" data-pick="${i.id}">
                 <span class="cand-name">${escapeHtml(i.text)}</span>
                 <span class="cand-meta">${money(i.askingCents)}${i.askingSeller ? ` &middot; ${i.askingSeller}` : ''}${
-                  i.observed ? '' : ' &middot; stand-in'
+                  i.observed ? '' : ` &middot; ${escapeHtml(t('cam_standin_tag'))}`
                 }</span>
               </button>`,
             )
@@ -2630,7 +2630,7 @@ function photoCandidateLabel(c) {
    half-detent markup, that a refusal carries exactly one action and is never
    tier-red, and that nothing focusable is hidden behind `aria-hidden`.
    Exporting these changes nothing about how the screen itself calls them. */
-export { verdictSheet, refusalSheet, pricePadSheet, goingRateCard, workingSheet, textRouteSheet };
+export { verdictSheet, refusalSheet, pricePadSheet, goingRateCard, workingSheet, textRouteSheet, candidateSheet };
 // The Gemini answer, its plain failure state, and the one test that tells them apart.
 export { geminiSheet, geminiFailureSheet, geminiFailed };
 // The catalogue-first answer (SHIN_CATALOGUE_FIRST on), for test/catalogue-answer.test.mjs.

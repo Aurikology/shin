@@ -41,6 +41,9 @@ const BUILT = {
   a41: '', a48: '', a98: '', a99: '', a101: '', a102: '', a107: '',
   a37: '', a45: '', a50: '', a51: '', a108: '', a114: '',
   a39: '', a40: '', a43: '', a46: '', a88: '', a89: '',
+  // Camera states and overlays (2026-12-21 morning): candidates, earlier prices, pad choice (drawn only when switching
+  // answers), correction toast, groceries banner, update screen, no feed, frozen frame.
+  a35: '', a36: '', a47: '', a82: '', a83: '', a109: '', a113: '', a115: '',
 };
 
 const rows = [];

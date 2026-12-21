@@ -26,6 +26,8 @@
 import * as router from './router.js';
 import { FLAGS } from './flags.js';
 import { APP_VERSION } from './version.js';
+import { t } from './ui-strings.js';
+import { logoSvg } from './lib/brand-art.js';
 
 const CACHE_KEY = 'shin.appStatus';
 const VERSION = /^(\d{4})-(\d{2})-(\d{2})\.(\d{1,4})$/;
@@ -95,21 +97,28 @@ const flagBaseline = new WeakMap();
 /** The one style element per document, so a second status replaces the rule instead of piling up. */
 const styleOf = new WeakMap();
 
+/* Receipt design 2026-12-21: the kit's paper, the logo, the display face and the black pill, in English or French.
+   Inline styles with system fallbacks on purpose: this screen goes up when the build is out of step with the server,
+   so it must draw even if nothing else of the page's styling arrived. */
 function updateScreenHtml() {
-  const wrap = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:32px';
-  const title = 'margin:0;font:600 28px/1.15 system-ui,-apple-system,sans-serif';
-  const body = 'margin:0;max-width:22em;font:400 17px/1.45 system-ui,-apple-system,sans-serif;opacity:.8';
-  const button = 'display:inline-block;margin-top:8px;padding:14px 28px;min-height:44px;border-radius:999px;background:var(--ink,#111);color:var(--ground,#fff);font:600 17px/1.2 system-ui,-apple-system,sans-serif;text-decoration:none';
+  const wrap = 'min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:40px 28px';
+  const title = 'margin:0;font:700 32px/1.05 var(--f-display,system-ui,-apple-system,sans-serif);letter-spacing:-.04em';
+  const body = 'margin:0;max-width:22em;font:400 17px/1.45 var(--f-ui,system-ui,-apple-system,sans-serif);color:var(--ink-muted,#5E6058)';
+  const button = 'display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;max-width:340px;margin-top:10px;padding:0 28px;min-height:52px;border-radius:999px;background:var(--ink,#111210);color:var(--ground,#F6F7F1);font:700 17px/1 var(--f-ui,system-ui,-apple-system,sans-serif);letter-spacing:-.02em;text-decoration:none';
   return `<div style="${wrap}">
-    <h1 id="update-gate-title" style="${title}">Please update Pexi</h1>
-    <p id="update-gate-body" style="${body}">This version is out of date and can no longer check prices. Update Pexi in the App Store, then open it again.</p>
-    <a href="${APP_STORE_URL}" style="${button}" data-update-link>Update Pexi</a>
+    ${logoSvg({ label: 'Pexi' }).replace('<svg', '<svg style="width:132px;height:auto;margin-bottom:10px"')}
+    <h1 id="update-gate-title" style="${title}">${escapeHtml(t('update_title'))}</h1>
+    <p id="update-gate-body" style="${body}">${escapeHtml(t('update_body'))}</p>
+    <a href="${APP_STORE_URL}" style="${button}" data-update-link>${escapeHtml(t('update_link'))}</a>
   </div>`;
 }
 
+const escapeHtml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 function showUpdateScreen(doc) {
   if (!doc?.body) return;
-  const already = doc.body.childNodes.some((n) => n.hasAttribute?.('data-update-gate'));
+  // A browser hands out a NodeList, which has no .some(): Array.from reads it and the test's plain array alike.
+  const already = Array.from(doc.body.childNodes).some((n) => n.hasAttribute?.('data-update-gate'));
   if (already) return;
   const gate = doc.createElement('div');
   gate.setAttribute('data-update-gate', '');

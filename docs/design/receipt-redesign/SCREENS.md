@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 62 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 70 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -43,8 +43,8 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a32 | Camera (where the app opens) | yes | Scanner | yes | sheet: scanner |
 | a33 | Camera, barcode found, barcode button lit | yes | Scanner | yes | sheet: scanner |
 | a34 | Camera at rest (photo button) | yes | Scanner | yes | sheet: scanner |
-| a35 | Camera with no live feed (drawn shelf instead) | yes | Scanner | no |  |
-| a36 | Camera, frame frozen while Pexi reads it | yes | Scanner | no |  |
+| a35 | Camera with no live feed (drawn shelf instead) | yes | Scanner | yes |  |
+| a36 | Camera, frame frozen while Pexi reads it | yes | Scanner | yes |  |
 | a37 | Working sheet, the three-step wait | yes | ours | yes |  |
 | a38 | Verdict sheet, first look (word and price) | yes | ours | yes |  |
 | a39 | Verdict sheet, half open (rail, why, correct and share) | yes | ours | yes |  |
@@ -55,7 +55,7 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a44 | Needs a connection sheet (scan with no signal) | yes | ours | yes |  |
 | a45 | Going rate card, first look (range, no shelf price typed) | yes | ours | yes |  |
 | a46 | Going rate card, half open (the sellers behind the range) | yes | ours | yes |  |
-| a47 | Which one is it? (stand-in item list) | yes | Search | no |  |
+| a47 | Which one is it? (stand-in item list) | yes | Search | yes |  |
 | a48 | Not this? (other search results) | yes | Search | yes |  |
 | a49 | Price pad (type the shelf price) | yes | Price entry | yes | sheet: pad |
 | a50 | Which shop are you in? (store picker) | yes | Price entry (store) | yes |  |
@@ -90,8 +90,8 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a79 | Page: The Hard Dozen | not in the app |  |  |  |
 | a80 | Page: The Correcting Build | not in the app |  |  |  |
 | a81 | Retired: Camera, Manual Search mode | retired |  |  |  |
-| a82 | Answer sheet with your earlier prices (price history chart) | yes | ours | no |  |
-| a83 | Price pad with the good-price or better-buy choice | yes | Price entry | no |  |
+| a82 | Answer sheet with your earlier prices (price history chart) | yes | ours | yes |  |
+| a83 | Price pad with the good-price or better-buy choice | yes | Price entry | yes |  |
 | a84 | Welcome: Evaluating Deal (progress bar, last welcome step) | no (not in the flow) |  |  |  |
 | a85 | Savings Overview (recently scanned, measured savings) | yes | ours | yes |  |
 | a86 | Savings Overview, nothing scanned yet | yes | ours | yes |  |
@@ -117,13 +117,13 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a106 | Retired: Page: Privacy Policy, French | retired |  |  |  |
 | a107 | Which one is it? (the typed name's top three catalogue matches) | yes | Search | yes |  |
 | a108 | Pexi hit a problem sheet (server fault on a scan) | yes | ours | yes |  |
-| a109 | Price saved toast after a correction, back on the viewfinder | yes | ours | no |  |
+| a109 | Price saved toast after a correction, back on the viewfinder | yes | ours | yes |  |
 | a110 | Past scan detail, a price range with no verdict (read only) | yes | History | yes |  |
 | a111 | Saved item detail, a price range with no verdict | yes | ours | yes |  |
 | a112 | Terms, Privacy and Data (the one document, Accept and continue) | yes | Privacy | yes |  |
-| a113 | Everyday groceries banner over the camera | yes | Scanner | no |  |
+| a113 | Everyday groceries banner over the camera | yes | Scanner | yes |  |
 | a114 | Pexi is busy sheet (a web page came back instead of an answer) | yes | ours | yes |  |
-| a115 | Please update Pexi (this build is too old) | yes | ours | no |  |
+| a115 | Please update Pexi (this build is too old) | yes | ours | yes |  |
 | a116 | How Pexi works, the new-user walkthrough | yes | ours | yes | sheet: guide |
 | a117 | Welcome: choose your gender | yes | ours | yes |  |
 | a118 | Progress: scans, under the typical price, chart, Bought | yes | Activity | yes | sheet: progress |

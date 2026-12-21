@@ -712,13 +712,18 @@
    that sits under ink" and it is defined in both themes. No fallback: an
    undefined token should fail visibly, not hide behind a literal. */
 .pad-alt .modbtn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+/* Receipt design 2026-12-21: drawn only when switching answers (SWITCHING_ON), as the outlined chips of the question
+   card, the chosen one the black pill. */
+.pad-alt .modbtn { flex: 1 1 0; min-height: 48px; border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 999px; background: transparent; color: var(--ink); font: 700 14px/1.1 var(--f-ui); letter-spacing: -.01em; }
+.pad-alt .modbtn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--ground); }
 
 /* W33: the user's own earlier prices, a plain line, no animation. */
-.pricehist { margin: 12px 0; }
-.pricehist-heading { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
-.pricehist-svg { display: block; width: 100%; height: 48px; color: var(--ink, #10131A); }
-.pricehist-svg circle { fill: currentColor; }
-.pricehist-range { display: flex; justify-content: space-between; margin: 2px 0 0; font-size: 12px; opacity: .7; }
+/* Receipt design 2026-12-21: a measured record, so the receipt's mono for the heading and the two end prices; the
+   line in ink, the latest scan's dot larger. */
+.pricehist { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.pricehist-heading { margin: 0 0 8px; font: 500 11px/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-muted); }
+.pricehist-svg { display: block; width: 100%; height: 56px; overflow: visible; color: var(--ink); }
+.pricehist-range { display: flex; justify-content: space-between; margin: 6px 0 0; font: 500 12px/1.2 var(--f-mono); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
 /*
  * Named, not guessed at. Two 44px circles either side of the shutter carrying

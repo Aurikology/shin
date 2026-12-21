@@ -153,3 +153,23 @@ test('the flags file is untouched by a status with nothing to say', () => {
   remote.applyStatus({ minVersion: null, featuresOff: [] }, { flags: FLAGS, doc: makeDocument(), version: APP_VERSION });
   assert.equal(JSON.stringify(FLAGS), before);
 });
+
+test('the update screen goes up in a real browser, where childNodes is a NodeList with no array methods', () => {
+  // 2026-12-21: showUpdateScreen called doc.body.childNodes.some(), which a browser's NodeList does not have, so on a
+  // phone the gate threw and never drew: a build too old to check prices kept going instead of saying so. mini-dom
+  // hands out a plain array, which hid it. Here the body's children come back NodeList-shaped.
+  const { flags, doc: d } = fresh();
+  const kids = d.body.childNodes;
+  const append = d.body.appendChild.bind(d.body);
+  d.body.appendChild = (n) => { Object.defineProperty(d.body, 'childNodes', { configurable: true, writable: true, value: kids }); append(n); nodeList(); return n; };
+  const nodeList = () => Object.defineProperty(d.body, 'childNodes', {
+    configurable: true,
+    get: () => ({ length: kids.length, item: (i) => kids[i] ?? null, [Symbol.iterator]: () => kids[Symbol.iterator](), forEach: (f) => kids.forEach(f) }),
+  });
+  nodeList();
+  const out = remote.applyStatus({ minVersion: '2099-01-01.1', featuresOff: [] }, { flags, doc: d, version: '2026-09-19.1' });
+  assert.equal(out.updateRequired, true);
+  assert.ok(kids.some((n) => n.hasAttribute?.('data-update-gate')), 'no update screen was added');
+  remote.applyStatus({ minVersion: '2099-01-01.1', featuresOff: [] }, { flags, doc: d, version: '2026-09-19.1' });
+  assert.equal(kids.filter((n) => n.hasAttribute?.('data-update-gate')).length, 1, 'a second status must not stack a second screen');
+});

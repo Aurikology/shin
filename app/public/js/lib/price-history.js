@@ -81,12 +81,19 @@ export function historyChartHtml(points, { format, heading, alt } = {}) {
   const y = (c) => (hi === lo ? H / 2 : H - PAD - ((c - lo) * (H - 2 * PAD)) / (hi - lo));
   const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.cents).toFixed(1)}`).join(' ');
   const dots = points
-    .map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.cents).toFixed(1)}" r="2.5" data-hist-point="${p.cents}"/>`)
+    // A dot is a zero-length round-capped stroke, not a circle: the chart stretches to the sheet's width
+    // (preserveAspectRatio none), which drew every circle as a flat oval. A non-scaling stroke stays round.
+    .map((p, i) => {
+      const px = x(i).toFixed(1);
+      const py = y(p.cents).toFixed(1);
+      const last = i === points.length - 1;
+      return `<line class="pricehist-dot${last ? ' last' : ''}" x1="${px}" y1="${py}" x2="${px}" y2="${py}" stroke="currentColor" stroke-width="${last ? 9 : 6}" stroke-linecap="round" vector-effect="non-scaling-stroke" data-hist-point="${p.cents}"/>`;
+    })
     .join('');
   return `<section class="pricehist" data-price-history aria-label="${esc(alt ?? '')}">
           <h3 class="pricehist-heading">${esc(heading ?? '')}</h3>
           <svg class="pricehist-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(alt ?? '')}">
-            <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            <polyline points="${line}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
             ${dots}
           </svg>
           <p class="pricehist-range"><span data-hist-lo>${esc(fmt(lo))}</span><span data-hist-hi>${esc(fmt(hi))}</span></p>
