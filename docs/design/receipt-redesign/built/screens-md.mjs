@@ -33,6 +33,7 @@ const BUILT = {
   a58: 'pastscans', a59: '', a61: '', a53: '', a54: '', a64: '',
   // The shared camera-sheet look (camera.css, 2026-12-21), seen on the recorded sheets of answer-sheets.json.
   a38: '', a42: '', a44: '', a52: '', a87: '', a90: '',
+  a37: '', a45: '', a50: '', a51: '', a108: '', a114: '',
 };
 
 const rows = [];
