@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 37 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 44 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -49,14 +49,14 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a38 | Verdict sheet, first look (word and price) | yes | ours | yes |  |
 | a39 | Verdict sheet, half open (rail, why, correct and share) | yes | ours | yes |  |
 | a40 | Verdict sheet, fully open (Pexi's lines, thumbs, Done) | yes | ours | yes |  |
-| a41 | Thanks toast after the thumbs, with Undo | yes | ours | no |  |
+| a41 | Thanks toast after the thumbs, with Undo | yes | ours | yes |  |
 | a42 | Refusal sheet, first look (Pexi will not call this) | yes | ours | yes |  |
 | a43 | Refusal sheet, half open (evidence and cheaper swaps) | yes | ours | yes |  |
 | a44 | Needs a connection sheet (scan with no signal) | yes | ours | yes |  |
 | a45 | Going rate card, first look (range, no shelf price typed) | yes | ours | yes |  |
 | a46 | Going rate card, half open (the sellers behind the range) | yes | ours | yes |  |
 | a47 | Which one is it? (stand-in item list) | yes | Search | no |  |
-| a48 | Not this? (other search results) | yes | Search | no |  |
+| a48 | Not this? (other search results) | yes | Search | yes |  |
 | a49 | Price pad (type the shelf price) | yes | Price entry | yes | sheet: pad |
 | a50 | Which shop are you in? (store picker) | yes | Price entry (store) | yes |  |
 | a51 | Price written down card (price saved with no verdict) | yes | ours | yes |  |
@@ -106,16 +106,16 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a95 | Pexi Plus, in a browser (Subscribe in the app) | yes | Plus | no |  |
 | a96 | Pexi Plus, the two plans with store prices | yes | Plus | yes | sheet: paywall |
 | a97 | Camera and location permissions, on its own | yes | ours | yes |  |
-| a98 | Catalogue answer sheet (the product and its price range) | yes | Verdict (range) | no |  |
-| a99 | Not in the catalogue (type the product name) | yes | Search | no |  |
+| a98 | Catalogue answer sheet (the product and its price range) | yes | Verdict (range) | yes |  |
+| a99 | Not in the catalogue (type the product name) | yes | Search | yes |  |
 | a100 | Price verdict bell, first look (his word, the bell, Save) | yes | Verdict | yes | sheet: great |
-| a101 | Price verdict bell, half open (notes, prices seen, correct it) | yes | Verdict | no |  |
-| a102 | Price verdict bell, fully open (thumbs, Done) | yes | Verdict | no |  |
+| a101 | Price verdict bell, half open (notes, prices seen, correct it) | yes | Verdict | yes |  |
+| a102 | Price verdict bell, fully open (thumbs, Done) | yes | Verdict | yes |  |
 | a103 | Retired: Page: Terms of Use | retired |  |  |  |
 | a104 | Retired: Page: Privacy Policy | retired |  |  |  |
 | a105 | Retired: Page: Terms of Use, French | retired |  |  |  |
 | a106 | Retired: Page: Privacy Policy, French | retired |  |  |  |
-| a107 | Which one is it? (the typed name's top three catalogue matches) | yes | Search | no |  |
+| a107 | Which one is it? (the typed name's top three catalogue matches) | yes | Search | yes |  |
 | a108 | Pexi hit a problem sheet (server fault on a scan) | yes | ours | yes |  |
 | a109 | Price saved toast after a correction, back on the viewfinder | yes | ours | no |  |
 | a110 | Past scan detail, a price range with no verdict (read only) | yes | History | no |  |

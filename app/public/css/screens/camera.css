@@ -2355,3 +2355,9 @@
     linear-gradient(-45deg, var(--ground) 50%, transparent 51%) 0 0 / 18px 18px repeat-x;
   pointer-events: none;
 }
+/* A pick list on the paper is rows, as the lists are (receipt design 2026-12-21): no card, full-width hairlines, the names
+   in the page's weight. */
+.sheet:not(.vpage) .cands { background: none; border: 0; border-radius: 0; border-top: 1px solid var(--hairline); }
+.sheet:not(.vpage) .cand { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--hairline); }
+.sheet:not(.vpage) .cand + .cand::before { content: none; }
+.sheet:not(.vpage) .cand-name { font-size: 16px; font-weight: 700; letter-spacing: -.02em; }

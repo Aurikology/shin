@@ -15,15 +15,16 @@ Remaining reachable screens in SCREENS.md, most used first. Push after every scr
 each to the comparison sheet when the kit has the screen (`built/sheet.mjs`), a progress note at least hourly. When all 80 are
 converted: the full test run (below), results mailed. Branch `jamin/receipt-redesign` only. Commits carry no attribution lines.
 
-## Converted: 37 of 80 (SCREENS.md is the count of record)
+## Converted: 44 of 80 (SCREENS.md is the count of record)
 Camera and scanner, price pad, verdict page, every sheet over the camera (one shared look in `camera.css`, the block at the end:
 paper with a round top; the pastel tone fills the sheet only when sure; thin is hollow with a tone outline; refusals dashed on
 paper, never red; opened detail torn off under the tone), Progress, Settings, Pexi Plus (with the yearly saving line from the
 store's own prices), welcome and the onboarding steps, How Pexi works, Past scans, Saved, Recently removed (empty).
 
 ## Next, in this order
-1. Camera sheets not yet seen: candidates a47 a48 a107, thanks toast a41, correction toast a109, a82, pad choice a83, catalogue
-   answer a98, not in catalogue a99, bell a101 a102, update gate a115, early-access banner a113, no-feed and frozen a35 a36.
+1. Camera sheets not yet seen: candidates a47 (candidateSheet, not exported; same .cands rows as a107), correction toast a109,
+   a82, pad choice a83, update gate a115, early-access banner a113, no-feed and frozen a35 a36. A toast lives in the sheet's own
+   [data-toast-slot], so render it inside a sheet, not over the camera.
    How to see them: a scratch script that imports `app/public/js/screens/camera.js` like `app/test/answer-snapshot-regen.mjs`
    (stub localStorage and navigator.languages, pin Date.now), calls the exported builders, and drops each HTML into `.sheet-slot`
    of the live camera in headless Chrome at 390x844. French needs navigator.languages = fr-CA before the import.
@@ -31,7 +32,7 @@ store's own prices), welcome and the onboarding steps, How Pexi works, Past scan
    with rows a63.
 3. The rest: welcome questions a3 a4 a6 a117 (check whether the onboarding commit covered them; BUILT in screens-md.mjs does not
    list them), deal rules a30, country and region pickers a67 a92 a93, correction a71 a72, share a73 a74, render failure a75,
-   no-JS a76, Savings overview a85 a86, Plus in a browser a95, permissions on its own a97 (rows and switch converted 01:10).
+   no-JS a76, Savings overview a85 a86, Plus in a browser a95, permissions on its own a97 (converted 01:10).
    Agreement a112.
 After each: mark the tag in BUILT (screens-md.mjs), regenerate SCREENS.md, run the touched tests, commit, pull, push, update this
 file.
