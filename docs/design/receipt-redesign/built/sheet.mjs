@@ -24,7 +24,8 @@ const ROWS = [
   ['settings', 'Settings', 'Same look; more rows than the kit, because ours carries Plus, saved items, sharing, language, privacy and help. The deal-rules tile opens the ranges in place.'],
   ['welcome', 'Welcome (first screen of onboarding)', 'Same look. Ours opens on the approved wordmark and keeps "Get started": our next steps are the camera and location choice and How Pexi works, not the kit\'s sample scan.'],
   ['guide', 'How Pexi works (onboarding)', 'Not in the kit as such; drawn from its onboarding cards: a tone band with Pexi, the torn edge, the step on the paper. Ours teaches the four steps; the kit\'s plays a sample scan.'],
-  ['paywall', 'Pexi Plus', 'Prices are the store\'s own (a stand-in store here, at the kit\'s prices). No "Save 37%" line: no savings figures (hard rule). Our heading and button words kept.'],
+  ['paywall', 'Pexi Plus', 'Prices are the store\'s own (a stand-in store here, at the kit\'s prices). The "Save N%" line is back (PC, 2026-12-21), worked out from the store\'s figures. Our heading and button words kept.'],
+  ['pastscans', 'Past scans (the design\'s Your scans)', 'Same rows. Ours keeps the chevron and the bin on each row (R-92), names wrap to two lines, and has no filter chips: Saved is its own screen.'],
 ];
 
 const HERE = dirname(fileURLToPath(import.meta.url));

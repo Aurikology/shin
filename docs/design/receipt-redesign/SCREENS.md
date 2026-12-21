@@ -5,7 +5,7 @@ a live tag in the app, and for onboarding only the steps the flow shows (welcome
 (heard, frequency, shops, gender). "Kit" names the kit screen a tag follows; "ours" means the kit has no such screen and it is drawn
 in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg`).
 
-**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 12 of 80.
+**Counts:** 118 tags, 9 retired. Reachable 80: 36 in the kit, 44 ours to design. Converted 18 of 80.
 
 | Tag | Screen | Reachable | Kit | Converted | Picture |
 |---|---|---|---|---|---|
@@ -61,18 +61,18 @@ in the kit's style. "Picture" points at the comparison sheet (`built/screens.jpg
 | a50 | Which shop are you in? (store picker) | yes | Price entry (store) | no |  |
 | a51 | Price written down card (price saved with no verdict) | yes | ours | no |  |
 | a52 | Type what it is (name the item) | yes | Search | no |  |
-| a53 | Saved (the list) | yes | ours | no |  |
-| a54 | Saved, nothing saved yet | yes | ours | no |  |
+| a53 | Saved (the list) | yes | ours | yes |  |
+| a54 | Saved, nothing saved yet | yes | ours | yes |  |
 | a55 | Saved, could not be read (Try again) | yes | ours | no |  |
 | a56 | Saved item detail, with its scan (read only) | yes | ours | no |  |
 | a57 | Saved item detail, saved facts only | yes | ours | no |  |
-| a58 | Past scans (the list) | yes | History | no |  |
-| a59 | Past scans, nothing scanned yet | yes | History | no |  |
+| a58 | Past scans (the list) | yes | History | yes | sheet: pastscans |
+| a59 | Past scans, nothing scanned yet | yes | History | yes |  |
 | a60 | Past scans, could not be read (Try again) | yes | History | no |  |
-| a61 | Past scan detail, a verdict (read only) | yes | History | no |  |
+| a61 | Past scan detail, a verdict (read only) | yes | History | yes |  |
 | a62 | Past scan detail, a refusal (read only) | yes | History | no |  |
 | a63 | Recently removed (the list) | yes | ours | no |  |
-| a64 | Recently removed, nothing removed | yes | ours | no |  |
+| a64 | Recently removed, nothing removed | yes | ours | yes |  |
 | a65 | Recently removed, could not be read (Try again) | yes | ours | no |  |
 | a66 | You (settings, data, language) | yes | Settings | yes | sheet: settings |
 | a67 | Where do you shop? (country picker) | yes | Settings (region) | no |  |

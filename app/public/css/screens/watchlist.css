@@ -493,6 +493,12 @@
 }
 .prow > .face .face-disc,
 .wrow > .face .face-disc { fill: transparent; }
+/* The older solid-ring rule above sets the features to the on-tier ink, white in light: on a pastel tile that drew
+   Pexi with no outline. On the tile the ink is always the tone ink. */
+.prow[data-conf]:not([data-conf="thin"]):not([data-conf="refuses"]):not([data-conf="reading"]) > .face,
+.wrow[data-conf]:not([data-conf="thin"]):not([data-conf="refuses"]):not([data-conf="reading"]) > .face { color: var(--tone-ink); }
+.prow[data-conf] > .face .face-disc,
+.wrow[data-conf] > .face .face-disc { fill: transparent; }
 .prow[data-conf="thin"] > .face, .prow[data-conf="refuses"] > .face, .prow[data-conf="reading"] > .face,
 .wrow[data-conf="thin"] > .face, .wrow[data-conf="refuses"] > .face, .wrow[data-conf="reading"] > .face {
   background: none;
@@ -500,8 +506,67 @@
   color: var(--ink);
 }
 .prow .row-title { font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+/* The kit's names are whole; ours wrap to two lines (as Saved's do, D20) instead of being cut to "Kettle ch...". */
+.prow .row-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.2;
+}
+/* The kit's list sits on the paper with no card, its pictures on the page's own left edge. */
+.wlist, .plist, .rlist { background: none; border-radius: 0; }
+.wrow, .prow { padding-left: 0; gap: 14px; }
 .prow .row-sub { font-size: 14px; color: var(--ink-muted); }
 .prow-pw { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right; }
 .prow-pw .prow-p { font: 700 18px var(--f-display); letter-spacing: -.03em; }
 .prow-w { font-size: 14px; font-weight: 700; color: var(--tier-bright, var(--ink)); }
 .prow-est { font-size: 11px; color: var(--ink-muted); }
+/* Saved's price as the kit's list: the figure in ink, the line under it in the UI face, the colour on the words only. */
+.wrow-p { font-weight: 700; letter-spacing: -.03em; }
+.wrow-p.good { color: var(--ink); }
+.wrow-p em { font-family: var(--f-ui); font-weight: 700; font-size: 13px; letter-spacing: -.01em; line-height: 1.2; }
+
+/* The reopened scan as a small receipt: Pexi on the verdict's tone, the paper torn under it, the word in the display
+   face. A refusal or a range has no verdict colour and keeps the plain field (--tone-none). */
+.pmodal-card {
+  padding: 0 0 18px;
+  gap: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 28px;
+  background: var(--ground);
+}
+.pmodal-card > .face-block {
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  padding: 26px 0 30px;
+  background: var(--tone, var(--tone-none));
+  color: var(--tone-ink);
+}
+.pmodal-card > .face-block .face-disc { fill: transparent; }
+.pmodal-card > h2 {
+  position: relative;
+  align-self: stretch;
+  padding: 14px 20px 0;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+.pmodal-card > h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 10px;
+  background:
+    linear-gradient(45deg, var(--ground) 50%, transparent 51%) 0 0 / 18px 18px repeat-x,
+    linear-gradient(-45deg, var(--ground) 50%, transparent 51%) 0 0 / 18px 18px repeat-x;
+}
+.pmodal-card > :not(.face-block):not(h2) { margin-left: 20px; margin-right: 20px; }
+.pmodal-card .said { font-size: 16px; }
+.pmodal-card .linky { margin-top: 6px; font-weight: 700; }

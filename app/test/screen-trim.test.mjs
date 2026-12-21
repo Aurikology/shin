@@ -285,16 +285,19 @@ test('rows 25 and 27: Saved and Past scans with one row carry no bubble copying 
   assert.ok(loneFaces(`<h1>Saved</h1><div class="wlist-head">${shinFace('fair', { size: 64 })}</div>`) > 0, 'control: loneFaces is blind');
   assert.equal(strayFaces(`<h1>Saved</h1><div>${shinFace('fair', { size: 64 })}</div>`), 1, 'control: strayFaces is blind');
   assert.equal(inlineFace(`<h1>Saved</h1><div>${shinFace('fair', { size: 64 })}</div>`), undefined, 'control: inlineFace takes a face that is not beside the heading');
-  // The mascot stays, inline beside the heading with no words, and nothing between the heading and the rows.
+  // Receipt design 2026-12-20 (look, amended): the kit's centred title has no face beside it; Pexi is in each row's
+  // tile instead. Still pinned: no bubble, no face on a row of its own, nothing between the heading and the rows.
   for (const [name, html] of [['Saved', saved], ['Past scans', past]]) {
     const top = html.slice(0, html.indexOf('data-open'));
-    assertInlineFace(top, name);
+    assert.equal(inlineFace(top), undefined, `${name}: a face is drawn beside the heading`);
+    assert.equal(strayFaces(top), 0, `${name}: a face sits on a row of its own above the rows`);
     assert.equal(loneFaces(top), 0, `${name}: a face with no line is left above the rows`);
     assert.doesNotMatch(html, /wlist-head|plist-head|data-face-only/, `${name}: the header face row is still drawn`);
   }
-  // Its mood is the newest row's face, as the row wears it.
-  assert.equal(inlineFace(saved), H.answerLook(snap).face);
-  assert.equal(inlineFace(past), H.answerLook(snap).face);
+  // The row wears the newest answer's face, in its tile.
+  for (const html of [saved, past]) {
+    assert.match(html.slice(html.indexOf('data-open')), new RegExp(`class="face [^"]*" data-state="${H.answerLook(snap).face}"|data-state="${H.answerLook(snap).face}"`));
+  }
   store.reset();
 });
 

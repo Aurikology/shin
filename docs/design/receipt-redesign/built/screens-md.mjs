@@ -15,7 +15,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = join(HERE, '../../../../app/public/js/');
 const { SCREEN_TAGS } = await import(pathToFileURL(APP + 'screen-tags.js').href);
 const { FLOW, FOLLOW_UPS } = await import(pathToFileURL(APP + 'onboarding-flow.js').href);
-const SHEET = new Set(['scanner', 'pad', 'great', 'good', 'fair', 'pricey', 'nophoto', 'progress', 'settings', 'welcome', 'guide', 'paywall']);
+const SHEET = new Set(['scanner', 'pad', 'great', 'good', 'fair', 'pricey', 'nophoto', 'progress', 'settings', 'welcome', 'guide', 'paywall', 'pastscans']);
 
 /** Which kit screen each tag follows; a tag not listed is ours to design in the kit's style. */
 const KIT = {
@@ -30,6 +30,7 @@ const KIT = {
 const BUILT = {
   a1: 'welcome', a24: '', a32: 'scanner', a33: 'scanner', a34: 'scanner', a49: 'pad', a100: 'great',
   a118: 'progress', a66: 'settings', a94: 'paywall', a96: 'paywall', a116: 'guide',
+  a58: 'pastscans', a59: '', a61: '', a53: '', a54: '', a64: '',
 };
 
 const rows = [];
