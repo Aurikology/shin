@@ -488,6 +488,8 @@ The "$1,000 a year" figure was never measured and mirrors a published forecast: 
 say nothing, per Competition Act s.74.01(1)(b). A "Shin saved you $X" tally is not shipped in v1;
 its only honest future form is a spread between asking price and the lowest comparable Shin held,
 counted only over certain/fairly-sure scans, never using the word "saved". · 2026-09-03 · log: docs/decisions.md#The saved-money tally is not shipped, and its only honest form is a spread
+Not covered: the Plus screen's "Save N% with yearly vs. 12 monthly payments", which compares our own two store prices,
+worked out on the phone from the store's figures, rounded down, hidden when either is missing or the currencies differ. · 2026-12-21 · PC (pexi-lessons): *"Yearly against twelve monthly payments of our own plan is a true comparison of our own prices and sells the plan: put the kit's line back"*
 Retired wording: `Shin saved you $412`, `Pays for Itself, With one good find`, `$1,000 a year`
 Governs: to fill
 ### Shin Plus pricing and free scans

@@ -146,6 +146,11 @@ export async function loadPlans(win = globalThis.window) {
       const period = PERIODS[pkg.product.subscriptionPeriod];
       if (period) plan.period = period;
       if (id === 'yearly' && typeof per === 'string' && per.trim() !== '') plan.perMonthString = per.trim();
+      // The store's own number and currency, for the yearly-against-monthly line (yearlySavingPercent); never typed here.
+      const amount = Number(pkg.product.price);
+      if (Number.isFinite(amount) && amount > 0) plan.priceAmount = amount;
+      const cur = pkg.product.currencyCode;
+      if (typeof cur === 'string' && cur.trim() !== '') plan.currency = cur.trim().toUpperCase();
       plans.push(plan);
     } else {
       skipped.push({ id, reason: pkg ? 'package has no usable priceString' : 'no package for this plan in the offering' });

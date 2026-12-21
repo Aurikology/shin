@@ -276,6 +276,9 @@ test('no price and no savings claim is written into the client', () => {
   for (const lang of ['en', 'fr']) {
     for (const [k, v] of Object.entries(TABLES[lang])) {
       if (!k.startsWith('paywall_')) continue;
+      // PC ruling 2026-12-21: yearly against twelve monthly payments compares our own two store prices, not groceries;
+      // pinned by paywall-yearly-save.test.mjs (worked out from store figures, hidden when either is missing).
+      if (k === 'paywall_yearly_save') continue;
       // UX build 2 (R-84) mandates "everything you saved is still here": "saved" there is the Saved list, not money.
       const text = (typeof v === 'function' ? v({ limit: '10', when: 'Monday', price: 'X' }) : v).replace('everything you saved is still here', '');
       assert.ok(!words.test(text), `${lang}.${k} makes a savings claim: ${text}`);

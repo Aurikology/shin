@@ -130,8 +130,8 @@ function reportFault(where, err, detail = {}) {
  * prominent); the per-month figure sits under the yearly one only, smaller,
  * taken from the store (`perMonthString`), and is left out when the store sent
  * none rather than worked out here. A plan with a free trial the store reports
- * for this account wears a "3 days free" tab; no other badge, and never a
- * savings figure (hard rule 2).
+ * for this account wears a "3 days free" tab; no other badge. The one figure
+ * that compares is yearlySavingPercent: our own two prices against each other.
  */
 function planRow(plan, chosen) {
   if (!PLAN_IDS.includes(plan?.id)) throw new Error(`paywall: plan id "${plan?.id}" is not one of ${PLAN_IDS.join(', ')}`);
@@ -153,6 +153,31 @@ function planRow(plan, chosen) {
             ${equiv}
             <span class="pw-tick" aria-hidden="true">${TICK_ICON}</span>
           </button>`;
+}
+
+/**
+ * How much yearly costs less than twelve monthly payments, as a whole percent rounded down, or null when it cannot be
+ * said truly: either store price missing or not a positive number, the two in different (or unnamed) currencies, or no
+ * saving at all. PC ruling 2026-12-21: the no-savings rule is about groceries; this compares our own plan's two store
+ * prices, so the kit's line comes back, worked out on the phone from the store's figures, never from typed numbers.
+ */
+export function yearlySavingPercent(plans) {
+  const of = (id) => (Array.isArray(plans) ? plans.find((p) => p?.id === id) : null);
+  const m = of('monthly');
+  const y = of('yearly');
+  const ok = (p) => p && Number.isFinite(p.priceAmount) && p.priceAmount > 0 && typeof p.currency === 'string' && p.currency !== '';
+  if (!ok(m) || !ok(y) || m.currency !== y.currency) return null;
+  // In cents, so float error never rounds an exact whole percent down by one.
+  const twelve = Math.round(m.priceAmount * 100) * 12;
+  const year = Math.round(y.priceAmount * 100);
+  const pct = Math.floor(((twelve - year) * 100) / twelve);
+  return pct >= 1 ? pct : null;
+}
+
+/** The kit's centred line under the plans, or nothing when yearlySavingPercent cannot say it. */
+function yearSaveLine(plans) {
+  const pct = yearlySavingPercent(plans);
+  return pct === null ? '' : `<p class="pw-yearsave" data-pw-yearsave>${escapeHtml(t('paywall_yearly_save', { pct: String(pct) }))}</p>`;
 }
 
 /** The day a trial of `days` started now is charged, in the reader's language. */
@@ -248,6 +273,7 @@ export function paywallBody(state, { plans = [], chosen = null, message = '', pl
           <div class="pw-plans" role="radiogroup" aria-labelledby="pw-plans-l">
             ${shown.map((p) => planRow(p, pick)).join('')}
           </div>
+          ${yearSaveLine(plans)}
           <p class="fineprint pw-renews">${escapeHtml(t(platform === 'android' ? 'paywall_renews_android' : 'paywall_renews'))}</p>
           ${/* Legal review 2026-11-17, question 13: Pexi is the merchant, so the seller, a contact and who refunds. */ ''}<p class="fineprint pw-seller" data-pw-seller>${escapeHtml(t(platform === 'android' ? 'paywall_seller_android' : platform === 'web' ? 'paywall_seller_web' : 'paywall_seller'))}</p>
           ${trial ? `<p class="pw-nopay" data-pw-nopay>${TICK_ICON}<span>${escapeHtml(t('paywall_no_payment_now'))}</span></p>` : ''}

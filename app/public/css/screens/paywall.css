@@ -307,6 +307,8 @@
 }
 .pw-sub { margin: 4px 0 0; font-size: 17px; line-height: 1.45; text-align: center; color: var(--ink); text-wrap: balance; }
 .pw-plans { grid-template-columns: 1fr; gap: 12px; }
+/* The kit's line under the plans: yearly against twelve monthly payments, bold, centred. */
+.pw-yearsave { margin: 14px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -.035em; line-height: 1.35; text-align: center; color: var(--ink); text-wrap: balance; }
 .pw-plan {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr) auto;
