@@ -48,8 +48,10 @@ test('crawler: a planted "undefined on screen" bug is found and shrunk to a few 
   const out = tempOut();
   try {
     const planted = identifyRoute({ identity: { ...KD, name: 'undefined' } });
+    // 60 runs, not 20 (2026-12-20): once the stand-in torch answered the way the real one does, the walk spent its
+    // steps differently and 20 runs no longer reached a scanned name; at 60 they do. More search, same assertions.
     const r = await crawl({
-      runs: 20, steps: 12, seed: 11, workers: 0, coverage: false, out, shrinkBudget: 60, pin: RETURNING_NO_FAULTS,
+      runs: 60, steps: 12, seed: 11, workers: 0, coverage: false, out, shrinkBudget: 60, pin: RETURNING_NO_FAULTS,
       routes: { '/api/identify': planted },
     });
     const hit = r.failures.find((f) => f.rule === 'bad-text' && /undefined/.test(f.message));

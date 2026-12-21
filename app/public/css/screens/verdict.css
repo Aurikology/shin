@@ -67,10 +67,11 @@
 /* A photo off the camera is not a cut-out, so it is a print: white border, tilted. */
 .v-photo {
   position: absolute;
-  top: 15%;
-  bottom: -12px; /* over the torn edge, as the design's product stands */
+  /* Anchored by its foot so it always stands over the torn edge, as the design's product does (about 26px past it);
+     the height gives way on a short phone before the card can reach the headline. */
+  bottom: -12px;
   left: 50%;
-  max-height: 200px;
+  height: min(212px, 84%);
   aspect-ratio: 1;
   translate: -50%;
   padding: 7px;
@@ -117,6 +118,8 @@
   gap: 14px;
   padding: 32px var(--pad) 6px;
 }
+/* The photo stands past the torn edge, so the paper leaves it room above the name, as the design's does below its can. */
+.sheet-peek:has(.v-photo) .v-paper { padding-top: 50px; }
 .v-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .vpage .itemname {
   flex: 1;
@@ -358,6 +361,8 @@
   .vpage .vword { margin-top: 4px; }
   .v-bar { min-height: 52px; padding-top: 4px; }
   .v-pic .stamp { width: 66px; height: 66px; font-size: 19px; }
+  .v-photo { bottom: 10px; }
+  .sheet-peek:has(.v-photo) .v-paper { padding-top: 26px; }
 }
 
 /* ------------------------------------------------------------------ motion */

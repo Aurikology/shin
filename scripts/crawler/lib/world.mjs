@@ -94,7 +94,9 @@ function installEyeFidelity() {
         await null;
         globalThis.__crawlerAtPermission?.(video);
         const eye = await attach(video, surfaces, handlers);
-        eye.setTorch = async (on) => Boolean(on);
+        // As the real eye's torch driver does, a change it made is reported back through onTorch, which is what
+        // lights the button; without it every torch tap looked like a button that does nothing.
+        eye.setTorch = async (on) => { handlers?.onTorch?.(Boolean(on)); return true; };
         eye.setTorchSetting = () => {};
         eye.select = () => {};
         eye.capture = async () => {
