@@ -82,7 +82,7 @@ file.
   from 125% text; WebKit at 390 seen, not yet on an iPhone at the largest size). app 2913/0, ux 576/0.
 - 13:10: FINISHED. Results mailed to the PC, order 20261221052347-pc-2c09f4 acked, job marked --done.
   Open, none of it this branch's: the server's warm-up stall on main (above); the real-phone checklist (below), a person's.
-- PEXI_GATE_PREV written: 2001dab (build 16, 1.0.1, the newest build any mail names). Assumed that is what shoppers have.
+- PEXI_GATE_PREV is 8167364 (build 14, 1.0): read from App Store Connect 2026-12-21, that is what shoppers have. Build 16 (2001dab) is only attached to the unsubmitted 1.0.1; the earlier "assumed" 16 was wrong. Build 17 (5f79ec62) is on TestFlight, internal only, install-over from 14 GREEN.
 - (done 05:43) Unattended: `~/bin/pexi-fulltest.sh`, spawned by the ticker every cycle (line after pexi-resume in
   `~/bin/worker-ticker.sh`, ticker recycled and seen spawning it). Weekly at 01-04h once the last completed run is 7 days
   old, and at any hour when `~/.worker-state/pexi-fulltest/request` exists (`~/bin/pexi-fulltest.sh request` before a
