@@ -1,1 +1,0 @@
-Jamin is having the Mac build a redesign of Pexi's screens on a separate branch, jamin/receipt-redesign. It covers the scanner, result, Progress, onboarding, paywall and logo. Nothing merges until you've both looked at it. Please tell us before you change those screens.

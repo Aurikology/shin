@@ -26,6 +26,9 @@ export const removeGlyph = () => REMOVE_GLYPH;
 /** The restore control's glyph, on a recently-removed row. */
 export const restoreGlyph = () => RESTORE_GLYPH;
 
+/** The back chevron alone, for a back control outside the page head (the welcome's, ledger A4). */
+export const backChevron = () => CHEVRON_LEFT;
+
 /** The chevron a navigating row carries on its right. */
 export const rowChevron = () => `<span class="ilist-c">${CHEVRON_RIGHT}</span>`;
 

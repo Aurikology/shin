@@ -3394,3 +3394,14 @@ outlines are in js/face-art.js, so he can be taken out without touching the logo
 Ours, not his files': the dark icon (lime on ink), the tinted and themed ones, the launch screens' stacked layout.
 
 **Reverses if:** Jamin picks another mark.
+
+## 2026-12-22 · The rules file is half as long
+**Date:** 2026-12-22 · **Status:** active · **Who:** Jamin
+
+Jamin, on a proposal to trim the rules files: *"go ahead for everything"*. CLAUDE.md loads into every session and had
+grown to 20314 bytes. Cut: the history of retired lines, steps that the fix-loop, pre-build, polish-loop and
+whats-next skills already hold, and the graphify section. Kept: the hard rules word for word, the lane and real-data
+rules, the ten board rules, who owns what (now a pointer to RULINGS.md) and the git rules. The full old text is
+`git show 9c82984:CLAUDE.md`.
+
+**Reverses if:** a session breaks something a cut line would have prevented; put that line back.

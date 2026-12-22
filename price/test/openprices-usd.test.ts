@@ -54,8 +54,8 @@ function rows(db: DatabaseSync): any[] {
 
 test('the import asks the API once per currency, CAD and USD', () => {
   assert.deepEqual([...CURRENCIES], ['CAD', 'USD']);
-  assert.match(pageUrl('USD', 3), /\?currency=USD&size=100&page=3$/);
-  assert.match(pageUrl('CAD', 1), /\?currency=CAD&size=100&page=1$/);
+  assert.match(pageUrl('USD', 3), /\?currency=USD&size=100&page=3&order_by=created$/);
+  assert.match(pageUrl('CAD', 1), /\?currency=CAD&size=100&page=1&order_by=created$/);
 });
 
 test('an online row takes its country from the currency it was fetched under', () => {

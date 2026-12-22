@@ -14,6 +14,21 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-19 (Aurik's PC): polish-loop, GitLab sign-in lapsed
+
+### To do
+
+- **Aurik:** sign in to GitLab again on the PC (`git -C C:\dev\shin-main fetch origin` in his own PowerShell). Until then this PC's commits are on GitHub only.
+- **Jamin:** the next build carries 374328a with everything since 12-09.
+
+### What changed
+
+- The welcome questions' back control is the same chevron as every other back in the app (374328a).
+
+**Read by:** Aurik
+
+---
+
 ## 2026-12-10 (Aurik's PC): the Apple rule
 
 ### To do

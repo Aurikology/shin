@@ -10,11 +10,21 @@
 # what the local hook missed.
 #
 # No `rules:` on purpose: runs on every push, unrestricted by branch, since
-# there is only one branch. No npm install, no database -- the checks use
-# only Node's built-ins.
+# there is only one branch. No database. Since 2026-11-25 checks.mjs runs the
+# typechecks with spine's TypeScript, and app and price import identify/, so
+# those four small packages are installed first (about 70 packages, seconds).
+# Without this every push failed the three typechecks (red from 2026-11-26 to
+# 2026-12-21) although they pass locally. Add a package here when a
+# typechecked package starts importing another one.
 
 checks:
   image: node:22-alpine
   interruptible: true
+  cache:
+    key:
+      files: [spine/package-lock.json, catalogue/package-lock.json]
+    paths: [.npm/]
+  before_script:
+    - for p in spine app catalogue identify; do npm ci --prefix "$p" --cache .npm --prefer-offline --no-audit --no-fund --loglevel=error; done
   script:
     - node scripts/checks.mjs

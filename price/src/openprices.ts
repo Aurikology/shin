@@ -122,6 +122,8 @@ interface ApiItem {
   readonly location_id: number | null;
   readonly location_osm_id: number | null;
   readonly location: ApiLocation | null;
+  /** When the row was added to Open Prices; the feed is paged in this order (see pullCurrency). */
+  readonly created?: string;
 }
 
 export interface ApiPage {
@@ -143,28 +145,139 @@ export function defaultCountry(currency: string): string {
   return currency === 'USD' ? 'US' : 'CA';
 }
 
-export function pageUrl(currency: string, page: number): string {
-  return `${API}?currency=${currency}&size=${PAGE_SIZE}&page=${page}`;
+/**
+ * One page of the feed, oldest-added first (`order_by=created`), so a row added while a run is paging
+ * lands on the last page instead of shifting every page after it. `since` (an ISO time) asks only for
+ * rows added at or after it: the weekly run's incremental mode, see `planRun`.
+ */
+export function pageUrl(currency: string, page: number, since: string | null = null): string {
+  const base = `${API}?currency=${currency}&size=${PAGE_SIZE}&page=${page}&order_by=created`;
+  return since === null ? base : `${base}&created__gte=${encodeURIComponent(since)}`;
 }
 
-/** One retry: this is a plain public API, not something behind bot detection like walmart.ca. */
-export async function fetchPage(currency: string, page: number): Promise<ApiPage> {
-  const url = pageUrl(currency, page);
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+/**
+ * Waits between attempts at one page. CHANGED 2026-12-20: one retry after 2 s lost the whole run on
+ * 2026-12-13 (USD page 200) and 2026-12-20 (USD page 263), each time to a single slow spell at the API
+ * (the same deep page answered in 1.6 s when timed afterwards). Four attempts spread over about 85 s
+ * ride out a spell like that; a longer outage still fails the run, loudly.
+ */
+export const RETRY_WAITS_MS = [5_000, 20_000, 60_000] as const;
+const PAGE_TIMEOUT_MS = 30_000;
+
+type FetchLike = (url: string, init: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+export async function fetchPage(
+  currency: string,
+  page: number,
+  since: string | null = null,
+  doFetch: FetchLike = fetch,
+  wait: (ms: number) => Promise<unknown> = sleep,
+): Promise<ApiPage> {
+  const url = pageUrl(currency, page, since);
+  for (let attempt = 0; ; attempt += 1) {
     try {
       /* R35: Open Food Facts asks every client to name itself. The 400 ms gap between pages is the rate limit. */
-      const res = await fetch(url, {
-        signal: AbortSignal.timeout(15_000),
+      const res = await doFetch(url, {
+        signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
         headers: { 'user-agent': 'Pexi-server/1.0 (grocery price scanner, Canada; usepexiapp@gmail.com)', accept: 'application/json' },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return (await res.json()) as ApiPage;
     } catch (e) {
-      if (attempt === 1) throw new Error(`openprices ${currency} page ${page} failed: ${String(e)}`);
-      await sleep(2000);
+      if (attempt >= RETRY_WAITS_MS.length) {
+        throw new Error(`openprices ${currency} page ${page} failed after ${attempt + 1} attempts: ${String(e)}`);
+      }
+      await wait(RETRY_WAITS_MS[attempt]);
     }
   }
-  throw new Error('unreachable');
+}
+
+/**
+ * The API refuses any page past its 50,000th row: HTTP 400 "Maximum page reached", seen 2026-12-20 at
+ * USD page 501 of 510 (50,956 USD rows), and the same at size 50 page 1001. A pass that needs more
+ * starts again from the `created` time of the last row it got (see pullCurrency).
+ */
+export const MAX_PAGE = Math.floor(50_000 / PAGE_SIZE);
+
+type PageGetter = (currency: string, page: number, since: string | null) => Promise<ApiPage>;
+
+/**
+ * One currency, oldest-added first, every row at or after `since` (every row when null). Pages up to
+ * `maxPage`, then restarts with `since` set to the last row's `created`, so the 50,000-row cap never
+ * stops it. The restart re-reads the row(s) on that exact time; storing is an upsert on
+ * (seller, seller_sku, seen_on), so a re-read row is written once. Throws, loudly, if a restart would
+ * not move forward (more than a cap's worth of rows on one timestamp), instead of looping.
+ */
+export async function pullCurrency(
+  currency: string,
+  since: string | null,
+  onItems: (items: readonly ApiItem[]) => void,
+  get: PageGetter = fetchPage,
+  pause: () => Promise<unknown> = () => sleep(DELAY_MS),
+  maxPage: number = MAX_PAGE,
+): Promise<{ rows: number; requests: number; total: number; windows: number }> {
+  let from = since;
+  let total = -1;
+  let rows = 0;
+  let requests = 0;
+  for (let windows = 1; ; windows += 1) {
+    let page = 1;
+    let batch = await get(currency, page, from);
+    requests += 1;
+    if (total < 0) total = batch.total;
+    const pages = Math.max(1, batch.pages);
+    let last: string | null = null;
+    for (;;) {
+      onItems(batch.items);
+      rows += batch.items.length;
+      if (batch.items.length > 0) last = batch.items[batch.items.length - 1].created ?? null;
+      if (page >= pages) return { rows, requests, total, windows };
+      if (page >= maxPage) break;
+      page += 1;
+      await pause();
+      batch = await get(currency, page, from);
+      requests += 1;
+    }
+    if (last === null || last === from) {
+      throw new Error(`openprices ${currency}: cannot page past ${maxPage} pages from ${from ?? 'the start'} (last row added ${last})`);
+    }
+    from = last;
+    await pause();
+  }
+}
+
+/** Set when a FULL pull (every row, both currencies) finished; `planRun` reads it. */
+export const OPENPRICES_FULL_KEY = 'openprices_full_at';
+/** A full pull at least this often, to pick up rows edited after they were first added. */
+export const FULL_EVERY_DAYS = 28;
+/** An incremental run re-asks for rows added this long before the last good refresh, so nothing falls in a gap. */
+export const OVERLAP_DAYS = 3;
+
+/**
+ * Full or incremental. ADDED 2026-12-20: re-reading the whole feed every week meant ~510 USD pages
+ * (50,937 rows, counted 2026-12-20) had to succeed in a row; a week adds a few hundred (468 USD rows
+ * added 2026-12-13 to 12-19), about 5 pages. Full when there is no record of a good refresh or of a
+ * full pull, or the last full pull is FULL_EVERY_DAYS old; otherwise only rows added since the last
+ * good refresh, less OVERLAP_DAYS.
+ */
+export function planRun(
+  lastRefreshed: string | null,
+  lastFull: string | null,
+  now: Date = new Date(),
+  forceFull = false,
+): { full: boolean; since: string | null } {
+  const day = 86_400_000;
+  const refreshedAt = lastRefreshed === null ? NaN : Date.parse(lastRefreshed);
+  const fullAt = lastFull === null ? NaN : Date.parse(lastFull);
+  if (forceFull || Number.isNaN(refreshedAt) || Number.isNaN(fullAt) || now.getTime() - fullAt >= FULL_EVERY_DAYS * day) {
+    return { full: true, since: null };
+  }
+  return { full: false, since: new Date(refreshedAt - OVERLAP_DAYS * day).toISOString() };
+}
+
+function readMeta(db: DatabaseSync, key: string): string | null {
+  const row = db.prepare('SELECT value FROM store_meta WHERE key = ?').get(key) as { value: string } | undefined;
+  return row?.value ?? null;
 }
 
 function cents(n: number): number {
@@ -474,20 +587,18 @@ async function main(): Promise<void> {
   if (only !== null && !(CURRENCIES as readonly string[]).includes(only)) {
     throw new Error(`--currency must be one of ${CURRENCIES.join(', ')}`);
   }
+  /* `--full` forces a full pull; otherwise planRun decides from the two marks. */
+  const plan = planRun(readMeta(db, OPENPRICES_REFRESHED_KEY), readMeta(db, OPENPRICES_FULL_KEY), new Date(), process.argv.includes('--full'));
+  console.log(plan.full ? '  mode: full (every row)' : `  mode: incremental (rows added since ${plan.since})`);
   for (const currency of CURRENCIES.filter((c) => only === null || c === only)) {
-    const before = t.pulled;
-    const first = await fetchPage(currency, 1);
-    const pages = Math.max(1, first.pages);
-    let page = 1;
-    let batch: ApiPage = first;
-    for (;;) {
-      for (const item of batch.items) importItem(db, cat, item, currency, t);
-      if (page >= pages) break;
-      page += 1;
-      await sleep(DELAY_MS);
-      batch = await fetchPage(currency, page);
-    }
-    console.log(`  ${currency}: ${t.pulled - before} rows over ${pages} pages (API total ${first.total})`);
+    const r = await pullCurrency(currency, plan.since, (items) => {
+      for (const item of items) importItem(db, cat, item, currency, t);
+    });
+    console.log(`  ${currency}: ${r.rows} rows over ${r.requests} pages in ${r.windows} window(s) (API total ${r.total})`);
+  }
+  /* Only a full pull of BOTH currencies counts as full. */
+  if (plan.full && only === null) {
+    db.prepare('INSERT OR REPLACE INTO store_meta (key, value) VALUES (?, ?)').run(OPENPRICES_FULL_KEY, new Date().toISOString());
   }
 
   recordAttempts(db, t, today);
