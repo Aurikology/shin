@@ -46,6 +46,10 @@ import { getDeviceId } from '../device.js';
 import { backButton, pageBar, goBack } from '../lib/pagebar.js';
 import { legalDocument, legalBodyHtml, LEGAL_EFFECTIVE } from '../legal/document.js';
 import { improveOn, aiTextAnswer, setChoice, syncChoices } from '../choices.js';
+import { icon } from '../lib/icons.js';
+
+/** The parts the lettered rows jump to, in order: what a shopper most wants to check before agreeing. */
+const INDEX_SECTIONS = ['ai', 'records', 'sharing', 'plus'];
 
 /* The choices live in choices.js so Settings can use them without importing this screen. */
 export { improveOn, aiTextAnswer, setChoice, syncChoices };
@@ -142,20 +146,26 @@ export default {
     const asking = needsAgreement(store.get());
     let improve = true; // "Help improve Pexi" starts ticked; the shopper can untick it before Accept
 
-    root.innerHTML = `
-      <div class="page legal-page${asking ? ' agree-page' : ''}">
-        <header class="page-head">
-          ${asking ? '' : backButton()}
-          <h1>${escapeHtml(doc.title)}</h1>
-        </header>
+    /* Aurik, 2026-12-22: laid out as Apple's own Terms and Conditions sheet. A small centred title, one card
+       holding an IMPORTANT summary (the document's own intro), lettered rows that jump to the parts a shopper
+       most wants, then the whole document; Agree and Disagree float over it. The words are unchanged. */
+    const index = INDEX_SECTIONS
+      .map((id) => doc.sections.find((s) => s.id === id))
+      .filter(Boolean)
+      .map((s, i) => `<button type="button" class="agree-row" data-jump="${escapeHtml(s.id)}">
+            <span>${String.fromCharCode(65 + i)}. ${escapeHtml(s.h)}</span>${icon('right', 18)}</button>`)
+      .join('');
 
-        <article class="legal-doc" lang="${lang === 'fr' ? 'fr' : 'en'}">
-          ${legalBodyHtml(lang)}
-        </article>
-
-        ${asking
-          ? `<div class="page-foot">
-          <div class="ilist consent-list">
+    /* The document cut at its seams (legalBodyHtml: the meta line, the intro paragraphs, then the sections), so
+       the intro can stand as the IMPORTANT summary and the date can open the full text. Every word still shows. */
+    const body = legalBodyHtml(lang);
+    const metaEnd = body.startsWith('<p class="legal-meta">') ? body.indexOf('</p>') + 4 : 0;
+    const firstSection = body.indexOf('<section class="legal-section"');
+    const cut = metaEnd > 0 && firstSection > metaEnd;
+    const meta = cut ? body.slice(0, metaEnd) : '';
+    const intro = cut ? body.slice(metaEnd, firstSection) : '';
+    const rest = cut ? body.slice(firstSection) : body;
+    const choice = asking ? `<div class="ilist consent-list agree-choice">
             <div class="ilist-row consent-row">
               <div class="consent-text">
                 <span class="ilist-l" id="agree-improve-l">${escapeHtml(t('improve_title'))}</span>
@@ -164,9 +174,31 @@ export default {
               <button type="button" class="switch on" data-act="improve" role="switch"
                       aria-checked="true" aria-labelledby="agree-improve-l"></button>
             </div>
-          </div>
+          </div>` : '';
+
+    root.innerHTML = `
+      <div class="page legal-page agree-grouped${asking ? ' agree-page' : ''}">
+        <header class="page-head agree-head">
+          ${asking ? '' : backButton()}
+          <h1>${escapeHtml(doc.title)}</h1>
+        </header>
+
+        <article class="legal-doc agree-card" lang="${lang === 'fr' ? 'fr' : 'en'}">
+          <p class="agree-kicker">${escapeHtml(t('agree_important'))}</p>
+          ${intro}
+          <nav class="agree-index" aria-label="${escapeHtml(t('agree_index_label'))}">${index}</nav>
+          ${choice}
+          <p class="agree-kicker agree-full">${escapeHtml(t('agree_full_document'))}</p>
+          ${meta}
+          ${rest}
+        </article>
+
+        ${asking
+          ? `<div class="page-foot agree-foot">
           <p class="fineprint agree-ai-line" data-agree="ai-line">${escapeHtml(t('agree_ai_line'))}</p>
           <button type="button" class="cta" data-act="agree-go">${escapeHtml(t('agree_button'))}</button>
+          <button type="button" class="cta agree-no" data-act="disagree">${escapeHtml(t('agree_disagree'))}</button>
+          <p class="fineprint agree-no-note" data-agree="no-note" role="status" aria-live="polite" hidden>${escapeHtml(t('agree_disagree_note'))}</p>
         </div>`
           : pageBar('you')}
       </div>`;
@@ -179,6 +211,17 @@ export default {
         const sw = root.querySelector('[data-act="improve"]');
         sw?.setAttribute('aria-checked', String(improve));
         sw?.classList.toggle('on', improve);
+        return;
+      }
+      const jump = e.target.closest('[data-jump]');
+      if (jump) {
+        root.querySelector(`#${jump.dataset.jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (e.target.closest('[data-act="disagree"]')) {
+        /* Pexi cannot answer anything without the agreement, so Disagree keeps the shopper here and says so. */
+        const note = root.querySelector('[data-agree="no-note"]');
+        if (note) note.hidden = false; // nothing is recorded: no answer has been given yet
         return;
       }
       if (e.target.closest('[data-act="agree-go"]')) {

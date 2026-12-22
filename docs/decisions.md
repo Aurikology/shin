@@ -3405,3 +3405,18 @@ rules, the ten board rules, who owns what (now a pointer to RULINGS.md) and the 
 `git show 9c82984:CLAUDE.md`.
 
 **Reverses if:** a session breaks something a cut line would have prevented; put that line back.
+
+## 2026-12-22 · The agreement screen is laid out as Apple's Terms and Conditions sheet
+**Date:** 2026-12-22 · **Status:** active · **Who:** Aurik
+
+Aurik, with a screenshot of iOS's Terms and Conditions: *"i want the accepting terms and conditions to look like this"*.
+app/public/js/screens/agree.js: a grouped grey ground, the title small and centred, one rounded card holding the
+document's own intro under IMPORTANT, lettered rows (A. AI price estimates, B. What Pexi records, C. Who else receives
+data, D. Pexi Plus subscription) that scroll to their part, the pre-ticked Help improve Pexi switch, then the full
+document. Accept and continue and a Disagree float at the bottom; Disagree records nothing and says Pexi needs the yes.
+
+Unchanged: every word of the document, the button's words (the document and the phone checkers name them), the
+one Accept, the one optional switch pre-ticked, the line about Claude right above the button, AGREEMENT_VERSION 5
+(nothing a shopper agrees to changed, so nobody is asked again). The data-source "Open" links are 44 px wide now.
+
+**Reverses if:** Aurik or Jamin wants the plain one-column document back.

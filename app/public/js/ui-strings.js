@@ -356,6 +356,12 @@ const EN = {
   /* 2026-11-26 (owner's ruling): the line above Accept covers typed searches going to Claude; Help improve Pexi
      is pre-ticked; both are in Settings. The separate typed-words notice is gone. */
   agree_ai_line: 'Typed searches are sent to Anthropic’s Claude to estimate prices.',
+  /* 2026-12-22 (Aurik): the screen laid out as Apple's Terms and Conditions sheet. */
+  agree_important: 'Important',
+  agree_index_label: 'Parts of this document',
+  agree_full_document: 'The full document',
+  agree_disagree: 'Disagree',
+  agree_disagree_note: 'Pexi can only be used once you accept. Read any part above first, then decide.',
   improve_title: 'Help improve Pexi',
   improve_body: 'Let Pexi learn from how you use the app, such as which screens you open, to make it better. Pexi works the same either way.',
   improve_change: 'Untick it, or turn it off later in Settings, any time.',
@@ -1257,6 +1263,12 @@ const FR = {
   legal_title: 'Conditions, confidentialité et données',
   /* 2026-11-26 : la ligne au-dessus d’Accepter couvre les recherches écrites vers Claude; Aider à améliorer Pexi est coché d’avance; les deux sont dans les réglages. */
   agree_ai_line: 'Tes recherches écrites sont envoyées à Claude, d’Anthropic, pour estimer les prix.',
+  /* 2026-12-22 : l’écran suit la feuille Conditions générales d’Apple. */
+  agree_important: 'Important',
+  agree_index_label: 'Parties de ce document',
+  agree_full_document: 'Le document complet',
+  agree_disagree: 'Refuser',
+  agree_disagree_note: 'Tu peux utiliser Pexi seulement après avoir accepté. Lis d’abord la partie que tu veux, puis décide.',
   improve_title: 'Aider à améliorer Pexi',
   improve_body: 'Laisse Pexi apprendre de la façon dont tu utilises l’app, par exemple les écrans que tu ouvres, pour l’améliorer. Pexi fonctionne de la même façon dans les deux cas.',
   improve_change: 'Décoche-le, ou désactive-le plus tard dans les réglages, en tout temps.',

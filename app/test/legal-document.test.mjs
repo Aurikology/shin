@@ -119,12 +119,22 @@ test('first launch: the whole document and one button, Accept and continue', () 
   store.update({ agreement: null });
   const { root } = mount(agree.default);
   const html = root.innerHTML;
-  assert.equal((html.match(/<button/g) ?? []).length, 2, 'the Accept button and the one optional switch');
+  // Amended 2026-12-22 (Aurik: the screen as Apple's Terms and Conditions sheet): Accept, Disagree (which only
+  // says Pexi needs the yes), the one switch, and lettered rows that scroll to a part. Still one Accept.
+  assert.equal((html.match(/data-act="agree-go"/g) ?? []).length, 1, 'one Accept button');
+  assert.equal((html.match(/<button/g) ?? []).length, 3 + (html.match(/data-jump=/g) ?? []).length,
+    'Accept, Disagree, the one optional switch and the lettered rows: nothing else');
   assert.match(html, /<button[^>]*data-act="agree-go"[^>]*>Accept and continue</);
   assert.doesNotMatch(html, /type="checkbox"|type="radio"/);
   assert.equal((html.match(/role="switch"/g) ?? []).length, 1, 'one optional switch, Help improve Pexi, pre-ticked');
   assert.match(html, /data-act="improve"[^>]*aria-checked="true"/, 'it starts ticked');
-  assert.ok(html.includes(legal.legalBodyHtml('en')), 'the screen shows the whole document');
+  // Amended 2026-12-22: the intro stands on top as the IMPORTANT summary, so the document shows in its pieces.
+  const body = legal.legalBodyHtml('en');
+  const cut = body.indexOf('<section class="legal-section"');
+  const metaEnd = body.indexOf('</p>') + 4;
+  for (const piece of [body.slice(0, metaEnd), body.slice(metaEnd, cut), body.slice(cut)]) {
+    assert.ok(html.includes(piece.trim()), 'the screen shows the whole document');
+  }
   assert.doesNotMatch(html, /data-act="back"|page-bar/, 'no way around it');
 });
 
@@ -135,7 +145,9 @@ test('the French screen is the French document with Accepter et continuer', () =
   try {
     const { root } = mount(agree.default);
     assert.match(root.innerHTML, /Accepter et continuer/);
-    assert.ok(root.innerHTML.includes(legal.legalBodyHtml('fr')));
+    const body = legal.legalBodyHtml('fr');
+    const cut = body.indexOf('<section class="legal-section"');
+    assert.ok(root.innerHTML.includes(body.slice(cut)), 'every French section'); // amended 2026-12-22, as above
   } finally { setLocale('en'); }
 });
 
@@ -219,7 +231,8 @@ test('after accepting, the same route is the read-only document: back control, t
   const { root, tap, calls } = mount(agree.default);
   assert.doesNotMatch(root.innerHTML, /data-act="agree-go"/);
   assert.match(root.innerHTML, /data-act="back"/);
-  assert.ok(root.innerHTML.includes(legal.legalBodyHtml('en')));
+  const body = legal.legalBodyHtml('en'); // amended 2026-12-22: the summary-on-top layout, every section still there
+  assert.ok(root.innerHTML.includes(body.slice(body.indexOf('<section class="legal-section"'))));
   tap('you');
   assert.deepEqual(calls.at(-1), ['go', 'you']);
 });
