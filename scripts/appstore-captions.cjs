@@ -4,8 +4,9 @@
 // Reads:  docs/store/captions.json {en:[5], fr:[5]} (store order: verdict, chart, search, ranges, saved)
 //         docs/store/screenshots/<slot>[-fr]/<nn>-<scene>.png  (the raw captures)
 // Writes: docs/store/screenshots-captioned/<slot>[-fr]/<nn>-<scene>.png, each checked for the store's exact size.
-// Colours are the app's own (app/public/css/tokens.css): ground #0B0C0E, brand pink #E5165E (the wordmark's full
-// stop), great-verdict green #12B76A / #38E08B. Font: Inter, the app's self-hosted face (app/public/fonts).
+// Colours are the app's own (app/public/css/tokens.css, the receipt redesign of 2026-12-21): ground #111210, paper
+// ink #F6F7F1, brand lime #DBFF49 (was pink #E5165E and green #12B76A before the redesign; changed 2026-12-22 so the
+// frames match the app they show). Font: Inter, the app's display face, self-hosted (app/public/fonts).
 // The caption takes any text: it wraps balanced to two lines and is sized to fit; the size is the smallest any
 // caption of the set needs, so all five frames of a set carry the same type size. French gets a non-breaking
 // space before ? ! : ; and inside guillemets, and the curly apostrophe.
@@ -29,7 +30,7 @@ const FONT = path.join(ROOT, 'app', 'public', 'fonts', 'inter-var-latin.woff2').
 const FONT_EXT = path.join(ROOT, 'app', 'public', 'fonts', 'inter-var-latin-ext.woff2').replace(/\\/g, '/');
 const SCENES = ['verdict', 'chart', 'search', 'ranges', 'saved'];
 const SLOTS = { iphone: { dir: 'iphone-6.9', want: [1260, 2736] }, iphone63: { dir: 'iphone-6.3', want: [1206, 2622] } };
-const C = { ground: '#0B0C0E', pink: '#E5165E', green: '#12B76A', greenBright: '#38E08B', ink: '#F7F5F2' };
+const C = { ground: '#111210', lime: '#DBFF49', ink: '#F6F7F1' };
 
 const NB = ' ';
 function typeset(text, lang) {
@@ -68,16 +69,15 @@ function html({ W, H, text, font, first, imgUrl }) {
 html,body{width:${W}px;height:${H}px;overflow:hidden;background:${C.ground}}
 body{position:relative;font-family:'InterApp',-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .bg{position:absolute;inset:0;background:
-  radial-gradient(ellipse 85% 34% at 50% 0%, rgba(229,22,94,${first ? 0.55 : 0.36}) 0%, rgba(229,22,94,0) 100%),
-  radial-gradient(ellipse 90% 40% at 50% 100%, rgba(18,183,106,${first ? 0.34 : 0.2}) 0%, rgba(18,183,106,0) 100%),
-  linear-gradient(180deg, #14161A 0%, ${C.ground} 60%)}
+  radial-gradient(ellipse 85% 34% at 50% 0%, rgba(219,255,73,${first ? 0.30 : 0.20}) 0%, rgba(219,255,73,0) 100%),
+  linear-gradient(180deg, #1B1C19 0%, ${C.ground} 60%)}
 .cap{position:absolute;left:${(W - L.capW) / 2}px;width:${L.capW}px;top:${L.capTop}px;height:${L.capBottom - L.capTop}px;
   display:flex;align-items:center;justify-content:center;text-align:center}
 .cap p{font-weight:800;color:${C.ink};letter-spacing:-0.025em;line-height:1.08;text-wrap:balance;
   font-size:${font}px;text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .shot{position:absolute;left:${L.screenLeft}px;top:${L.screenTop}px;width:${L.screenW}px;
   border-radius:${L.radius}px ${L.radius}px 0 0;overflow:hidden;
-  box-shadow:0 0 0 ${Math.round(W * 0.0035)}px rgba(255,255,255,.16),0 ${Math.round(W * 0.03)}px ${Math.round(W * 0.09)}px rgba(0,0,0,.6),0 0 ${Math.round(W * 0.12)}px rgba(229,22,94,${first ? 0.28 : 0.16})}
+  box-shadow:0 0 0 ${Math.round(W * 0.0035)}px rgba(255,255,255,.16),0 ${Math.round(W * 0.03)}px ${Math.round(W * 0.09)}px rgba(0,0,0,.6),0 0 ${Math.round(W * 0.12)}px rgba(219,255,73,${first ? 0.22 : 0.12})}
 .shot img{display:block;width:100%}
 </style></head><body>
 <div class="bg"></div>

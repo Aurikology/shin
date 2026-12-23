@@ -1,7 +1,7 @@
 // App Store screenshots of the live Pexi app, at Apple's exact pixel sizes, in the order and with the
 // frames docs/store/listing.md's caption table names (rewritten 2026-11-24 for build 10+ screens:
 // the five-screen welcome, the Type name chip, Settings in place of You).
-// Usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [--lang fr] [scene ...]   (no scenes = all)
+// Usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [--lang fr] [--client app/public] [scene ...]   (no scenes = all)
 // Output: docs/store/screenshots/<slot>/<nn>-<scene>.png, each checked for the store's exact pixel size.
 // --lang fr runs the same scenes in Canadian French (the app's own Settings choice, stored as shin.locale,
 // set after the English setup so the walkthrough buttons stay findable) and writes to <slot>-fr/.
@@ -107,6 +107,32 @@ async function guard(ctx) {
   });
 }
 
+/* ------------------------------------------------------------------ a client not yet deployed */
+
+// --client <folder> (2026-12-22): the app's own files (pages, scripts, styles) come from this folder, usually
+// app/public of the commit being submitted, while every /api request still goes to the live server through the
+// guard above. The store screenshots must show the build Apple gets, and the live server can lag behind main by a
+// deploy; the live answers (real shelf prices) are what make the shots true. Registered before the guard, so the
+// guard (registered later, so tried first) keeps /api.
+let CLIENT = null;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.wasm': 'application/wasm', '.ico': 'image/x-icon',
+  '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8' };
+async function serveClient(ctx) {
+  if (!CLIENT) return;
+  await ctx.route(BASE + '/**', async (route) => {
+    const u = new URL(route.request().url());
+    if (u.pathname.startsWith('/api/')) return route.fallback();
+    const rel = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname.slice(1));
+    const file = path.resolve(CLIENT, rel);
+    if (!file.startsWith(CLIENT + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
+    }
+    return route.fulfill({ status: 200, contentType: TYPES[path.extname(file)] ?? 'application/octet-stream', body: fs.readFileSync(file) });
+  });
+}
+
 /* ------------------------------------------------------------------ steps */
 
 async function onboard(page) {
@@ -165,7 +191,8 @@ async function answered(page) {
 
 async function skipped(page, item) {
   await pick(page, item);
-  await page.locator('.sheet button:visible', { hasText: /^\s*(Skip|Passer)\s*$/ }).first().click();
+  // The receipt redesign's pad skips with a "Skip price" chip (data-act pad-skip); older pads had a bare "Skip".
+  await page.locator('.sheet [data-act="pad-skip"]:visible, .sheet button:visible:text-matches("^\\s*(Skip|Passer)\\s*$")').first().click();
   await answered(page);
 }
 
@@ -199,12 +226,14 @@ const SCENES = {
       const label = await page.evaluate(() => {
         const btn = [...document.querySelectorAll('[data-act="dist-save"], [data-act="range-save"]')].find((e) => e.offsetParent);
         btn?.click();
-        return btn ? btn.textContent.trim() : null;
+        // The receipt redesign's bookmark is an icon with no text: its name is its aria-label.
+        return btn ? (btn.textContent.trim() || btn.getAttribute('aria-label') || 'save') : null;
       });
       if (!label) throw new Error('no Save button on the answer for ' + item.query);
       await page.waitForFunction((before) => {
         const btn = [...document.querySelectorAll('[data-act="dist-save"], [data-act="range-save"]')].find((e) => e.offsetParent);
-        return !btn || btn.textContent.trim() !== before;
+        // A text Save changes its words; the bookmark turns pressed.
+        return !btn || btn.getAttribute('aria-pressed') === 'true' || (btn.textContent.trim() || btn.getAttribute('aria-label')) !== before;
       }, label, { timeout: 5000 }).catch(() => { throw new Error('Save it did not change for ' + item.query); });
       await sleep(1200);
       await page.goto(BASE + '/', { waitUntil: 'load' }); await sleep(2500);
@@ -245,6 +274,14 @@ const ORDER = ['verdict', 'chart', 'search', 'ranges', 'saved', 'paywall'];
   const li = args.indexOf('--lang');
   if (li >= 0) { LANG = args[li + 1]; args.splice(li, 2); }
   if (!['en', 'fr'].includes(LANG)) { console.error('--lang takes en or fr'); process.exit(2); }
+  const ci = args.indexOf('--client');
+  if (ci >= 0) {
+    CLIENT = path.resolve(args[ci + 1] ?? '');
+    args.splice(ci, 2);
+    if (!fs.existsSync(path.join(CLIENT, 'index.html'))) { console.error('--client needs a folder holding index.html'); process.exit(2); }
+    if (!fs.existsSync(path.join(CLIENT, 'js', 'eye.js'))) { console.error('--client folder has no js/eye.js: run npm run build-eye in app/ first'); process.exit(2); }
+    console.log('client files from ' + CLIENT + '; answers from ' + BASE);
+  }
   const [device, ...wanted] = args;
   const d = DEVICES[device];
   if (!d) { console.error('usage: node scripts/appstore-screenshots.cjs iphone|iphone63|ipad|android [scene ...]'); process.exit(2); }
@@ -264,6 +301,7 @@ const ORDER = ['verdict', 'chart', 'search', 'ranges', 'saved', 'paywall'];
         if (!localStorage.getItem('shin.deviceId')) localStorage.setItem('shin.deviceId', 'probe-appstore-shots-' + crypto.randomUUID());
       } catch {}
     });
+    await serveClient(ctx);
     await guard(ctx);
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.log(name, 'pageerror:', String(e).slice(0, 200)));
