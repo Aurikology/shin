@@ -222,6 +222,11 @@
 }
 .wrow { justify-content: space-between; }
 
+/* D-347 (2026-12-22): a Saved row has the swipe's Remove behind it, filling the wrapper edge to edge, so the wrapper
+   keeps no right padding (6 px of grey showed beside every row) and the row carries the 6 px itself. */
+.wrow-wrap { padding-right: 0; }
+.wrow { padding-right: 12px; }
+
 .wrow .face,
 .prow .face { flex: 0 0 auto; color: var(--ink-faint); }
 

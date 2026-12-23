@@ -180,6 +180,14 @@ test('R-93 (build 7): the Saved row has a swipe-left gesture that reveals Remove
   assert.match(src, /swipe/i, 'the word swipe appears nowhere in the Saved code');
 });
 
+test('D-347: the hidden Remove never shows beside a Saved row at rest', () => {
+  // The Remove button fills the wrapper's full width behind the row. Any right padding on the wrapper leaves a strip
+  // of it visible beside every row (a 6 px grey bar on the Saved list, seen in the 2026-12-22 App Store shots).
+  const pad = declared('.wrow-wrap', 'padding-right');
+  assert.ok(pad === undefined || /^0(px)?$/.test(pad.trim()), `the swipe row's wrapper has ${pad} of right padding, which shows the Remove behind it`);
+  assert.equal(declared('.wrow-wrap .wrow-del', 'right'), '0');
+});
+
 test('R-93 (build 7): the revealed action is labelled with visible text and an icon, not colour alone', () => {
   const html = watchlist.row(WATCH(), []);
   const del = /<button[^>]*(?:wrow-del|data-unwatch)[^>]*>([\s\S]*?)<\/button>/.exec(html);
