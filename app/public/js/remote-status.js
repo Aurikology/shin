@@ -44,6 +44,7 @@ const APP_STORE_URL = 'https://apps.apple.com/app/id6821190920';
  *   screen    routes the named screens off (router.setSwitchedOff)
  *   hide      the `data-act` values of the buttons that lead there, hidden by one style rule
  *   flag      the FLAGS entry set false for the session
+ *   sel       other selectors hidden by the same rule (a section drawn by a server answer, not a button)
  */
 export const FEATURES = Object.freeze({
   watchlist: { screen: ['watchlist'], hide: ['watchlist', 'watch'] },
@@ -54,6 +55,8 @@ export const FEATURES = Object.freeze({
   correct: { screen: ['correct'], hide: ['correct', 'report'] },
   centsfirstpad: { flag: 'centsFirstPad' },
   feed: { flag: 'feed' },
+  // 2026-12-22: referrals hand out free scans, so they get the same brake (the You section and the paywall's invite).
+  referrals: { hide: ['invite', 'ref-share', 'ref-enter'], sel: ['[data-ref-block]'] },
 });
 
 /** The oldest-first parts of a `YYYY-MM-DD.N` version, or null when it is not one. */
@@ -138,6 +141,7 @@ function showUpdateScreen(doc) {
 function hideRule(names) {
   const selectors = [];
   for (const n of names) for (const act of FEATURES[n]?.hide ?? []) selectors.push(`[data-act="${act}"]`);
+  for (const n of names) selectors.push(...(FEATURES[n]?.sel ?? []));
   return selectors.length ? `${selectors.join(',')}{display:none !important}` : '';
 }
 

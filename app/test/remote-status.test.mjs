@@ -104,6 +104,21 @@ test('a feature the server switches off is hidden: its route is refused and its 
   assert.equal(router.screenAllowed('watchlist'), true, 'a later status with an empty list must switch the feature back on');
 });
 
+test('referrals can be switched off with no build: the invite section and the paywall\'s invite button are hidden', () => {
+  // 2026-12-22: referrals hand out free scans, so they need the same brake as every other feature (RELEASE-CHECKLIST D2).
+  const { flags, doc: d } = fresh();
+  const head = d.createElement('head');
+  d.head = head;
+  remote.applyStatus({ minVersion: null, featuresOff: ['referrals'] }, { flags, doc: d, version: APP_VERSION });
+  assert.equal(remote.featureOff('referrals'), true);
+  const style = head.childNodes.find((n) => n.tagName === 'style');
+  assert.ok(style, 'no style was added');
+  assert.match(style.textContent, /\[data-act="invite"\]/);
+  assert.match(style.textContent, /\[data-ref-block\]/);
+  remote.applyStatus({ minVersion: null, featuresOff: [] }, { flags, doc: d, version: APP_VERSION });
+  assert.equal(remote.featureOff('referrals'), false);
+});
+
 test('a failed, refused, slow or HTML answer is "no answer", and an answer is read when there is one', async () => {
   const ask = (fetchFn, extra = {}) => remote.fetchAppStatus({ fetchFn, base: 'https://x.test', timeoutMs: 30, ...extra });
   assert.equal(await ask(async () => { throw new TypeError('Failed to fetch'); }), null);

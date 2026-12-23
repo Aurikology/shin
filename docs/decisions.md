@@ -3430,3 +3430,25 @@ the button stays, because RULINGS "One agreement opens the app" requires it (App
 says accepting includes typed words going to Claude and that it can be switched off. AGREEMENT_VERSION stays 5.
 
 **Reverses if:** a reviewer or Jamin wants the consent stated at the top of the document again.
+
+## 2026-12-22 · Four launch calls, made so 1.0 can be submitted
+**Date:** 2026-12-22 · **Status:** active · **Who:** Aurik (delegated: *"you are a senior engineer that will make decisions"*)
+
+Aurik asked for the launch list to be finished in one session, with the calls made rather than left open. Each one is
+reversible and says what reverses it.
+
+1. **Referral reward: 5 free scans at launch (built, 180a50b); Jamin's month of Plus (APP-SPECS S8) replaces it later.**
+   The two never clashed in time: S8 is written for "about 2,000 weekly users", and at launch there are none. Shipping the
+   built one costs nothing; S8 needs Apple offer codes and a giver-reward route that do not exist. **Reverses if:** Jamin
+   wants no referral reward in 1.0 at all (switch it off in flags, no build needed for the server half).
+2. **Quebec is in the launch.** Already true in code since 2026-11-26 (`flags.js` `languages: true`, Quebec Charter
+   ss.50.2, 52.1, 55); French legal pages and `docs/store/listing-fr.md` exist, and the French phone walk is clean
+   (0 problems on 110 screens, 2026-12-22). This closes register R43's open question. **Reverses if:** a French text is
+   found wrong in Aurik's read and cannot be fixed before submission.
+3. **Text scan stays off for 1.0 (D-326 closed by this call).** It has never been tried on live frames on a phone, the
+   barcode and typed search already reach every product, and a button that "appears and does nothing" (Jamin 11-14) is
+   worse than none. **Reverses if:** a phone test of the ML Kit reader on live frames finds the right product most of
+   the time; then a real flag replaces `devOn` at camera.js `mountTextMatch`.
+4. **"Find a better buy" stays hidden for 1.0** (D-256, `SWITCHING_ON = false` since 2026-11-12; checked still hidden after
+   the receipt redesign). There is no route that returns a cheaper same-kind product. **Reverses with** better placement
+   of same-kind products, as 2026-11-12 said.

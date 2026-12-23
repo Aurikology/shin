@@ -60,7 +60,7 @@ Connect and RevenueCat are from memory (ASSUMED): read the screen if a name diff
 
 1. App Store Connect: pause the phased release, or remove the build from sale; TestFlight: expire the build.
 2. Switch a broken feature off with no build: on the Mac edit `~/shin/mac/config.env`, set
-   `SHIN_APP_FEATURES_OFF=<names>` (watchlist, share, pastscans, removed, correct, savings, pack, centsfirstpad), restart the server
+   `SHIN_APP_FEATURES_OFF=<names>` (watchlist, share, pastscans, removed, correct, savings, centsfirstpad, feed, referrals), restart the server
    (`launchctl kickstart -k gui/$(id -u)/com.shin.server`), and check `curl -s https://relay.anjiawenda.com/api/app-status`.
 3. Block the bad build: set `SHIN_APP_MIN_VERSION=<YYYY-MM-DD.N>` to the fixed build's version (the line the sync printed,
    which ends in its build number), restart, check `/api/app-status`. Only after the fixed build is live in the App Store,
