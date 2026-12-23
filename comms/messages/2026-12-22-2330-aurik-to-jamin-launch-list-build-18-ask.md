@@ -29,3 +29,8 @@ redesign merge) to 70317eab. If the hold is deliberate, say so; if not, the depl
 the App Store screenshots get retaken from it (`scripts/appstore-screenshots.cjs`, live prices): the current set in
 docs/store/screenshots is from 12-05, before the redesign, and Apple wants screenshots of the app as submitted.
 App Review notes in docs/store/listing.md were brought up to date today (70317eab).
+
+**Update, later the same night:** the App Store screenshots no longer wait on the deploy. They were retaken from today's
+app files with the live server's answers (`appstore-screenshots.cjs --client app/public`), both iPhone slots, EN and
+FR, plus the captioned set in the new brand (8c7533ca). They are ready to upload with build 18. Retaking them found
+D-347 (a grey strip beside every Saved row), fixed in 4e37e6b7, so build 18 should come from 8c7533ca or later.
