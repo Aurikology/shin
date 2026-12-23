@@ -209,11 +209,18 @@ test('the document says Claude is part of accepting and Help improve is on unles
     const body = plain(legal.legalBodyHtml(lang));
     assert.doesNotMatch(body, lang === 'en' ? /Not now|one-time notice|off until you turn it on/ : /Pas maintenant|avis unique|tant que tu ne l’actives pas/);
   }
+  // Amended 2026-12-22 (Aurik: "if its a dublicate then that snot necessary"): the intro no longer repeats the
+  // line about Claude that sits above the button (RULINGS "One agreement opens the app" keeps that line). Part A
+  // still says accepting includes typed words going to Claude, and that it can be switched off in Settings.
   const en = plain(legal.legalBodyHtml('en'));
-  assert.match(en, /Accepting also covers sending the words you type to Claude/);
+  assert.match(en, /typed words would be the name Claude receives\. Accepting this document includes that, and the line above the Accept button says so\. You can switch it off at any time in Settings/);
   assert.match(en, /Help improve Pexi, which is on unless you untick it/);
+  assert.doesNotMatch(en, /Accepting also covers sending the words you type to Claude/);
   const fr = plain(legal.legalBodyHtml('fr'));
-  assert.match(fr, /L’acceptation couvre aussi l’envoi à Claude des mots que tu saisis/);
+  assert.match(fr, /L’acceptation de ce document l’inclut, et la ligne au-dessus du bouton Accepter le dit\. Tu peux le désactiver à tout moment dans Réglages/);
+  assert.doesNotMatch(fr, /L’acceptation couvre aussi l’envoi à Claude des mots que tu saisis/);
+  const ui = read('../public/js/ui-strings.js');
+  assert.match(ui, /agree_ai_line: 'Typed searches are sent to Anthropic’s Claude to estimate prices\.'/, 'the line above the button stays');
 });
 
 test('nothing else on the screen stores a record, and the guard stays in main.js', () => {

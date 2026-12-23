@@ -38,7 +38,7 @@ const EN = {
   intro: [
     'Everything about using Pexi, in one place: the Terms of Use, the Privacy Policy, what Pexi records, where its prices come from and how Pexi Plus works.',
     'Tapping Accept and continue, or using Pexi, means you agree to all of it. If you do not agree, do not use Pexi.',
-    'Accepting also covers sending the words you type to Claude, to estimate prices. One more choice is yours: Help improve Pexi, which is on unless you untick it on the first screen. You can switch either one off at any time in Settings.',
+    'One choice is yours: Help improve Pexi, which is on unless you untick it on the first screen. You can switch it off at any time in Settings.',
   ],
   accept: 'Accept and continue',
   sourcesOpen: 'Open',
@@ -288,7 +288,7 @@ const FR = {
   intro: [
     'Tout ce qui touche l’utilisation de Pexi, en un seul endroit : les conditions d’utilisation, la politique de confidentialité, ce que Pexi enregistre, d’où viennent ses prix et le fonctionnement de Pexi Plus.',
     'Toucher Accepter et continuer, ou utiliser Pexi, veut dire que tu acceptes l’ensemble de ce document. Si tu ne l’acceptes pas, n’utilise pas Pexi.',
-    'L’acceptation couvre aussi l’envoi à Claude des mots que tu saisis, pour estimer les prix. Un autre choix t’appartient : Aider à améliorer Pexi, activée tant que tu ne la décoches pas sur le premier écran. Tu peux désactiver l’une ou l’autre à tout moment dans Réglages.',
+    'Un choix t’appartient : Aider à améliorer Pexi, activée tant que tu ne la décoches pas sur le premier écran. Tu peux la désactiver à tout moment dans Réglages.',
   ],
   accept: 'Accepter et continuer',
   sourcesOpen: 'Ouvrir',

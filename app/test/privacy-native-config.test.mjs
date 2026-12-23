@@ -48,7 +48,8 @@ test('both policies describe requests, complaints, the time to answer and record
 test('both pages say how Help improve Pexi works: on unless unticked, switch off any time in Settings', () => {
   assert.match(EN, /how you use the app/i);
   assert.match(EN, /Help improve Pexi, which is on unless you untick it/);
-  assert.match(EN, /switch either one off at any time in Settings/);
+  // 2026-12-22: the intro no longer repeats the Claude line, so it is "it", not "either one".
+  assert.match(EN, /switch it off at any time in Settings/);
   assert.match(FR, /façon dont tu utilises l’application/);
   assert.match(FR, /activée tant que tu ne la décoches pas/);
 });

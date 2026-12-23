@@ -3420,3 +3420,13 @@ one Accept, the one optional switch pre-ticked, the line about Claude right abov
 (nothing a shopper agrees to changed, so nobody is asked again). The data-source "Open" links are 44 px wide now.
 
 **Reverses if:** Aurik or Jamin wants the plain one-column document back.
+
+## 2026-12-22 · The terms say once that typed words go to Claude
+**Date:** 2026-12-22 · **Status:** active · **Who:** Aurik
+
+Shown that the first screen said it twice (the document's intro and the line above the button), Aurik: *"if its a
+dublicate then that snot necessary"*. The intro's sentence is cut (EN, FR, docs/store pages rebuilt). The line above
+the button stays, because RULINGS "One agreement opens the app" requires it (Apple 5.1.2); Part A of the document still
+says accepting includes typed words going to Claude and that it can be switched off. AGREEMENT_VERSION stays 5.
+
+**Reverses if:** a reviewer or Jamin wants the consent stated at the top of the document again.
