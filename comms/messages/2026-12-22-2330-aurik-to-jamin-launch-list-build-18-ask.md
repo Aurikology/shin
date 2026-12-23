@@ -22,3 +22,10 @@ The ones that block or cost money at launch:
 - Anthropic console: low-balance email and a monthly spend limit (R34).
 - Cloudflare: auto-renew on for anjiawenda.com (R01).
 Tell Aurik (or answer in a comms note) which are done; the register gets the dates.
+
+**4. The live server has not taken today's main.** `/api/health` says startedAt 2026-12-22T17:23:21Z, and the live
+`js/screens/agree.js` is still the old screen (checked 2026-12-23 ~04:00Z), though main moved through 296912d6 (the
+redesign merge) to 70317eab. If the hold is deliberate, say so; if not, the deploy needs a look. Once live runs main,
+the App Store screenshots get retaken from it (`scripts/appstore-screenshots.cjs`, live prices): the current set in
+docs/store/screenshots is from 12-05, before the redesign, and Apple wants screenshots of the app as submitted.
+App Review notes in docs/store/listing.md were brought up to date today (70317eab).
