@@ -6,7 +6,8 @@
  * stylesheet. Fails on: a page error or console error, a screen wider than the phone (sideways
  * scroll), a visible control cut off past the screen edge, a control that has been made untappable
  * (under 24 px), setup that never reaches the camera, or a search that ends on no sheet.
- * Reported, not failed: controls between 24 and 44 px (Apple's comfortable size).
+ * Reported, not failed: controls between 24 and 44 px (Apple's comfortable size). Sizes are tap areas:
+ * an invisible ::before/::after hit area counts (2026-12-22).
  *
  * Written 2026-12-07 at Aurik's ask ("test the app on my device on the smartphone option", he
  * picked phone emulation): the a11y and WebKit sweeps run at one size only (iPhone 13), so a
@@ -130,10 +131,26 @@ const layout = (p) => p.evaluate(() => {
       if ((ox === 'auto' || ox === 'scroll') && a.scrollWidth > a.clientWidth) { scroller = true; break; }
     }
     if (!scroller && (r.right > vw + 1 || r.left < -1)) out.cut.push(`${label} (${Math.round(r.left)}..${Math.round(r.right)} of ${vw})`);
-    const m = Math.min(r.width, r.height);
     if (inline) continue;
-    if (m < 24) out.tiny.push(`${label} ${Math.round(r.width)}x${Math.round(r.height)}`);
-    else if (m < 44) out.small.push(`${label} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    // The tap area, not the drawn box: a switch drawn 48 x 29 or an arrow drawn 30 x 30 answers a thumb
+    // through an invisible ::before/::after that reaches past it (ux-sweep.css, D-140, D-153). Without
+    // this every walk listed the same 40 false notes and a real small control would hide among them.
+    // Counted only when the pseudo is placed against the control itself (the control is positioned) and
+    // nothing clips it (overflow visible), so the reach is real.
+    let w = r.width; let h = r.height;
+    const cs = getComputedStyle(e);
+    if (cs.position !== 'static' && cs.overflow === 'visible') {
+      for (const which of ['::before', '::after']) {
+        const ps = getComputedStyle(e, which);
+        if (ps.content === 'none' || ps.content === 'normal' || ps.position !== 'absolute' || ps.pointerEvents === 'none') continue;
+        const reach = (v) => Math.max(0, -(parseFloat(v) || 0));
+        w = Math.max(w, r.width + reach(ps.left) + reach(ps.right));
+        h = Math.max(h, r.height + reach(ps.top) + reach(ps.bottom));
+      }
+    }
+    const m = Math.min(w, h);
+    if (m < 24) out.tiny.push(`${label} ${Math.round(w)}x${Math.round(h)}`);
+    else if (m < 44) out.small.push(`${label} ${Math.round(w)}x${Math.round(h)}`);
   }
   return out;
 });
