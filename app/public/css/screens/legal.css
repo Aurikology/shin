@@ -114,9 +114,20 @@
 .agree-full { margin-top: 18px; }
 .agree-card .legal-section h2 { font-size: 15px; }
 .agree-card .legal-section { scroll-margin-top: 16px; }
+/* Solid behind its own text (D-348): the fade lives above the footer's top edge, never under the Claude line. */
 .agree-foot {
   gap: 8px;
-  background: linear-gradient(180deg, transparent, var(--agree-ground) 18px);
+  background: var(--agree-ground);
+}
+.agree-foot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 24px;
+  background: linear-gradient(180deg, transparent, var(--agree-ground));
+  pointer-events: none;
 }
 .agree-ai-line { text-align: center; font-size: 12px; margin: 0; }
 .agree-foot .cta { min-height: 50px; font-size: 17px; padding: 8px 20px; }
