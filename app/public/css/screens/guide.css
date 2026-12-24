@@ -18,7 +18,9 @@
 .guide-skip,
 .guide-back-gap { flex: 0 0 72px; min-height: var(--tap); }
 .guide-skip { text-align: right; }
-.guide-back { text-align: left; }
+/* Ledger A5 (2026-12-23): the app's round back chevron, at the left of the same 72px slot Skip fills on the right,
+   so the title stays centred. */
+.guide-top > .guide-back { flex: 0 0 var(--round); margin-right: calc(72px - var(--round)); }
 
 .guide-card {
   flex: 1 1 auto !important;

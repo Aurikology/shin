@@ -20,6 +20,7 @@
  */
 
 import { escapeHtml, on } from '../lib/dom.js';
+import { backChevron } from '../lib/pagebar.js';
 import { t } from '../ui-strings.js';
 import { poseHtml } from '../shin.js';
 import { track } from '../track.js';
@@ -67,7 +68,7 @@ export default {
           <div class="guide-hero guide-${card.tone}">
           <header class="guide-top">
             ${at > 0
-              ? `<button type="button" class="linky guide-back" data-act="back">${escapeHtml(t('guide_back'))}</button>`
+              ? `<button type="button" class="pbk guide-back" data-act="back" aria-label="${escapeHtml(t('guide_back'))}">${backChevron()}</button>`
               : '<span class="guide-back-gap"></span>'}
             <p class="kicker">${escapeHtml(t('guide_title'))}</p>
             ${last ? '<span class="guide-back-gap"></span>'

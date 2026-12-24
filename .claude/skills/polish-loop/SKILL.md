@@ -163,7 +163,8 @@ grouping, empty state, motion. Then build the smallest change that closes that d
 | A1 | Apple: a pinned footer is part of the page | first screen, welcome | built 79d2245 |
 | A2 | Apple: say it once | Past scans, Recently removed | built b368b68 |
 | A3 | Apple: page dots, and a chevron on every row that goes somewhere | How Pexi works, Progress | built 4308272, fbd0d3d |
-| A4 | Apple: one back control, the same chevron everywhere | welcome questions (drew a long arrow) | built (this commit) |
+| A4 | Apple: one back control, the same chevron everywhere | welcome questions (drew a long arrow) | built 374328a |
+| A5 | Apple: one back control (A4 again) | How Pexi works (wrote the word "Back") | built (this commit) |
 
 New gaps found while comparing go to the bottom of the table with the next number.
 
