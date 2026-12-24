@@ -9,5 +9,5 @@
     <g class="face-brows"><path d="M304 246Q348 196 414 232M504 240Q570 206 612 262" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g>
     <g class="face-mouth"><path d="M401 566Q451 604.4 501 574" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></g>
   </g></g>
-  <g class="face-extras"><path d="M4.8 17.6H13.4L4.8 27.4H13.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.2 7.6H20.6L15.2 13.8H20.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g class="face-extras"><g class="face-zed"><path d="M4.8 17.6H13.4L4.8 27.4H13.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.2 7.6H20.6L15.2 13.8H20.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></g>
 </svg>

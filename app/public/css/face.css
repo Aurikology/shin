@@ -42,6 +42,8 @@
 /* Pexi is black on white paper wherever he stands. The disc behind him is for a small round portrait (a row, the
    voice picker); on a sheet or a page he stands on the colour that is already there. */
 .face { color: var(--face-ink); }
+/* D-349: the sleeping zZ stands off the paper, on the page, so it takes the page's text colour or vanishes in dark. */
+.face .face-zed { color: var(--ink); }
 .sheet .face .face-disc,
 .page .face .face-disc,
 .empty .face .face-disc { display: none; }

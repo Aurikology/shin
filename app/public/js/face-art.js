@@ -157,7 +157,8 @@ const PROPS = {
   query: dash('M4.8 14.6C4.8 5.6 18 6.2 16.2 14.2C15.4 18 10.8 17.8 10.6 22.6') + '<circle cx="10.4" cy="28.6" r="1.9" fill="currentColor"/>',
   sweat: '<path d="M9.5 20.5C14.6 28 13.4 33.2 9.4 33.2C5.2 33.2 4.6 28 9.5 20.5Z" fill="#BFDDFF" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>',
   ring: dash('M7 14.6C4.6 19 4.6 24 7 28.4M12 17.4C10.6 20 10.6 23 12 25.6'),
-  zed: dash('M4.8 17.6H13.4L4.8 27.4H13.4') + dash('M15.2 7.6H20.6L15.2 13.8H20.6', 2.1),
+  // D-349: off the paper, so the zZ takes the page's text colour (face.css .face-zed) or it vanishes in dark.
+  zed: `<g class="face-zed">${dash('M4.8 17.6H13.4L4.8 27.4H13.4')}${dash('M15.2 7.6H20.6L15.2 13.8H20.6', 2.1)}</g>`,
   tick: `<circle cx="11.6" cy="17" r="8" fill="${LIME}" stroke="currentColor" stroke-width="2.4"/>` + dash('M7.9 17.2L10.6 20L15.4 14.4'),
   coin: `<circle cx="12.2" cy="18" r="9" fill="${LIME}" stroke="currentColor" stroke-width="2.6"/>${spark(12.2, 18, 0.13)}` + spark(79.5, 64, 0.16),
 };
