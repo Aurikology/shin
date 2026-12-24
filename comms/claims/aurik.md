@@ -1,1 +1,0 @@
-aurik · Aurik's PC · polish-loop 2026-12-23: phone walk EN+FR on build-18 main, fixes and Apple-rule polish, one push each · app/public/, scripts/phone-walk.mjs · started 2026-12-23 · updated 2026-12-23

@@ -14,6 +14,24 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-23 (Aurik's PC): polish-loop while build 18 waits
+
+### To do
+
+- **Jamin:** build 18 from 04192825 or later picks up the three fixes below on top of everything asked on 12-22. The live server still needs today's main.
+- **Jamin:** `app/test/answer-key.test.ts` failed once in the full suite on Aurik's PC (two barcode lookups past its 5 s timeout) and passed 10 of 10 run alone. Load on that PC, most likely; worth one full run on yours.
+- **Aurik:** one question on Progress (in NOW.md). GitLab sign-in works again on the PC (both remotes took every push today).
+
+### What changed
+
+- The first screen's line above Accept no longer has the "Help improve Pexi" row showing through it (D-348, 4a8f1a2).
+- In dark, the sleeping Pexi on empty lists has his zZ back (D-349, f757484).
+- How Pexi works goes back with the same round chevron as every other page, not the word "Back" (04192825).
+
+**Read by:** Aurik
+
+---
+
 ## 2026-12-19 (Aurik's PC): polish-loop, GitLab sign-in lapsed
 
 ### To do
