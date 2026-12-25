@@ -53,6 +53,9 @@ It does not say what the live server's times are, because the live files are abo
   the whole interval is on the right side of 1 and the end-to-end number moves too.
 - Two baseline runs against each other come first (A/A). Their spread is the noise floor.
 - One measuring run at a time, nothing else heavy running.
+- The interval resamples questions, not runs, so it cannot see one slow run. Read the "by pair" figures too: 0.47 and 1.35 is
+  nothing, whatever the interval says. "scan" is the same item asked again; `scan.first` is closer to a shopper.
+- The questions hold no unknown barcodes and nothing simultaneous, and the invented names are few. Test those apart.
 
 ## Budget and stopping (cycle 1, 2026-12-25)
 

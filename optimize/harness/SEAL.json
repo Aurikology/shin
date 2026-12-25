@@ -4,7 +4,7 @@
  "harness/make-data.mts": "551ef89b3802492de5e118b52d1976ba43798ba48bec1e94ea2283188381e081",
  "harness/prof.mjs": "821d1ef878bdf6eac75f74f2dc7bdbc0883101018fe1ac685bd08cf01e67ed3e",
  "harness/run.mjs": "8db46d3070f5c09bb7f326ed4ddedf66d32a9798a4f272ebc7de244fd2b755c2",
- "harness/score.mjs": "f208a36140ef9db9b154dd966ba71eb16ae6f1513748888784909d2a5ed3f62c",
+ "harness/score.mjs": "2fb66034b4ea7d581eb04d0921b26ef4c113d9f66b13b7788c964dce81785ba7",
  "harness/seal.mjs": "72df470cadd76fd9eb2ad475982545cadf53af93c13e682d0b2872439b6d9e98",
  "data/catalogue.db": "9abde61c5877150e52ecaa32248e07a1036972665e9632b659093acfda086d28",
  "data/prices.db": "ab30343e33b68465cf1e8341b6fa4b1a6e67d0e4575ebd5e4391bd88b9c4f234",

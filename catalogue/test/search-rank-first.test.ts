@@ -38,10 +38,8 @@ function fixture() {
   const ran: string[] = [];
   const prepare = db.prepare.bind(db);
   (db as unknown as { prepare: (sql: string) => unknown }).prepare = (sql: string) => {
-    const counted = sql.startsWith('SELECT count(*)');
-    if (sql.includes('product_fts MATCH') && !counted) ran.push(sql.includes('JOIN product p ON p.rowid = m.r') ? 'ranked first' : 'every match joined');
+    if (sql.includes('product_fts MATCH')) ran.push(sql.includes('JOIN product p ON p.rowid = m.r') ? 'ranked first' : 'every match joined');
     if (off.value && sql.includes('JOIN product p ON p.rowid = m.r')) return { all: () => [] };
-    if (off.value && counted) return { get: () => ({ n: Infinity }) };
     return prepare(sql);
   };
   // A new one for each question: a catalogue remembers its answers, and an answer remembered proves nothing here.
@@ -77,9 +75,7 @@ test('a filter that drops nearly all of the best falls back to every match, so n
   assert.deepEqual(ran, ['ranked first', 'every match joined']);
 });
 
-test('a word with few matches answers with all of them, and they are not looked up a second time', async () => {
-  const few = await codes({ text: 'biscuit 11' });
-  assert.ok(few.length > 0);
+test('a word with few matches answers with all of them', async () => {
   assert.deepEqual(await codes({ text: 'zzwater' }), []);
-  assert.ok(ran.length > 0 && ran.every((r) => r === 'ranked first'), ran.join());
+  assert.deepEqual(ran.slice(0, 2), ['ranked first', 'every match joined']);
 });

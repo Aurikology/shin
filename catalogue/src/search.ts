@@ -1391,9 +1391,7 @@ export class Catalogue {
            ORDER BY m.score
            LIMIT ?`,
         ).all(match, ...filters, RETRIEVE_N) as unknown as (Row & { score: number })[];
-      // Fewer matches than the pool holds: all of them were ranked and filtered, and the long way would only do it again.
-      const all = () => (this.#db.prepare(`SELECT count(*) AS n FROM (SELECT 1 FROM product_fts WHERE product_fts MATCH ? LIMIT ${pool})`).get(match) as { n: number }).n < pool;
-      if (best.length === RETRIEVE_N || all()) return best.map((r) => ({ row: r, bm25: r.score }));
+      if (best.length === RETRIEVE_N) return best.map((r) => ({ row: r, bm25: r.score }));
     }
     const rows = this.#db
       .prepare(
