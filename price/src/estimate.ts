@@ -65,7 +65,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 import { ageDays, isFutureDated } from '../../spine/src/money.ts';
-import { departmentOf, fileStamp, nearestRankIndex, parentOf, readAge, roomForTwo, standsIn, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
+import { departmentOf, fileStamp, nearestRankIndex, parentOf, perHost, readAge, roomForTwo, shopNamer, standsIn, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
 import { flagWide, TARGET_WIDTH } from './width-flag.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
 import { breathe } from '../../catalogue/src/breathe.ts';
@@ -523,10 +523,6 @@ function sizeFromName(name: string | null): { q: ComparisonQuantity; text: strin
   return q ? { q, text: f.matchedText } : null;
 }
 
-function readRows(db: DatabaseSync, currency: string, asOf: string, codes?: readonly string[]): Row[] {
-  return [...rowsOf(db, currency, asOf, codes)];
-}
-
 /** How long a whole-currency read may hold the server's only thread before it lets other requests run. */
 const READ_SLICE_MS = 50;
 
@@ -537,38 +533,59 @@ const READ_SLICE_MS = 50;
 async function readAllRows(db: DatabaseSync, currency: string, asOf: string): Promise<Kept> {
   const keys = new Set<string>();
   const odd = new Map<string, Set<string>>();
-  const groups = new Map<string, { first: Row; shops: Map<string, Row> }>();
-  let since = performance.now();
-  for (const r of rowsOf(db, currency, asOf, undefined, (key, raw) => {
-    const got = odd.get(key);
-    if (got) got.add(raw);
-    else odd.set(key, new Set([raw]));
-  })) {
-    if (r.key !== null) keys.add(r.key);
-    if (!r.sale) {
-      const k = groupOf(r);
-      const g = groups.get(k);
-      if (!g) groups.set(k, { first: r, shops: new Map([[r.shop, r]]) });
-      else {
-        const have = g.shops.get(r.shop);
-        if (!have || standsOver(r, have)) g.shops.set(r.shop, r);
-      }
-    }
-    if (performance.now() - since > READ_SLICE_MS) {
+  const groups = new Map<string, { first: number; shops: Map<string, { rid: number } & ShopRow> }>();
+  const reader = rowReader(db, asOf);
+  // One open read keeps both passes on one version of the file, whatever a load writes meanwhile.
+  const hold = db.prepare('SELECT 1 FROM observation').iterate();
+  hold.next();
+  try {
+    let since = performance.now();
+    let done = 0;
+    const rest = async (): Promise<void> => {
+      if (performance.now() - since <= READ_SLICE_MS) return;
       await breathe();
       since = performance.now();
+    };
+    // Which rows stand, off the few columns that decide it. Most rows are an older price of the same shop, and building
+    // every one of them whole was most of the time a start took (2026-12-25).
+    for (const raw of reader.select(DECIDING, 'WHERE currency = ?').iterate(currency) as unknown as Iterable<unknown[]>) {
+      if (++done % 200 === 0) await rest();
+      const r = reader.deciding(raw);
+      if (r === null) continue;
+      if (r.key !== null) {
+        keys.add(r.key);
+        const spelt = String(str(raw[C.code]) !== null ? raw[C.code] : raw[C.page_gtin]);
+        if (spelt !== r.key && !((spelt.length === 8 || (spelt.length >= 12 && spelt.length <= 14)) && spelt.charCodeAt(0) === 48)) {
+          const got = odd.get(r.key);
+          if (got) got.add(spelt);
+          else odd.set(r.key, new Set([spelt]));
+        }
+      }
+      if (r.sale) continue;
+      const k = groupOf(r);
+      const g = groups.get(k);
+      const have = g?.shops.get(r.shop);
+      if (have && !standsOver(r, have)) continue;
+      const stands = { rid: raw[C.rowid] as number, shop: r.shop, seenOn: r.seenOn, cents: r.cents, outOfStock: r.outOfStock, dateUnknown: r.dateUnknown };
+      if (g) g.shops.set(r.shop, stands);
+      else groups.set(k, { first: stands.rid, shops: new Map([[r.shop, stands]]) });
     }
+    const whole = reader.select(EVERY, 'WHERE rowid = ?');
+    const rows: Row[] = [];
+    for (const [k, g] of groups) {
+      rows.push(reader.row(whole.get(g.first) as unknown as unknown[])!);
+      for (const { rid } of g.shops.values()) if (rid !== g.first) rows.push(reader.row(whole.get(rid) as unknown as unknown[])!);
+      groups.delete(k);
+      if (++done % 200 === 0) await rest();
+    }
+    return { rows, keys: [...keys], odd };
+  } finally {
+    hold.return?.();
   }
-  const rows: Row[] = [];
-  for (const g of groups.values()) {
-    rows.push(g.first);
-    for (const r of g.shops.values()) if (r !== g.first) rows.push(r);
-  }
-  return { rows, keys: [...keys], odd };
 }
 
 /** The product a row belongs to (buildProducts): its barcode, else the one store item it is. */
-function groupOf(r: Row): string {
+function groupOf(r: Pick<Row, 'key' | 'seller' | 'sku'>): string {
   return r.key ?? `nobarcode:${r.seller}|${r.sku}`;
 }
 
@@ -588,44 +605,27 @@ interface Kept {
 function readOwn(db: DatabaseSync, currency: string, asOf: string, barcode: string, odd: ReadonlyMap<string, ReadonlySet<string>>): Row[] {
   const key = codeKey(barcode);
   const codes = [...new Set([...spellings(barcode), ...spellings(key), ...(odd.get(key) ?? [])])];
-  return [...rowsOf(db, currency, asOf, codes, undefined, true)].filter((r) => r.key === key);
+  return rowsFor(db, currency, asOf, codes, true).filter((r) => r.key === key);
 }
 
-function* rowsOf(
-  db: DatabaseSync,
-  currency: string,
-  asOf: string,
-  codes?: readonly string[],
-  onOdd?: (key: string, raw: string) => void,
-  pageCodes = false,
-): Generator<Row> {
-  const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name));
-  const col = (name: string) => (have.has(name) ? name : `NULL AS ${name}`);
-  const list = codes ? codes.map(() => '?').join(',') : '';
-  const byPage = codes !== undefined && pageCodes && have.has('page_gtin');
-  // Indexed lookups (observation_by_code, observation_rejoinable), not a scan of the currency. One equality per page
-  // barcode: given an IN list there, SQLite takes observation_by_code and reads every row with no barcode (644,000 rows,
-  // 240 ms a scan, load test 2026-12-02). test/read-cache-load.test.ts reads the plan.
-  const pages = (first: string) => (codes ?? []).map(() => ` OR (${first} AND page_gtin = ?)`).join('');
-  const pick = !codes ? '' : byPage
-    ? ` AND (code IN (${list})${pages('code IS NULL')}${pages("code = ''")}) ORDER BY rowid`
-    : ` AND code IN (${list})${pageCodes ? ' ORDER BY rowid' : ''}`;
-  const args = !codes ? [] : byPage ? [...codes, ...codes, ...codes] : [...codes];
-  const rows = db
-    .prepare(
-      `SELECT code, ${col('page_gtin')}, seller, seller_sku, seller_name, seller_brand, price_cents, ${col('base_price_cents')},
-              kind, ${col('is_sale')}, region, ${col('store_name')}, ${col('store_city')}, ${col('store_osm')}, seen_on, url,
-              ${col('parsed_size')}, ${col('parsed_brand')}, ${col('store_category')}, ${col('capture_tile_id')}, ${col('price_verified')},
-              ${col('join_method')}, ${col('in_stock')}, ${col('seen_on_unknown')}
-         FROM observation WHERE currency = ?${pick}`,
-    )
-    .iterate(currency, ...args) as Iterable<Record<string, unknown>>;
-  // One row at a time, and one copy of each repeated text: the daily Kroger load adds about 225,000 rows a day, and
-  // reading every column of every row at once (.all) ran the live server out of its 4 GB heap on 2026-12-02.
+/** The columns that decide whether a row counts, whose it is and which price stands; then the ones that describe it. */
+const DECIDING = ['rowid', 'code', 'page_gtin', 'seller', 'seller_sku', 'price_cents', 'base_price_cents', 'kind', 'is_sale', 'region', 'store_name', 'store_osm',
+  'seen_on', 'url', 'capture_tile_id', 'price_verified', 'in_stock', 'seen_on_unknown'] as const;
+const EVERY = [...DECIDING, 'seller_name', 'seller_brand', 'store_city', 'parsed_size', 'parsed_brand', 'store_category', 'join_method'] as const;
+/** Where each column sits in a row: rows are read as lists, which costs under half of what objects do. */
+const C = Object.fromEntries(EVERY.map((name, i) => [name, i])) as Record<(typeof EVERY)[number], number>;
+
+type Deciding = Pick<Row, 'key' | 'seller' | 'sku' | 'shop' | 'cents' | 'sale' | 'seenOn' | 'age' | 'printout' | 'outOfStock' | 'dateUnknown'>;
+
+/** Reads rows of the price table for one day: `deciding` needs only the DECIDING columns, `row` needs EVERY. Null: a row that does not count. */
+function rowReader(db: DatabaseSync, asOf: string) {
+  const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name)).add('rowid');
+  // One copy of each repeated text: the daily Kroger load adds about 225,000 rows a day, and reading every column of
+  // every row at once (.all) ran the live server out of its 4 GB heap on 2026-12-02.
   const texts = new Map<string, string>();
   const one = (s: string): string => {
-    const have = texts.get(s);
-    if (have !== undefined) return have;
+    const held = texts.get(s);
+    if (held !== undefined) return held;
     texts.set(s, s);
     return s;
   };
@@ -633,64 +633,110 @@ function* rowsOf(
   const sizes = new Map<string, ReturnType<typeof sizeFromText>>();
   const sizeOnce = (text: string | null, name: string): ReturnType<typeof sizeFromText> => {
     const k = `${text ?? ''}\u0000${name}`;
-    const have = sizes.get(k);
-    if (have !== undefined) return have;
+    const held = sizes.get(k);
+    if (held !== undefined) return held;
     const got = sizeFromText(text) ?? sizeFromName(name);
     sizes.set(k, got);
     return got;
   };
-  for (const r of rows) {
-    const price = posInt(r.price_cents);
-    const seen = str(r.seen_on);
-    const seller = str(r.seller);
-    if (price === null || seen === null || seller === null) continue;
-    if (isExcludedSeller(seller)) continue; // the kill switch (source-rights.ts): an objecting source's rows are not read
-    if (reservedHost(str(r.url))) continue;
-    let age: number;
-    try {
-      if (isFutureDated(seen, asOf)) continue;
-      // D-267 A9: a row dated only by its load day is read as of unknown age, weighted like an old price.
-      age = readAge(ageDays(seen, asOf), r.seen_on_unknown);
-    } catch {
-      continue;
+  const reserved = perHost(reservedHost);
+  const shopOf = shopNamer();
+  /** A day's age, null for one that is ahead or unreadable: a table of millions of rows holds a few hundred days. */
+  const ages = new Map<string, number | null>();
+  const ageOf = (seen: string): number | null => {
+    let age = ages.get(seen);
+    if (age === undefined) {
+      try {
+        age = isFutureDated(seen, asOf) ? null : ageDays(seen, asOf);
+      } catch {
+        age = null;
+      }
+      ages.set(seen, age);
     }
-    if (age > HORIZON_DAYS) continue;
-    const printout = r.capture_tile_id !== null && r.capture_tile_id !== undefined;
-    if (printout && r.price_verified !== 1) continue;
-    // Like with like: the pre-tax figure where the row carries one (design case 22).
-    const cents = posInt(r.base_price_cents) ?? price;
-    const code = str(r.code) ?? str(r.page_gtin);
-    const key = code ? codeKey(code) : null;
-    if (onOdd && key !== null) {
-      const raw = String(str(r.code) !== null ? r.code : r.page_gtin);
-      if (raw !== key && !((raw.length === 8 || (raw.length >= 12 && raw.length <= 14)) && raw.charCodeAt(0) === 48)) onOdd(key, raw);
-    }
-    const name = str(r.seller_name) ?? '';
-    const parsed = sizeOnce(str(r.parsed_size), name);
-    const place = (r.store_osm ?? r.store_name ?? r.region ?? '') as string;
-    yield {
-      key: oneOrNull(key),
+    return age;
+  };
+  const deciding = (r: unknown[]): Deciding | null => {
+    const price = posInt(r[C.price_cents]);
+    const seen = str(r[C.seen_on]);
+    const seller = str(r[C.seller]);
+    if (price === null || seen === null || seller === null) return null;
+    if (isExcludedSeller(seller)) return null; // the kill switch (source-rights.ts): an objecting source's rows are not read
+    if (reserved(str(r[C.url]))) return null;
+    const days = ageOf(seen);
+    if (days === null) return null;
+    // D-267 A9: a row dated only by its load day is read as of unknown age, weighted like an old price.
+    const age = readAge(days, r[C.seen_on_unknown]);
+    if (age > HORIZON_DAYS) return null;
+    const printout = r[C.capture_tile_id] !== null;
+    if (printout && r[C.price_verified] !== 1) return null;
+    const code = str(r[C.code]) ?? str(r[C.page_gtin]);
+    return {
+      key: code ? codeKey(code) : null,
       seller: one(seller),
-      sku: one(str(r.seller_sku) ?? ''),
-      shop: one(`${seller}|${String(place).toLowerCase().trim()}`),
-      cents,
-      sale: r.kind === 'promotional' || r.is_sale === 1,
+      sku: str(r[C.seller_sku]) ?? '',
+      shop: shopOf(seller, r[C.store_osm] ?? r[C.store_name] ?? r[C.region] ?? ''),
+      // Like with like: the pre-tax figure where the row carries one (design case 22).
+      cents: posInt(r[C.base_price_cents]) ?? price,
+      sale: r[C.kind] === 'promotional' || r[C.is_sale] === 1,
       seenOn: one(seen.slice(0, 10)),
       age,
-      region: oneOrNull(str(r.region)),
-      store: one(str(r.store_name) ?? seller),
-      city: oneOrNull(str(r.store_city)),
-      name: one(name),
-      brand: oneOrNull(str(r.seller_brand) ?? str(r.parsed_brand)),
-      sizeText: parsed?.text ?? null,
-      size: parsed?.q ?? null,
-      storeCategory: oneOrNull(str(r.store_category)),
       printout,
-      nameJoined: r.join_method === 'name',
-      outOfStock: r.in_stock === 0,
-      dateUnknown: r.seen_on_unknown === 1,
+      outOfStock: r[C.in_stock] === 0,
+      dateUnknown: r[C.seen_on_unknown] === 1,
     };
-  }
+  };
+  return {
+    deciding,
+    row(r: unknown[]): Row | null {
+      const d = deciding(r);
+      if (d === null) return null;
+      const name = str(r[C.seller_name]) ?? '';
+      const parsed = sizeOnce(str(r[C.parsed_size]), name);
+      return {
+        key: oneOrNull(d.key),
+        seller: d.seller,
+        sku: one(d.sku),
+        shop: d.shop,
+        cents: d.cents,
+        sale: d.sale,
+        seenOn: d.seenOn,
+        age: d.age,
+        region: oneOrNull(str(r[C.region])),
+        store: one(str(r[C.store_name]) ?? d.seller),
+        city: oneOrNull(str(r[C.store_city])),
+        name: one(name),
+        brand: oneOrNull(str(r[C.seller_brand]) ?? str(r[C.parsed_brand])),
+        sizeText: parsed?.text ?? null,
+        size: parsed?.q ?? null,
+        storeCategory: oneOrNull(str(r[C.store_category])),
+        printout: d.printout,
+        nameJoined: r[C.join_method] === 'name',
+        outOfStock: d.outOfStock,
+        dateUnknown: d.dateUnknown,
+      };
+    },
+    /** A read of these columns as lists; one a file does not have reads as absent. */
+    select(columns: readonly string[], rest: string) {
+      const statement = db.prepare(`SELECT ${columns.map((name) => (have.has(name) ? name : `NULL AS ${name}`)).join(', ')} FROM observation ${rest}`);
+      statement.setReturnArrays(true);
+      return statement;
+    },
+    hasPageCodes: have.has('page_gtin'),
+  };
+}
+
+/** The rows of these barcodes, by the barcode's own column and, with `pageCodes`, by the page's barcode where that is empty. */
+function rowsFor(db: DatabaseSync, currency: string, asOf: string, codes: readonly string[], pageCodes: boolean): Row[] {
+  const reader = rowReader(db, asOf);
+  const list = codes.map(() => '?').join(',');
+  const byPage = pageCodes && reader.hasPageCodes;
+  // Indexed lookups (observation_by_code, observation_rejoinable), not a scan of the currency. One equality per page
+  // barcode: given an IN list there, SQLite takes observation_by_code and reads every row with no barcode (644,000 rows,
+  // 240 ms a scan, load test 2026-12-02). test/read-cache-load.test.ts reads the plan.
+  const pages = (first: string) => codes.map(() => ` OR (${first} AND page_gtin = ?)`).join('');
+  const pick = byPage ? `(code IN (${list})${pages('code IS NULL')}${pages("code = ''")}) ORDER BY rowid` : `code IN (${list})${pageCodes ? ' ORDER BY rowid' : ''}`;
+  const raws = reader.select(EVERY, `WHERE currency = ? AND ${pick}`).all(currency, ...(byPage ? [...codes, ...codes, ...codes] : codes)) as unknown as unknown[][];
+  return raws.map(reader.row).filter((r) => r !== null);
 }
 
 /* ----------------------------------------------------------- catalogue */
@@ -840,7 +886,7 @@ export const CROSS_BORDER_WINDOW_DAYS = 730;
  * column has no index.
  */
 function readRowsForCode(db: DatabaseSync, currency: string, asOf: string, barcode: string): Row[] {
-  return readRows(db, currency, asOf, spellings(barcode));
+  return rowsFor(db, currency, asOf, spellings(barcode), false);
 }
 
 /** One price per shop (latest, regular, in window), in the other of USD/CAD: the item's own prices there. */

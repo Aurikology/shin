@@ -148,14 +148,19 @@ function fileStamp(path: string): string | null {
 function* textIndexSteps(db: DatabaseSync, stamp: string): Generator<void, TextIndex> {
   const ids: number[] = [];
   const lists = new Map<string, number[]>();
-  const rows = db
-    .prepare('SELECT rowid AS rid, seller_name, seller_brand FROM observation WHERE code IS NOT NULL ORDER BY rowid')
-    .iterate() as Iterable<{ rid: number; seller_name: string; seller_brand: string | null }>;
-  for (const r of rows) {
-    const pos = ids.length;
-    if (pos % 1_000 === 999) yield;
-    ids.push(r.rid);
-    for (const t of new Set(tokens(`${r.seller_name} ${r.seller_brand ?? ''}`))) {
+  const read = db.prepare('SELECT rowid, seller_name, seller_brand FROM observation WHERE code IS NOT NULL ORDER BY rowid');
+  read.setReturnArrays(true);
+  // Rows of one text share as many words with any query and the first of them wins the tie, so only the first is indexed:
+  // the same listing is there again for every shop and every day.
+  const texts = new Set<string>();
+  let done = 0;
+  for (const [rid, name, brand] of read.iterate() as unknown as Iterable<[number, string, string | null]>) {
+    if (++done % 1_000 === 0) yield;
+    const text = `${name} ${brand ?? ''}`;
+    if (texts.has(text)) continue;
+    texts.add(text);
+    const pos = ids.push(rid) - 1;
+    for (const t of new Set(tokens(text))) {
       const list = lists.get(t);
       if (list) list.push(pos);
       else lists.set(t, [pos]);

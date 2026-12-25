@@ -728,6 +728,8 @@ const SHORT_QUERY_SCAN = 2000;
 /** How many of the best-ranked matches #runFts joins before filtering; more when a source or a size filter will drop many. */
 const RANK_FIRST = 600;
 const RANK_FIRST_NARROWED = 6000;
+/** Search answers kept, about 15 KB each. */
+const ANSWERS_HELD = 500;
 
 /**
  * How many strict hits are enough to skip the loose pass.
@@ -1389,7 +1391,9 @@ export class Catalogue {
            ORDER BY m.score
            LIMIT ?`,
         ).all(match, ...filters, RETRIEVE_N) as unknown as (Row & { score: number })[];
-      if (best.length === RETRIEVE_N) return best.map((r) => ({ row: r, bm25: r.score }));
+      // Fewer matches than the pool holds: all of them were ranked and filtered, and the long way would only do it again.
+      const all = () => (this.#db.prepare(`SELECT count(*) AS n FROM (SELECT 1 FROM product_fts WHERE product_fts MATCH ? LIMIT ${pool})`).get(match) as { n: number }).n < pool;
+      if (best.length === RETRIEVE_N || all()) return best.map((r) => ({ row: r, bm25: r.score }));
     }
     const rows = this.#db
       .prepare(
@@ -1560,7 +1564,30 @@ export class Catalogue {
     return row.n;
   }
 
+  /** Answers already worked out, by the whole question; the oldest goes first. */
+  #answered = new Map<string, SearchResult>();
+  #answeredAt = '';
+
+  /**
+   * The same question gets the answer it got before: shoppers type the same few words, and each half-typed one is a
+   * search. Forgotten when another program writes to the file, when the spelling list is ready (it can correct a word
+   * it could not before), and when a source is switched off or on (source-rights.ts): its rows must go at once. A miss is worked out every time, because each one is counted in the log.
+   */
   async search(query: SearchQuery): Promise<SearchResult> {
+    const at = `${(this.#db.prepare('PRAGMA data_version').get() as { data_version: number }).data_version}|${this.#speller.stats().ready}|${licensedOnlySql()}`;
+    if (at !== this.#answeredAt) { this.#answered.clear(); this.#answeredAt = at; }
+    const key = JSON.stringify(query);
+    const held = this.#answered.get(key);
+    if (held) return structuredClone(held);
+    const found = await this.#searchAnew(query);
+    if (found.band !== 'miss' && !(query.gtin && found.matchedBy !== 'gtin') && at === this.#answeredAt) {
+      this.#answered.set(key, structuredClone(found));
+      if (this.#answered.size > ANSWERS_HELD) this.#answered.delete(this.#answered.keys().next().value!);
+    }
+    return found;
+  }
+
+  async #searchAnew(query: SearchQuery): Promise<SearchResult> {
     if (query.gtin) {
       const hit = this.byGtin(query.gtin);
       if (hit) return { band: 'confident', candidates: [hit], ring: null, matchedBy: 'gtin', wordsMatched: 'n/a' };

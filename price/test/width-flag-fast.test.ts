@@ -1,7 +1,7 @@
 /** D-309: the width flag without 500 sorts gives the answer the 500 sorts gave, to the last digit, and fast. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { widthInterval, sampleWidth, BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, MIN_PRICES, UPPER_PERCENTILE } from '../src/width-flag.ts';
+import { flagWide, widthInterval, sampleWidth, TARGET_WIDTH, BOOTSTRAP_RESAMPLES, BOOTSTRAP_SEED, MIN_PRICES, UPPER_PERCENTILE } from '../src/width-flag.ts';
 import { nearestRankIndex } from '../src/range.ts';
 
 /** The way it was done until 2026-12-04. */
@@ -44,4 +44,19 @@ test('a category of 20,000 prices takes well under a tenth of what the old way t
   const slowMs = performance.now() - t;
   assert.equal(fast, slow);
   assert.ok(fastMs * 10 < slowMs, `${fastMs.toFixed(0)} ms against ${slowMs.toFixed(0)} ms`);
+});
+
+test('the flag that stops early says what the whole interval says, on wide, narrow and borderline lists', () => {
+  const said = { true: 0, false: 0 };
+  for (let k = 0; k < 600; k++) {
+    const n = 1 + Math.floor(r() * 60);
+    const width = 1 + r() * 1.2; // around the 1.5x target, where a resample more or less decides it
+    const prices = Array.from({ length: n }, () => (k % 5 === 0 ? 100 * (1 + Math.floor(r() * 3)) : 200 * width ** r()));
+    const whole = widthInterval(prices).upper > TARGET_WIDTH;
+    assert.equal(flagWide(prices), whole, `list ${k}, ${n} prices`);
+    said[`${whole}`] += 1;
+  }
+  assert.ok(said.true > 100 && said.false > 100, `both answers were met: ${JSON.stringify(said)}`);
+  assert.throws(() => flagWide([]), RangeError);
+  assert.throws(() => flagWide([100, 0, 100, 100, 100]), RangeError);
 });

@@ -272,13 +272,10 @@ export function departmentOf(source: string | null | undefined, rowDepartment?: 
  * from the deepest tag up, the first tag with any product of known department
  * names it if they all agree, and leaves it unknown if they do not.
  */
-export function departmentFromPath(products: Iterable<{ readonly department: string | null; readonly path: readonly string[] }>, path: readonly string[]): string | null {
-  const list = [...products];
+function departmentFromPath(departments: Pools['departments'], path: readonly string[]): string | null {
   for (let i = path.length - 1; i >= 0; i -= 1) {
-    const found = new Set<string>();
-    for (const p of list) if (p.department !== null && p.path.includes(path[i]!)) found.add(p.department);
-    if (found.size === 1) return [...found][0]!;
-    if (found.size > 1) return null;
+    const found = departments.get(path[i]!);
+    if (found) return found.size === 1 ? [...found][0]! : null;
   }
   return null;
 }
@@ -367,6 +364,37 @@ function reservedHost(url: string | null): boolean {
 }
 
 /**
+ * `reservedHost`, asked once per host and not once per link: a daily load has a new link on every row and a few hosts. A
+ * link that is not plainly http(s)://host/ is asked about whole, as before.
+ */
+export function perHost(reserved: (url: string | null) => boolean): (url: string | null) => boolean {
+  const held = new Map<string, boolean>();
+  return (url) => {
+    const host = url === null ? undefined : /^https?:\/\/[a-z0-9.-]+(?=\/|$)/.exec(url)?.[0];
+    if (host === undefined) return reserved(url);
+    let got = held.get(host);
+    if (got === undefined) {
+      if (!URL.canParse(host)) return reserved(url);
+      got = reserved(host);
+      held.set(host, got);
+    }
+    return got;
+  };
+}
+
+/** `seller|place` with the place lower-cased and trimmed, worked out once per pair: millions of rows name a few thousand shops. */
+export function shopNamer(): (seller: string, place: unknown) => string {
+  const held = new Map<string, Map<unknown, string>>();
+  return (seller, place) => {
+    let places = held.get(seller);
+    if (!places) held.set(seller, (places = new Map()));
+    let shop = places.get(place);
+    if (shop === undefined) places.set(place, (shop = `${seller}|${String(place).toLowerCase().trim()}`));
+    return shop;
+  };
+}
+
+/**
  * Joined, regular-price rows in the window and currency. Sale prices are left
  * out (requirement 3.6): the question is what the thing normally costs, and a
  * sale price would drag the low end below any shelf's regular tag. A sale is
@@ -376,25 +404,31 @@ function reservedHost(url: string | null): boolean {
  * verified, and never as the item's own price (`own`), as in estimate.ts.
  */
 function readObservations(db: DatabaseSync, codes: readonly string[] | null, currency: string, asOf: string, windowDays: number): Obs[] {
-  return finish(observationSteps(db, codes, currency, asOf, windowDays));
+  const out: Obs[] = [];
+  finish(observationSteps(db, codes, currency, asOf, windowDays, (o) => out.push(o)));
+  return out;
 }
 
 /** The same read, stopping every STEP_ROWS rows so a whole-currency read can let other requests run (readPoolsAside). */
-function* observationSteps(db: DatabaseSync, codes: readonly string[] | null, currency: string, asOf: string, windowDays: number): Generator<void, Obs[]> {
+function* observationSteps(db: DatabaseSync, codes: readonly string[] | null, currency: string, asOf: string, windowDays: number, take: (o: Obs) => void): Generator<void, void> {
   const where = codes === null ? 'code IS NOT NULL' : `code IN (${codes.map(() => '?').join(',')})`;
   // A price file older than the printout and sale columns reads them as absent.
   const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name));
   const col = (name: string) => (have.has(name) ? name : `NULL AS ${name}`);
   // A product's own rows carry their shop size (pack-size.ts); the category pools never read it.
   const own = codes !== null;
-  const rows = db
-    .prepare(
-      `SELECT code, seller, region, store_name, store_osm, price_cents, seen_on, url, ${own ? `${col('seller_name')}, ${col('parsed_size')},` : ''}
-              ${col('is_sale')}, ${col('capture_tile_id')}, ${col('price_verified')}, ${col('in_stock')}, ${col('seen_on_unknown')}
-         FROM observation
-        WHERE ${where} AND kind = 'regular' AND currency = ?`,
-    )
-    .iterate(...(codes ?? []), currency) as Iterable<Record<string, unknown>>;
+  const read = db.prepare(
+    `SELECT code, seller, region, store_name, store_osm, price_cents, seen_on, url, ${col('is_sale')}, ${col('capture_tile_id')},
+            ${col('price_verified')}, ${col('in_stock')}, ${col('seen_on_unknown')}${own ? `, ${col('seller_name')}, ${col('parsed_size')}` : ''}
+       FROM observation
+      WHERE ${where} AND kind = 'regular' AND currency = ?`,
+  );
+  read.setReturnArrays(true); // lists cost under half of what objects do
+  const rows = read.iterate(...(codes ?? []), currency) as unknown as Iterable<unknown[]>;
+  const reserved = perHost(reservedHost);
+  const shopOf = shopNamer();
+  /** A day's age, null for one that is ahead: a table of millions of rows holds a few hundred days. */
+  const ages = new Map<string, number | null>();
   // One row at a time, and one copy of each repeated text (the estimate's readRows does the same, and says why).
   const texts = new Map<string, string>();
   const one = (s: string): string => {
@@ -403,49 +437,45 @@ function* observationSteps(db: DatabaseSync, codes: readonly string[] | null, cu
     texts.set(s, s);
     return s;
   };
-  const out: Obs[] = [];
   let seenRows = 0;
-  for (const r of rows) {
+  for (const [code, seller, region, storeName, storeOsm, cents, seen, url, isSale, tile, verified, inStock, seenOnUnknown, sellerName, parsedSize] of rows) {
     if (++seenRows % STEP_ROWS === 0) yield;
-    if (r.is_sale === 1) continue;
-    const printout = r.capture_tile_id !== null && r.capture_tile_id !== undefined;
-    if (printout && (own || r.price_verified !== 1)) continue;
-    const cents = r.price_cents;
-    const seen = r.seen_on;
+    if (isSale === 1) continue;
+    if (tile !== null && (own || verified !== 1)) continue;
     if (typeof cents !== 'number' || !Number.isInteger(cents) || cents <= 0) continue;
-    if (typeof seen !== 'string' || typeof r.code !== 'string' || typeof r.seller !== 'string') continue;
-    if (isExcludedSeller(r.seller)) continue; // the kill switch (source-rights.ts)
-    if (reservedHost(typeof r.url === 'string' ? r.url : null)) continue;
-    // isFutureDated reads a date it cannot parse as future-dated, so this row would be dropped
-    // without a word; say so first. The price is still not used.
-    if (Number.isNaN(Date.parse(seen))) {
-      warnRangeFault('unparseable_seen_on', `${r.code} ${seen}`);
-      continue;
+    if (typeof seen !== 'string' || typeof code !== 'string' || typeof seller !== 'string') continue;
+    if (isExcludedSeller(seller)) continue; // the kill switch (source-rights.ts)
+    if (reserved(typeof url === 'string' ? url : null)) continue;
+    let age = ages.get(seen);
+    if (age === undefined) {
+      // isFutureDated reads a date it cannot parse as future-dated, so this row would be dropped
+      // without a word; say so first. The price is still not used.
+      if (Number.isNaN(Date.parse(seen))) {
+        warnRangeFault('unparseable_seen_on', `${code} ${seen}`);
+        continue;
+      }
+      try {
+        age = isFutureDated(seen, asOf) ? null : ageDays(seen, asOf);
+      } catch (err) {
+        warnRangeFault('unparseable_as_of', `${asOf} (${err instanceof Error ? err.message : String(err)})`);
+        continue;
+      }
+      ages.set(seen, age);
     }
-    let age: number;
-    try {
-      if (isFutureDated(seen, asOf)) continue;
-      age = ageDays(seen, asOf);
-    } catch (err) {
-      warnRangeFault('unparseable_as_of', `${asOf} (${err instanceof Error ? err.message : String(err)})`);
-      continue;
-    }
-    if (readAge(age, r.seen_on_unknown) > windowDays) continue;
+    if (age === null || readAge(age, seenOnUnknown) > windowDays) continue;
     // The shop, not the publisher: Open Prices publishes many shops under one seller string.
-    const place = (r.store_osm ?? r.store_name ?? r.region ?? '') as string;
-    const sized = own ? rowSize(typeof r.parsed_size === 'string' ? r.parsed_size : null, typeof r.seller_name === 'string' ? r.seller_name : null) : null;
-    out.push({
-      key: one(codeKey(r.code)),
-      seller: one(r.seller),
-      shop: one(`${r.seller}|${String(place).toLowerCase().trim()}`),
+    const sized = own ? rowSize(typeof parsedSize === 'string' ? parsedSize : null, typeof sellerName === 'string' ? sellerName : null) : null;
+    take({
+      key: one(codeKey(code)),
+      seller: one(seller),
+      shop: shopOf(seller, storeOsm ?? storeName ?? region ?? ''),
       cents,
       seenOn: one(seen),
-      outOfStock: r.in_stock === 0,
+      outOfStock: inStock === 0,
       size: sized?.q ?? null,
       sizeText: sized?.text ?? null,
     });
   }
-  return out;
 }
 
 /**
@@ -536,7 +566,16 @@ export function roomForTwo(): boolean {
  * currency-and-window pairs, least recent dropped. Callers only read the lists, never change them.
  */
 const POOL_SLOTS = 4;
-type Pools = { priced: Map<string, Obs[]>; catalogue: Map<string, CatalogueRow> };
+/**
+ * Every priced product with a size, by leaf and by each tag of its path, in the order the price file first names them (the
+ * width flag's draws depend on it), so an answer reads its own shelf and not every product twice. `departments`: the known
+ * departments under each tag.
+ */
+type Pools = {
+  readonly byLeaf: ReadonlyMap<string, readonly ProductPoint[]>;
+  readonly byTag: ReadonlyMap<string, readonly ProductPoint[]>;
+  readonly departments: ReadonlyMap<string, ReadonlySet<string>>;
+};
 const poolCache = new Map<string, Pools & { version: string; same: string; readAt: number; readMs: number; staleSince?: number }>();
 let poolStats = { hits: 0, misses: 0 };
 
@@ -607,22 +646,15 @@ function* poolSteps(sources: RangeSources, currency: string, asOf: string, windo
   // The older version goes before the new one is read, unless it stands in meanwhile.
   if (version !== null && !(fresh && held && standsIn(held, { same }) && roomForTwo())) poolCache.delete(slot);
   const t0 = performance.now();
-  const all = yield* observationSteps(sources.prices, null, currency, asOf, windowDays);
-  const priced = new Map<string, Obs[]>();
-  let done = 0;
-  for (const o of all) {
-    if (++done % STEP_ROWS === 0) yield;
-    const list = priced.get(o.key);
-    if (list) list.push(o);
-    else priced.set(o.key, [o]);
-  }
-  // A category answer reads only each shop's latest price (categoryRange), so the older ones are not kept.
-  for (const [k, list] of priced) {
-    if (++done % STEP_ROWS === 0) yield;
-    if (list.length > 1) priced.set(k, latestPerShop(list));
-  }
+  // A category answer reads only each shop's latest price (categoryRange), so an older one is dropped as it is read.
+  const priced = new Map<string, Map<string, Obs>>();
+  yield* observationSteps(sources.prices, null, currency, asOf, windowDays, (o) => {
+    const shops = priced.get(o.key);
+    if (!shops) priced.set(o.key, new Map([[o.shop, o]]));
+    else keepLatest(shops, o);
+  });
   const catalogue = yield* catalogueSteps(sources.catalogue!, [...priced.keys()]);
-  const pools = { priced, catalogue };
+  const pools = yield* shelfSteps(priced, catalogue);
   if (version !== null) {
     poolStats.misses++;
     poolCache.set(slot, { ...pools, version, same, readAt: performance.now(), readMs: performance.now() - t0 });
@@ -637,15 +669,17 @@ function* poolSteps(sources: RangeSources, currency: string, asOf: string, windo
  */
 function latestPerShop(obs: readonly Obs[]): Obs[] {
   const by = new Map<string, Obs>();
-  for (const o of obs) {
-    const have = by.get(o.shop);
-    if (!have || o.seenOn > have.seenOn) by.set(o.shop, o);
-    else if (o.seenOn === have.seenOn) {
-      const stock = Number(have.outOfStock) - Number(o.outOfStock);
-      if (stock > 0 || (stock === 0 && o.cents < have.cents)) by.set(o.shop, o);
-    }
-  }
+  for (const o of obs) keepLatest(by, o);
   return [...by.values()];
+}
+
+function keepLatest(by: Map<string, Obs>, o: Obs): void {
+  const have = by.get(o.shop);
+  if (!have || o.seenOn > have.seenOn) by.set(o.shop, o);
+  else if (o.seenOn === have.seenOn) {
+    const stock = Number(have.outOfStock) - Number(o.outOfStock);
+    if (stock > 0 || (stock === 0 && o.cents < have.cents)) by.set(o.shop, o);
+  }
 }
 
 function dates(points: readonly Obs[]): { oldest: string; newest: string } {
@@ -721,12 +755,54 @@ function* catalogueSteps(db: DatabaseSync, codes: readonly string[]): Generator<
 
 interface ProductPoint {
   readonly key: string;
+  readonly family: ComparisonQuantity['family'];
+  readonly department: string | null;
   /** This product's own middle price in the window, lower middle on an even count. */
   readonly cents: number;
   readonly base: number;
   readonly sellers: readonly string[];
   readonly oldest: string;
   readonly newest: string;
+}
+
+/** Stops every STEP_ROWS products, as the reads do. */
+function* shelfSteps(priced: ReadonlyMap<string, ReadonlyMap<string, Obs>>, catalogue: ReadonlyMap<string, CatalogueRow>): Generator<void, Pools> {
+  const byLeaf = new Map<string, ProductPoint[]>();
+  const byTag = new Map<string, ProductPoint[]>();
+  const departments = new Map<string, Set<string>>();
+  const put = (m: Map<string, ProductPoint[]>, k: string, p: ProductPoint) => {
+    const have = m.get(k);
+    if (have) have.push(p);
+    else m.set(k, [p]);
+  };
+  let done = 0;
+  for (const [key, latest] of priced) {
+    if (++done % STEP_ROWS === 0) yield;
+    const row = catalogue.get(key);
+    if (!row) continue;
+    const tags = new Set(row.path);
+    if (row.department !== null) {
+      for (const tag of tags) {
+        const have = departments.get(tag);
+        if (have) have.add(row.department);
+        else departments.set(tag, new Set([row.department]));
+      }
+    }
+    if (!row.size) continue;
+    const shops = [...latest.values()];
+    const point: ProductPoint = {
+      key,
+      family: row.size.family,
+      department: row.department,
+      cents: shops.map((s) => s.cents).sort((a, b) => a - b)[nearestRankIndex(shops.length, 50)]!,
+      base: row.size.baseValue,
+      sellers: shops.map((s) => s.seller),
+      ...dates(shops),
+    };
+    if (row.leaf !== null) put(byLeaf, row.leaf, point);
+    for (const tag of tags) put(byTag, tag, point);
+  }
+  return { byLeaf, byTag, departments };
 }
 
 /** a.cents / a.base against b.cents / b.base, by cross-multiplying. */
@@ -740,8 +816,7 @@ function categoryRange(
   tag: string,
   target: ComparisonQuantity,
   selfKey: string | null,
-  priced: ReadonlyMap<string, Obs[]>,
-  catalogue: ReadonlyMap<string, CatalogueRow>,
+  pools: Pools,
   currency: string,
   windowDays: number,
   tried: RangeStep[],
@@ -751,20 +826,13 @@ function categoryRange(
   const flag = unchecked ? { flag: 'parent_unchecked' as const } : {};
   const points: ProductPoint[] = [];
   const seen = new Set<string>();
-  for (const [key, obs] of priced) {
+  for (const point of (basis === 'leaf_category' ? pools.byLeaf : pools.byTag).get(tag) ?? []) {
     // The product itself is left out: this step runs because its own evidence was too thin.
-    if (key === selfKey) continue;
-    const row = catalogue.get(key);
-    if (!row || !row.size || row.size.family !== target.family) continue;
-    const inCategory = basis === 'leaf_category' ? row.leaf === tag : row.path.includes(tag);
-    if (!inCategory) continue;
+    if (point.key === selfKey || point.family !== target.family) continue;
     // 3.3: another department's product never joins this pool.
-    if (department !== null && row.department !== null && row.department !== department) continue;
-    if (row.department !== null) seen.add(row.department);
-    const shops = latestPerShop(obs);
-    const cents = [...shops.map((s) => s.cents)].sort((a, b) => a - b)[nearestRankIndex(shops.length, 50)]!;
-    const d = dates(shops);
-    points.push({ key, cents, base: row.size.baseValue, sellers: shops.map((s) => s.seller), ...d });
+    if (department !== null && point.department !== null && point.department !== department) continue;
+    if (point.department !== null) seen.add(point.department);
+    points.push(point);
   }
   if (department === null && seen.size > 1) {
     tried.push({ basis, category: tag, n: points.length, outcome: 'mixed_departments', ...flag });
@@ -849,12 +917,11 @@ export function priceRangeFor(input: RangeInput, sources: RangeSources): RangeRe
 
   // The category pools, read once, lazily: the own step needs them only for its floor.
   const { parent, unchecked } = parentOf(leaf, path, sources.taxonomy ?? null);
-  let pools: { priced: Map<string, Obs[]>; catalogue: Map<string, CatalogueRow>; department: string | null } | null = null;
+  let pools: { shelves: Pools; department: string | null } | null = null;
   const readPools = () => {
     if (pools) return pools;
-    const shared = categoryPools(sources, currency, input.asOf, windowDays);
-    const department = selfRow?.department ?? departmentFromPath(shared.catalogue.values(), path);
-    pools = { ...shared, department };
+    const shelves = categoryPools(sources, currency, input.asOf, windowDays);
+    pools = { shelves, department: selfRow?.department ?? departmentFromPath(shelves.departments, path) };
     return pools;
   };
 
@@ -878,8 +945,8 @@ export function priceRangeFor(input: RangeInput, sources: RangeSources): RangeRe
         const p = readPools();
         const quiet: RangeStep[] = [];
         const cat =
-          categoryRange('leaf_category', leaf, target, selfKey, p.priced, p.catalogue, currency, windowDays, quiet, false, p.department) ??
-          (parent ? categoryRange('parent_category', parent, target, selfKey, p.priced, p.catalogue, currency, windowDays, quiet, unchecked, p.department) : null);
+          categoryRange('leaf_category', leaf, target, selfKey, p.shelves, currency, windowDays, quiet, false, p.department) ??
+          (parent ? categoryRange('parent_category', parent, target, selfKey, p.shelves, currency, windowDays, quiet, unchecked, p.department) : null);
         if (cat && !cat.wide && cat.highCents > cat.lowCents) floors.push({ ratio: cat.highCents / cat.lowCents, why: 'category_spread' });
       }
       const w = atLeastWidth(q.low, q.median, q.high, floors);
@@ -917,9 +984,9 @@ export function priceRangeFor(input: RangeInput, sources: RangeSources): RangeRe
     return none('size_unknown');
   }
 
-  const { priced, catalogue, department } = readPools();
+  const { shelves, department } = readPools();
 
-  const leafRange = categoryRange('leaf_category', leaf, target, selfKey, priced, catalogue, currency, windowDays, tried, false, department);
+  const leafRange = categoryRange('leaf_category', leaf, target, selfKey, shelves, currency, windowDays, tried, false, department);
   if (leafRange) return leafRange;
   best = Math.max(best, tried[tried.length - 1]!.n);
 
@@ -927,7 +994,7 @@ export function priceRangeFor(input: RangeInput, sources: RangeSources): RangeRe
     tried.push({ basis: 'parent_category', category: null, n: 0, outcome: 'no_category' });
     return none('too_few_prices');
   }
-  const parentRange = categoryRange('parent_category', parent, target, selfKey, priced, catalogue, currency, windowDays, tried, unchecked, department);
+  const parentRange = categoryRange('parent_category', parent, target, selfKey, shelves, currency, windowDays, tried, unchecked, department);
   if (parentRange) return parentRange;
   best = Math.max(best, tried[tried.length - 1]!.n);
   return none('too_few_prices');

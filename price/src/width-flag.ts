@@ -60,12 +60,8 @@ export interface WidthInterval {
   readonly upper: number;
 }
 
-export function widthInterval(prices: readonly number[]): WidthInterval {
-  if (prices.length === 0) throw new RangeError('flagWide: no prices');
-  for (const p of prices) if (!Number.isFinite(p) || p <= 0) throw new RangeError(`flagWide: a price is not a positive number: ${String(p)}`);
-  const n = prices.length;
-  const point = sampleWidth(prices);
-  if (n < MIN_PRICES) return { n, point, upper: Infinity };
+/** Each call draws the next resample's p90/p10, always in the same sequence. */
+function resampler(prices: readonly number[]): () => number {
   /*
    * SORTED ONCE (D-309, 2026-12-04). Each resample was built and sorted whole: 500 sorts of every price in a category, 3 s of
    * the server's one thread on every scan of 0665081004400. A resample is n picks of positions in the price list; each
@@ -73,6 +69,7 @@ export function widthInterval(prices: readonly number[]): WidthInterval {
    * picked place, so counting the picks per place gives the same two prices with no sort. Same random sequence, same picks, the same answer to the last digit
    * (price/test/width-flag-fast.test.ts compares it with the old way).
    */
+  const n = prices.length;
   const order = Array.from({ length: n }, (_, i) => i).sort((x, y) => prices[x]! - prices[y]!);
   const sorted = Float64Array.from(order, (i) => prices[i]!);
   const place = new Uint32Array(n);
@@ -81,8 +78,7 @@ export function widthInterval(prices: readonly number[]): WidthInterval {
   const hi = nearestRankIndex(n, 90);
   const picks = new Uint32Array(n);
   const rnd = mulberry32(BOOTSTRAP_SEED);
-  const widths: number[] = [];
-  for (let b = 0; b < BOOTSTRAP_RESAMPLES; b++) {
+  return () => {
     picks.fill(0);
     for (let i = 0; i < n; i++) picks[place[Math.floor(rnd() * n)]!]! += 1;
     let seen = 0;
@@ -93,13 +89,39 @@ export function widthInterval(prices: readonly number[]): WidthInterval {
       if (low < 0 && seen > lo) low = at;
       if (seen > hi) high = at;
     }
-    widths.push(sorted[high]! / sorted[low]!);
-  }
-  widths.sort((a, b) => a - b);
+    return sorted[high]! / sorted[low]!;
+  };
+}
+
+function checkPrices(prices: readonly number[]): void {
+  if (prices.length === 0) throw new RangeError('flagWide: no prices');
+  for (const p of prices) if (!Number.isFinite(p) || p <= 0) throw new RangeError(`flagWide: a price is not a positive number: ${String(p)}`);
+}
+
+export function widthInterval(prices: readonly number[]): WidthInterval {
+  checkPrices(prices);
+  const n = prices.length;
+  const point = sampleWidth(prices);
+  if (n < MIN_PRICES) return { n, point, upper: Infinity };
+  const next = resampler(prices);
+  const widths = Array.from({ length: BOOTSTRAP_RESAMPLES }, () => next()).sort((a, b) => a - b);
   return { n, point, upper: widths[nearestRankIndex(widths.length, UPPER_PERCENTILE)]! };
 }
 
-/** True when the category these prices came from should be flagged as wider than the 1.5x target. */
+/**
+ * True when the category these prices came from should be flagged as wider than the 1.5x target: `widthInterval(prices).upper
+ * > TARGET_WIDTH`, without drawing the resamples that can no longer change it. The upper end is the 475th narrowest of 500,
+ * so it is over the target once 26 are, and never once 475 are not.
+ */
 export function flagWide(prices: readonly number[]): boolean {
-  return widthInterval(prices).upper > TARGET_WIDTH;
+  checkPrices(prices);
+  if (prices.length < MIN_PRICES) return true;
+  const next = resampler(prices);
+  const narrowNeeded = nearestRankIndex(BOOTSTRAP_RESAMPLES, UPPER_PERCENTILE) + 1;
+  const wideNeeded = BOOTSTRAP_RESAMPLES - narrowNeeded + 1;
+  let wide = 0;
+  let narrow = 0;
+  for (;;) {
+    if (next() > TARGET_WIDTH) { if (++wide === wideNeeded) return true; } else if (++narrow === narrowNeeded) return false;
+  }
 }

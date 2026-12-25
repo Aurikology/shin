@@ -126,8 +126,11 @@ test('the other currency is read for this barcode only, by an indexed lookup on 
   const r = await estimate(itemIn('CAD'), null, { prices: spy as DatabaseSync });
   assert.equal(r.trace.crossBorder?.n, 1);
   const reads = seen.filter((s) => s.includes('FROM observation'));
-  // Three since 2026-12-02 (D-295): the item's own older prices are read from the file, not held in memory.
-  assert.equal(reads.length, 3, 'one whole read of the own currency, one of this barcode in it, one of it in the other');
+  // The item's own older prices are read from the file, not held in memory (D-295). The own currency is read whole once, and
+  // the rows that stand are then fetched one by one; the third is the empty read that holds the file at one version.
+  assert.equal(reads.filter((s) => /WHERE currency = \? *$/.test(s)).length, 1, 'one whole read, of the own currency');
+  assert.equal(reads.filter((s) => /WHERE rowid = \?$/.test(s) || s === 'SELECT 1 FROM observation').length, 2);
+  assert.equal(reads.length, 5, 'and one of this barcode in it, one of it in the other');
   assert.equal(reads.filter((s) => /code IN \(/.test(s)).length, 2, 'both barcode reads are filtered by code');
   db.close();
 });
