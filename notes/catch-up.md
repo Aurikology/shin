@@ -18,13 +18,13 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 
-- **Jamin:** deploy main to the live server when you want this; nothing was deployed. The first warm-up after it still reads every price (98 to 106 s on 12-04, against deploy limits of 240 and 300 s); restarts are shorter once the next daily Kroger load has made the list of standing prices.
 - **Jamin:** search over groceries only: held, because it goes against your ruling that Shin prices anything. Say so if you want the ruling changed.
 - **Jamin:** sign up for a free outside check of the server's public address (`docs/readiness/needs-jamin.md`). The five-minute check on GitHub has been off since 11-26.
 - **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
 
 ### What changed
 
+- **A push to main is a deploy.** The Oracle server checks main every 30 seconds, runs the tests and restarts by itself when they pass; this session's speed work went live that way on 12-25 (an earlier version of this note said nothing was deployed, which was wrong). Restarts are shorter once the next daily Kroger load has made the list of standing prices.
 - On invented data, a first scan went from 51 to 20 ms, 20 scans at once from 636 to 312 ms, and the warm-up after a restart is about a third shorter. Every answer compared was the same. Not measured on the live server.
 - The same typed search asked again is answered from memory. It is forgotten when the catalogue file changes or a source is switched off. First searches are no faster.
 - A shelf of about 120,000 prices or more no longer crashes the estimate (D-350).

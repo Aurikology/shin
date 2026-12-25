@@ -156,7 +156,8 @@ push, so write for a reader who arrives later.
 **Who owns what:** RULINGS.md, "Who owns what: Aurik the app the shopper sees, Jamin the backend".
 Builds: Aurik pushes screen fixes, Jamin builds and uploads, asked through `notes/catch-up.md`.
 Aurik's newer split (2026-12-02) waits on Jamin's yes: `comms/messages/2026-12-02-aurik-to-jamin-who-owns-what.md`.
-The Mac's deploy checker still reads its requests from the Notion page (`mac/DEPLOY.md`).
+**A push to `main` is a deploy:** the Oracle server checks main every 30 s, runs the gate and restarts itself when it is
+green (`linux/deploy.mjs`; `linux/README.md`). Group small pushes: each one restarts it.
 
 ## BETA DATA
 
