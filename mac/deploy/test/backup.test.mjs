@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -217,6 +217,33 @@ test('backup: a missing database other than the repeat cache still fails the nig
     const res = run(BACKUP_SH, [cfg]);
     assert.notEqual(res.status, 0);
     assert.match(res.stderr, /FAILED people .*does not exist/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('backup: the newest two nights keep the price file, older ones keep all the rest and still restore; the eighth goes', () => {
+  const { root, dataDir, backupDir, configPath } = setupFakeDeployment();
+  try {
+    const prices = join(dataDir, 'prices.db');
+    makeSqlite(prices, 'observation', 5);
+    writeFileSync(configPath, `${readFileSync(configPath, 'utf8')}SHIN_PRICES=${posix(prices)}\n`);
+    assert.equal(run(BACKUP_SH, [configPath]).status, 0);
+    const made = require_ls(backupDir)[0];
+    for (let d = 1; d <= 7; d++) cpSync(join(backupDir, made), join(backupDir, `2025010${d}-040000`), { recursive: true });
+    writeFileSync(join(backupDir, 'prices.db'), 'not a night: never touched');
+    const res = run(BACKUP_SH, [configPath]);
+    assert.equal(res.status, 0, res.stderr);
+    const nights = require_ls(backupDir).filter((n) => n !== 'prices.db').sort().reverse();
+    assert.equal(nights.length, 7);
+    assert.deepEqual(nights.map((n) => existsSync(join(backupDir, n, 'prices.db'))), [true, true, false, false, false, false, false]);
+    assert.ok(nights.every((n) => existsSync(join(backupDir, n, 'scans.db'))));
+    assert.ok(existsSync(join(backupDir, 'prices.db')));
+    for (const [n, proves] of [[nights[0], /OK prices/], [nights[6], /OK scans/]]) {
+      const back = run(RESTORE_SH, [n, join(root, `back-${n}`), configPath]);
+      assert.equal(back.status, 0, back.stderr);
+      assert.match(back.stdout, proves);
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -2,7 +2,7 @@
 # launchd twin: com.shin.backup
 
 [Unit]
-Description=Pexi backup: nightly backup of the live databases, 14 nights kept (mac/07-backup.sh)
+Description=Pexi backup: nightly backup of the live databases, 7 nights kept, the price file 2 (mac/07-backup.sh)
 After=network-online.target
 Wants=network-online.target
 OnFailure=pexi-alert@%n.service

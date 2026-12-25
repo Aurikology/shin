@@ -251,7 +251,7 @@ Until then D4 is open. What is in place meanwhile: Umask 077 on every daemon and
 ## The old backup script, and what changed
 
 `~/bin/shin-backup.sh` (the agent `com.shin.backup`, seen in the 2026-11-16 check) is replaced by `mac/07-backup.sh` by default.
-Behaviour change to know about: the old script kept 3 nights and copied the catalogue; the new one keeps 14 nights, does NOT copy the
+Behaviour change to know about: the old script kept 3 nights and copied the catalogue; the new one keeps 7 nights (the price file 2, since 2026-12-25), does NOT copy the
 4 GB catalogue (rebuild sources: `mac/04-catalogue-acquire.md`), writes a manifest and markers, and checks integrity first.
 To keep the old job instead: `SHIN_KEEP_LEGACY_BACKUP=1 sudo sh mac/10-boot-survival.sh`.
 

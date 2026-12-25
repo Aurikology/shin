@@ -330,6 +330,21 @@ backup_dir shutter  SHIN_SHUTTER_DIR   shutter
 # substring match), so this can never reach into a folder it did not
 # create or touch anything outside $SHIN_BACKUP_DIR.
 KEEP=7
+# prices.db is nearly all of a night's folder and every load adds to it: seven full copies would have filled the server's
+# disk in weeks. The newest KEEP_PRICES nights keep it (Jamin, 2026-12-25); older nights keep everything else, and the
+# off-site copy holds 15 days of all of it. The manifest says so, so 07-restore.sh still proves an older night.
+KEEP_PRICES=2
+drop_old_prices() {
+  _file="$1/prices.db"
+  [ -f "$_file" ] || return 0
+  _manifest="$1/manifest.tsv"
+  if [ -f "$_manifest" ]; then
+    awk -F'\t' -v OFS='\t' '$1=="database" && $2=="prices" {print "skipped", "prices", $3, "-", "older than the newest nights that keep it; see the off-site copy"; next} {print}' "$_manifest" > "$_manifest.new" &&
+      mv -f -- "$_manifest.new" "$_manifest" || { echo "07-backup.sh: could not note it in $_manifest; prices.db left there" >&2; rm -f -- "$_manifest.new"; return 0; }
+  fi
+  echo "07-backup.sh: removing the old copy $_file"
+  rm -f -- "$_file"
+}
 prune_old_backups() {
   _count=0
   for _d in $(ls -1 "$SHIN_BACKUP_DIR" 2>/dev/null | LC_ALL=C sort -r); do
@@ -342,6 +357,8 @@ prune_old_backups() {
             echo "07-backup.sh: pruning old backup $_target"
             rm -rf -- "$_target"
           fi
+        elif [ "$_count" -gt "$KEEP_PRICES" ]; then
+          drop_old_prices "$SHIN_BACKUP_DIR/$_d"
         fi
         ;;
       *)

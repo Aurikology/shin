@@ -27,7 +27,7 @@ const NODE = '/usr/local/bin/node';
  */
 export const JOBS = [
   { name: 'integrity', twin: 'com.shin.integrity', desc: 'nightly PRAGMA integrity_check on every database and the free-disk check', when: '*-*-* 03:30:00', exec: `${SH} ${LIVE}/mac/run-job.sh integrity`, timeout: '30min', cwd: `${LIVE}/mac` },
-  { name: 'backup', twin: 'com.shin.backup', desc: 'nightly backup of the live databases, 14 nights kept (mac/07-backup.sh)', when: '*-*-* 04:00:00', exec: `${SH} ${LIVE}/mac/07-backup.sh ${ENV}`, timeout: '1h', cwd: `${LIVE}/mac` },
+  { name: 'backup', twin: 'com.shin.backup', desc: 'nightly backup of the live databases, 7 nights kept, the price file 2 (mac/07-backup.sh)', when: '*-*-* 04:00:00', exec: `${SH} ${LIVE}/mac/07-backup.sh ${ENV}`, timeout: '1h', cwd: `${LIVE}/mac` },
   { name: 'offsite', twin: 'com.shin.offsite', desc: 'copy the night\'s backup to the encrypted off-site restic repository', when: '*-*-* 04:45:00', exec: `${SH} ${LIVE}/mac/14-offsite-backup.sh`, timeout: '1h', cwd: `${LIVE}/mac` },
   { name: 'logrotate', twin: 'com.shin.logrotate', desc: 'rotate the data-folder logs, keep 14 days (journald caps the server log itself)', when: '*-*-* 05:00:00', exec: `/usr/sbin/logrotate -s /var/lib/pexi/logrotate.state ${LIVE}/linux/logrotate.conf`, timeout: '10min', cwd: '/var/lib/pexi', post: `${NODE} ${LIVE}/mac/lib/health.mjs ok logrotate rotated by pexi-logrotate` },
   { name: 'hammer', twin: 'com.shin.hammer', desc: 'weekly Project Hammer price refresh (needs about 5 GB free)', when: 'Sun *-*-* 05:30:00', exec: `${SH} ${LIVE}/mac/hammer-refresh.sh ${ENV}`, timeout: '3h', memoryMax: '3G', cwd: LIVE, collector: true },

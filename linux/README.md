@@ -32,7 +32,7 @@ units run them unchanged from `/opt/pexi/live/mac/` with `/etc/pexi/pexi.env` as
 | `com.shin.tunnel` (cloudflared service) | `pexi-tunnel.service` (*hand*) | always, enabled only at cutover | same tunnel UUID and hostname as the Mac |
 | `com.shin.checker` | `pexi-deploy.service` + `.timer` (*hand*) | every 30 s | `deploy.mjs`: same gate (`gateJobs`), same checks, rollback; restarts only when green; keeps `last-good` |
 | `com.shin.integrity` | `pexi-integrity.timer` | daily 03:30 | `run-job.sh integrity` |
-| `com.shin.backup` | `pexi-backup.timer` | daily 04:00 | `07-backup.sh`, 14 nights kept |
+| `com.shin.backup` | `pexi-backup.timer` | daily 04:00 | `07-backup.sh`, 7 nights kept, the price file 2 |
 | `com.shin.offsite` | `pexi-offsite.timer` | daily 04:45 | restic, needs `SHIN_RESTIC_REPOSITORY` |
 | `com.shin.logrotate` | `pexi-logrotate.timer` + `logrotate.conf` | daily 05:00 | journald is capped (500 MB, 14 days) by `provision.sh`; this rotates `access.log` and `/var/log/pexi` |
 | `com.shin.hammer` | `pexi-hammer.timer` | Sun 05:30 | collector; `MemoryMax=3G`; enable only after the datacentre-IP probe |
