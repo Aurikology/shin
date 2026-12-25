@@ -18,3 +18,4 @@ jamin · Jamin's PC · ON HOLD 2026-11-22 (Jamin: 'put these on hold'): US price
 jamin · Jamin's PC · Price tree side-by-side eval (Jamin 2026-11-22 'go'): price tree as a method in bench/src/run.ts and as a variant in price/src/claude-share.ts scan replay; no live wiring; lane C:\shin-lanes\price-tree-eval
 jamin · Jamin's PC · Scan log records market country+currency (Jamin 2026-11-22 'fix this'); lane C:\shin-lanes\scan-market
 jamin · Jamin's PC · Scenario test: every data-state x input x market scenario, end to end on a sandboxed server (Jamin 2026-11-22); lane C:\shin-lanes\scenario-test
+jamin · Jamin's PC · list of standing prices so a restart stops growing with history, two nightly copies of the price file instead of seven (Jamin 2026-12-25: "yes to all") · price/src/standing.ts, estimate.ts and range.ts readers, mac/07-backup.sh, mac/kroger-refresh.sh · lane standing · started 2026-12-25 · updated 2026-12-25
