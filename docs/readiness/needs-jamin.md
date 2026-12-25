@@ -127,7 +127,9 @@ and the email text lists exactly what is missing. That is the alarm working.
 
 ### R02 and R03: the outside check that does not depend on GitHub (two free sign-ups, about 20 minutes)
 
-1. Uptime monitor on the public health address, checked every 5 minutes, emailing you and Aurik.
+1. **DONE 2026-12-25, except Aurik's email.** Uptime monitor on the public health address, checked every 5 minutes. The
+   account is usepexiapp@gmail.com and alerts go there; a test with the wrong keyword sent its email within a minute of the
+   check. The free plan allows business use. The steps, for the record:
    - Sign up at uptimerobot.com (free). Add Aurik's email under Alert Contacts.
    - Add New Monitor, type **Keyword**. URL `https://relay.anjiawenda.com/api/health`. Keyword `"watch":{"ok":true`
      (with the quotes and braces, exactly). Alert when: **keyword does not exist**. Interval 5 minutes. Tick both contacts.

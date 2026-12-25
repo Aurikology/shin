@@ -18,7 +18,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 
-- **Jamin:** sign up for a free outside check of the server's public address (`docs/readiness/needs-jamin.md`). The five-minute check on GitHub has been off since 11-26.
+- **Aurik:** say which email should get the server alerts too. UptimeRobot now checks the public address every 5 minutes and emails usepexiapp@gmail.com when it is unreachable or reports a problem (set up and tested 12-25).
 - **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
 
 ### What changed
