@@ -35,6 +35,8 @@ interface Rig {
   torchEvents: boolean[];
   coach: (string | null)[];
   doc: FakeDocument;
+  /** Whole frames copied off the video so far. */
+  copies(): number;
   done(): void;
 }
 
@@ -93,6 +95,7 @@ async function rig(
 ): Promise<Rig> {
   let T = 1_000_000;
   let luma = opts.luma ?? 200;
+  let copies = 0;
   const queue: (() => void)[] = [];
   const pending: { due: number; run(): void }[] = [];
   const saved = {
@@ -127,6 +130,7 @@ async function rig(
       return {
         drawImage() {},
         getImageData() {
+          if (width === W) copies += 1;
           const data = new Uint8ClampedArray(width * height * 4);
           const box = opts.boxLuma ?? luma;
           for (let y = 0; y < height; y += 1) {
@@ -181,6 +185,7 @@ async function rig(
     torchEvents,
     coach,
     doc,
+    copies: () => copies,
     setBrightness: (v) => { luma = v; },
     async frames(n) {
       for (let i = 0; i < n; i += 1) {
@@ -380,4 +385,22 @@ test('the plain camera (no eye) and a tap before the camera starts both reach th
   assert.ok(req.includes('wantTorchOnStart'), 'a tap before the camera starts leaves the icon lit over an unlit LED');
   const mount = camera.slice(camera.indexOf('attachEye(video, {'));
   assert.ok(mount.includes('wantTorchOnStart(() => e.setTorch(true))'), 'the early tap is dropped when the eye comes up');
+});
+
+test('with no code to read, a frame is copied a few times a second, not on every one', async () => {
+  const r = await rig();
+  try {
+    const before = r.copies();
+    await r.frames(seconds(3));
+    const copied = r.copies() - before;
+    assert.ok(copied >= 12 && copied <= 18, `${copied} copies in three seconds, where 180 ms apart is 16`);
+  } finally {
+    r.done();
+  }
+});
+
+test('the barcode reader starts loading before the camera is open', () => {
+  const src = readFileSync(fileURLToPath(new URL('../src/eye/camera.ts', import.meta.url)), 'utf8');
+  const start = src.slice(src.indexOf('async start()'), src.indexOf('get ready()'));
+  assert.ok(start.indexOf('#scanner.warm()') > 0 && start.indexOf('#scanner.warm()') < start.indexOf('#source.acquire()'));
 });

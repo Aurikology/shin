@@ -317,6 +317,9 @@ export class Camera {
   }
 
   async start(): Promise<void> {
+    // Warmed while the camera opens, not on the first frame: a module load during the first second reads as the camera
+    // being broken (decision 1), and opening takes long enough to load most of it.
+    void this.#scanner.warm();
     // The back camera, as high as it will go (the session's constraints):
     // decision 12's fine print has to survive being cropped to a fifth of the
     // frame. A stream already held is handed back turned on, not asked for again.
@@ -327,9 +330,6 @@ export class Camera {
     this.#watchTorch();
     void this.#requestContinuousFocus();
 
-    // Warmed before the first frame rather than on it: a module load during the
-    // first second reads as the camera being broken (decision 1).
-    void this.#scanner.warm();
     void this.#detector?.load();
 
     // Item 13: `play()` resolving does not mean a frame exists yet. Without
@@ -610,6 +610,9 @@ export class Camera {
       this.#framesDropped += 1;
       return;
     }
+    // With a price or an answer on screen no code is read, and what is left (the light, the boxes) is looked at every
+    // DETECT_EVERY_MS. Copying two megabytes sixty times a second for it took that time from the sheet being dragged.
+    if (!this.#decoding && performance.now() - this.#lastDetect < DETECT_EVERY_MS) return;
     const frame = this.#frameToImageData();
     if (!frame) return;
 

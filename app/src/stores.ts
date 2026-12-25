@@ -447,11 +447,46 @@ const NAMED_FLOOR = 10;
  * is an empty list, and the client carries its own bundled copy for exactly
  * that case.
  */
-export function chainsFromData(
-  pricesPath: string,
-  options: { limit?: number; named?: readonly string[] } = {},
-): ChainName[] {
-  const limit = options.limit ?? CHAINS_OFFERED;
+export function chainsFromData(pricesPath: string, options: ChainOptions = {}): ChainName[] {
+  const steps = countSteps(pricesPath, Infinity);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return chainsOf(step.value, options);
+  }
+}
+
+interface ChainOptions { limit?: number; named?: readonly string[] }
+
+/** How many price rows carry each shop name, `at` rows at a step. None at all when the file will not open or fails half way. */
+function* countSteps(pricesPath: string, at: number): Generator<void, Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (!existsSync(pricesPath)) return counts;
+  let db: DatabaseSync | null = null;
+  try {
+    db = new DatabaseSync(pricesPath, { readOnly: true });
+    const last = (db.prepare('SELECT max(rowid) AS n FROM observation').get() as { n: number | null }).n ?? 0;
+    const read = db.prepare(
+      `SELECT store_name AS name, COUNT(*) AS n FROM observation
+        WHERE rowid > ? AND rowid <= ? AND store_name IS NOT NULL AND TRIM(store_name) <> ''
+        GROUP BY store_name`,
+    );
+    for (let from = 0; from < last; from += at) {
+      for (const r of read.all(from, Math.min(last, from + at)) as unknown as { name: string; n: number }[]) counts.set(r.name, (counts.get(r.name) ?? 0) + r.n);
+      yield;
+    }
+  } catch {
+    counts.clear(); // The named banners are the floor.
+  } finally {
+    try {
+      db?.close();
+    } catch {
+      /* nothing to close */
+    }
+  }
+  return counts;
+}
+
+function chainsOf(counts: ReadonlyMap<string, number>, options: ChainOptions): ChainName[] {
   const groups = new Map<string, { best: string; bestN: number; total: number; named: boolean }>();
   const add = (name: string, n: number, named: boolean) => {
     const key = chainKey(name);
@@ -473,32 +508,11 @@ export function chainsFromData(
   // rows so they sit ahead of the one-off shops Open Prices has seen once.
   const rank = (g: { total: number; named: boolean }) => (g.named ? Math.max(g.total, NAMED_FLOOR) : g.total);
   for (const n of options.named ?? []) add(n, 0, true);
-
-  if (existsSync(pricesPath)) {
-    let db: DatabaseSync | null = null;
-    try {
-      db = new DatabaseSync(pricesPath, { readOnly: true });
-      const rows = db
-        .prepare(
-          `SELECT store_name AS name, COUNT(*) AS n FROM observation
-            WHERE store_name IS NOT NULL AND TRIM(store_name) <> ''
-            GROUP BY store_name`,
-        )
-        .all() as unknown as { name: string; n: number }[];
-      for (const r of rows) add(r.name, r.n, false);
-    } catch {
-      /* a file that will not open leaves the named banners, which is the floor */
-    } finally {
-      try {
-        db?.close();
-      } catch {
-        /* nothing to close */
-      }
-    }
-  }
+  // By name, the order the file groups them in: of two spellings used as often, the first one is shown.
+  for (const [name, n] of [...counts].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) add(name, n, false);
   return [...groups.values()]
     .sort((a, b) => rank(b) - rank(a) || a.best.localeCompare(b.best))
-    .slice(0, limit)
+    .slice(0, options.limit ?? CHAINS_OFFERED)
     .map((g) => ({ name: g.best, count: g.total }));
 }
 
@@ -512,15 +526,35 @@ const chainsKept = new Map<string, { at: number; chains: ChainName[] }>();
  */
 export function keptChains(
   pricesPath: string,
-  options: { limit?: number; named?: readonly string[] } = {},
+  options: ChainOptions = {},
   now: number = Date.now(),
 ): ChainName[] {
-  const key = JSON.stringify([pricesPath, options.limit ?? null, options.named ?? []]);
+  const key = chainsKeyOf(pricesPath, options);
   const kept = chainsKept.get(key);
   if (kept && now - kept.at < CHAINS_KEPT_MS) return kept.chains;
   const chains = chainsFromData(pricesPath, options);
   if (chains.some((c) => c.count > 0)) chainsKept.set(key, { at: now, chains });
   return chains;
+}
+
+const chainsKeyOf = (pricesPath: string, options: ChainOptions) => JSON.stringify([pricesPath, options.limit ?? null, options.named ?? []]);
+
+/** How long before a kept list runs out the warm-up reads the next one, so that no request has to. */
+const CHAINS_EARLY_MS = 10 * 60_000;
+
+/** Reads the list anew when the kept one is about to run out, a few thousand rows at a time with other requests let in between. */
+export async function refreshChains(pricesPath: string, options: ChainOptions = {}, now: number = Date.now()): Promise<void> {
+  const key = chainsKeyOf(pricesPath, options);
+  const kept = chainsKept.get(key);
+  if (kept && now - kept.at < CHAINS_KEPT_MS - CHAINS_EARLY_MS) return;
+  const steps = countSteps(pricesPath, 20_000);
+  let step = steps.next();
+  while (!step.done) {
+    await new Promise((resolve) => setImmediate(resolve));
+    step = steps.next();
+  }
+  const chains = chainsOf(step.value, options);
+  if (chains.some((c) => c.count > 0)) chainsKept.set(key, { at: now, chains });
 }
 
 /** Case, accents and punctuation folded away: "Marché Adonis" and "marche adonis" are one shop. */

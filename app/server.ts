@@ -97,7 +97,7 @@ import { deleteRating, isRating, isRatingReason, rateScan, ratingFor, scanExists
 import { redeem as redeemReferral, referralState } from './src/referral.ts';
 import { deviceFromHeaders, entitlementLookupHealth, entitlementStartupWarning, firstCountedScanAt, freeScanLimit, isPlus, plusScanLimit, isScanOutcome, quotaFor, recordScanOutcome, scanLimitRefusal, usageFor } from './src/scan-quota.ts';
 import { inEventTransaction, recordEvent, serialisePayload } from './src/events.ts';
-import { keptChains, parseCell, storesNear, type StoreFetcher } from './src/stores.ts';
+import { keptChains, parseCell, refreshChains, storesNear, type StoreFetcher } from './src/stores.ts';
 import { fileTypedReport, recordShelfPrice, shopperReportField } from './src/shopper-report.ts';
 import { PRICE_MATCH_POLICIES } from './src/price-match.ts';
 import { INVITE_EXEMPT, INVITE_HEADER, INVITE_REFUSAL, inviteAllows, inviteRequired, inviteWho, reportWitness } from './src/invite.ts';
@@ -134,9 +134,8 @@ const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url));
 const PORT = Number(settings.PORT() ?? 4173);
 
 /** The store names the setup screen lists: kept a day, renewed by the warm-up (D-300). */
-function storeChains(now?: number) {
-  return keptChains(defaultPricesPath(), { named: PRICE_MATCH_POLICIES.map((p) => p.displayName) }, now);
-}
+const CHAIN_NAMES = { named: PRICE_MATCH_POLICIES.map((p) => p.displayName) };
+const storeChains = () => keptChains(defaultPricesPath(), CHAIN_NAMES);
 
 /**
  * The catalogue, attached two different ways on purpose.
@@ -5028,7 +5027,7 @@ const BRIDGE = isBridge();
  * or a phone, opens a fresh connection for its next request, and the kernel can hand that to the new server.
  */
 if (BRIDGE) server.prependListener('request', (_req, res) => res.setHeader('connection', 'close'));
-const warmDeps = { pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => storeChains(Date.now() + 10 * 60_000) };
+const warmDeps = { pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => refreshChains(defaultPricesPath(), CHAIN_NAMES) };
 /*
  * D-313: WARM BEFORE OPENING, WHEN SOMEBODY ELSE IS ANSWERING (src/handoff.ts). The bridge always builds its caches
  * first; the live server does only when a bridge is on the port. With nobody else answering it opens at once, as

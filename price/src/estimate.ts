@@ -1063,6 +1063,8 @@ interface Stats {
   readonly logs: readonly number[];
 }
 
+const WRONG_ROW_LOG = Math.log(WRONG_ROW_FACTOR);
+
 /**
  * D-233: a category pool too wide to mean anything (width-flag.ts, p90/p10
  * above 1.5x by bootstrap) never prices an item that has no price of its own.
@@ -1072,12 +1074,20 @@ function tooWide(s: Stats): boolean {
   return flagWide(s.logs.map((l) => Number(Math.exp(l).toPrecision(12))));
 }
 
-function statsOf(points: readonly { log: number; age: number }[]): Stats | null {
+export function statsOf(points: readonly { log: number; age: number }[]): Stats | null {
   if (points.length === 0) return null;
+  // Sorted once, as numbers: a big shelf is tens of thousands of prices and every scan asks for two or more shelves.
+  const all = new Float64Array(points.length);
+  for (let i = 0; i < points.length; i += 1) all[i] = points[i]!.log;
+  all.sort();
   // A point more than 5x off the median is a wrong row (design case 19): out, then recount.
-  const m0 = medianOf(points.map((p) => p.log));
-  const kept = points.filter((p) => Math.abs(p.log - m0) <= Math.log(WRONG_ROW_FACTOR));
-  const s = kept.map((p) => p.log).sort((a, b) => a - b);
+  const m0 = all[nearestRankIndex(all.length, 50)]!;
+  const kept = (log: number) => Math.abs(log - m0) <= WRONG_ROW_LOG;
+  const s: number[] = [];
+  for (const log of all) if (kept(log)) s.push(log);
+  // One at a time: Math.min(...ages) runs out of stack at about 120,000 prices.
+  let newestAge = Infinity;
+  for (const p of points) if (p.age < newestAge && kept(p.log)) newestAge = p.age;
   const n = s.length;
   if (n === 0) return null;
   return {
@@ -1086,7 +1096,7 @@ function statsOf(points: readonly { log: number; age: number }[]): Stats | null 
     sigma: (s[nearestRankIndex(n, 75)]! - s[nearestRankIndex(n, 25)]!) / 1.349,
     p10: s[nearestRankIndex(n, 10)]!,
     p90: s[nearestRankIndex(n, 90)]!,
-    newestAge: Math.min(...kept.map((p) => p.age)),
+    newestAge,
     logs: s,
   };
 }

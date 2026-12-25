@@ -75,7 +75,7 @@ export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]
   if (performance.now() - i0 > 500) built.push('name index');
   await pause();
   const c0 = performance.now();
-  deps.chains?.();
+  await deps.chains?.();
   if (performance.now() - c0 > 100) built.push('store names');
   return { built, ms: Math.round(performance.now() - t0) };
 }
