@@ -64,8 +64,11 @@ A fault went too: a shelf of about 120,000 prices or more crashed the estimate. 
 
 ## Next cycle
 
-Needs a founder's word: a table of standing prices, or an index on the non-US rows (1 and 3) · keeping two nightly copies
-(2) · a grocery-only search index, which changes some answers · an earlier name lookup.
+Built 2026-12-25 on Jamin's yes, after this report: the list of standing prices (1; `price/src/standing.ts`, timed by
+`optimize/harness/history.mts`) and two nightly copies of the price file (2). A barcode's own history (3) is still read whole.
+
+Needs a founder's word: a grocery-only search index, which clashes with RULINGS "Shin finds the price of anything, not only
+groceries" and changes some answers · an earlier name lookup.
 
 Needs none: a stored top 600 for common words (4) · a larger file cache for search · dropping searches the shopper has typed
 past · faster rebuilds after new prices land · a phone check of the camera · smaller downloads for the web version ·

@@ -3452,3 +3452,21 @@ reversible and says what reverses it.
 4. **"Find a better buy" stays hidden for 1.0** (D-256, `SWITCHING_ON = false` since 2026-11-12; checked still hidden after
    the receipt redesign). There is no route that returns a cheaper same-kind product. **Reverses with** better placement
    of same-kind products, as 2026-11-12 said.
+
+## 2026-12-25 · A start reads the prices that still matter, and the price file is kept for two nights
+**Date:** 2026-12-25 · **Status:** active · **Who:** Jamin (*"yes to all"*)
+
+1. **A list of standing prices** (`price/src/standing.ts`). Restart time grew with every price ever stored, and nearly
+   every daily row repeats yesterday's price. Per run of rows alike in everything that decides an answer, the list holds the
+   first and the newest; database triggers keep it exact when rows are corrected or removed, and with no list to trust the
+   server reads everything as before. Rejected: an index on currency (helps Canada only), not storing unchanged prices
+   (rewrites history), saving the finished cache (stale after every load). On 30 invented days, 1,800,000 rows: 165,000
+   listed, US estimate read 6.9 to 1.2 s, shelves 4.8 to 0.5 s; made once in 35 s, then 1.4 s a day. Not measured on the
+   live server.
+2. **Two nightly copies of the price file on the server, seven of everything else**, 15 days off-site. Seven full copies
+   were estimated to fill the disk in 6 to 11 weeks.
+3. **Search over groceries only: not done.** His yes covered it, but it goes against RULINGS "Shin finds the price of
+   anything, not only groceries". Raised with him.
+
+**Reverses if:** (1) an answer ever differs with and without the list (dropping its two tables and three triggers goes back
+to the full read); (2) a restore needs a price file older than two nights and the off-site copy cannot give it.
