@@ -14,6 +14,22 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-25 (Jamin's PC): scans take under half the time
+
+### To do
+
+- **Jamin:** deploy main to the live server when you want this; nothing was deployed. Watch the first warm-up: it was 98 to 106 s on 12-04 and grows with the price table, against deploy limits of 240 and 300 s.
+- **Jamin:** three choices in `optimize/report.md` ("Next cycle"): a table of standing prices, how many nightly copies of the price file to keep (seven fill the disk in an estimated 6 to 11 weeks), and an earlier name lookup.
+- **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
+
+### What changed
+
+- On invented data, a first scan went from 51 to 20 ms, 20 scans at once from 636 to 312 ms, and the warm-up after a restart is about a third shorter. Every answer compared was the same. Not measured on the live server.
+- The same typed search asked again is answered from memory. It is forgotten when the catalogue file changes or a source is switched off. First searches are no faster.
+- A shelf of about 120,000 prices or more no longer crashes the estimate (D-350).
+- `optimize/` holds the benchmark, every experiment, what was rejected, and how to run the next cycle.
+- Aurik's note about the answer-key test: here it passes in the app suite run alone. It went red once when the catalogue suite ran beside it, because that suite touches data files (D-351). That is not the timeout Aurik saw.
+
 ## 2026-12-23 (Aurik's PC): polish-loop while build 18 waits
 
 ### To do
