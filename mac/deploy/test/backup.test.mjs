@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { test, after } from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, cpSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -230,7 +230,10 @@ test('backup: the newest two nights keep the price file, older ones keep all the
     writeFileSync(configPath, `${readFileSync(configPath, 'utf8')}SHIN_PRICES=${posix(prices)}\n`);
     assert.equal(run(BACKUP_SH, [configPath]).status, 0);
     const made = require_ls(backupDir)[0];
-    for (let d = 1; d <= 7; d++) cpSync(join(backupDir, made), join(backupDir, `2025010${d}-040000`), { recursive: true });
+    // The first night moves to an old date: on a fast server the second run starts in the same second, and a folder is
+    // named by the second, so the two collided and the second backup failed (the 2026-12-25 deploy was refused for it).
+    for (let d = 1; d <= 6; d++) cpSync(join(backupDir, made), join(backupDir, `2025010${d}-040000`), { recursive: true });
+    renameSync(join(backupDir, made), join(backupDir, '20250107-040000'));
     writeFileSync(join(backupDir, 'prices.db'), 'not a night: never touched');
     const res = run(BACKUP_SH, [configPath]);
     assert.equal(res.status, 0, res.stderr);

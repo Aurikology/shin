@@ -92,7 +92,7 @@ Connect API key file lives. Printed recovery codes for every account go somewher
 ### Accounts and alerts (R01, R02, R18, R20, R32, R40, R69, R90)
 
 - Cloudflare: turn auto-renew on for `anjiawenda.com` (renews 2027-08-19) or pay several years.
-- Gmail `usepexiapp@gmail.com`: forward to both founders with a phone notification, and set an auto-reply giving the response time.
+- Gmail `usepexiapp@gmail.com`: forwarding is ON (Jamin, 2026-12-25). Left: a phone notification for it, and set an auto-reply giving the response time.
 - Old Gmail `useshinapp@gmail.com` (older app builds and old store pages still name it): forward everything to `usepexiapp@gmail.com`. Personal contact anywhere Pexi asks for the owner is `jymnxu@gmail.com` (Jamin 2026-11-22).
 - Anthropic console: a low-balance email and a monthly spend limit.
 - Tailscale: disable key expiry on the Mac, and log in once from a phone on cellular.
@@ -127,7 +127,7 @@ and the email text lists exactly what is missing. That is the alarm working.
 
 ### R02 and R03: the outside check that does not depend on GitHub (two free sign-ups, about 20 minutes)
 
-1. **DONE 2026-12-25; alerts reach Aurik once that inbox forwards to both founders (above), not by a second address.** Uptime monitor on the public health address, checked every 5 minutes. The
+1. **DONE 2026-12-25; alerts go to that inbox, which forwards (Jamin turned it on 2026-12-25), not to a second address.** Uptime monitor on the public health address, checked every 5 minutes. The
    account is usepexiapp@gmail.com and alerts go there; a test with the wrong keyword sent its email within a minute of the
    check. The free plan allows business use. The steps, for the record:
    - Sign up at uptimerobot.com (free). Add Aurik's email under Alert Contacts.

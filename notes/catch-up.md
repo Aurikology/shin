@@ -18,7 +18,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 
-- **Jamin:** forward usepexiapp@gmail.com to both founders with a phone notification. Server alerts go there and nowhere else: UptimeRobot checks the public address every 5 minutes and emails when it is unreachable or reports a problem (set up and tested 12-25).
+- **Done 12-25 (Jamin):** usepexiapp@gmail.com forwards, so server alerts and customer mail arrive without opening it. UptimeRobot checks the public address every 5 minutes and emails when it is unreachable or reports a problem.
 - **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
 
 ### What changed
