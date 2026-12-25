@@ -3465,8 +3465,8 @@ reversible and says what reverses it.
    live server.
 2. **Two nightly copies of the price file on the server, seven of everything else**, 15 days off-site. Seven full copies
    were estimated to fill the disk in 6 to 11 weeks.
-3. **Search over groceries only: not done.** His yes covered it, but it goes against RULINGS "Shin finds the price of
-   anything, not only groceries". Raised with him.
+3. **Search over groceries only: no.** His yes covered it, but it goes against RULINGS "Shin finds the price of anything,
+   not only groceries". Asked again with that clash named, he chose "Keep everything" the same day.
 
 **Reverses if:** (1) an answer ever differs with and without the list (dropping its two tables and three triggers goes back
 to the full read); (2) a restore needs a price file older than two nights and the off-site copy cannot give it.

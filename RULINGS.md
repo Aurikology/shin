@@ -438,7 +438,7 @@ stays parked at 718,662 of 5,182,591 products; word search already covers all pr
 Shin finds the price of anything, not only groceries: food, furniture, tech and more (Jamin
 2026-09-03 *"we are not only scanning food but also furniture, tech and much more"*, 09-06 *"its a
 search and find the price of anything app"*, 09-11 *"don't forget that we don't just focus on
-groceries"*). Shin does not scan used goods: new products only, so used and resale prices, sold
+groceries"*; 12-25, asked whether typed search should find groceries only, he chose "Keep everything"). Shin does not scan used goods: new products only, so used and resale prices, sold
 listings and marketplace listings are out of scope, not parked (2026-09-28 *"we are not going to be
 scanning used goods"*). Books, music and Discogs records are parked for the MVP as low return for now (09-26
 *"we will take whats accessible and leave the low roi items for later"*), not because of scope;
@@ -797,6 +797,13 @@ before any Gemini call or counting. A missing Origin header is allowed and marke
 can legitimately send none); a present-and-mismatched Origin is refused outright. · 2026-09-19 · log: docs/decisions.md#Calls that cost money are limited per invite code and per address, and the cap charges the search fee
 Retired wording: none
 Governs: SHIN_RATE_CODE_PER_10MIN, SHIN_RATE_CODE_PER_DAY, SHIN_RATE_IP_PER_10MIN, SHIN_RATE_IP_PER_DAY, SHIN_RATE_DOOR_IP_PER_10MIN, SHIN_RATE_DOOR_IP_PER_DAY, SHIN_FREE_SCANS_PER_IP_DAY, app/src/rate-limit.ts (the 2,000-calls-per-process cap this paragraph also describes is not read from any environment variable in the code today)
+### A restart does not grow with every price stored; the server keeps two nightly price files
+The server starts from a list of the current prices, so a restart does not take longer with every price ever stored. It
+keeps the two newest nightly copies of the price file, not seven; every other file keeps its seven nights. ·
+2026-12-25 · *"yes to all"* (to "Can I build a small table of current prices?" and "Can we keep two nightly copies of the
+price file instead of seven?") · log: docs/decisions.md#A start reads the prices that still matter, and the price file is kept for two nights
+Retired wording: none
+Governs: price/src/standing.ts, mac/kroger-refresh.sh, mac/07-backup.sh (KEEP, KEEP_PRICES)
 ### An App Store Connect key signs and uploads builds, and the worker Mac may hold it
 An App Store Connect API key is set up and used on the worker Mac so that machine creates signing
 certificates, signs archives and uploads builds to App Store Connect unattended, every time, instead

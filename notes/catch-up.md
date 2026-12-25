@@ -18,7 +18,6 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 
-- **Jamin:** search over groceries only: held, because it goes against your ruling that Shin prices anything. Say so if you want the ruling changed.
 - **Jamin:** sign up for a free outside check of the server's public address (`docs/readiness/needs-jamin.md`). The five-minute check on GitHub has been off since 11-26.
 - **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
 
