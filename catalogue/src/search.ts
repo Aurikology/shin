@@ -1570,11 +1570,12 @@ export class Catalogue {
 
   /**
    * The same question gets the answer it got before: shoppers type the same few words, and each half-typed one is a
-   * search. Forgotten when another program writes to the file, when the spelling list is ready (it can correct a word
+   * search. Forgotten when anyone writes to the file, when the spelling list is ready (it can correct a word
    * it could not before), and when a source is switched off or on (source-rights.ts): its rows must go at once. A miss is worked out every time, because each one is counted in the log.
    */
   async search(query: SearchQuery): Promise<SearchResult> {
-    const at = `${(this.#db.prepare('PRAGMA data_version').get() as { data_version: number }).data_version}|${this.#speller.stats().ready}|${licensedOnlySql()}`;
+    const file = this.#db.prepare('SELECT data_version AS theirs, total_changes() AS ours FROM pragma_data_version').get() as { theirs: number; ours: number };
+    const at = `${file.theirs}|${file.ours}|${this.#speller.stats().ready}|${licensedOnlySql()}`;
     if (at !== this.#answeredAt) { this.#answered.clear(); this.#answeredAt = at; }
     const key = JSON.stringify(query);
     const held = this.#answered.get(key);

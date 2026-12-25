@@ -55,3 +55,17 @@ test('the warm-up reads the same list in pieces, lets others in between, and onl
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('odd rows neither break the list nor go missing: a name that is not text, a row numbered below one, two spellings used as often', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'chains-'));
+  const file = join(dir, 'prices.db');
+  try {
+    const db = new DatabaseSync(file);
+    db.exec(`CREATE TABLE observation (store_name TEXT);
+      INSERT INTO observation (rowid, store_name) VALUES (-3, 'Metro'), (0, 'Metro'), (1, x'4d6574726f'), (2, 'Shop\u{1F34E}'), (3, 'Shop\uFF01');`);
+    db.close();
+    assert.deepEqual(chainsFromData(file), [{ name: 'Metro', count: 2 }, { name: 'Shop\uFF01', count: 2 }]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

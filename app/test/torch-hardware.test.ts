@@ -399,8 +399,9 @@ test('with no code to read, a frame is copied a few times a second, not on every
   }
 });
 
-test('the barcode reader starts loading before the camera is open', () => {
+test('the barcode reader starts loading once the camera is allowed, before its first picture', () => {
   const src = readFileSync(fileURLToPath(new URL('../src/eye/camera.ts', import.meta.url)), 'utf8');
   const start = src.slice(src.indexOf('async start()'), src.indexOf('get ready()'));
-  assert.ok(start.indexOf('#scanner.warm()') > 0 && start.indexOf('#scanner.warm()') < start.indexOf('#source.acquire()'));
+  const [allowed, warm, picture] = ['#source.acquire()', '#scanner.warm()', '#video.play()'].map((s) => start.indexOf(s)) as [number, number, number];
+  assert.ok(0 < allowed && allowed < warm && warm < picture);
 });

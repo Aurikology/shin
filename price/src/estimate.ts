@@ -612,6 +612,9 @@ function readOwn(db: DatabaseSync, currency: string, asOf: string, barcode: stri
 const DECIDING = ['rowid', 'code', 'page_gtin', 'seller', 'seller_sku', 'price_cents', 'base_price_cents', 'kind', 'is_sale', 'region', 'store_name', 'store_osm',
   'seen_on', 'url', 'capture_tile_id', 'price_verified', 'in_stock', 'seen_on_unknown'] as const;
 const EVERY = [...DECIDING, 'seller_name', 'seller_brand', 'store_city', 'parsed_size', 'parsed_brand', 'store_category', 'join_method'] as const;
+/** Columns added since the first price files. One of these reads as empty where a file has none; any other one missing fails the read. */
+const LATER = new Set(['page_gtin', 'base_price_cents', 'is_sale', 'store_name', 'store_city', 'store_osm', 'parsed_size', 'parsed_brand', 'store_category',
+  'capture_tile_id', 'price_verified', 'join_method', 'in_stock', 'seen_on_unknown']);
 /** Where each column sits in a row: rows are read as lists, which costs under half of what objects do. */
 const C = Object.fromEntries(EVERY.map((name, i) => [name, i])) as Record<(typeof EVERY)[number], number>;
 
@@ -619,7 +622,7 @@ type Deciding = Pick<Row, 'key' | 'seller' | 'sku' | 'shop' | 'cents' | 'sale' |
 
 /** Reads rows of the price table for one day: `deciding` needs only the DECIDING columns, `row` needs EVERY. Null: a row that does not count. */
 function rowReader(db: DatabaseSync, asOf: string) {
-  const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name)).add('rowid');
+  const have = new Set((db.prepare('PRAGMA table_info(observation)').all() as { name: string }[]).map((c) => c.name));
   // One copy of each repeated text: the daily Kroger load adds about 225,000 rows a day, and reading every column of
   // every row at once (.all) ran the live server out of its 4 GB heap on 2026-12-02.
   const texts = new Map<string, string>();
@@ -715,9 +718,9 @@ function rowReader(db: DatabaseSync, asOf: string) {
         dateUnknown: d.dateUnknown,
       };
     },
-    /** A read of these columns as lists; one a file does not have reads as absent. */
+    /** A read of these columns as lists. */
     select(columns: readonly string[], rest: string) {
-      const statement = db.prepare(`SELECT ${columns.map((name) => (have.has(name) ? name : `NULL AS ${name}`)).join(', ')} FROM observation ${rest}`);
+      const statement = db.prepare(`SELECT ${columns.map((name) => (LATER.has(name) && !have.has(name) ? `NULL AS ${name}` : name)).join(', ')} FROM observation ${rest}`);
       statement.setReturnArrays(true);
       return statement;
     },

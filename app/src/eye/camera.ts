@@ -317,13 +317,13 @@ export class Camera {
   }
 
   async start(): Promise<void> {
-    // Warmed while the camera opens, not on the first frame: a module load during the first second reads as the camera
-    // being broken (decision 1), and opening takes long enough to load most of it.
-    void this.#scanner.warm();
     // The back camera, as high as it will go (the session's constraints):
     // decision 12's fine print has to survive being cropped to a fifth of the
     // frame. A stream already held is handed back turned on, not asked for again.
     this.#stream = (await this.#source.acquire()).stream;
+    // Warmed while the first picture comes, not on the first frame: a module load during the first second reads as the
+    // camera being broken (decision 1). Not before the camera is allowed: a load that fails is not tried again.
+    void this.#scanner.warm();
     this.#video.srcObject = this.#stream;
     await this.#video.play();
     this.#readZoomCapability();

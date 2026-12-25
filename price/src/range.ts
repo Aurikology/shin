@@ -779,16 +779,7 @@ function* shelfSteps(priced: ReadonlyMap<string, ReadonlyMap<string, Obs>>, cata
   for (const [key, latest] of priced) {
     if (++done % STEP_ROWS === 0) yield;
     const row = catalogue.get(key);
-    if (!row) continue;
-    const tags = new Set(row.path);
-    if (row.department !== null) {
-      for (const tag of tags) {
-        const have = departments.get(tag);
-        if (have) have.add(row.department);
-        else departments.set(tag, new Set([row.department]));
-      }
-    }
-    if (!row.size) continue;
+    if (!row?.size) continue;
     const shops = [...latest.values()];
     const point: ProductPoint = {
       key,
@@ -800,7 +791,16 @@ function* shelfSteps(priced: ReadonlyMap<string, ReadonlyMap<string, Obs>>, cata
       ...dates(shops),
     };
     if (row.leaf !== null) put(byLeaf, row.leaf, point);
-    for (const tag of tags) put(byTag, tag, point);
+    for (const tag of new Set(row.path)) put(byTag, tag, point);
+  }
+  for (const row of catalogue.values()) {
+    if (++done % STEP_ROWS === 0) yield;
+    if (row.department === null) continue;
+    for (const tag of row.path) {
+      const have = departments.get(tag);
+      if (have) have.add(row.department);
+      else departments.set(tag, new Set([row.department]));
+    }
   }
   return { byLeaf, byTag, departments };
 }

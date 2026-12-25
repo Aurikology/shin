@@ -464,13 +464,13 @@ function* countSteps(pricesPath: string, at: number): Generator<void, Map<string
   let db: DatabaseSync | null = null;
   try {
     db = new DatabaseSync(pricesPath, { readOnly: true });
-    const last = (db.prepare('SELECT max(rowid) AS n FROM observation').get() as { n: number | null }).n ?? 0;
+    const { first, last } = db.prepare('SELECT coalesce((SELECT min(rowid) FROM observation), 1) AS first, coalesce((SELECT max(rowid) FROM observation), 0) AS last').get() as { first: number; last: number };
     const read = db.prepare(
       `SELECT store_name AS name, COUNT(*) AS n FROM observation
-        WHERE rowid > ? AND rowid <= ? AND store_name IS NOT NULL AND TRIM(store_name) <> ''
+        WHERE rowid > ? AND rowid <= ? AND typeof(store_name) = 'text' AND TRIM(store_name) <> ''
         GROUP BY store_name`,
     );
-    for (let from = 0; from < last; from += at) {
+    for (let from = first - 1; from < last; from += at) {
       for (const r of read.all(from, Math.min(last, from + at)) as unknown as { name: string; n: number }[]) counts.set(r.name, (counts.get(r.name) ?? 0) + r.n);
       yield;
     }
@@ -509,7 +509,7 @@ function chainsOf(counts: ReadonlyMap<string, number>, options: ChainOptions): C
   const rank = (g: { total: number; named: boolean }) => (g.named ? Math.max(g.total, NAMED_FLOOR) : g.total);
   for (const n of options.named ?? []) add(n, 0, true);
   // By name, the order the file groups them in: of two spellings used as often, the first one is shown.
-  for (const [name, n] of [...counts].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) add(name, n, false);
+  for (const [name, n] of [...counts].sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)))) add(name, n, false);
   return [...groups.values()]
     .sort((a, b) => rank(b) - rank(a) || a.best.localeCompare(b.best))
     .slice(0, options.limit ?? CHAINS_OFFERED)

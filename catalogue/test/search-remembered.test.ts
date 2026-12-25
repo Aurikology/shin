@@ -52,6 +52,14 @@ test('the same search is answered once, until the file changes', async () => {
     const after = await ask('oat drink');
     assert.ok(reads > 0, 'the answer from before the file changed was given');
     assert.ok(after.candidates.some((c) => c.code === '2000000000099'));
+
+    // Written through the connection that searches, which SQLite's own version number does not count.
+    const own = new Catalogue(writer, embedder);
+    const has = async (code: string) => (await own.search({ text: 'oat drink', limit: 60, vectors: false, recordMiss: false })).candidates.some((c) => c.code === code);
+    assert.equal(await has('2000000000098'), false);
+    add('2000000000098', 'Oat drink vanilla');
+    rebuildFts(writer);
+    assert.equal(await has('2000000000098'), true, 'the answer from before its own write was given');
   } finally {
     db.close();
     writer.close();
