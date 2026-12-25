@@ -182,8 +182,9 @@ test('on the server the run ends by emptying the copy log; on the Mac it never d
   const server = setup({ system: 'Linux' });
   assert.equal(server.run().status, 0);
   const calls = server.called();
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
   assert.equal(calls[2], `price/src/trim-log.ts --db ${posix(server.prices)} --yes`, 'after the import, on the live file');
+  assert.equal(calls[3], `price/src/standing.ts --db ${posix(server.prices)}`, 'last, so a restart reads the day just loaded');
   const mac = setup({ system: 'Darwin' });
   assert.equal(mac.run().status, 0);
   assert.equal(mac.called().length, 2);
@@ -197,4 +198,8 @@ test('nothing is deleted after a failed import, and a failed clean-up is reporte
   const r = c.run();
   assert.notEqual(r.status, 0);
   assert.match(r.out, /kroger-refresh: FAILED at trim the copy log/);
+  const l = setup({ system: 'Linux', failOn: 'standing.ts' });
+  const s = l.run();
+  assert.notEqual(s.status, 0);
+  assert.match(s.out, /kroger-refresh: FAILED at list the standing prices/);
 });

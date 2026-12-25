@@ -62,6 +62,7 @@ import type { Taxonomy } from '../../catalogue/src/category-taxonomy.ts';
 import { departmentOfRow, NO_DEPARTMENT } from '../../catalogue/src/placement.ts';
 // width-flag.ts imports nearestRankIndex from this file; both are function declarations, so the cycle is safe.
 import { flagWide } from './width-flag.ts';
+import { standingRows } from './standing.ts';
 import { readPacks, rowSize } from './pack-size.ts';
 import { breathe } from '../../catalogue/src/breathe.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
@@ -417,14 +418,15 @@ function* observationSteps(db: DatabaseSync, codes: readonly string[] | null, cu
   const col = (name: string) => (have.has(name) ? name : `NULL AS ${name}`);
   // A product's own rows carry their shop size (pack-size.ts); the category pools never read it.
   const own = codes !== null;
-  const read = db.prepare(
-    `SELECT code, seller, region, store_name, store_osm, price_cents, seen_on, url, ${col('is_sale')}, ${col('capture_tile_id')},
-            ${col('price_verified')}, ${col('in_stock')}, ${col('seen_on_unknown')}${own ? `, ${col('seller_name')}, ${col('parsed_size')}` : ''}
-       FROM observation
-      WHERE ${where} AND kind = 'regular' AND currency = ?`,
-  );
-  read.setReturnArrays(true); // lists cost under half of what objects do
-  const rows = read.iterate(...(codes ?? []), currency) as unknown as Iterable<unknown[]>;
+  const columns = `code, seller, region, store_name, store_osm, price_cents, seen_on, url, ${col('is_sale')}, ${col('capture_tile_id')},
+            ${col('price_verified')}, ${col('in_stock')}, ${col('seen_on_unknown')}${own ? `, ${col('seller_name')}, ${col('parsed_size')}` : ''}`;
+  const all = (): Iterable<unknown[]> => {
+    const read = db.prepare(`SELECT ${columns} FROM observation WHERE ${where} AND kind = 'regular' AND currency = ?`);
+    read.setReturnArrays(true); // lists cost under half of what objects do
+    return read.iterate(...(codes ?? []), currency) as unknown as Iterable<unknown[]>;
+  };
+  // A whole currency is read off the list of rows that can still matter, where there is one (standing.ts).
+  const rows = (own ? null : standingRows(db, columns, currency, asOf, `AND ${where} AND kind = 'regular'`)) ?? all();
   const reserved = perHost(reservedHost);
   const shopOf = shopNamer();
   /** A day's age, null for one that is ahead: a table of millions of rows holds a few hundred days. */

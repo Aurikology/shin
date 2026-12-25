@@ -67,6 +67,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { ageDays, isFutureDated } from '../../spine/src/money.ts';
 import { departmentOf, fileStamp, nearestRankIndex, parentOf, perHost, readAge, roomForTwo, shopNamer, standsIn, stillServes, MIN_CATEGORY_PRODUCTS, WINDOW_DAYS } from './range.ts';
 import { flagWide, TARGET_WIDTH } from './width-flag.ts';
+import { standingRows } from './standing.ts';
 import { isExcludedSeller, licensedOnlySql } from '../../catalogue/src/source-rights.ts';
 import { breathe } from '../../catalogue/src/breathe.ts';
 import type { Taxonomy } from '../../catalogue/src/category-taxonomy.ts';
@@ -548,7 +549,10 @@ async function readAllRows(db: DatabaseSync, currency: string, asOf: string): Pr
     };
     // Which rows stand, off the few columns that decide it. Most rows are an older price of the same shop, and building
     // every one of them whole was most of the time a start took (2026-12-25).
-    for (const raw of reader.select(DECIDING, 'WHERE currency = ?').iterate(currency) as unknown as Iterable<unknown[]>) {
+    // The list of rows that can still matter (standing.ts) spares reading every day ever loaded; without one, every row is read.
+    const deciders = standingRows(db, reader.list(DECIDING), currency, asOf)
+      ?? (reader.select(DECIDING, 'WHERE currency = ?').iterate(currency) as unknown as Iterable<unknown[]>);
+    for (const raw of deciders) {
       if (++done % 200 === 0) await rest();
       const r = reader.deciding(raw);
       if (r === null) continue;
@@ -609,7 +613,7 @@ function readOwn(db: DatabaseSync, currency: string, asOf: string, barcode: stri
 }
 
 /** The columns that decide whether a row counts, whose it is and which price stands; then the ones that describe it. */
-const DECIDING = ['rowid', 'code', 'page_gtin', 'seller', 'seller_sku', 'price_cents', 'base_price_cents', 'kind', 'is_sale', 'region', 'store_name', 'store_osm',
+export const DECIDING = ['rowid', 'code', 'page_gtin', 'seller', 'seller_sku', 'price_cents', 'base_price_cents', 'kind', 'is_sale', 'region', 'store_name', 'store_osm',
   'seen_on', 'url', 'capture_tile_id', 'price_verified', 'in_stock', 'seen_on_unknown'] as const;
 const EVERY = [...DECIDING, 'seller_name', 'seller_brand', 'store_city', 'parsed_size', 'parsed_brand', 'store_category', 'join_method'] as const;
 /** Columns added since the first price files. One of these reads as empty where a file has none; any other one missing fails the read. */
@@ -688,6 +692,7 @@ function rowReader(db: DatabaseSync, asOf: string) {
       dateUnknown: r[C.seen_on_unknown] === 1,
     };
   };
+  const list = (columns: readonly string[]): string => columns.map((name) => (LATER.has(name) && !have.has(name) ? `NULL AS ${name}` : name)).join(', ');
   return {
     deciding,
     row(r: unknown[]): Row | null {
@@ -718,9 +723,10 @@ function rowReader(db: DatabaseSync, asOf: string) {
         dateUnknown: d.dateUnknown,
       };
     },
+    list,
     /** A read of these columns as lists. */
     select(columns: readonly string[], rest: string) {
-      const statement = db.prepare(`SELECT ${columns.map((name) => (LATER.has(name) && !have.has(name) ? `NULL AS ${name}` : name)).join(', ')} FROM observation ${rest}`);
+      const statement = db.prepare(`SELECT ${list(columns)} FROM observation ${rest}`);
       statement.setReturnArrays(true);
       return statement;
     },

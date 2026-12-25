@@ -75,6 +75,7 @@ import { statSync } from 'node:fs';
 import { breathe } from '../../../catalogue/src/breathe.ts';
 import { DatabaseSync } from 'node:sqlite';
 import { PRICES_DB_PATH } from '../../../price/src/store.ts';
+import { standingNames } from '../../../price/src/standing.ts';
 import type { CategoryId, PricePoint, ProductIdentity, SpineQuery } from '../contract.ts';
 import type { PriceSource, SourceAvailability } from './source.ts';
 import { overlap, tokens } from './source.ts';
@@ -148,13 +149,16 @@ function fileStamp(path: string): string | null {
 function* textIndexSteps(db: DatabaseSync, stamp: string): Generator<void, TextIndex> {
   const ids: number[] = [];
   const lists = new Map<string, number[]>();
-  const read = db.prepare('SELECT rowid, seller_name, seller_brand FROM observation WHERE code IS NOT NULL ORDER BY rowid');
-  read.setReturnArrays(true);
+  const all = (): Iterable<unknown[]> => {
+    const read = db.prepare('SELECT rowid, seller_name, seller_brand FROM observation WHERE code IS NOT NULL ORDER BY rowid');
+    read.setReturnArrays(true);
+    return read.iterate() as unknown as Iterable<unknown[]>;
+  };
   // Rows of one text share as many words with any query and the first of them wins the tie, so only the first is indexed:
-  // the same listing is there again for every shop and every day.
+  // the same listing is there again for every shop and every day. The list of standing prices holds that first row too.
   const texts = new Set<string>();
   let done = 0;
-  for (const [rid, name, brand] of read.iterate() as unknown as Iterable<[number, string, string | null]>) {
+  for (const [rid, name, brand] of (standingNames(db, 'rowid, seller_name, seller_brand', 'AND code IS NOT NULL') ?? all()) as Iterable<[number, string, string | null]>) {
     if (++done % 1_000 === 0) yield;
     const text = `${name} ${brand ?? ''}`;
     if (texts.has(text)) continue;

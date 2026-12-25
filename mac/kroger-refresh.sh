@@ -73,6 +73,9 @@ echo "kroger-refresh: re-pricing up to $MAX_CODES barcodes at $STORES stores int
 # the Mac's copy is the retired one.
 if [ "$(uname -s)" = "Linux" ]; then
   "$NODE" price/src/trim-log.ts --db "$SHIN_PRICES" --yes || fail "trim the copy log"
+  # A restart reads this list, not every day ever loaded (Jamin, 2026-12-25; price/src/standing.ts). If it fails, answers
+  # stay right and a restart is slow.
+  "$NODE" price/src/standing.ts --db "$SHIN_PRICES" || fail "list the standing prices"
 fi
 
 echo "kroger-refresh: done"
