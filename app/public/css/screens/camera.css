@@ -1858,7 +1858,7 @@
   border: 0;
   background: transparent;
   font-family: var(--f-ui);
-  font-size: 15px;
+  font-size: 16px; /* under 16, iOS zooms the page when the field takes focus */
   color: var(--ink);
   min-width: 0;
 }

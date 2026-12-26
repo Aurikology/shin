@@ -64,6 +64,10 @@ import { hydrateDeviceIdentity } from './device.js';
 import { restoreSetupIfWiped, startSetupBackup } from './storage-backup.js';
 import { applyFlags, followStoreCountry } from './flags-boot.js';
 import { startRemoteStatus } from './remote-status.js';
+import { lockPageZoom } from './lib/page-zoom.js';
+
+/* The phone app's page stays at scale 1 (lib/page-zoom.js). */
+lockPageZoom();
 
 /* The MVP switches (flags.js), before anything paints: English only, and one
    country (the store account's, else Canada), while those two flags are off. */
