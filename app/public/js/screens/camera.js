@@ -71,7 +71,7 @@ import { nextFollowUp, mountFollowUp } from '../follow-up.js';
 import { APP_VERSION } from '../version.js';
 import { applyCentsKey, centsOfDigits, centsParts } from '../lib/pad-cents.js';
 import { pricePadDisplay, centsPadDisplay, padSeparator, padAmountHtml, keypadHtml, padCents, parsePadPrice } from './camera/pad.js';
-import { displayName, productLabel, categoryLineOf, candidateRow, answerName, captureNameFrom, humaniseTag } from './camera/names.js';
+import { normalizeForCompare, displayName, productLabel, categoryLineOf, candidateRow, answerName, captureNameFrom, humaniseTag } from './camera/names.js';
 import { thumbImg, backButton, grabber } from './camera/chrome.js';
 import { heldFacts, heldPillHtml, padLiveHtml } from './camera/held.js';
 import { icon, doodles, stamp } from '../lib/icons.js';
@@ -2078,6 +2078,33 @@ function searchCandidateSheet(items, query) {
  * row keeps the old behaviour for a shopper whose product is not in the three:
  * search anyway with the words as typed.
  */
+/** How many matches the typed search asks for, and how many show before "More matches" (RULINGS: the top 3). */
+const PICK_FETCH = 12;
+const PICK_SHOWN = 3;
+
+/**
+ * Catalogue candidates as picker rows. Jamin, 2026-12-25 ("Which one is pocky?"): the line under a name says
+ * something new (what kind of product it is) or is not there, never the brand the name already opens with;
+ * and two records that read exactly the same are one choice, the first, since nobody could tell them apart.
+ */
+function typedPickRows(candidates) {
+  const seen = new Set();
+  const rows = [];
+  for (const c of candidates ?? []) {
+    const kind = cleanName(categoryLineOf(c));
+    const { label } = candidateRow({
+      brand: c.brands ? String(c.brands).split(',')[0].trim() : '',
+      name: displayName(c),
+      size: c.quantity,
+    });
+    const key = normalizeForCompare(label);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({ code: c.code, label, meta: key.includes(normalizeForCompare(kind)) ? '' : kind });
+  }
+  return rows;
+}
+
 function typedPickSheet(items, query) {
   // The heading asks, with the mascot small beside it and no words (2026-10-10 audit row 14: its line was a stale "Name it").
   return `
@@ -2089,12 +2116,13 @@ function typedPickSheet(items, query) {
         <div class="cands">
           ${items
             .map(
-              (i) => `<button type="button" class="cand" data-typed-pick="${escapeHtml(i.code)}">
+              (i, at) => `<button type="button" class="cand" data-typed-pick="${escapeHtml(i.code)}"${at >= PICK_SHOWN ? ' hidden' : ''}>
                 <span class="cand-name">${escapeHtml(i.label)}</span>
                 ${i.meta ? `<span class="cand-meta">${escapeHtml(i.meta)}</span>` : ''}
               </button>`,
             )
             .join('')}
+          ${items.length > PICK_SHOWN ? `<button type="button" class="cand" data-act="typed-pick-more"><span class="cand-name cand-more">${escapeHtml(t('cam_typed_pick_more'))}</span></button>` : ''}
           <button type="button" class="cand cand-none" data-act="typed-pick-none">
             <span class="cand-name">${escapeHtml(t('cam_typed_pick_none'))}</span>
             <span class="cand-meta">${escapeHtml(t('cam_typed_pick_none_meta'))}</span>
@@ -2655,7 +2683,7 @@ export { observationCard, observationNotice, shopperReportLine, feedbackToast, f
    first caller. It is in the same check for the same reason: it is a sheet, and
    the one rule it has of its own -- an empty list says so in a sentence rather
    than drawing an empty box -- is only true if something asserts it. */
-export { searchCandidateSheet, typedPickSheet, categoryLineOf };
+export { searchCandidateSheet, typedPickSheet, typedPickRows, categoryLineOf };
 
 /* Exported 2026-09-10 for the D-014 label test: `productLabel` decides what a
    catalogue row is called on the verdict and the pad, and `candidateRow`
@@ -3334,13 +3362,7 @@ export default {
             fault = new Error('the search answered a row with no barcode, so it was not offered as a suggestion');
             continue;
           }
-          const row = candidateRow({
-            brand: c.brands ? String(c.brands).split(',')[0].trim() : '',
-            name: displayName(c),
-            size: c.quantity,
-            category: categoryLineOf(c),
-          });
-          rows.push({ code: c.code, label: row.label, meta: row.meta });
+          rows.push(...typedPickRows([c]));
         }
         suggested = rows;
         const into = slot.querySelector('[data-suggestions]');
@@ -4090,7 +4112,7 @@ export default {
       /* The name is known before the price: ask the catalogue now, so the "which one" list is ready
          when the price is confirmed instead of starting then (~365 ms on the PC, more on a phone). */
       typedAhead = pending.kind === 'text'
-        ? { text: pending.text, promise: Promise.resolve().then(() => ctx.api.search({ text: pending.text, limit: 3 })).catch(() => null) }
+        ? { text: pending.text, promise: Promise.resolve().then(() => ctx.api.search({ text: pending.text, limit: PICK_FETCH })).catch(() => null) }
         : null;
       /* R-36: a barcode pad names the item when it can. `pending.label` is a name
          already in hand (a suggestion or a pick); otherwise the lookup started at
@@ -6206,7 +6228,17 @@ export default {
       }
       if (act === 'pad-reopen' && last?.scenario) { openPad(last.scenario, { force: true }); return; }
 
-      // D04: none of the three matches is the product; search with the words as typed.
+      // Jamin, 2026-12-25: the matches after the third, on the same card, with the first of them in focus.
+      if (act === 'typed-pick-more') {
+        const rest = [...slot.querySelectorAll('[data-typed-pick][hidden]')];
+        for (const row of rest) row.hidden = false;
+        slot.querySelector('[data-act="typed-pick-more"]')?.remove();
+        rest[0]?.focus({ preventScroll: true });
+        track('typed_pick_more', { count: rest.length });
+        return;
+      }
+
+      // D04: none of the matches is the product; search with the words as typed.
       if (act === 'typed-pick-none') {
         void runTypedSearch(typedPick.text, typedPick.cents, typedPick.asked, { skipPicks: true });
         return;
@@ -6660,7 +6692,7 @@ export default {
         const ahead = typedAhead?.text === text ? typedAhead.promise : null;
         typedAhead = null;
         try {
-          found = await (ahead ?? ctx.api.search({ text, limit: 3 }));
+          found = await (ahead ?? ctx.api.search({ text, limit: PICK_FETCH }));
         } catch {
           found = null;
         }
@@ -6679,15 +6711,7 @@ export default {
           mounted('[data-act="typeit"]');
           return;
         }
-        const rows = (found?.candidates ?? []).slice(0, 3).map((c) => {
-          const row = candidateRow({
-            brand: c.brands ? String(c.brands).split(',')[0].trim() : '',
-            name: displayName(c),
-            size: c.quantity,
-            category: categoryLineOf(c),
-          });
-          return { code: c.code, label: row.label, meta: row.meta };
-        });
+        const rows = typedPickRows(found?.candidates);
         if (rows.length > 0) {
           typedPick = { text, cents, asked };
           setState('choosing');

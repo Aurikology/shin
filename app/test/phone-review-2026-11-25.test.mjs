@@ -64,7 +64,7 @@ test('4. the typed name is searched while the price is typed, and the answer is 
   assert.match(ask, /typedAhead = pending\.kind === 'text'\s*\? \{ text: pending\.text, promise: /, 'the search does not start with the price pad');
   const run = between(CAMERA, '    async function runTypedSearch(', "track('candidates_shown', { source: 'typed_pick'", 'runTypedSearch');
   assert.match(run, /typedAhead\?\.text === text \? typedAhead\.promise : null/, 'the early search is not reused');
-  assert.match(run, /await \(ahead \?\? ctx\.api\.search\(\{ text, limit: 3 \}\)\)/);
+  assert.match(run, /await \(ahead \?\? ctx\.api\.search\(\{ text, limit: PICK_FETCH \}\)\)/);
   const reset = between(CAMERA, '    function reset() {', 'slot.innerHTML = \'\';', 'reset');
   assert.match(reset, /typedAhead = null;/, 'a search from a scan left behind carries into the next one');
 });

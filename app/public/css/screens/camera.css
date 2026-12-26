@@ -1641,6 +1641,9 @@
   height: 1px;
   background: var(--hairline);
 }
+/* The matches after the third wait here until "More matches" is tapped. */
+.cand[hidden] { display: none; }
+.cand-more { text-decoration: underline; text-underline-offset: 3px; }
 .cand:active { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 /* Inset ring. The card clips its own overflow now, so a ring drawn 2px OUTSIDE
    the first or the last row would be cut off by the corner it sits in -- which

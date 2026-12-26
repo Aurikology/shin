@@ -24,7 +24,7 @@ import { makeDocument, makeStorage, installBrowser } from './mini-dom.mjs';
 
 installBrowser({ doc: makeDocument(), storage: makeStorage() });
 
-const { typedPickSheet, textRouteSheet } = await import('../public/js/screens/camera.js');
+const { typedPickSheet, typedPickRows, textRouteSheet } = await import('../public/js/screens/camera.js');
 const { say, personality, setPersonality, PERSONALITIES } = await import('../public/js/voice.js');
 const { t, setLocale } = await import('../public/js/ui-strings.js');
 
@@ -69,9 +69,10 @@ test('D04: the typed query reaches the picker escaped', () => {
   assert.doesNotMatch(html, /<script>x<\/script>/);
 });
 
-test('D04: the typed route asks for three catalogue matches before it identifies anything', () => {
+// Amended 2026-12-25: the search asks for more than three; three are shown and the rest wait behind "More matches".
+test('D04: the typed route asks for the catalogue matches before it identifies anything', () => {
   const fn = bodyOf(CAMERA, 'async function runTypedSearch(');
-  const search = fn.indexOf('ctx.api.search({ text, limit: 3 })');
+  const search = fn.indexOf('ctx.api.search({ text, limit: PICK_FETCH })');
   const identify = fn.indexOf('ctx.api.identify(');
   assert.ok(search > 0, 'runTypedSearch never searches for the top three');
   assert.ok(identify > search, 'the picker must come before the identify call');
@@ -89,6 +90,30 @@ test('D04: a pick is answered by the barcode route with the pick\'s own code and
 
 test('D04: "none of these" falls back to the old identify path, never to a second picker', () => {
   assert.match(CAMERA, /act === 'typed-pick-none'[\s\S]{0,200}skipPicks: true/);
+});
+
+/* Jamin, 2026-12-25 ("Which one is pocky?": three rows, the brand said again under each, eight more Pocky kinds never offered). */
+test('the picker shows three, keeps the rest one tap away, and says a name once', () => {
+  const found = [
+    { code: '1', brands: 'Pocky', name: 'Pocky 33 g', quantity: '33 g' },
+    { code: '2', brands: 'Glico Pocky', name: 'Glico Pocky', quantity: null },
+    { code: '3', brands: 'Glico, Pocky', name: 'Pocky 70G', quantity: '70G' },
+    { code: '4', brands: null, name: 'Glico Pocky 70G', quantity: '70G' },
+    { code: '5', brands: 'Pocky', name: 'Pocky Chocolate', quantity: null },
+  ];
+  const rows = typedPickRows(found);
+  assert.deepEqual(rows.map((r) => r.code), ['1', '2', '3', '5'], 'two rows that read the same are one choice');
+  assert.ok(rows.every((r) => r.meta === ''), 'the brand is repeated under a name that already says it');
+  const html = typedPickSheet(rows, 'pocky');
+  const hidden = [...html.matchAll(/data-typed-pick="(\d+)"( hidden)?/g)].map((m) => [m[1], Boolean(m[2])]);
+  assert.deepEqual(hidden, [['1', false], ['2', false], ['3', false], ['5', true]]);
+  assert.match(html, /data-act="typed-pick-more"/);
+  assert.doesNotMatch(typedPickSheet(rows.slice(0, 3), 'pocky'), /typed-pick-more/, 'nothing more to show, no button');
+});
+
+test('a hidden match is really hidden, and the More button reveals the rest', () => {
+  assert.match(readFileSync(new URL('../public/css/screens/camera.css', import.meta.url), 'utf8'), /\.cand\[hidden\] \{ display: none; \}/);
+  assert.match(CAMERA, /act === 'typed-pick-more'[\s\S]{0,500}hidden = false/);
 });
 
 /* ------------------------------------------------------------------- D11 */
