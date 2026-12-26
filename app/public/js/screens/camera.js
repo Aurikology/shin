@@ -41,6 +41,7 @@ import { AMOUNT_DEFAULT, AMOUNT_UNITS, cleanAmount, soldByWeight, stepAmount, sw
 import { usableVerdict, shopperOf, shopperFor, multipleOf, multipleShown, zoneCuts, ZONE_TIER, checkVerdict, asShown, roundEstimateCents } from '../lib/verdict-chart.js';
 import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
+import { createPackText, packTextReader } from '../pack-name.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
 import { render as renderProse, renderLines } from '../prose.js';
@@ -2609,7 +2610,7 @@ function workingSheet(itemLabel, step = 0, opts = {}) {
  * typed name has to hit the fixed corpus, which is what it is matched
  * against.
  */
-function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = false } = {}) {
+function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = false, packText = packTextReader() !== null } = {}) {
   // The heading asks, with the mascot small beside it and no words (2026-10-10 audit row 13: its line asked the same thing).
   /* 2026-11-14: a barcode the name preview says Pexi does not know says so before any price is asked, and
      the field on this same sheet is the offer to type the name. */
@@ -2627,7 +2628,9 @@ function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = f
           <button type="submit" class="iconbtn-inline" aria-label="${escapeHtml(t('cam_search'))}">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </button>
-        </form>
+        </form>${packText ? `
+        <button type="button" class="pill ghost wide pack-text" data-act="pack-text">${escapeHtml(t('pack_text_scan'))}</button>
+        <p class="detail pack-status" data-pack-status role="status"></p>` : ''}
         <div class="cands textroute-suggestions" data-suggestions aria-live="polite"></div>
       </div>
     </section>`;
@@ -2994,6 +2997,8 @@ export default {
     /* The typed name's search, started when the name is submitted so it runs while the price is typed
        (Aurik 2026-11-25: "make it faster when the use inputs the prices"). { text, promise } or null. */
     let typedAhead = null;
+    /** The package text reading under way on the name sheet, if any (togglePackText). */
+    let packText = null;
     /* The frame a misread falls back to, held from `onMisread` until `catalogueLookup` sends it. */
     let misreadFrame = null;
     let coachKey = null;
@@ -3374,6 +3379,47 @@ export default {
       }, SUGGEST_DEBOUNCE_MS);
     }
 
+    /*
+     * "Scan the package text" (pack-name.js). The words land in the field as the camera reads them, so the shopper
+     * sees the name before using it; "Use this name", a tap in the field, a suggestion or Search ends the reading.
+     */
+    function paintPackText(status) {
+      const on = Boolean(packText?.running());
+      cam.toggleAttribute('data-packtext', on);
+      const btn = slot.querySelector('[data-act="pack-text"]');
+      if (btn) btn.textContent = t(on ? 'pack_text_stop' : 'pack_text_scan');
+      const line = slot.querySelector('[data-pack-status]');
+      if (line) line.textContent = status ? t(status) : '';
+    }
+
+    function stopPackText(status = null) {
+      if (!packText?.running()) return;
+      packText.stop();
+      paintPackText(status);
+    }
+
+    function togglePackText() {
+      const field = slot.querySelector('[data-textroute-input]');
+      if (!field) return;
+      if (packText?.running()) { stopPackText(field.value.trim() ? 'pack_text_check' : null); return; }
+      field.blur(); // the keyboard covers the package
+      packText = createPackText();
+      const started = packText.start({
+        onName: (name) => {
+          const into = slot.querySelector('[data-textroute-input]');
+          if (dead || !into) return;
+          into.value = name;
+          scheduleSuggest(name);
+        },
+        onEnd: (found) => {
+          if (dead) return;
+          track('pack_text', { found });
+          paintPackText(found ? 'pack_text_check' : 'pack_text_none');
+        },
+      });
+      paintPackText(started ? 'pack_text_aim' : 'pack_text_none');
+    }
+
     function openManualSearch() {
       if (cam.dataset.state !== 'idle') return;
       dropHeld();
@@ -3502,6 +3548,7 @@ export default {
     function setState(next) {
       if (cam.dataset.state !== next) stateEnteredAt = Date.now();
       cam.dataset.state = next;
+      if (next !== 'texting') stopPackText();
       syncBars();
       const sheetUp = next === 'result' || next === 'choosing' || next === 'asking' || next === 'texting';
       if (camBar) camBar.inert = sheetUp;
@@ -6253,6 +6300,8 @@ export default {
       }
 
       // Row 17, 88, 89, take: the second route out of a no-identity refusal.
+      if (act === 'pack-text') { togglePackText(); return; }
+
       if (act === 'typeit') {
         typedAfterPad = btn.hasAttribute('data-carry-price') ? { cents: scanShelfCents } : null;
         setState('texting');
@@ -6616,7 +6665,7 @@ export default {
       if (nameInput) { padLabel = nameInput.value; return; }
       /* R-28: the typed name, searched after the third letter. */
       const typedName = e.target.closest('[data-textroute-input]');
-      if (typedName) { scheduleSuggest(typedName.value); return; }
+      if (typedName) { stopPackText(); scheduleSuggest(typedName.value); return; }
       /* R-30: the shop typed into the correction. Only the gate and Save move. */
       const corrSeller = e.target.closest('[data-corr-seller]');
       if (corrSeller && corr) {
@@ -6635,6 +6684,11 @@ export default {
       if (padModifier.kind === 'percent') padModifier.pct = Number.isFinite(n) ? n : NaN;
       else if (padModifier.kind === 'nfor') padModifier.n = Number.isFinite(n) ? n : NaN;
       paintPadEffective();
+    }, { signal: listeners.signal });
+
+    // A tap in the name field takes over from the package text reading, so it never overwrites what is being edited.
+    root.addEventListener('focusin', (e) => {
+      if (e.target.closest?.('[data-textroute-input]')) stopPackText();
     }, { signal: listeners.signal });
 
     root.addEventListener('submit', async (e) => {
@@ -7548,6 +7602,7 @@ export default {
       unsub();
       eye?.stop();
       stopCamera(stream);
+      stopPackText();
       stopCaptureQueue();
       stopShelfCapture();
       clearTimeout(hintTimer);

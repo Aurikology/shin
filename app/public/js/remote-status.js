@@ -55,6 +55,8 @@ export const FEATURES = Object.freeze({
   correct: { screen: ['correct'], hide: ['correct', 'report'] },
   centsfirstpad: { flag: 'centsFirstPad' },
   feed: { flag: 'feed' },
+  // The name sheet's "Scan the package text" (2026-12-25), until it has been proven on real packages.
+  packtext: { hide: ['pack-text'] },
   // 2026-12-22: referrals hand out free scans, so they get the same brake (the You section and the paywall's invite).
   referrals: { hide: ['invite', 'ref-share', 'ref-enter'], sel: ['[data-ref-block]'] },
 });

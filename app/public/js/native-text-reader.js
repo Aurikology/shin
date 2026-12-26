@@ -213,7 +213,8 @@ export function createNativeTextReader({
     const result = await recogniser.processImage({ path: written.uri });
     if (gen !== generation || !onLines) return;
     const lines = linesFromResult(result);
-    if (lines.length > 0 && hasLetter(lines)) onLines(lines);
+    // The raw result goes along for a reader that needs the lines' sizes (pack-name.js).
+    if (lines.length > 0 && hasLetter(lines)) onLines(lines, result);
   }
 
   /** The cached frame is removed once nothing is reading it. */
