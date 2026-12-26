@@ -7,9 +7,9 @@
  *
  *   claims 0.8     p10 to p90 is an 80% band. category_range and price_tree claim 0.5 (p25 to p75), so
  *                  their hit rates say nothing about this one. Only this model measures the last rung.
- *   skips          where `lastRungRange` would fall to `fixed_prior` (no price in the department, a pool
- *                  set aside as too wide or too thin, or no estimate at all) the app shows a fixed wide
- *                  bell that says "we hold nothing"; that is not an estimate, so the model returns no
+ *   skips          where `lastRungRange` gives similar items' prices (`fixed_prior`) or no range at all (no
+ *                  price in the department, a pool too wide or too thin, or no estimate), the app shows no
+ *                  estimate of this item (2026-12-26), so the model returns no
  *                  answer and counts it as a skip (`report().skipped`). `national_average` cannot occur:
  *                  the Statistics Canada rung is not passed in, and would be skipped too (not Pexi's data).
  *
@@ -34,7 +34,7 @@ export function liveEstimateModel(): Model {
   let skipped: Record<string, number> = {};
   return {
     name: 'live_estimate',
-    description: "the app's last rung: estimate() verdict p10 to p90 as lastRungRange shows it (shin_estimate); skips where the app would show the fixed prior",
+    description: "the app's last rung: estimate() verdict p10 to p90 as lastRungRange shows it (shin_estimate); skips where the app would show similar items or no range",
     claimedCoverage: LIVE_ESTIMATE_CLAIM,
     runnable: true,
     fit() {
@@ -67,9 +67,9 @@ export function liveEstimateModel(): Model {
           { grade: 'sure' },
         );
         const last = lastRungRange(est, 'CAD');
-        if (last.source !== 'shin_estimate') {
-          const why = est === null ? 'no_estimate' : est.trace.noPrices ? 'no_prices' : est.trace.tooThin ? 'too_thin' : last.source;
-          return skip(`${last.source}:${why}`);
+        if (last?.source !== 'shin_estimate') {
+          const why = est === null ? 'no_estimate' : est.trace.noPrices ? 'no_prices' : est.trace.tooThin ? 'too_thin' : last?.source ?? 'none';
+          return skip(`${last?.source ?? 'no_range'}:${why}`);
         }
         const r = last.range;
         answeredBasis[r.basis] = (answeredBasis[r.basis] ?? 0) + 1;

@@ -85,23 +85,24 @@ test('live_estimate: the range is exactly what the app last rung shows for the s
     { grade: 'sure' },
   );
   const last = lastRungRange(est, 'CAD');
+  assert.ok(last);
   assert.equal(last.source, 'shin_estimate');
   assert.ok(answer);
   assert.equal(answer.lowCents, last.range.lowCents);
   assert.equal(answer.highCents, last.range.highCents);
 });
 
-test('live_estimate: where the app would show the fixed prior it gives no answer and counts a skip', async () => {
+test('live_estimate: where the app shows no range it gives no answer and counts a skip', async () => {
   const f = fold();
   const trainDb = trainingDatabase(f.train);
   const model = liveEstimateModel();
   const predict = model.fitAsync!({ fold: f.name, observations: f.train, prices: trainDb, catalogue });
-  // A product the catalogue does not know, no category, no prices: lastRungRange falls to fixed_prior.
+  // A product the catalogue does not know, no category, no prices: no range at all (amended 2026-12-26, RULINGS "A price range is about the item, or it is not shown").
   const a = await predict({ key: '99999999999', code: '99999999999', asOf: '2026-09-20', info: null });
   assert.equal(a, null);
   const skipped = (model.report!() as { skipped: Record<string, number> }).skipped;
   assert.equal(Object.values(skipped).reduce((x, y) => x + y, 0), 1);
-  assert.ok(Object.keys(skipped).every((k) => k.startsWith('fixed_prior')), JSON.stringify(skipped));
+  assert.ok(Object.keys(skipped).every((k) => k.startsWith('no_range')), JSON.stringify(skipped));
 });
 
 test('a model that answers asynchronously is refused by the sync evaluate, not silently scored', () => {
