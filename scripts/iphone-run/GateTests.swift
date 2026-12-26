@@ -245,6 +245,25 @@ final class GateTests: XCTestCase {
         sleep(wait)
     }
 
+    /// The price pad's own button: "Price it" until the receipt redesign, "Check price" since. The camera behind the pad
+    /// has a "Check price" of its own, so this takes the lowest one that can be tapped, and only once a price is typed.
+    func pressPadConfirm(_ wait: UInt32) {
+        let q = app.buttons.matching(NSPredicate(format: "label IN %@", ["Price it", "Check price"]))
+        let end = Date().addingTimeInterval(20)
+        while Date() < end {
+            let ready = q.allElementsBoundByIndex.filter { $0.isHittable && $0.isEnabled }
+            if let b = ready.max(by: { $0.frame.maxY < $1.frame.maxY }) {
+                shot("pad")
+                b.tap()
+                sleep(wait)
+                return
+            }
+            usleep(500_000)
+        }
+        shot("no-pad-button")
+        XCTFail("no price pad button (Price it / Check price)")
+    }
+
     /// From the camera: type a product, give a shelf price, save the answer.
     func testSaveItem() {
         phase = "save"
@@ -257,7 +276,7 @@ final class GateTests: XCTestCase {
         field.typeText(item + "\n")
         sleep(8)
         for digit in ["2", "0", "0"] { press(digit, 1) }
-        press("Price it", 10)
+        pressPadConfirm(10)
         shot("answer")
         // The answer opens half height, with Save it below the fold; a tap there does nothing.
         press("Show more", 2)
@@ -270,6 +289,11 @@ final class GateTests: XCTestCase {
     func testCheckSaved() {
         phase = env["GATE_PHASE"] ?? "check"
         freshLaunch()
+        // A version with a newer agreement asks once more after the update (version 6, build 20). Written down, then accepted.
+        let accept = app.buttons["Accept and continue"].firstMatch
+        let asked = accept.exists
+        log(["type": "agreement", "askedAgain": asked, "shot": asked ? shot("agreement") : ""])
+        if asked { accept.tap(); sleep(4) }
         press("Settings")
         press("Progress", 4)
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Saved items")).firstMatch
