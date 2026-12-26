@@ -54,9 +54,10 @@ build() {
 }
 
 SERVER_PID=
+PRICES=
 start_server() {
   curl -s -m2 "http://127.0.0.1:$PORT/api/health" >/dev/null && die "port $PORT is already taken"
-  (cd "$TREE/app" && exec env -i HOME="$HOME" PATH="$PATH" PORT="$PORT" node server.ts >"$OUT/server.log" 2>&1) &
+  (cd "$TREE/app" && exec env -i HOME="$HOME" PATH="$PATH" PORT="$PORT" ${PRICES:+SHIN_PRICES="$PRICES"} node server.ts >"$OUT/server.log" 2>&1) &
   SERVER_PID=$!
   for _ in $(seq 60); do
     curl -s -m2 "http://127.0.0.1:$PORT/api/health" >/dev/null && return 0
@@ -76,7 +77,7 @@ gate_project() {
 
 # ui <test-method> <answer> : runs one UI test method against the booted simulator, writing into $OUT
 ui() {
-  TEST_RUNNER_GATE_OUT="$OUT" TEST_RUNNER_GATE_ANSWER="$2" nice xcodebuild test \
+  TEST_RUNNER_GATE_OUT="$OUT" TEST_RUNNER_GATE_ANSWER="$2" nice xcodebuild test -collect-test-diagnostics never \
     -project "$WORK/gate-project/Gate.xcodeproj" -scheme Gate -destination "id=$UD" \
     -derivedDataPath "$WORK/gate-dd" "-only-testing:GateTests/GateTests/$1" >"$OUT/$1.log" 2>&1 \
     || die "the UI test $1 did not complete, see $OUT/$1.log"
@@ -104,6 +105,11 @@ OUT=${PEXI_GATE_OUT:-$WORK/results}/$sha-$scenario
 rm -rf "$OUT"; mkdir -p "$OUT"
 UD=$(sim_udid); boot "$UD"
 gate_project
+if [ "$scenario" = extras ]; then
+  # The save check needs a product the server can price: one with no price gets no range, so nothing to save.
+  PRICES=$OUT/prices.db
+  node "$HERE/seed-prices.mjs" "$TREE" "$PRICES" || die "cannot write the test prices"
+fi
 start_server
 case $scenario in
   allow|deny|once)

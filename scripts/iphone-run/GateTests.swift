@@ -278,8 +278,9 @@ final class GateTests: XCTestCase {
         for digit in ["2", "0", "0"] { press(digit, 1) }
         pressPadConfirm(10)
         shot("answer")
-        // The answer opens half height, with Save it below the fold; a tap there does nothing.
-        press("Show more", 2)
+        // A range opens half height, with Save it below the fold, where a tap does nothing. A priced answer is a full
+        // page with Save it as the bookmark at the top, and has no Show more.
+        if app.buttons["Show more"].firstMatch.exists { press("Show more", 2) }
         press("Save it")
         shot("saved")
         log(["type": "item-saved"])
