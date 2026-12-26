@@ -10288,5 +10288,26 @@
   "ok": true,
   "saw": "built by standing.ts from a copy of 15193 prices; 1 rows searched for 61 phone ids and their one-way keys: none, so nothing of one phone is there to delete (the same search found all 208 rows of scan)",
   "at": "2026-12-26T02:43:43.518Z"
+ },
+ "button:disagree:normal": {
+  "how": "installed app in a simulator",
+  "commit": "ddf6c984",
+  "ok": true,
+  "saw": "clean install, first screen: pressed Disagree once (press made inside the app's page, nothing over the button, no iOS question up): stayed on the terms screen, \"Pexi can only be used once you accept. Read any part above first, then decide.\" under the buttons, no agreement stored, no POST /api/consent, no JavaScript error; then Accept: went on to \"onboarding\", agreement stored, 1 POST /api/consent (so these checks do see one)",
+  "at": "2026-12-26T03:30:52.689Z"
+ },
+ "button:disagree:tapped twice fast": {
+  "how": "installed app in a simulator",
+  "commit": "ddf6c984",
+  "ok": true,
+  "saw": "clean install, first screen: pressed Disagree twice at once (press made inside the app's page, nothing over the button, no iOS question up): stayed on the terms screen, \"Pexi can only be used once you accept. Read any part above first, then decide.\" under the buttons, no agreement stored, no POST /api/consent, no JavaScript error; closed and reopened: the terms screen again",
+  "at": "2026-12-26T03:31:55.152Z"
+ },
+ "button:disagree:offline": {
+  "how": "installed app in a simulator",
+  "commit": "ddf6c984",
+  "ok": true,
+  "saw": "clean install, first screen, server unreachable from launch (8 calls tried, all dropped): pressed Disagree once (press made inside the app's page, nothing over the button, no iOS question up): stayed on the terms screen, \"Pexi can only be used once you accept. Read any part above first, then decide.\" under the buttons, no agreement stored, no POST /api/consent, no JavaScript error; closed and reopened: the terms screen again",
+  "at": "2026-12-26T03:32:46.976Z"
  }
 }
