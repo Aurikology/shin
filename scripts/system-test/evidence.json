@@ -10309,5 +10309,96 @@
   "ok": true,
   "saw": "clean install, first screen, server unreachable from launch (8 calls tried, all dropped): pressed Disagree once (press made inside the app's page, nothing over the button, no iOS question up): stayed on the terms screen, \"Pexi can only be used once you accept. Read any part above first, then decide.\" under the buttons, no agreement stored, no POST /api/consent, no JavaScript error; closed and reopened: the terms screen again",
   "at": "2026-12-26T03:32:46.976Z"
+ },
+ "route:/api/words:normal": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 498 ms",
+  "at": "2026-12-26T19:52:22.671Z"
+ },
+ "route:/api/words:no device id": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "403 in 2 ms",
+  "at": "2026-12-26T19:52:22.682Z"
+ },
+ "route:/api/words:someone else's phone": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "another phone's key: 403; no key: 403",
+  "at": "2026-12-26T19:52:22.693Z"
+ },
+ "route:/api/words:hostile input": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": false,
+  "saw": "countryCode \"constructor\" and \"__proto__\" answer 500 (catalogue/src/market.ts countryCodeOf returns an inherited function, then .trim fails): D-371. The other 134 of 136 hostile values in countryCode, region, lines and deviceId, on fresh server copies, got 200, 400, 403 or 413",
+  "at": "2026-12-26T19:52:23.335Z"
+ },
+ "route:/api/words:oversized body": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "30 MB body as the first request on a fresh server copy: cut off (ECONNRESET) in 411 ms; in the full run the rate limiter answered 429 first and the server still answered health",
+  "at": "2026-12-26T19:52:23.678Z"
+ },
+ "route:/api/words:wrong method": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "GET 405, PUT 405, DELETE 405, PATCH 405, TRACE 405, HEAD 405, OPTIONS 403",
+  "at": "2026-12-26T19:52:23.699Z"
+ },
+ "route:/api/words:50 at once": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "on a fresh server copy: 50 answers of 200, none rate limited, slowest 2581 ms",
+  "at": "2026-12-26T19:52:23.796Z"
+ },
+ "route:/api/words:outside service down": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 361 ms; called api.anthropic.com",
+  "at": "2026-12-26T19:52:30.718Z"
+ },
+ "route:/api/words:outside service slow": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 10378 ms; called api.anthropic.com",
+  "at": "2026-12-26T19:52:47.816Z"
+ },
+ "route:/api/words:outside service garbage": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 414 ms; called api.anthropic.com",
+  "at": "2026-12-26T19:52:54.619Z"
+ },
+ "route:/api/words:outside service limited": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 547 ms; called api.anthropic.com",
+  "at": "2026-12-26T19:53:01.690Z"
+ },
+ "route:/api/words:outside service rejected": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 372 ms; called api.anthropic.com",
+  "at": "2026-12-26T19:53:10.345Z"
+ },
+ "route:/api/words:database locked": {
+  "how": "full copy of the server",
+  "commit": "7e81f9afc760ab2514221feb6b123cf3ddfad6b6",
+  "ok": true,
+  "saw": "200 in 76 ms; health 200 in 22 ms meanwhile",
+  "at": "2026-12-26T19:53:17.521Z"
  }
 }
