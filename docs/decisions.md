@@ -3586,3 +3586,17 @@ and prices the case. A range already saved on a phone keeps its numbers under "A
 
 **Reverses if:** more than about 1 scan in 20 ends with no price on the live server, and a shopper test shows a labelled wide
 range is more use than none.
+
+## A press with no answer is planned for
+**Date:** 2026-12-26 · **Status:** active
+
+Jamin: *"It's impossible for every press to end in something useful. To think that is naive. Of course, we should build towards
+that goal, but we should also plan for the edge cases where it is impossible for us to always give information."*
+
+**What it replaces**, in RULINGS "A scan never ends with no result": *No scan ends with nothing: when Pexi cannot name a scanned
+item itself, it asks Claude before it ever shows "not found".* The order of things tried stays; the promise that it always works goes.
+
+**Not changed, waiting on Jamin:** RULINGS "Marketing and positioning" lets an ad ignore what the app does, and its working example
+is "scan anything". That pulls against this one, and the ad freedom is in Jamin's own words, so Jamin decides.
+
+**Reverses if:** the share of presses that end with no answer is measured near zero on real shoppers.

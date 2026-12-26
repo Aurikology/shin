@@ -55,8 +55,9 @@ with no Shin price shows its name and no range. · 2026-09-28 · Jamin: *"We are
 Retired wording: `no catalogue-first free path`, `The server calls Gemini for identity`, `Gemini is still called on every scan`, `catalogue-pick identify pipeline is retired`, `Gemini is only a monthly-capped`, `Gemini range ask capped to 0`, `Gemini is asked only for a typical range`
 Governs: SHIN_CATALOGUE_FIRST, app/src/catalogue-first.ts, app/server.ts (/api/identify, /api/identify/photo, /api/price), app/test/catalogue-first-route.test.ts
 ### A scan never ends with no result
-No scan ends with nothing: when Pexi cannot name a scanned item itself, it asks Claude before it
-ever shows "not found". A barcode the catalogue does not hold goes, in order, to (1) a live Open
+Pexi says it has no answer only after everything it can try has been tried: when it cannot name a scanned
+item itself, it asks Claude before it ever shows "not found". Some presses still end with no answer, and those
+are planned for ("What people expect of Pexi matches what it does, and a press with no answer is planned for"). A barcode the catalogue does not hold goes, in order, to (1) a live Open
 Food Facts lookup by barcode, identity only, free; (2) when that finds nothing, the camera frame
 of the item, sent to the cheapest Claude model to read the name, brand and size off the pack
 (Claude never searches the web, and its name is labelled as Claude's reading); then the named
@@ -738,6 +739,19 @@ A store's own scale label is never named from a public list, because every store
 answered $5.76 to $17.35) · log: docs/decisions.md#No price range that is not about the item
 Retired wording: `Ranges start broad while data is thin`
 Governs: app/src/catalogue-first.ts (lastRungRange), app/server.ts, app/public/js/ui-strings.js (cat_basis_broad, range_word_broad)
+### What people expect of Pexi matches what it does, and a press with no answer is planned for
+People will scan things Pexi does not have, things Claude may not know either, and things that are not products
+at all. Each of these is a designed case, not an error. Pexi works toward answering every press, and does not
+pretend every press can be answered. What the app and its listing lead people to expect is what it does, because
+the gap between the two is the disappointment. · 2026-12-26 · *"Customers are bound to scan things that we don't
+have, that maybe even Claude does not know. Customers are also bound to scan things that are not even products,
+that doesn't make sense to be scanned... If a customer's idea of our functionality is different from our actual
+functionality, then that leads to a disappointment on the customer's end, which is a terrible look on our app"* ·
+*"It's impossible for every press to end in something useful. To think that is naive. Of course, we should build
+towards that goal, but we should also plan for the edge cases where it is impossible for us to always give
+information"* · log: docs/decisions.md#A press with no answer is planned for
+Retired wording: none
+Governs: app/public/js/screens/camera.js, app/public/js/ui-strings.js, identify/src/words-ask.ts, the store listing
 ### Pexi works with U.S. products
 A product sold in the United States is named and priced in U.S. dollars like a Canadian one, whichever file
 holds it. The names file holds every named U.S. product, subtracting nothing. Coverage is measured on the most
