@@ -21,6 +21,9 @@ export const ROUTES = Object.freeze({
   '/api/store-chains': () => get('/api/store-chains?country=CA', [200, 400]),
   '/api/stores': () => get('/api/stores?cell=43.65,-79.38'),
   '/api/quota': (c) => ({ ...get(`/api/quota?deviceId=${c.d}`), device: 'query' }),
+  '/api/referral': (c) => ({ ...get(`/api/referral?deviceId=${c.d}`), device: 'query' }),
+  // The code of a second phone, made for this request (run-routes.mjs friend): using it is the one good request.
+  '/api/referral/redeem': (c) => post('/api/referral/redeem', { deviceId: c.d, code: c.friend }),
   '/api/scans': (c) => ({ ...get(`/api/scans?deviceId=${c.d}`), device: 'query' }),
   '/api/consent': (c) => post('/api/consent', { deviceId: c.d, accepted: true }),
   '/api/client-error': () => post('/api/client-error', { message: 'test error', build: 'test', kind: 'error' }, [200], null),

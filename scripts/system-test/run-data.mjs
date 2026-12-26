@@ -81,16 +81,23 @@ function tie(db, t, dev) {
   const names = cols(db, t).map((c) => c.name);
   if (names.includes('device_id')) return ['WHERE device_id = ?', [dev]];
   if (names.includes('device_key')) return ['WHERE device_key = ?', [keyOf(dev)]];
+  if (names.includes('invitee')) return ['WHERE invitee = ? OR referrer = ?', [dev, dev]]; // an invite has a phone at each end
   if (names.includes('scan_id')) return ['WHERE CAST(scan_id AS INTEGER) BETWEEN ? AND ?', [dev === A ? 1000 : 2000, dev === A ? 1999 : 2999]];
   return null;
 }
+/** A table whose own rule allows a single row (standing_state): writing again replaces it. */
+const oneRow = (sql) => /CHECK \((\w+) = 1\)/.test(sql) && /PRIMARY KEY CHECK/.test(sql);
 /** One made-up value for a column. `i` makes it unique; CHECK (col IN (...)) lists are honoured. */
 function value(t, c, sql, dev, i) {
   if (c.name === 'device_id') return dev;
   if (c.name === 'device_key') return keyOf(dev);
   if (t === 'source_registry' && c.name === 'basis') return 'licence'; // its rule ties the two: a hand-saved source is never automated
   if (t === 'source_registry' && c.name === 'access') return 'automated';
+  if (oneRow(sql) && c.pk) return 1;
   const n = (dev === A ? 1000 : 2000) + i;
+  // The first invite is one this phone used, the rest are ones it sent.
+  if (c.name === 'invitee') return i % 10 === 0 ? dev : `friend-of-${dev}-${n}`;
+  if (c.name === 'referrer') return i % 10 === 0 ? `friend-of-${dev}-${n}` : dev;
   if (c.name === 'scan_id' || (t === 'scan' && c.pk)) return /INT/i.test(c.type) ? n : String(n); // the scan's own number, as text where the column is text
   const allowed = sql.match(new RegExp(`${c.name}\\s+IN\\s*\\(([^)]*)\\)`, 'i'));
   if (allowed) { const list = allowed[1].split(',').map((s) => s.trim()); const v = list[i % list.length]; return /^'/.test(v) ? v.slice(1, -1) : Number(v); }
@@ -106,14 +113,14 @@ function value(t, c, sql, dev, i) {
 function insert(db, t, sql, dev, count, base = 0) {
   const cs = cols(db, t); const pks = cs.filter((c) => c.pk).length;
   for (const c of cs) c.solePk = pks === 1;
-  const st = db.prepare(`INSERT INTO ${q(t)} (${cs.map((c) => q(c.name)).join(',')}) VALUES (${cs.map(() => '?').join(',')})`);
+  const st = db.prepare(`INSERT ${oneRow(sql) ? 'OR REPLACE ' : ''}INTO ${q(t)} (${cs.map((c) => q(c.name)).join(',')}) VALUES (${cs.map(() => '?').join(',')})`);
   for (let i = 0; i < count; i++) st.run(...cs.map((c) => value(t, c, sql, dev, base + i)));
 }
 const sh = (cmd, args, env = {}) => spawnSync(cmd, args, { encoding: 'utf8', env: { ...process.env, ...env }, timeout: 300_000 });
 
 // ---- build the stores from the source's own CREATE statements --------------------------------------------------------
 const { tables, alters } = schema();
-const wanted = inventory(ROOT).filter((x) => x.kind === 'table').map((x) => x.id).filter((t) => !ONLY || t === ONLY);
+const wanted = inventory(ROOT).filter((x) => x.kind === 'table').map((x) => x.id).filter((t) => !ONLY || ONLY.split(',').includes(t));
 const DATA = join(WORK, 'data'); mkdirSync(DATA, { recursive: true });
 const where = {}; // table -> { file, env, sql }
 const open = {};
@@ -139,10 +146,11 @@ for (const t of wanted) {
   }
 }
 closeAll();
+const rowsOf = (w) => (oneRow(w.sql) ? 1 : w.per * 2);
 const before = {};
 for (const [t, w] of Object.entries(where)) {
   const d = digest(dbOf(w.file), t); before[t] = d;
-  record(t, 'written', d.n === w.per * 2, `${w.file}: ${w.per * 2} rows written for two phones through the CREATE statement in the source, ${d.n} read back after closing and reopening (hash ${d.hash})`);
+  record(t, 'written', d.n === rowsOf(w), `${w.file}: ${rowsOf(w)} rows written for two phones through the CREATE statement in the source, ${d.n} read back after closing and reopening (hash ${d.hash})`);
 }
 closeAll();
 const storeFiles = [...new Set(Object.values(where).map((w) => w.file))];
@@ -191,19 +199,21 @@ if (at.status !== 0) {
       copyFileSync(join(DATA, w.file), join(MNT, w.file));
       const db = new DatabaseSync(join(MNT, w.file)); db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF');
       const one = (i) => insert(db, t, w.sql, `devFULL${String(i).padStart(8, '0')}`, 1, 10 + i);
-      let pre = 0; let last = ''; let err = null; let wrote = 0;
-      for (let i = 0; i < 40 && pre < 3; i++) { try { one(i); pre++; } catch (e) { last = e.message; } }
+      let pre = 0; let last = ''; let err = null; let wrote = 0; let held = '';
+      const single = oneRow(w.sql); const hold = () => { if (single) held = digest(db, t).hash; };
+      for (let i = 0; i < 40 && pre < 3; i++) { try { one(i); pre++; hold(); } catch (e) { last = e.message; } }
       if (pre === 0) { db.close(); record(t, 'full disk', null, `no made-up row got past the table's own rules, so the disk was never asked (${last})`); continue; }
       fill();
-      for (let i = 40; i < 8000 && !err; i++) { try { one(i); wrote++; } catch (e) { if (/full|disk i\/o|unable to open/i.test(e.message)) err = e.message; } }
+      for (let i = 40; i < 8000 && !err; i++) { try { one(i); wrote++; hold(); } catch (e) { if (/full|disk i\/o|unable to open/i.test(e.message)) err = e.message; } }
       let d = { n: -1, hash: '' }; let integrity = ''; let after = 'no';
       try { d = digest(db, t); integrity = String(Object.values(db.prepare('PRAGMA integrity_check').get())[0]); } catch (e) { integrity = e.message; }
-      const kept = d.n === before[t].n + pre + wrote;
+      const want = single ? 1 : before[t].n + pre + wrote;
+      const kept = d.n === want && (!single || d.hash === held);
       rmSync(FILLER, { force: true });
       for (let i = 9000; i < 9040 && after === 'no'; i++) { try { one(i); after = 'yes'; } catch (e) { last = e.message; } }
       db.close();
       record(t, 'full disk', !!err && kept && integrity === 'ok' && after === 'yes', err
-        ? `open and in use when the disk filled: ${wrote} more rows fitted, then a write was refused out loud ("${err}"); every row accepted is still there (${before[t].n + pre + wrote} expected, ${d.n} found), the file checks ${integrity}, and with room again a write goes in: ${after}`
+        ? `open and in use when the disk filled: ${wrote} more rows fitted, then a write was refused out loud ("${err}"); every row accepted is still there (${want} expected, ${d.n} found), the file checks ${integrity}, and with room again a write goes in: ${after}`
         : `${wrote} rows were written on a disk that should have been full, with no error`);
     }
   } finally { if (!SMALL) { sh('hdiutil', ['detach', MNT, '-force']); rmSync(IMG, { force: true }); } }
