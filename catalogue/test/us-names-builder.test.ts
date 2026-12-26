@@ -1,7 +1,7 @@
 /**
  * `src/fetch_us_names.py`: the builder of the US names index. Run against a made-up eight-row stand-in for
- * food.parquet (fixtures/us-names-source.parquet, made by fixtures/make_us_names_source.py), with a tiny
- * Canada catalogue that holds one of the barcodes. It needs Python with duckdb, the same as fetch_canada.py;
+ * food.parquet (fixtures/us-names-source.parquet, made by fixtures/make_us_names_source.py), and
+ * nothing is subtracted from it (Jamin, 2026-12-26: "if it doesn't work for us, make it work"). It needs Python with duckdb, the same as fetch_canada.py;
  * on a machine without it the build test is skipped and says so, and the committed fixture index is still
  * checked for shape (the app tests read it).
  */
@@ -46,7 +46,9 @@ function rows(path: string): Array<Record<string, unknown>> {
 
 const EXPECTED = [
   { key: '41000000011', code: '0041000000011', name: 'Biscuits au chocolat', brand: null, quantity: null, categories: null },
+  { key: '49000028911', code: '0049000028911', name: 'Cola Test', brand: 'Fizzco', quantity: '355 ml', categories: 'en:colas,en:beverages' },
   { key: '6104696', code: '06104696', name: 'Fixture Mint Candy', brand: 'Fixtureco', quantity: '50 g', categories: 'en:snacks' },
+  { key: '68100084245', code: '0068100084245', name: 'Kraft Dinner Original', brand: 'Kraft', quantity: '225 g', categories: 'en:pastas' },
   {
     key: '75720000814',
     code: '0075720000814',
@@ -62,7 +64,7 @@ test('the committed fixture index has the layout the server reads and the rows t
   assert.deepEqual(rows(FIXTURE_INDEX).map((r) => ({ ...r })), EXPECTED);
 });
 
-test('the builder keeps US-only named products, and leaves out Canada, non-US, nameless, junk and catalogue-held codes', (t) => {
+test('the builder keeps every named US product, also sold in Canada or not, and leaves out non-US, nameless and junk codes', (t) => {
   const py = findPython();
   if (!py) {
     t.skip('no Python with duckdb on this machine (set SHIN_PYTHON); the builder was not run');
@@ -70,25 +72,11 @@ test('the builder keeps US-only named products, and leaves out Canada, non-US, n
   }
   const dir = mkdtempSync(join(tmpdir(), 'shin-us-builder-'));
   try {
-    const catalogue = join(dir, 'catalogue.db');
-    const cat = new DatabaseSync(catalogue);
-    cat.exec("CREATE TABLE product (code TEXT); INSERT INTO product VALUES ('0049000028911');");
-    cat.close();
-
     const out = join(dir, 'us-names.db');
-    const r = spawnSync(py, ['-I', BUILDER, out, SOURCE, catalogue], { encoding: 'utf8' });
+    const r = spawnSync(py, ['-I', BUILDER, out, SOURCE], { encoding: 'utf8' });
     assert.equal(r.status, 0, `the builder failed: ${r.stderr}`);
-    assert.match(r.stdout, /wrote 3 US names/);
+    assert.match(r.stdout, /wrote 5 US names/);
     assert.deepEqual(rows(out).map((x) => ({ ...x })), EXPECTED);
-
-    // Without a catalogue to subtract, the catalogue-held code stays in.
-    const all = join(dir, 'us-names-all.db');
-    const r2 = spawnSync(py, ['-I', BUILDER, all, SOURCE], { encoding: 'utf8' });
-    assert.equal(r2.status, 0, `the builder failed: ${r2.stderr}`);
-    assert.deepEqual(
-      rows(all).map((x) => x.name),
-      ['Biscuits au chocolat', 'Cola Test', 'Fixture Mint Candy', 'Poland Spring Natural Spring Water'],
-    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

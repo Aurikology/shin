@@ -1,6 +1,6 @@
 /**
  * The US names index: barcode -> product name for Open Food Facts products sold in the United
- * States that the Canada catalogue does not hold. Built offline by catalogue/src/fetch_us_names.py
+ * States, whatever the Canada catalogue holds. Built offline by catalogue/src/fetch_us_names.py
  * (its header has the build command and the file layout).
  *
  * WHY. RULINGS.md "A scan never ends with no result" (2026-10-10): a barcode the catalogue misses is

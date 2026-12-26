@@ -31,13 +31,13 @@ rows = [
     ("06104696", [{"lang": "main", "text": "Fixture Mint Candy"}], "Fixtureco", "50 g", ["en:snacks"], ["en:united-states"]),
     # kept: name only in French, no brand, no quantity
     ("0041000000011", [{"lang": "fr", "text": "Biscuits au chocolat"}], None, None, None, ["en:united-states", "en:mexico"]),
-    # left out: also sold in Canada, so the Canada catalogue holds it
+    # kept: also sold in Canada; the catalogue may or may not hold it
     ("0068100084245", [{"lang": "en", "text": "Kraft Dinner Original"}], "Kraft", "225 g", ["en:pastas"], ["en:united-states", "en:canada"]),
     # left out: not sold in the US
     ("3017620422003", [{"lang": "en", "text": "Nutella"}], "Ferrero", "400 g", ["en:spreads"], ["en:france"]),
     # left out: no name in any language
     ("0049000000002", [], "Nobody", "1 L", None, ["en:united-states"]),
-    # left out of the build that is given a catalogue holding it: the catalogue already has this one
+    # kept: an ordinary US product
     ("0049000028911", [{"lang": "en", "text": "Cola Test"}], "Fizzco", "355 ml", ["en:beverages", "en:colas"], ["en:united-states"]),
     # left out: not a barcode
     ("not-a-code", [{"lang": "en", "text": "Junk"}], None, None, None, ["en:united-states"]),

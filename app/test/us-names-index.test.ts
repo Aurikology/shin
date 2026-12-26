@@ -50,11 +50,11 @@ test('an 8-digit code and a name that has no brand, size or categories', () => {
   assert.deepEqual(bare?.categories, []);
 });
 
-test('a code the index does not hold, and codes the builder left out, are null', () => {
+test('a code the index does not hold, is null; a US product also sold in Canada is held', () => {
   setUsNamesIndexForTests(FIXTURE);
   assert.equal(lookupUsName('0012345678905'), null);
-  assert.equal(lookupUsName('0068100084245'), null, 'a product also sold in Canada is the catalogue\'s, not the index\'s');
-  assert.equal(lookupUsName('0049000028911'), null, 'a code the catalogue already held was left out');
+  assert.equal(lookupUsName('0068100084245')?.name, 'Kraft Dinner Original', 'sold in Canada too, and in neither file until 2026-12-26');
+  assert.equal(lookupUsName('0049000028911')?.name, 'Cola Test');
   assert.equal(lookupUsName('garbage'), null);
 });
 
