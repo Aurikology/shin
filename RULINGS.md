@@ -717,8 +717,8 @@ shelf tag, a shoe box, a tool). The phone reads the words, Claude says what the 
 costs in the shopper's country, and Pexi's own prices are used wherever it has them. An answer is one scan.
 Rules for it: the words are read once per press and never written into a field while the shopper is typing;
 no list of product titles to choose from; the answer says what it took the thing to be, and one tap puts a
-wrong name or size right for free; words that do not say what is for sale cost nothing and ask for the
-name; the picture never leaves the phone, so this is not photo scanning, which stays off ("Pexi uses Gemini
+wrong name or size right for free; words that do not say what is for sale cost nothing, and the shopper is told which of the
+six endings it was and the one next step (docs/decisions.md, "The six ways a press ends"); the picture never leaves the phone, so this is not photo scanning, which stays off ("Pexi uses Gemini
 for nothing, and photo scanning is not a shipped feature"); the switch in Settings that keeps words from
 Claude covers it. · 2026-12-26 · *"the main problem with pexi is that people will think it can scan
 everything and then they will scan a bunch of random things and they will get nothing. i need an innovative
@@ -960,8 +960,9 @@ creators, or Reddit), never a cold new account, since TikTok seeds new posts to 
 first. Marketing videos may show real Gemini answers, framed as showing what the app produced, not
 as showing the answer to the person who asked, a reading not yet checked against Gemini's terms'
 actual wording. Growth does not require being broadly better than or different from competitors:
-one killer, easily viral feature or phrase (the working example: "scan anything and it tells you if
-the price is right", or the mascot) beats trying to be better, since users rarely install two
+one killer, easily viral feature or phrase (the working example: "scan it before you buy it", or the
+mascot; the hook never says "anything", because people then point it at everything and get nothing,
+Jamin 2026-12-26) beats trying to be better, since users rarely install two
 similar apps to compare them. Following Yuka's growth pattern is not the same as copying its
 purpose: Shin does something different, arguably more important for users. Any claimed capability
 in specs cites the concrete backend mechanism and a real, measured metric behind it, never asserted

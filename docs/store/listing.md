@@ -36,12 +36,12 @@ Do not claim "the only app that scans barcodes" (several do) or "free" without t
 ```
 Is this a good price? Pexi tells you in seconds, right at the shelf.
 
-Point your camera at a barcode, enter the price on the shelf tag, and Pexi gives you a verdict you can read at a glance: Great price, Good price, Reasonable price or Bad price.
+Point at a barcode, a price tag or a package, enter the price on the shelf tag, and Pexi gives you a verdict you can read at a glance: Great price, Good price, Reasonable price or Bad price.
 
 WHAT YOU GET
 - A verdict on the price in your hand, not a flyer to scroll through.
 - The range of prices Pexi has seen for that product, and where those prices come from.
-- No barcode? Type the product name instead.
+- No barcode? Pexi reads the name off the package, or you can type it.
 - Your own lines: decide how much cheaper counts as a great price for you.
 - Saved items for the products you buy often, and your past scans and ratings.
 - English and French, and a light or dark theme.
@@ -182,7 +182,7 @@ Without a barcode or a product in front of you:
 2. On the camera screen, tap the magnifying glass at the bottom right and type the product name, for example "McCain Tasti Taters". Pexi shows the products it matches. Pick one, then enter a shelf price (for example 5.49) to see the verdict (Great, Good, Reasonable or Bad price).
 3. A barcode image is attached to this submission: UPC-A 055773000795 (McCain Tasti Taters, 800 g). Pointing the camera at that image on another screen gives the same product.
 
-Pexi does not upload photos or camera images. The camera reads barcodes on the device, and only the barcode number is sent.
+Pexi does not upload photos or camera images. The camera reads barcodes and printed words on the device; only the barcode number or the words read when the shopper presses Check price are sent, never the picture. Text that looks like a bank card or an ID card is not sent.
 
 Subscriptions: Pexi Plus (100 scans a week; the free allowance is 10 a week; typed searches are free and uncounted) is an auto-renewing subscription, CA$3.99 a month or CA$29.99 a year. To see it, open Settings (the sliders button at the top left of the camera screen) and tap "Pexi Plus" (View plans). The screen shows both plans with their prices, the renewal terms, Restore Purchases, and links to the Terms of Use and Privacy Policy. Purchases can be made with a sandbox Apple ID.
 ```

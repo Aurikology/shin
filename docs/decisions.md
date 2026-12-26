@@ -3596,7 +3596,34 @@ that goal, but we should also plan for the edge cases where it is impossible for
 **What it replaces**, in RULINGS "A scan never ends with no result": *No scan ends with nothing: when Pexi cannot name a scanned
 item itself, it asks Claude before it ever shows "not found".* The order of things tried stays; the promise that it always works goes.
 
-**Not changed, waiting on Jamin:** RULINGS "Marketing and positioning" lets an ad ignore what the app does, and its working example
-is "scan anything". That pulls against this one, and the ad freedom is in Jamin's own words, so Jamin decides.
+**The ad hook, settled the same day** (Jamin, *"For everything else, go ahead and build it out"*): RULINGS "Marketing and
+positioning" had the working example *"scan anything and it tells you if the price is right"*. It is now "scan it before you buy
+it". An ad may still be staged; its hook does not say "anything".
 
 **Reverses if:** the share of presses that end with no answer is measured near zero on real shoppers.
+
+## The six ways a press ends
+**Date:** 2026-12-26 · **Status:** active, build 22
+
+A press on Check price ends in one of six ways, each with one short line and one next step: a known product (the price); a brand
+Pexi has never heard of but a known kind (the price of the kind, and it says so); something for sale it cannot name ("I don't know
+this one yet", with the name to fix); something with no shelf price ("That one's not for me"); a picture it could not read (dark,
+blurry or too far, measured on the phone); several things at once ("Point at just one"). Only the first two use a scan. Two in a
+row with nothing to type show three things that work. A bank card or an ID card is spotted on the phone and nothing is sent. Our own
+trouble says so and offers Try again. Every one is counted (`miss_shown`), and `scripts/miss-report.mjs` lists them weekly with the
+products to add first and the number to watch: how many press again.
+
+**What it replaces:** every miss opened "What is it exactly?" with a name to type, a road sign included; a receipt was priced as the
+first item on it.
+
+**Reverses if:** fewer than half press again after a miss, over at least 50 of them on real phones.
+
+## The button does not say what it can see before the press
+**Date:** 2026-12-26 · **Status:** active
+
+Jamin: *"For the button, you make the decision."* The button lights when a barcode is found, as before, and does not say "words" or
+"Nothing to read yet". Showing that means reading words all the time the camera is open. What that costs in battery cannot be
+measured without a phone, and a slow read would say "Nothing to read yet" over something it could read, which stops the very press
+it is for. The words are still read once per press.
+
+**Reverses if:** a real phone shows under 2% extra battery over 10 minutes of the camera open, and words found within half a second.

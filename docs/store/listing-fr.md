@@ -33,12 +33,12 @@ La plupart des applis cherchent le magasin le moins cher. Pexi te dit si le prix
 ```
 Est-ce un bon prix ? Pexi te le dit en quelques secondes, directement devant la tablette.
 
-Pointe ta caméra vers un code-barres, entre le prix de l’étiquette, et Pexi te donne un verdict clair d’un coup d’œil : Excellent prix, Bon prix, Prix raisonnable ou Mauvais prix.
+Vise un code-barres, une étiquette de prix ou un emballage, entre le prix affiché, et Pexi te donne un verdict clair d’un coup d’œil : Excellent prix, Bon prix, Prix raisonnable ou Mauvais prix.
 
 CE QUE TU OBTIENS
 - Un verdict sur le prix que tu as en main, pas une circulaire à faire défiler.
 - La fourchette des prix que Pexi a vus pour ce produit, et d’où viennent ces prix.
-- Recherche par nom : pas de code-barres ? Tape le nom du produit.
+- Pas de code-barres ? Pexi lit le nom sur l’emballage, ou tu peux le taper.
 - Tes propres limites : décide toi-même à partir de combien moins cher c’est un excellent prix.
 - Tes articles enregistrés pour les produits que tu achètes souvent, et tes scans passés.
 - En français et en anglais, avec un thème clair ou sombre.
@@ -50,7 +50,7 @@ CONFIDENTIALITÉ
 Aucun compte, aucune connexion. Pexi n’envoie ni photos ni images de la caméra. Si ton téléphone permet la localisation, seule une zone approximative d’environ un kilomètre est envoyée, jamais ta position exacte. Tu lis les Conditions, confidentialité et données une fois à l’ouverture, et tu peux les relire n’importe quand dans Réglages. Les mots que tu tapes ou scannes sur un emballage sont envoyés à Claude, d’Anthropic, pour estimer les prix ; tu peux désactiver ça dans Réglages. Tu choisis si tu aides à améliorer Pexi, et tu peux changer d’avis n’importe quand. Tu peux demander la suppression de tes données dans Réglages. Tous les détails sont dans la politique de confidentialité.
 
 PEXI PLUS
-Pexi est gratuit, avec 10 scans de code-barres par semaine. Pexi Plus te donne 100 scans de code-barres par semaine, assez pour vérifier tout ton panier, pour 3,99 $ CA par mois ou 29,99 $ CA par année. L’abonnement se renouvelle automatiquement, sauf si tu l’annules dans les réglages de ton identifiant Apple au moins 24 heures avant la fin de la période en cours.
+Pexi est gratuit, avec 10 scans par semaine. Pexi Plus te donne 100 scans par semaine, assez pour vérifier tout ton panier, pour 3,99 $ CA par mois ou 29,99 $ CA par année. L’abonnement se renouvelle automatiquement, sauf si tu l’annules dans les réglages de ton identifiant Apple au moins 24 heures avant la fin de la période en cours.
 
 BON À SAVOIR
 - Pexi a besoin d’une connexion Internet pour répondre.

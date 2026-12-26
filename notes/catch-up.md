@@ -14,6 +14,27 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-26 evening (Jamin's PC): what Pexi says when it can't give a price
+
+### To do
+- **Jamin or Aurik, on a real iPhone, build 22 (not made yet):** press Check price at (1) a sign, (2) a receipt, (3) a package from
+  across the aisle, (4) the same package while moving the phone, (5) a bank card. Each should give one line about that very
+  problem and leave the camera open, and none should use a scan. The blurry line is the one to watch: on test photos it catches
+  about half of the blurry ones.
+- **Aurik:** these are your screens, changed on Jamin's word. `comms/messages/2026-12-26-jamin-to-aurik-no-price-endings.md`.
+
+### What changed
+- Every miss used to open "What is it exactly?" with a box to type in, a road sign included. Now a sign, a receipt, a blurry or
+  far picture and a personal card each get their own line and the camera stays open. Two in a row show three things that work.
+- A brand Pexi has never heard of still gets a price for that kind of thing, and the answer says so.
+- Something for sale it can't name says "I don't know this one yet" with the name to fix. That is now the only one that asks for typing.
+- A bank card or an ID card is spotted on the phone. Its words are not sent and its picture is not kept.
+- The camera line, the first walkthrough card and the store listing all say "a barcode, a price tag or a package".
+- Each miss is counted. `node scripts/miss-report.mjs` lists the products to add first and how many people press again.
+- iPhones on iOS 16.0 to 16.3 most likely could not open builds 7 to 21 at all (D-372). Fixed for build 22.
+
+**Read by:**
+
 ## 2026-12-26 (Jamin's PC): one press answers anything with words on it, U.S. products, and three setup faults
 
 ### To do

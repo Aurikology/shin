@@ -21,12 +21,12 @@ Scan a barcode, add the shelf price, know in seconds if it's a good deal.
 ```
 Is this a good price? Pexi tells you in seconds, right at the shelf.
 
-Point your camera at a barcode, enter the price on the shelf tag, and Pexi gives you a verdict you can read at a glance: Great price, Good price, Reasonable price or Bad price.
+Point at a barcode, a price tag or a package, enter the price on the shelf tag, and Pexi gives you a verdict you can read at a glance: Great price, Good price, Reasonable price or Bad price.
 
 WHAT YOU GET
 - A verdict on the price in your hand, not a flyer to scroll through.
 - The range of prices Pexi has seen for that product, and where those prices come from.
-- Manual Search: no barcode? Type the product name instead.
+- No barcode? Pexi reads the name off the package, or you can type it.
 - Your own lines: decide how much cheaper counts as a great price for you.
 - Saved items for the products you buy often, and your past scans and ratings.
 - English and French, and a light or dark theme.
