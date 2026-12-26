@@ -496,3 +496,15 @@ test('D-248: the pad\'s effective-price line speaks the reader\'s language', asy
   assert.doesNotMatch(frEach, /each/, frEach);
   assert.match(frPct, /8,80/, 'French money is written 8,80 $');
 });
+
+/* Jamin, 2026-12-25 (Coconut Palm screenshot): under the range sat a column of prices with no product, shop or size. */
+test('a sheet with a range lists no nameless prices under it', () => {
+  const html = inLocale('en', () => catalogueSheet(tooThin({ range: RANGE({ basis: 'fixed_prior', lowCents: 360, highCents: 1083, medianCents: null, n: 7, confidence: 'low' }) }), { shelfCents: 400, state: TEN_TEN }));
+  assert.match(html, /\$3\.60/);
+  assert.doesNotMatch(html, /data-cat-pool/);
+});
+
+test('the scan photo on this sheet keeps clear of the close button', () => {
+  const css = readFileSync(new URL('../public/css/screens/camera.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sheet\.catalogue \.sheet-head[^{]*\{ padding-right: 52px; \}/);
+});

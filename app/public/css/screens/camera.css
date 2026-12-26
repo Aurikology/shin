@@ -1834,7 +1834,8 @@
 /* The verdict and every refusal carry the close since 2026-09-14; keep the
    head's thumbnail and bubble clear of it. */
 .sheet.verdict .sheet-head,
-.sheet.refusal .sheet-head { padding-right: 52px; }
+.sheet.refusal .sheet-head,
+.sheet.catalogue .sheet-head { padding-right: 52px; }
 /* A heading that carries the mascot beside it (shin.js `headingWithFace`) can be
    the sheet's first line, level with the close: the same clearance. */
 .sheet .head-row { padding-right: 52px; }

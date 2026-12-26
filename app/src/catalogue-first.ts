@@ -571,10 +571,14 @@ function safeTaxonomy(guard: CategoryGuard | undefined): ReturnType<CategoryGuar
  *   1. the verdict ladder's own bell, p10 to p90, under its basis: the item's own prices, another
  *      size, its category, its brand, the widest category it sits in, or every priced product in its
  *      department. This is still Pexi's data (`shin_estimate`);
- *   2. no price in the item's department, a too-thin estimate (D-233: its only pool was set aside as
- *      too wide, and a pool set aside never sets a range), or no estimate at all (it failed): the
- *      fixed wide bell, EMPTY_PRIOR p10 to p90 (`fixed_prior`), which says "we hold nothing" by its
- *      width.
+ *   2. a too-thin estimate (D-233: its only pool was set aside as too wide): the broad guess around the
+ *      MIDDLE of that pool's prices, still `fixed_prior`, so no verdict, no typical price and no zone word
+ *      is ever read off it. Until 2026-12-25 it was the fixed $10 bell, which ignored the similar prices
+ *      Pexi held (Jamin's Coconut Palm drink: shelf $4.00, similar items from $4.09, shown "$5.76 to
+ *      $17.35"). Measured that day on 218 priced products with their own price held out: the fixed bell
+ *      held the real price 31% of the time, the pool's middle 73% (typical miss x2.51 against x1.39);
+ *   3. no price in the item's department, or no estimate at all (it failed): the fixed bell, EMPTY_PRIOR
+ *      p10 to p90 (`fixed_prior`, `n: 0`).
  * Every last-rung range is `confidence: 'low'` (1.8). Never throws.
  */
 export function lastRungRange(
@@ -583,8 +587,7 @@ export function lastRungRange(
 ): { range: CatalogueRange; source: 'shin_estimate' | 'national_average' | 'fixed_prior' } {
   const v = est?.verdict ?? null;
   const cur = v?.currency || (currency ?? '').trim().toUpperCase() || 'CAD';
-  // D-233: a pool set aside as too wide never sets a range, so a too-thin bell (drawn from that pool's
-  // prior) does not stand in either; the fixed wide bell does.
+  // D-233: a too-thin bell is drawn from a prior, so it is never the range; rung 2 or 3 below answers.
   if (v && !est!.trace.noPrices && !est!.trace.tooThin && Number.isFinite(v.p10Cents) && Number.isFinite(v.p90Cents)) {
     const low = Math.max(1, Math.round(v.p10Cents));
     const high = Math.max(low, Math.round(v.p90Cents));
@@ -597,10 +600,15 @@ export function lastRungRange(
   // RULINGS "A price range is never wider than one product's prices across shops": the fixed bell is held to
   // MAX_SIGMA like the verdict's (it was $2.78 to $36.02 before 2026-11-15). The doubt is said by `confidence: 'low'`.
   const sigma = Math.min(EMPTY_PRIOR.sigmaLog, MAX_SIGMA);
-  const low = Math.max(1, Math.round(EMPTY_PRIOR.centreCents * Math.exp(-Z10 * sigma)));
-  const high = Math.max(low, Math.round(EMPTY_PRIOR.centreCents * Math.exp(Z10 * sigma)));
+  // Only a category's own prices: a brand pool is a markup guess, and was not what was measured.
+  const wide = est?.trace.tooThin ? est.trace.widePool : null;
+  const pool = wide && wide.rung !== 'brand_markup' ? [...wide.cents].sort((a, b) => a - b) : [];
+  const half = Math.floor(pool.length / 2);
+  const centre = pool.length === 0 ? EMPTY_PRIOR.centreCents : pool.length % 2 ? pool[half]! : Math.sqrt(pool[half - 1]! * pool[half]!);
+  const low = Math.max(1, Math.round(centre * Math.exp(-Z10 * sigma)));
+  const high = Math.max(low, Math.round(centre * Math.exp(Z10 * sigma)));
   return {
-    range: { lowCents: low, highCents: high, medianCents: null, n: 0, basis: 'fixed_prior', category: null, currency: cur, unit: null, confidence: 'low' },
+    range: { lowCents: low, highCents: high, medianCents: null, n: pool.length, basis: 'fixed_prior', category: null, currency: cur, unit: null, confidence: 'low' },
     source: 'fixed_prior',
   };
 }

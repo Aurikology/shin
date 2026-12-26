@@ -137,9 +137,16 @@ for (const [label, pool, othersPath] of [
     const { answer, record } = out;
     assert.equal(a.calls.length, 1, 'Claude was asked');
     assert.equal(answer.verdict, null, 'no verdict, so no zone headline and nothing for a typed price to be placed on');
-    // 3.1 (2026-10-13): every named request ends in a range, so the fixed wide bell stands in at low
-    // confidence. The set-aside pool still sets nothing: not the range, its centre or its width.
+    // 3.1 (2026-10-13): every named request ends in a range, at low confidence and with no zone word.
+    // Amended 2026-12-25 (Jamin's Coconut Palm screenshot: "$5.76 to $17.35" over a list starting $4.09, $4.36):
+    // that range stands on the middle of the similar items, no longer on a fixed $10.
     assert.equal(answer.range?.basis, 'fixed_prior');
+    const sorted = [...pool].sort((x, y) => x - y);
+    const middle = sorted[(sorted.length - 1) / 2]!;
+    assert.ok(answer.range!.lowCents < middle && middle < answer.range!.highCents, 'the range holds the middle of the similar items');
+    assert.ok(Math.abs(Math.sqrt(answer.range!.lowCents * answer.range!.highCents) - middle) < 2, 'and is centred on it');
+    assert.ok(answer.range!.highCents / answer.range!.lowCents < 3.1, 'never wider than one product across shops');
+    assert.equal(answer.range?.medianCents, null, 'no typical price is claimed');
     assert.equal(answer.range?.confidence, 'low');
     assert.equal(answer.rangeSource, 'fixed_prior');
     assert.equal(answer.noRangeReason, 'pool_too_wide');
@@ -153,7 +160,7 @@ for (const [label, pool, othersPath] of [
   test(`D-233 ${label}: no ask wired at all is too thin as well`, async () => {
     const { out } = await logged(() => scan(world(pool, othersPath)));
     assert.equal(out.answer.verdict, null);
-    assert.equal(out.answer.range?.basis, 'fixed_prior', '3.1: the fixed wide bell, never the set-aside pool');
+    assert.equal(out.answer.range?.basis, 'fixed_prior', '3.1: the broad guess, which no zone is ever read off');
     assert.equal(out.answer.noRangeReason, 'pool_too_wide');
     assert.equal(out.record.rangeMissReason, 'pool_too_wide:no_ask');
   });
@@ -197,4 +204,17 @@ test('D-235: a wide leaf set aside while the verdict stands on the narrow parent
   assert.equal(answer.verdict?.shopper?.zone, 'great');
   assert.equal(record.rangeSource, 'shin_prices');
   assert.equal(record.rangeBasis, 'parent_category');
+});
+
+/* Jamin, 2026-12-25: a drink on the shelf at $4.00 read "$5.76 to $17.35" while the sheet listed similar items from
+   $4.09. The fixed range is for an item with no similar prices at all. */
+test('a broad guess follows the similar items it has, and is the fixed one only when it has none', async () => {
+  const drinks = [409, 436, 599, 624, 624, 899, 1299];
+  const { out } = await logged(() => scan(world(drinks, LEAF_OTHERS), {}, 400));
+  assert.equal(out.answer.verdict, null);
+  assert.equal(out.answer.range?.lowCents, 360);
+  assert.equal(out.answer.range?.highCents, 1083);
+  assert.equal(out.answer.range?.n, 7);
+  const { out: none } = await logged(() => scan(world([], LEAF_OTHERS), {}, 400));
+  assert.deepEqual([none.answer.range?.lowCents, none.answer.range?.highCents, none.answer.range?.n], [576, 1735, 0]);
 });
