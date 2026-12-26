@@ -217,12 +217,18 @@ test('a brand Claude has never heard of is said, only when a brand was read', ()
   assert.equal(readWordsAnswer(CARTON, ['NATREL'], 'CAD', 1e6)?.brandUnknown, false);
 });
 
-test('an unknown brand is shown as it was read, never as a famous one', () => {
+test('a brand is one that was read, never a famous one Claude thought of', () => {
   const brand = (over: object, lines: string[]) => readWordsAnswer({ ...CARTON, ...over }, lines, 'CAD', 1e6)?.brand;
-  assert.equal(brand({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', brand_unknown: true }, ['MOOBLINS', 'BLIND BOX']), 'MOOBLINS');
-  assert.equal(brand({ brand: null, brand_as_read: 'MOOBLINS', brand_unknown: true }, ['MOOBLINS', 'BLIND BOX']), 'MOOBLINS');
-  assert.equal(brand({ brand: 'Trunkleby\u2019s', brand_as_read: "TRUNKLEBY'S", brand_unknown: true }, ["TRUNKLEBY'S", 'HOT SAUCE']), 'Trunkleby\u2019s', 'its tidy spelling stays');
-  assert.equal(brand({ brand: 'Heinz', brand_as_read: 'HE1NZ', brand_unknown: false }, ['HE1NZ', 'KETCHUP']), 'Heinz', 'a known brand is still corrected');
+  const box = ['MOOBLINS', 'BLIND BOX'];
+  assert.equal(brand({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', brand_unknown: true }, box), 'Mooblins');
+  assert.equal(brand({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', brand_unknown: false }, box), 'Mooblins', 'also when Claude says it knows the brand');
+  assert.equal(brand({ brand: null, brand_as_read: 'MOOBLINS', brand_unknown: true }, box), 'Mooblins');
+  assert.equal(brand({ brand: "TRUNKLEBY'S", brand_as_read: "TRUNKLEBY'S", brand_unknown: true }, ["TRUNKLEBY'S", 'HOT SAUCE']), "Trunkleby's");
+  assert.equal(brand({ brand: 'Heinz', brand_as_read: 'HE1NZ', brand_unknown: false }, ['HE1NZ', 'KETCHUP']), 'Heinz', 'a misread letter is still corrected');
+  assert.equal(brand({ brand: 'Coca-Cola', brand_as_read: 'COKE', brand_unknown: false }, ['COKE', '2 L']), 'Coca-Cola');
+  assert.equal(brand({ brand: 'LG', brand_as_read: 'LG', brand_unknown: false }, ['LG', 'TV']), 'LG', 'a brand it knows keeps its own spelling');
+  assert.equal(brand({ brand: 'DEWALT', brand_as_read: 'DEWALT', brand_unknown: false }, ['DEWALT']), 'DEWALT');
+  assert.equal(brand({ brand: 'Sony', brand_as_read: null, brand_unknown: false }, ['WH-1000XM5']), 'Sony', 'a brand told from a model number stays');
   assert.equal(brand({ brand: 'Zorvella', brand_as_read: 'NOT THERE', brand_unknown: true }, ['LIP OIL']), 'Zorvella', 'words that were not read replace nothing');
 });
 

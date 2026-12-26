@@ -291,12 +291,35 @@ const nothingPriced = (why: MissWhy, brand: string | null = null): Omit<WordsRea
   ({ what: 'unclear', why, brandUnknown: false, name: null, brand, grocery: false, size: null, tag: null, range: null });
 const UNITS: ReadonlySet<string> = new Set(['each', 'lb', 'kg', '100g']);
 
-/** A brand Claude does not know is shown as it was read, never as a famous one it brought to mind ("MOOBLINS" came back as Pop Mart, live 2026-12-26). */
-function keptBrand(brand: string | null, asRead: string | null, unknown: boolean, lines: readonly string[]): string | null {
+/** How many letters differ between two short names. */
+function lettersApart(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j]! + 1, next[j - 1]! + 1, row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[b.length]!;
+}
+
+/** "TRUNKLEBY'S" as "Trunkleby's". Short names stay as printed ("LG", "HP"). */
+const tidyBrand = (s: string): string =>
+  s.length > 3 && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, gap: string, c: string) => gap + c.toUpperCase()) : s;
+
+/**
+ * The brand to show. One Claude brought to mind but nobody read is replaced by what was read: "MOOBLINS" came back as
+ * Pop Mart, twice, and called a brand it knew (live, 2026-12-26). A misread letter ("HE1NZ") and a longer form of what
+ * was read ("COKE", Coca-Cola) keep Claude's spelling.
+ */
+function brandToShow(brand: string | null, asRead: string | null, unknown: boolean, lines: readonly string[]): string | null {
   const plain = (s: string): string => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
   const all = plain(lines.join(''));
-  if (!unknown || asRead === null || plain(asRead) === '' || !all.includes(plain(asRead))) return brand;
-  return brand !== null && all.includes(plain(brand)) ? brand : asRead;
+  const read = asRead === null ? '' : plain(asRead);
+  if (read === '' || !all.includes(read)) return unknown && brand !== null ? tidyBrand(brand) : brand;
+  if (brand === null) return unknown ? tidyBrand(asRead!) : null;
+  const said = plain(brand);
+  const same = all.includes(said) || said[0] === read[0] || lettersApart(said, read) <= 2;
+  return same ? (unknown ? tidyBrand(brand) : brand) : tidyBrand(asRead!);
 }
 
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
@@ -306,7 +329,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   if (o.what !== 'product' && o.what !== 'kind' && o.what !== 'unclear') return null;
   if (o.confidence !== 'low' && o.confidence !== 'medium' && o.confidence !== 'high') return null;
   const name = text(o.name, 80);
-  const brand = keptBrand(text(o.brand, 40), text(o.brand_as_read, 40), o.brand_unknown === true, lines);
+  const brand = brandToShow(text(o.brand, 40), text(o.brand_as_read, 40), o.brand_unknown === true, lines);
   if (o.what === 'unclear' || name === null) {
     const why = typeof o.why_unclear === 'string' && WHYS.has(o.why_unclear) ? (o.why_unclear as MissWhy) : 'unknown';
     return nothingPriced(why, brand);
@@ -341,7 +364,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words5-fr' : 'words5', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words6-fr' : 'words6', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */
