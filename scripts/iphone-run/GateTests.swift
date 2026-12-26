@@ -198,8 +198,9 @@ final class GateTests: XCTestCase {
         open("Location Services")
         let toggle = settings.switches["Location Services"].firstMatch
         XCTAssertTrue(toggle.waitForExistence(timeout: 10), "no Location Services switch")
-        if (toggle.value as? String == "1") != on {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        // iOS sometimes drops the tap: it landed on the switch and nothing moved, twice in a row on build 18 (2026-12-25).
+        for _ in 0..<3 where (toggle.value as? String == "1") != on {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).press(forDuration: 0.15)
             sleep(2)
             for label in ["Turn Off", "Turn On", "OK"] {
                 let b = settings.buttons[label].firstMatch
