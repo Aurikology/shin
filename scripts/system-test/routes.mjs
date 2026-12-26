@@ -37,6 +37,7 @@ export const ROUTES = Object.freeze({
   '/api/identify/photo': (c) => ({ ...post('/api/identify/photo', { deviceId: c.d, frame: FRAME }, [200], null), ignoresBody: true }),
   '/api/match-text': (c) => post('/api/match-text', { deviceId: c.d, lines: ['Kraft Dinner', '225 g'] }, [200, 404]),
   '/api/price': (c) => post('/api/price', { deviceId: c.d, gtin: c.gtin }, [200, 402]),
+  '/api/words': (c) => post('/api/words', { deviceId: c.d, lines: ['KETTLE', '1.7 L', `row ${c.n}`, '$24.99'], countryCode: 'CA', region: 'Ontario' }),
   '/api/scan-call': (c) => post('/api/scan-call', { deviceId: c.d, scanId: c.scan, call: 'fair', beforeVerdict: true }),
   '/api/scan-pick': (c) => post('/api/scan-pick', { deviceId: c.d, scanId: c.scan, code: c.gtin, source: 'list' }),
   '/api/scan-price': (c) => post('/api/scan-price', { deviceId: c.d, scanId: c.scan, priceCents: 499 }),
@@ -67,6 +68,7 @@ export const CALLERS = Object.freeze({
     post('/api/identify', { deviceId: c.d, text: `Zwilling espresso machine ${c.n}`, ...CA }),
   ] },
   '/api/price': { hosts: ['api.anthropic.com'], requests: (c) => [post('/api/price', { deviceId: c.d, text: `Zwilling espresso machine ${c.n}`, ...CA })] },
+  '/api/words': { hosts: ['api.anthropic.com'], requests: (c) => [post('/api/words', { deviceId: c.d, lines: ['ZWILLING', 'ESPRESSO MACHINE', `row ${c.n}`], ...CA })] },
   '/api/quota': { hosts: ['api.revenuecat.com'], requests: (c) => [get(`/api/quota?deviceId=${c.d}`)] },
   '/api/stores': { hosts: ['overpass-api.de'], requests: (c) => [get(`/api/stores?cell=${(43 + (c.n % 90) / 10).toFixed(2)},${(-79 - (c.n % 7) / 10).toFixed(2)}`)] },
 });

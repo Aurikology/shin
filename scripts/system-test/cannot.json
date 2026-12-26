@@ -290,5 +290,21 @@
  "permission:NSPhotoLibraryUsageDescription:names Pexi in the prompt": {
   "why": "No code in this version asks for the photo library (photo identifying is off, flags.js photoId), so iOS never shows this prompt.",
   "on": "2026-12-03"
+ },
+ "table:listing:written": {
+  "why": "Not a stored table: app/src/own-prices-index.ts makes it in memory only (new DatabaseSync(':memory:')) and builds it again from prices.db at every start, holding shop listings (code, seller, name, brand) and nothing of a phone. There is no file to close and open again; app/test/own-prices tests drive the index itself.",
+  "on": "2026-12-26"
+ },
+ "table:listing:full disk": {
+  "why": "Not a stored table: app/src/own-prices-index.ts makes it in memory only (new DatabaseSync(':memory:')) and builds it again from prices.db at every start, holding shop listings (code, seller, name, brand) and nothing of a phone. It writes to no disk.",
+  "on": "2026-12-26"
+ },
+ "table:listing:backed up and restored": {
+  "why": "Not a stored table: app/src/own-prices-index.ts makes it in memory only (new DatabaseSync(':memory:')) and builds it again from prices.db at every start, holding shop listings (code, seller, name, brand) and nothing of a phone. Nothing to back up: prices.db, which it is read from, has its own proven row.",
+  "on": "2026-12-26"
+ },
+ "table:listing:deleted on request": {
+  "why": "Not a stored table: app/src/own-prices-index.ts makes it in memory only (new DatabaseSync(':memory:')) and builds it again from prices.db at every start, holding shop listings (code, seller, name, brand) and nothing of a phone. No column ties a row to a phone, so a delete has nothing to take.",
+  "on": "2026-12-26"
  }
 }
