@@ -167,7 +167,10 @@ export function countryCodeOf(text: string | null | undefined): string | null {
   const t = clean(text);
   if (t === null) return null;
   if (/^[A-Za-z]{2}$/.test(t)) return t.toUpperCase();
-  return COUNTRY_CODE_OF_NAME[t.toLowerCase()] ?? englishNameIndex().get(t.toLowerCase()) ?? null;
+  const name = t.toLowerCase();
+  // Own names only: "constructor" would otherwise find a function every object inherits (D-371).
+  const known = Object.hasOwn(COUNTRY_CODE_OF_NAME, name) ? COUNTRY_CODE_OF_NAME[name] : undefined;
+  return known ?? englishNameIndex().get(name) ?? null;
 }
 
 let namesIndex: Map<string, string> | null = null;

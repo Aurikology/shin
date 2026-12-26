@@ -75,3 +75,8 @@ test('the same region matters, a different one does not compare, and the euro ar
   assert.equal(comparability(on, marketFromLocation({ country: 'US' })).comparability, 'different_country');
   assert.equal(comparability(marketFromLocation({ country: 'BG' }), marketFromLocation({ country: 'DE' })).comparability, 'possibly_alike');
 });
+
+test('a country that is the name of a built-in property is no country, not an error (D-371)', () => {
+  for (const word of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf']) assert.equal(countryCodeOf(word), null, word);
+  assert.equal(countryCodeOf('Canada'), 'CA');
+});
