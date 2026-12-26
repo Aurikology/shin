@@ -32,6 +32,8 @@ const { createUserCatalogue, deviceKeyOf } = await import('../../catalogue/src/u
 
 const ME = '11111111-aaaa-4bbb-8ccc-000000000001';
 const OTHER = '22222222-aaaa-4bbb-8ccc-000000000002';
+const THIRD = '33333333-aaaa-4bbb-8ccc-000000000003';
+const FOURTH = '44444444-aaaa-4bbb-8ccc-000000000004';
 const NOW = '2026-11-01T12:00:00.000Z';
 
 const root = mkdtempSync(join(tmpdir(), 'shin-device-data-'));
@@ -122,6 +124,11 @@ scanStore.db.prepare('INSERT INTO future_thing VALUES (?, ?)').run(OTHER, 'their
 // A row about a scan that carries no device id of its own (the outcome table allows null): it is found through the scan.
 scanStore.db.exec('CREATE TABLE IF NOT EXISTS scan_act_outcome (scan_id INTEGER PRIMARY KEY, device_id TEXT, outcome TEXT NOT NULL, updated_at TEXT NOT NULL)');
 for (const scanId of [1, 3]) scanStore.db.prepare('INSERT INTO scan_act_outcome VALUES (?, NULL, ?, ?)').run(scanId, 'bought', NOW);
+// Who invited whom names two phones, neither in a device_id column: OTHER used ME's code, and ME used THIRD's.
+const invite = scanStore.db.prepare('INSERT INTO referral (invitee, referrer, rewarded, created_at) VALUES (?, ?, 1, ?)');
+invite.run(OTHER, ME, NOW);
+invite.run(ME, THIRD, NOW);
+invite.run(FOURTH, THIRD, NOW);
 scanStore.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
 
 const corr = openCorrectionStore(paths.corrections);
@@ -195,6 +202,9 @@ test('export: everything held about the phone is in the JSON, and nothing about 
   assert.ok(doc.photos.shelfFiles.length === 1);
   assert.equal(doc.shutter.files.length, 1);
   assert.equal(doc.logs.files['server.err.log'].length, 1);
+  assert.equal(tables['referral.referrer'].length, 1, 'the invite this phone sent is not in the export');
+  assert.equal(tables['referral.invitee'].length, 1, 'the invite this phone used is not in the export');
+  for (const id of [THIRD, FOURTH]) assert.equal(r.out.includes(id), false, 'a phone at the other end of an invite leaked into the export');
   const text = r.out;
   assert.equal(text.includes(OTHER), false, 'the other phone leaked into the export');
   assert.equal(text.includes('theirs'), false, 'the other phone leaked into the export');
@@ -249,6 +259,16 @@ test('delete --yes removes the phone from every store and leaves the other phone
   // The per-table counts it printed are the counts it deleted.
   assert.match(r.out, /scan\s+2/);
   assert.match(r.out, /correction\s+1/);
+});
+
+test('after the delete no column of any table names the phone, and the other phones keep their invites', () => {
+  for (const path of [paths.scans, paths.corrections, paths.people]) {
+    for (const { name } of sql(path, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")) {
+      for (const c of sql(path, `PRAGMA table_info("${name}")`)) assert.equal(count(path, `"${name}"`, `"${c.name}"`, ME), 0, `${name}.${c.name} still names the phone`);
+    }
+  }
+  assert.equal(count(paths.scans, 'referral', 'invitee', OTHER), 1, 'the other phone could use a second code now');
+  assert.equal(count(paths.scans, 'referral', 'referrer', THIRD), 2, 'the phone that invited this one lost an invite it earned');
 });
 
 test('after the delete, an export of the same phone is empty', () => {

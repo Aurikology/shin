@@ -23,8 +23,10 @@
 //   - delete is a dry run unless --yes is on the line.
 //   - any store that cannot be read or written makes the exit code 1. Nothing fails quietly.
 //   - it finds every table with a device_id column, so a table added next month is covered with no edit.
+//   - a phone named in any other column (referral.invitee and .referrer: who invited whom) is found by its value.
+//     Such a row is about another phone too, so the row stays and only this phone's id is overwritten in it.
 
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -126,6 +128,45 @@ function paramsFor(t, deviceId, scanIdNumbers) {
   return params;
 }
 
+/**
+ * Every column, other than device_id, whose whole value is this phone's id. The row says something about another phone
+ * as well (an invite has two ends), so it is not this phone's to delete: its id is overwritten instead.
+ */
+function namedIn(db, deviceId) {
+  const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((r) => r.name);
+  const found = [];
+  for (const table of names) {
+    for (const c of db.prepare(`PRAGMA table_info(${q(table)})`).all()) {
+      if (c.name === 'device_id' || !/^$|CHAR|TEXT|CLOB/i.test(c.type)) continue;
+      // A row that also carries this phone's device_id is gathered and deleted as its own row already.
+      const others = hasColumn(db, table, 'device_id') ? ' AND device_id IS NOT ?' : '';
+      const params = others ? [deviceId, deviceId] : [deviceId];
+      const rows = db.prepare(`SELECT * FROM ${q(table)} WHERE ${q(c.name)} = ?${others}`).all(...params);
+      if (rows.length) found.push({ table, column: c.name, rows });
+    }
+  }
+  return found;
+}
+
+/** Such a row as this phone may see it: any other value shaped like a phone's id is somebody else's. */
+function withoutOthers(row, deviceId) {
+  const out = plainRow(row);
+  for (const [k, v] of Object.entries(out)) if (typeof v === 'string' && v !== deviceId && ID_SHAPE.test(v)) out[k] = '[another phone, withheld]';
+  return out;
+}
+
+function gatherNamed(db, deviceId, tables) {
+  for (const { table, column, rows } of namedIn(db, deviceId)) tables[`${table}.${column}`] = rows.map((row) => withoutOthers(row, deviceId));
+}
+
+/** Run after this phone's own rows are gone, inside the same transaction. A new marker each row: invitee is unique. */
+function eraseNamed(db, deviceId) {
+  for (const { table, column, rows } of namedIn(db, deviceId)) {
+    const one = db.prepare(`UPDATE ${q(table)} SET ${q(column)} = ? WHERE rowid = (SELECT rowid FROM ${q(table)} WHERE ${q(column)} = ? LIMIT 1)`);
+    for (let i = 0; i < rows.length; i += 1) one.run(`erased-${randomUUID()}`, deviceId);
+  }
+}
+
 function inChunks(values, fn) {
   for (let i = 0; i < values.length; i += CHUNK) fn(values.slice(i, i + CHUNK));
 }
@@ -176,6 +217,7 @@ export function gather(deviceId, loc) {
       for (const t of tablesWith(db, 'device_id')) {
         entry.tables[t] = db.prepare(`SELECT * FROM ${q(t)} WHERE device_id = ?`).all(deviceId).map(plainRow);
       }
+      gatherNamed(db, deviceId, entry.tables);
       db.close();
     } catch (err) {
       result.errors.push(`${key}: ${err.message}`);
@@ -197,6 +239,7 @@ export function gather(deviceId, loc) {
             ? mine.map(plainRow)
             : db.prepare(`SELECT * FROM ${q(t.name)} WHERE ${whereFor(t)}`).all(...paramsFor(t, deviceId, ids)).map(plainRow);
       }
+      gatherNamed(db, deviceId, scans.tables);
       result.scanIds = ids.map(String);
       result.photoPaths = mine.map((r) => r.photo_path).filter((p) => typeof p === 'string' && p !== '');
       db.close();
@@ -343,6 +386,7 @@ function deleteDeviceRows(path, deviceId, order) {
     for (const t of order ? order(sorted) : sorted) {
       done[t] = Number(db.prepare(`DELETE FROM ${q(t)} WHERE device_id = ?`).run(deviceId).changes);
     }
+    eraseNamed(db, deviceId);
     db.exec('COMMIT');
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   } catch (err) {
@@ -371,6 +415,7 @@ function deleteScanRows(path, deviceId) {
       const params = t.name === 'scan' ? [deviceId] : paramsFor(t, deviceId, ids);
       db.prepare(`DELETE FROM ${q(t.name)} WHERE ${where}`).run(...params);
     }
+    eraseNamed(db, deviceId);
     db.exec('COMMIT');
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   } catch (err) {

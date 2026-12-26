@@ -34,22 +34,28 @@ try {
   if (col) gtins = db.prepare(`select ${col} as g from product where ${col} is not null limit 400`).all().map((r) => String(r.g));
   db.close();
 } catch (err) { console.error(`no catalogue barcodes: ${err.message}`); }
+/** Another phone's invite code, for the route that uses one. '' when the server gave none: the row then fails and says so. */
+async function friend() {
+  const f = device();
+  const r = await send({ method: 'GET', path: `/api/referral?deviceId=${f.id}`, headers: own(f) });
+  try { return String(JSON.parse(r.text).code ?? ''); } catch { return ''; }
+}
 /** A phone that agreed to everything, with no scan yet. */
 async function bare() {
   const d = device();
   await send({ method: 'POST', path: '/api/consent', body: { deviceId: d.id, accepted: true, aiText: true, improve: true }, headers: own(d) });
-  return { d: d.id, device: d, gtin: gtins[n++ % gtins.length], scan: 1, n };
+  return { d: d.id, device: d, gtin: gtins[n++ % gtins.length], scan: 1, n, friend: await friend() };
 }
 async function context() {
   const c = await bare();
-  const { device: d, gtin } = c;
+  const { device: d, gtin, friend: code } = c;
   const r = await send({ method: 'POST', path: '/api/identify', body: { deviceId: d.id, gtin }, headers: own(d) });
   let scan = 0;
   try { const j = JSON.parse(r.text); scan = Number(j.scanId ?? j.scan?.id ?? 0); } catch { /* scan stays 0: the route rows say so */ }
-  return { d: d.id, device: d, gtin, scan, n };
+  return { d: d.id, device: d, gtin, scan, n, friend: code };
 }
 
-const names = inventory(ROOT).filter((t) => t.kind === 'route').map((t) => t.id).filter((id) => ROUTES[id] && (!ONLY || id === ONLY));
+const names = inventory(ROOT).filter((t) => t.kind === 'route').map((t) => t.id).filter((id) => ROUTES[id] && (!ONLY || ONLY.split(',').includes(id)));
 const missing = inventory(ROOT).filter((t) => t.kind === 'route' && !ROUTES[t.id]).map((t) => t.id);
 if (missing.length) console.log(`NO REQUEST WRITTEN for: ${missing.join(' ')}`);
 const alive = async () => (await send({ method: 'GET', path: '/api/health' })).status === 200;

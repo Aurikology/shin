@@ -20,6 +20,16 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 - **Done 12-25 (Jamin):** usepexiapp@gmail.com forwards. UptimeRobot checks the public address every 5 minutes and emails when it is unreachable or reports a problem.
 - **Jamin:** the server's own alarms (a refused update, a failed backup or price load) come from Healthchecks and reach only your personal Gmail. Add usepexiapp@gmail.com there (Integrations, email) so Aurik gets them too, and check UptimeRobot's alert contact is that address: its 12-25 alert was addressed to your personal one.
+- **Jamin or Aurik, one of you is enough: the iPhone check of build 18 (1.0.1), about 15 minutes, before it goes to Apple.** Use a phone in Canada with the App Store version of Pexi on it. Say what looked wrong and at which number; "all fine" is a full answer.
+  1. Before updating: save one item in the App Store version. Update to build 18 from TestFlight. The saved item is still there.
+  2. Delete Pexi, install build 18 again, open it. Read every prompt: each names Pexi. On the first screen press Disagree: it stays there and says why. Then Accept.
+  3. Refuse the camera and refuse location. Pexi still opens, and a typed search gives an answer. Allow the camera in the iPhone's Settings and come back: it scans.
+  4. Scan three groceries. The torch does not flicker, the frame's corners are clear, the answer shows where your price sits between low, typical and high. Type a price with the keypad: nothing sits under the keyboard.
+  5. Save an item, swipe a Saved row (no grey bar at its right edge), and look at Progress, Past scans and Settings: the bottom bar is at the bottom, no words show through it.
+  6. Dark mode on: the same screens read well, and the sleeping Pexi on an empty list has its zZ.
+  7. Force-quit and reopen. Then airplane mode and scan: it says the connection is gone, and comes back when it is.
+  8. Buy Plus (a TestFlight purchase is free) and press Restore. Then the largest text size: the main buttons can still be read and pressed.
+  9. Have someone call during a scan. After the call the camera works.
 - **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
 
 ### What changed
