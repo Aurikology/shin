@@ -14,6 +14,32 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-25 evening (Jamin's PC): six problems Jamin saw on his iPhone
+
+### To do
+
+- **Jamin:** say whether 1.0.1 goes to Apple as build 18, or waits for a build 19 that carries these fixes. Only the price
+  range fix reaches phones without a new build.
+- **Whoever holds the next build, on a real iPhone:** cover the camera, shine a light, cover it again (the flash comes back);
+  brush the screen with two fingers (nothing zooms); on a product Pexi doesn't have, tap "Scan the package text".
+- **Aurik:** these are your screens, changed on Jamin's word. `comms/messages/2026-12-25-jamin-to-aurik-six-phone-fixes.md`.
+
+### What changed
+
+- Automatic flash comes back on when it gets dark again after a bright light. It used to stay off for the session.
+- The last setup screen has a third switch, "Automatic flash". It starts off.
+- "Scan the package text" is on the name step in the phone app. The phone reads the name; no picture leaves it. It reads Latin
+  letters only, and has not been tried on a real package.
+- The phone app's page can no longer be zoomed.
+- A product with too few prices gets a range built on similar items: the real price was inside it 73% of the time, against 31%.
+  The column of prices with no names is gone from under it.
+- "Which one is pocky?" shows each thing once, with "More matches" for the rest.
+- Nothing here was seen on a phone.
+
+**Read by:** Jamin
+
+---
+
 ## 2026-12-25 (Jamin's PC): scans take under half the time
 
 ### To do

@@ -65,7 +65,7 @@ item takes the ordinary price ladder. **Step (2) is a developer-only setting** (
 *"sending picture to claude is a developer only setting"*): off for every shopper, on only for a
 developer who switches it on in the Developer row, and the server refuses the pack read for anyone
 else, so a shopper's scan of a barcode that neither the catalogue nor Open Food Facts knows goes
-to typing the name. Every change to this system counts as done only with tests that fail loudly
+to the name step: typing the name, or scanning the package text, which the phone reads itself. Every change to this system counts as done only with tests that fail loudly
 and an end-to-end run through the Pexi app (2026-10-10: *"write tests that fail loudly, adn test
 this system end to end with the pexi app after you are done to confirm it works"*). A barcode reading that fails its check digit is a misread,
 not a missing product: the camera keeps scanning for a good reading instead of saying "not
@@ -658,7 +658,13 @@ verdict screen mechanics", 2026-09-30). Guidance acts first, speaks last: silent
 what it can, speaks only on four measured conditions. Barcode reading is continuous, highlighted
 every frame like a shift register; Scan sends only digits, except the one frame a catalogue and Open Food Facts miss sends to Claude on a developer's device only ("A scan never ends with no result"). Price-pad keys are at least 44×44 CSS
 px, 48-52px on the primary target. Torch is a user setting: auto-on at a slider brightness, or off
-with an on-screen too-dark prompt. · 2026-09-17 · log: docs/walkthrough/jamin-notes-2026-09-17.md#notes-typed-into-the-tabs
+with an on-screen too-dark prompt. On automatic, it comes on again every time the light goes low,
+including after bright light put it out. Setup asks, before the app opens, whether the flash turns on
+by itself; things of that kind are asked there, not found later in Settings. · 2026-09-17 · 2026-12-25
+(flash again, asked in setup) · *"if the flash is on because of low light, then theres bright light the
+flash turns off, then theres low light, the flash doesn't turn on again. Also, when setting up,
+somethings should be asked before we enter the app, for example, if the flash turns on
+automatrically."* · log: docs/walkthrough/jamin-notes-2026-09-17.md#notes-typed-into-the-tabs
 Retired wording: `Move back instruction`, `The lighting is bad instruction`, `no automatic barcode detection`, `refusal is a designed state`
 Governs: to fill
 ### A barcode is scanned only when the shopper taps it
@@ -682,13 +688,24 @@ Retired wording: none
 Governs: price/src/estimate.ts (spread ladder)
 ### The shopper learns Pexi does not know a product before typing a price
 When a scanned barcode is not one Pexi knows, the shopper is told at once, before the price pad, and
-offered the next step there (type the name). The price is asked only for a product Pexi has named.
+offered the next step there: type the name, or scan the text on the package ("A product Pexi doesn't
+have can be named by scanning its package text"). The price is asked only for a product Pexi has named.
 The barcode's name preview already answers in about half a second (D-262), so the screen knows
 before the pad would open. Reverses docs/decisions.md "Seven calls" item 6 (2026-11-12, the shelf
 price still asked first, D-264's order). · 2026-11-14 · *"the user only knows pexi doesn't have a
 product after they put in a price"* · log: DEFECTS D-264
 Retired wording: none
 Governs: app/public/js/screens/camera.js (the scan's order: preview, then pad)
+### A product Pexi doesn't have can be named by scanning its package text
+On the name step the shopper can scan the text on the package instead of typing it. The phone reads the
+words into the name field and the shopper checks them before searching. No picture leaves the phone, so
+this is not photo scanning, which stays off ("Pexi uses Gemini for nothing, and photo scanning is not a
+shipped feature"). · 2026-12-25 · *"when inputting a product that pexi doesn't have, shouldn't the user
+be able to scan the text on the package in order to input it that way instead of typing. We previously
+built out a feature where we scan the text on a package. Why is that no longer shipped?"* · log:
+docs/decisions.md#Package text and automatic flash: what Jamin's 2026-12-25 words replaced
+Retired wording: `Text scan stays off for 1.0`
+Governs: app/public/js/pack-name.js, app/public/js/screens/camera.js (the name step)
 ### The price pad opens on "Is this a good price?"
 On the screen for typing the shelf price, the choice selected when it opens is "Is this a good
 price?" (validation), never "Find a better buy" (switching), whether or not a price has been typed.

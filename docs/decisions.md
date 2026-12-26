@@ -2871,7 +2871,8 @@ Stage 4 with 6.1, 6.3 and 6.7, which need no prices. A random-input test over th
 found 1,484 of 2,000 requests ending with no range or a throw; now 0. The last rungs are an estimate
 from the item's category or department, then the fixed wide bell ($2.78 to $36.02, basis
 `fixed_prior`), always low confidence. What D-233 removed stays removed: a pool the width flag calls
-too wide still sets no centre, range, width or zone, and no "Great price" is read off the bell.
+too wide still sets no centre, range, width or zone, and no "Great price" is read off the bell. (Centre: replaced
+2026-12-25, "The broad guess centres on similar items when Pexi holds some".)
 
 The phone sheet did not know these bases and would have drawn nothing (an unknown basis is not
 drawn). It now draws them: estimates say "From similar products in <category>", the bell says "A
@@ -3445,7 +3446,7 @@ reversible and says what reverses it.
    ss.50.2, 52.1, 55); French legal pages and `docs/store/listing-fr.md` exist, and the French phone walk is clean
    (0 problems on 110 screens, 2026-12-22). This closes register R43's open question. **Reverses if:** a French text is
    found wrong in Aurik's read and cannot be fixed before submission.
-3. **Text scan stays off for 1.0 (D-326 closed by this call).** It has never been tried on live frames on a phone, the
+3. **REPLACED 2026-12-25 by Jamin** ("Package text and automatic flash", below). Old text: **Text scan stays off for 1.0 (D-326 closed by this call).** It has never been tried on live frames on a phone, the
    barcode and typed search already reach every product, and a button that "appears and does nothing" (Jamin 11-14) is
    worse than none. **Reverses if:** a phone test of the ML Kit reader on live frames finds the right product most of
    the time; then a real flag replaces `devOn` at camera.js `mountTextMatch`.
@@ -3484,3 +3485,35 @@ answer about this release, not a standing rule.
    last look at a real phone is older than 33 fixes. Nobody but a person with an iPhone can do it.
 
 **Reverses if:** Apple refuses "None" for alcohol (then "Infrequent", 13+).
+
+## Package text and automatic flash: what Jamin's 2026-12-25 words replaced
+**Date:** 2026-12-25 · **Status:** active
+
+Four RULINGS entries were rewritten or added on his report of 2026-12-25. The old text:
+
+- "Camera UX": *Torch is a user setting: auto-on at a slider brightness, or off with an on-screen too-dark prompt.* It said
+  nothing about coming on again or being asked in setup.
+- "The shopper learns Pexi does not know a product...": *offered the next step there (type the name).*
+- "A scan never ends with no result": *goes to typing the name.*
+- The 2026-12-22 call that kept package-text scanning off for 1.0 (D-326) is replaced. What it switched off, a reader that ran
+  all the time and offered three matches, stays off: Jamin had it hidden on 2026-11-14 because it "still appears and does
+  nothing". The new one runs only when the shopper taps the button on the name step, and fills in the name for them to check.
+
+The setup switch starts off, as the setting in Settings does. The reader handles Latin letters only.
+
+**Reverses if:** on a real phone the reader gets the name wrong more often than typing does (hide it from the server with
+`packtext`), or the flash blinks in a shop.
+
+## The broad guess centres on similar items when Pexi holds some
+**Date:** 2026-12-25 · **Status:** active
+
+Jamin, on Coconut Palm coconut drink at $4.00 answered "$5.76 to $17.35" above unnamed prices: *"these two things are
+problems"*. This replaces one line of "Every request ends in a range": *a pool the width flag calls too wide still sets no
+centre*. The middle price of the set-aside pool now centres the broad guess. It still sets no typical price and no good or bad
+word, and stays low confidence.
+
+Measured 2026-12-25 on 218 priced products, each with its own price held out: the fixed range held the real price 31% of the
+time (typical miss 2.51 times), the middle of similar items 73% (1.39 times). The $4.00 drink reads $3.60 to $10.83. With no
+similar items at all, the fixed range still answers.
+
+**Reverses if:** the same measurement on a larger set shows the fixed range holding the real price more often.

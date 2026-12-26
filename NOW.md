@@ -78,8 +78,8 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 - **2026-12-03 (Aurik's PC):** four phone reports from Aurik. Three fixed in code and pushed, none seen on a
   phone, all waiting for the next build (Jamin holds builds): no-connection pill on every screen (D-323, af5ea55),
   verdict readable at arm's length (D-324, 7759524), a too-broad typed search ends at once with what to do
-  (D-325, 8cb5e17; the server half is Jamin's, comms note). Text scan (D-326) is off in store builds on purpose
-  and needs a ruling, not code. App Store screenshot concepts (6 frames, Cal AI pattern):
+  (D-325, 8cb5e17; the server half is Jamin's, comms note). Text scan (D-326) was off in store builds on
+  purpose; Jamin brought it back on 2026-12-25 as a button on the name step (c6f0b45), for the build after 18. App Store screenshot concepts (6 frames, Cal AI pattern):
   https://claude.ai/artifact/KCrfxUSzi7C1UJ24dsNthq
 - **2026-12-01 (Aurik's PC):** no Jamin messages waiting. Play phone set retaken at 360 x 720 from the live
   app (AND-5, 9b80d47; five frames in the iPhone order, uploading to Play Console is Jamin's). The run found
