@@ -200,7 +200,8 @@ const SCENES = {
   async verdict(page) { await verdict(page, PRODUCT); },
   async chart(page) {
     await verdict(page, PRODUCT);
-    await page.getByRole('button', { name: /^(Show more|Voir plus)$/ }).first().click().catch(() => {});
+    // "Compare N stores" since the receipt redesign. A miss fails the scene: swallowed, it shipped frame 1 twice.
+    await page.locator('[data-act="dist-more"]:visible').first().click();
     await sleep(2500);
   },
   async search(page) {

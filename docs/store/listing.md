@@ -41,7 +41,7 @@ Point your camera at a barcode, enter the price on the shelf tag, and Pexi gives
 WHAT YOU GET
 - A verdict on the price in your hand, not a flyer to scroll through.
 - The range of prices Pexi has seen for that product, and where those prices come from.
-- Manual Search: no barcode? Type the product name instead.
+- No barcode? Type the product name instead.
 - Your own lines: decide how much cheaper counts as a great price for you.
 - Saved items for the products you buy often, and your past scans and ratings.
 - English and French, and a light or dark theme.
@@ -162,6 +162,12 @@ Apple asked developers to re-answer the age-rating questions by **2027-01-12** (
 
 **Correction to the sentence above the first table:** it says the Terms carry an 18+ requirement. The Terms (section 2) say Pexi is for all ages and that a minor uses it with a parent's permission. The rating answers rest on the all-ages Terms.
 
+## What's New (1.0.1, build 18)
+
+```
+Pexi has a new look on every screen. Each answer now shows where your price sits between low, typical and high, and Pexi tells you right away when you lose your connection. Plus smaller fixes throughout.
+```
+
 ## App Review notes
 
 ```
@@ -169,16 +175,16 @@ Pexi is a price-checking app for shoppers in Canada. There is no account, no sig
 
 The app needs an internet connection and talks to our server to answer. If it ever shows no answer, please retry in a few minutes.
 
-First launch: the first screen, "Terms, Privacy and Data", shows our Terms of Use and Privacy Policy as one document, including that product details are sent to Anthropic's Claude AI model to estimate a price when we have none. Tap "Accept and continue". The same screen states that typed searches are sent to Anthropic's Claude, and has one choice, "Help improve Pexi", which starts ticked and can be unticked. Next is a Permissions screen for camera and (optionally) location, each asked through the phone's own prompt; you can tap Continue with both off. Then the camera. Typed searches to the AI can be turned off in Settings; then typed text is not sent. The same document opens again from Settings, "Terms, Privacy and Data", and the Pexi Plus screen links the Terms and Privacy pages beside the price.
+First launch: the first screen, "Terms, Privacy and Data", shows our Terms of Use and Privacy Policy as one document, including that product details are sent to Anthropic's Claude AI model to estimate a price when we have none. Tap "Accept and continue". The same screen states that typed searches are sent to Anthropic's Claude, and has one choice, "Help improve Pexi", which starts ticked and can be unticked. Next is a welcome screen ("Get started"), then a screen for camera and (optionally) location, each asked through the phone's own prompt; you can tap Continue with both off. A short "How Pexi works" walkthrough follows (tap "Skip"), then the camera. Typed searches to the AI can be turned off in Settings; then typed text is not sent. The same document opens again from Settings, "Terms, Privacy and Data", and the Pexi Plus screen links the Terms and Privacy pages beside the price.
 
 Without a barcode or a product in front of you:
-1. On the Permissions screen (the second screen), tap "See a demo scan" for a sample verdict.
-2. On the camera screen, tap "Manual Search" and type the product name, for example "McCain Tasti Taters". Pexi shows the products it matches. Pick one, then enter a shelf price (for example 5.49) to see the verdict (Great, Good, Reasonable or Bad price).
+1. On the camera and location screen (the third screen), tap "See a demo scan" for a sample verdict.
+2. On the camera screen, tap the magnifying glass at the bottom right and type the product name, for example "McCain Tasti Taters". Pexi shows the products it matches. Pick one, then enter a shelf price (for example 5.49) to see the verdict (Great, Good, Reasonable or Bad price).
 3. A barcode image is attached to this submission: UPC-A 055773000795 (McCain Tasti Taters, 800 g). Pointing the camera at that image on another screen gives the same product.
 
 Pexi does not upload photos or camera images. The camera reads barcodes on the device, and only the barcode number is sent.
 
-Subscriptions: Pexi Plus (100 barcode scans a week; the free allowance is 10 a week; typed searches are free and uncounted) is an auto-renewing subscription, CA$3.99 a month or CA$29.99 a year. To see it, open Settings (the gear on the camera screen) and tap "See Pexi Plus". The screen shows both plans with their prices, the renewal terms, Restore Purchases, and links to the Terms of Use and Privacy Policy. Purchases can be made with a sandbox Apple ID.
+Subscriptions: Pexi Plus (100 barcode scans a week; the free allowance is 10 a week; typed searches are free and uncounted) is an auto-renewing subscription, CA$3.99 a month or CA$29.99 a year. To see it, open Settings (the sliders button at the top left of the camera screen) and tap "Pexi Plus" (View plans). The screen shows both plans with their prices, the renewal terms, Restore Purchases, and links to the Terms of Use and Privacy Policy. Purchases can be made with a sandbox Apple ID.
 ```
 
 Server and gate facts behind these notes:
