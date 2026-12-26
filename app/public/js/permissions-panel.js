@@ -67,7 +67,7 @@ export async function askLocation() {
 }
 
 /**
- * The panel's markup: a heading, the two switches, the denied note (hidden
+ * The panel's markup: a heading, the three switches (camera, location, automatic flash), the denied note (hidden
  * until the phone says no) and item 19's demo link with its empty slot.
  *
  * `heading` false leaves the `<h1>` out, for a caller that has already drawn
@@ -84,7 +84,7 @@ export function panelHtml({ heading = true } = {}) {
   // Item 19: a demo scan, reachable before camera permission is asked for
   // real (docs/scanner-build-order-2026-09-19.md item 19). `data-demo-slot`
   // is empty until tapped; `fillDemoSlot` below fills it.
-  return `${heading ? `<h1>${escapeHtml(t('onb_perm_title'))}</h1>` : ''}${row('camera')}${row('location')}
+  return `${heading ? `<h1>${escapeHtml(t('onb_perm_title'))}</h1>` : ''}${row('camera')}${row('location')}${row('flash')}
     <p class="fineprint onb-perm-note" role="status" hidden>${escapeHtml(t('onb_perm_camera_denied'))}</p>
     <p class="fineprint onb-perm-note-location" role="status" hidden>${escapeHtml(t('onb_perm_location_denied'))}</p>
     <button type="button" class="onb-demo-link" data-act="see-demo">${escapeHtml(t('onb_see_demo'))}</button>
@@ -96,10 +96,13 @@ export function panelStates() {
   return {
     location: store.get().onboarding?.answers?.locationAllowed === true,
     camera: store.get().onboarding?.answers?.cameraPermission === 'granted',
+    /* Jamin, 2026-12-25: "when setting up, somethings should be asked before we enter the app, for example, if
+       the flash turns on automatically". The same setting as Settings, Torch: one value, two places to change it. */
+    flash: store.get().torchMode !== 'off',
   };
 }
 
-/** Both switches show what is actually on record, never what was last tapped. */
+/** Every switch shows what is actually on record, never what was last tapped. */
 export function paintPanel(root) {
   for (const [key, isOn] of Object.entries(panelStates())) {
     const el = root.querySelector(`[data-perm="${key}"]`);
@@ -119,9 +122,16 @@ export function paintPanel(root) {
  * screen asked the question.
  *
  * Returns the camera result when the camera switch was the one tapped, so a
- * caller can act on a refusal; null for the location switch.
+ * caller can act on a refusal; null for the other two.
  */
 export async function tapPermission(root, ctx, key, record) {
+  if (key === 'flash') {
+    // A Pexi setting, not a phone permission: nothing to ask the phone, so it simply turns over.
+    const auto = store.get().torchMode === 'off';
+    store.update({ torchMode: auto ? 'auto' : 'off' });
+    record('autoFlash', auto);
+    return null;
+  }
   if (key === 'location') {
     // The phone's own prompt is the whole question (2026-11-25: the Terms, Privacy and Data document
     // covers Pexi's side, with no switch of its own). A refusal leaves the switch off, so it never

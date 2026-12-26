@@ -273,3 +273,27 @@ test('the demo scan is reachable here too, and degrades honestly with no route',
   assert.ok(!slotHtml.includes('onb-demo-badge'), 'a missing route painted a demo card anyway');
   assert.ok(slotHtml.length > 0, 'the demo link did nothing at all');
 });
+
+/* Jamin, 2026-12-25: "when setting up, somethings should be asked before we enter the app, for example, if the
+   flash turns on automatically". */
+test('setup asks whether the flash turns on by itself, and the switch is the Settings value itself', async () => {
+  resetStore();
+  assert.match(panel.panelHtml(), /data-perm-row="flash"/);
+  assert.equal(panel.panelStates().flash, false, 'a new install starts with the flash off, so the switch must too');
+  const seen = [];
+  const record = (k, v) => seen.push([k, v]);
+  await panel.tapPermission({ querySelector: () => null }, {}, 'flash', record);
+  assert.equal(store.get().torchMode, 'auto');
+  assert.equal(panel.panelStates().flash, true);
+  await panel.tapPermission({ querySelector: () => null }, {}, 'flash', record);
+  assert.equal(store.get().torchMode, 'off');
+  assert.deepEqual(seen, [['autoFlash', true], ['autoFlash', false]]);
+});
+
+test('Continue works with the flash switch untouched, and leaves the flash off', () => {
+  resetStore();
+  const r = render();
+  r.click({ '[data-act]': { dataset: { act: 'go' } } });
+  assert.equal(store.get().torchMode, 'off');
+  assert.equal(store.get().permissionsSeen, true);
+});
