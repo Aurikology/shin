@@ -28,6 +28,8 @@ export interface WarmDeps {
   readonly pricesPath: string;
   /** The catalogue handle the scans use; read on each pass because it may be attached after start. */
   readonly catalogue: () => DatabaseSync | null;
+  /** Has the thread that searches typed names index them (own-prices.ts warmPriceNames); not waited for, it is another thread's work. */
+  readonly names?: () => unknown;
   /** Reads the store-name list ahead of its first shopper (D-300). */
   readonly chains?: () => unknown;
   /** The currencies the markets answer in. */
@@ -46,6 +48,7 @@ export async function warmPriceCaches(deps: WarmDeps): Promise<{ built: string[]
   const t0 = performance.now();
   const built: string[] = [];
   if (!existsSync(deps.pricesPath)) return { built, ms: 0 };
+  void deps.names?.();
   const asOf = deps.asOf ? deps.asOf() : new Date().toISOString().slice(0, 10);
   const prices = new DatabaseSync(deps.pricesPath, { readOnly: true });
   try {

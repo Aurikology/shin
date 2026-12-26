@@ -106,33 +106,30 @@ const market = 'countryCode=CA&region=British%20Columbia&deviceId=probe-typed-mi
 const byName = (text: string, cents: number) => get(`/api/identify?text=${encodeURIComponent(text)}&shelfPriceCents=${cents}&${market}`);
 const byBarcode = (gtin: string, cents: number) => get(`/api/identify?gtin=${gtin}&shelfPriceCents=${cents}&${market}`);
 
-test('D-241 / 3.1: a typed name that matches nothing answers with the broad guess, marked as one, and no verdict word', async () => {
+test('D-241 / 3.1: a typed name that matches nothing gets no number, and the reason', async () => {
   const typed = await byName('kraft dinner original 225g', 499);
   assert.equal(typed.ownData, true);
   assert.equal(typed.ownMatch, undefined, 'it named no product');
   // No verdict: the client has nothing to read a zone ("Great price") off (D-239).
   assert.equal(typed.verdict, null);
-  // The range: the fixed wide bell, whole cents, low below high, marked as the broad guess.
-  assert.ok(typed.range, 'a typed miss ended with no range (requirement 3.1)');
-  assert.equal(typed.rangeSource, 'fixed_prior');
-  assert.equal(typed.range.basis, 'fixed_prior');
-  assert.equal(typed.range.confidence, 'low');
-  assert.equal(typed.range.currency, 'CAD');
-  assert.ok(Number.isInteger(typed.range.lowCents) && Number.isInteger(typed.range.highCents));
-  assert.ok(typed.range.lowCents > 0 && typed.range.lowCents < typed.range.highCents);
+  // Amended 2026-12-26 (Jamin: "why would pexi give a broad guess"; reverses D-240 and D-241 of 2026-10-13): the fixed
+  // $5.76 to $17.35 said nothing about the item, so there is no number, on the screen or in the record.
+  assert.equal(typed.range ?? null, null, `a number nobody measured: ${JSON.stringify(typed.range)}`);
+  assert.equal(typed.rangeSource ?? null, null);
   // Pexi had no price, so the range ask was tried; this world has no Claude key, and since 2026-11-18 the answer
   // says so instead of a blanket 'no_shin_prices' (the barcode path always did).
   assert.equal(typed.noRangeReason, 'no_api_key');
   assert.equal(typed.lowConfidence, true);
 });
 
-test('D-241: the typed broad guess is the very range a no-price barcode gets', async () => {
+test('a barcode with no price and nothing similar is named, with no number either', async () => {
   const typed = await byName('kraft dinner original 225g', 499);
   const barcode = await byBarcode('0627990010019', 499);
   assert.equal(barcode.kind, 'catalogue');
-  assert.equal(barcode.rangeSource, 'fixed_prior', 'the control: the barcode got the broad guess in this world');
+  assert.ok(barcode.identity?.name, 'the product is still named');
   assert.equal(barcode.verdict, null);
-  assert.deepEqual(typed.range, barcode.range);
+  assert.equal(barcode.range, null);
+  assert.equal(typed.range ?? null, null);
 });
 
 test('D-241: the typed route says the catalogue is up when it is attached', async () => {
@@ -140,10 +137,9 @@ test('D-241: the typed route says the catalogue is up when it is attached', asyn
   assert.equal(typed.catalogueUp, true);
 });
 
-test('D-241: a typed name that resolves to a product with no price carries that product\'s broad guess too', async () => {
+test('D-241: a typed name that resolves to a product with no price is named with no number', async () => {
   const typed = await byName('Fizzco Cola Classic', 299);
   assert.equal(typed.ownMatch?.code, '0627990010019');
   assert.equal(typed.verdict, null);
-  assert.equal(typed.rangeSource, 'fixed_prior');
-  assert.equal(typed.range?.basis, 'fixed_prior');
+  assert.equal(typed.range ?? null, null);
 });

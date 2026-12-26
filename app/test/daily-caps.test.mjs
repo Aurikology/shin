@@ -74,8 +74,7 @@ test('the class: a refused use is not counted, keys are separate, and the trip i
 const answered = async (r) => {
   assert.equal(r.status, 200, 'a Claude cap must never turn an answer into an error');
   const b = await r.json();
-  assert.equal(typeof b.range?.lowCents, 'number', 'no usable range in the answer');
-  assert.equal(typeof b.range?.highCents, 'number');
+  assert.ok(b.range || b.noRangeReason, 'neither a range nor a reason for none');
   return b;
 };
 
@@ -90,9 +89,9 @@ test('Claude answers: a phone past its daily cap still gets an answer from Pexi 
   for (const b of bodies.slice(0, 3)) assert.equal(b.rangeSource, 'claude_typical');
   for (const b of bodies.slice(3)) {
     assert.notEqual(b.rangeSource, 'claude_typical', 'a capped ask was answered as if Claude had been asked');
-    assert.ok(['shin_estimate', 'fixed_prior'].includes(b.rangeSource), `capped answer came from ${b.rangeSource}`);
+    // Amended 2026-12-26: this item has no price and nothing similar, so there is no number at all, and the reason.
+    assert.equal(b.range ?? null, null, `a number nobody measured: ${JSON.stringify(b.range)}`);
     assert.equal(b.noRangeReason, 'rate_limited');
-    assert.equal(b.range.confidence, 'low');
   }
   assert.equal(lines.length, 1, `expected one log line, got ${lines.length}`);
   assert.match(lines[0], /claude cap of 3 a day reached for device device-c.*skipping the Claude call/);

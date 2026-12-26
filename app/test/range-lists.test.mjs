@@ -28,7 +28,7 @@ const plain = (h) => String(h).replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>
 test('D-240: the Past scans row shows the name, "A broad guess" and the range', () => {
   const text = plain(scanRow(entry));
   assert.match(text, /Panasonic Batteries/);
-  assert.match(text, /A broad guess/);
+  assert.match(text, /An estimate/);
   assert.match(text, /\$2\.78 to \$36\.02/);
   assert.doesNotMatch(text, VERDICT);
   assert.doesNotMatch(text, MIDPOINT);
@@ -36,7 +36,7 @@ test('D-240: the Past scans row shows the name, "A broad guess" and the range', 
 
 test('D-240 / D-239: reopening the Past scans row shows its label and range, never a verdict', () => {
   const text = plain(detail(entry));
-  assert.match(text, /A broad guess/);
+  assert.match(text, /An estimate/);
   assert.match(text, /\$2\.78 to \$36\.02/);
   assert.match(text, /Panasonic Batteries/);
   assert.doesNotMatch(text, VERDICT);
@@ -54,12 +54,12 @@ test('D-240: an AI range and an estimate wear their own labels', () => {
 test('D-240: the Saved row and its detail show the range, no usual price and no verdict', () => {
   const row = plain(watchRow(saved, [entry]));
   assert.match(row, /Panasonic Batteries/);
-  assert.match(row, /A broad guess/);
+  assert.match(row, /An estimate/);
   assert.match(row, /\$2\.78 to \$36\.02/);
   assert.doesNotMatch(row, /usual/i);
   assert.doesNotMatch(row, VERDICT);
   const open = plain(detailModal(saved, entry));
-  assert.match(open, /A broad guess/);
+  assert.match(open, /An estimate/);
   assert.match(open, /\$2\.78 to \$36\.02/);
   assert.doesNotMatch(open, VERDICT);
   assert.doesNotMatch(open, /did not survive|lost what came with it/, 'Saved said the details were lost');
@@ -69,7 +69,7 @@ test('D-240: the Saved row and its detail show the range, no usual price and no 
 
 test('D-240: the share card for a range answer leads with its label and carries the range, no verdict and no typical price', () => {
   const card = rangeCard(entry);
-  assert.equal(card.word, 'A broad guess');
+  assert.equal(card.word, 'An estimate');
   assert.equal(card.elsewhereText, '$2.78 to $36.02');
   assert.equal(card.askingText, '$4.99');
   assert.equal(card.label, 'Panasonic Batteries');

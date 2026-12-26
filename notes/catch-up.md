@@ -17,9 +17,11 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ## 2026-12-26 (Jamin's PC): one press answers anything with words on it, U.S. products, and three setup faults
 
 ### To do
-- **Jamin or Aurik, on a real iPhone, build 20:** press Check price at five things with no barcode in view (a shelf tag, a
+- **Jamin or Aurik, on a real iPhone, build 21:** press Check price at five things with no barcode in view (a shelf tag, a
   shoe box, a tool, a cereal front, a sign). The first four should be named and priced; the sign should ask what it is and
   cost no scan. Then tap "Not it? Fix the name" on one: the new answer costs no scan.
+- **Same phone, build 21:** scan a barcode Pexi does not know with the name in view (it should price it with no typing); switch to
+  another app and back (the camera picture should fill the screen).
 - **Aurik:** these are your screens, changed on Jamin's word. `comms/messages/2026-12-26-jamin-to-aurik-one-press.md`.
 
 ### What changed
@@ -28,7 +30,12 @@ state, and RULINGS.md/NOW.md win on any disagreement.
   The words are never typed into a field while the shopper is typing, and there is no list of titles to choose from.
 - Everyone sees the agreement once more, because words read by the camera can now go to Claude. A shopper who had switched
   that off stays off. The picture never leaves the phone.
-- Every named U.S. product is in the U.S. names file; 1 in 7 of the most scanned ones used to have no name.
+- Every named U.S. product is in the U.S. names file. Most of the ones it lacked were already named by a live lookup, so this is
+  speed and independence, not new coverage.
+- **No more broad guess.** Pexi shows a price range only when it is about the item. With nothing to go on it shows no number,
+  uses no scan and gives the next step (RULINGS). This ends the two calls Aurik made on 2026-11-01.
+- A barcode nobody knows goes straight on to the words on the package, in the same press. A case is priced as a case. A typed
+  name nothing matches answers in seconds, not 12. The camera picture is laid out again when the app comes back on screen.
 - Setup's demo works on a phone again, the Settings row is "Setup instructions", and the light is called "flash" everywhere.
 
 **Read by:** Jamin

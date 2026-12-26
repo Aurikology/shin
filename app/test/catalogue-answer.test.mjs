@@ -143,15 +143,15 @@ test('leaf_category and parent_category: from similar products in the category t
 
 /* 3.1 (2026-10-13): the server's last rungs answer every request, so the sheet must draw them.
    A range this build does not know is not drawn at all, which would hide the answer 3.1 added. */
-test('3.1 last rungs are drawn: an estimate from the department says similar products, the fixed bell says it is a broad guess', () => {
+test('3.1 last rungs are drawn: an estimate from the department says similar products, a wide pool says similar items', () => {
   for (const basis of ['category_prior', 'department_prior']) {
     const html = inLocale('en', () => catalogueSheet(hit(RANGE({ basis, n: 0, confidence: 'low' }), { rangeSource: 'shin_estimate' }), { state: TEN_TEN }));
     assert.equal(between(html, 'data-cat-basis'), 'From similar products in Peanut butters', basis);
   }
   const broad = inLocale('en', () => catalogueSheet(hit(RANGE({ basis: 'fixed_prior', lowCents: 278, highCents: 3602, medianCents: null, n: 0, confidence: 'low' }), { rangeSource: 'fixed_prior' }), { state: TEN_TEN }));
-  assert.match(between(broad, 'data-cat-basis'), /^Pexi(&#39;|')s broad guess for items like this$/); // 2026-11-21: what Pexi knows first
+  assert.match(between(broad, 'data-cat-basis'), /^From prices of similar items$/); // Amended 2026-12-26 (Jamin: "why would pexi give a broad guess")
   const fr = inLocale('fr', () => catalogueSheet(hit(RANGE({ basis: 'fixed_prior', lowCents: 278, highCents: 3602, medianCents: null, n: 0 }), { rangeSource: 'fixed_prior' }), { state: TEN_TEN }));
-  assert.equal(between(fr, 'data-cat-basis'), 'L’estimation large de Pexi pour ce genre d’article');
+  assert.equal(between(fr, 'data-cat-basis'), 'D’après les prix d’articles semblables');
 });
 
 /* 2026-10-28: docs/decisions.md "Every request ends in a range" says no "Great price" is read off

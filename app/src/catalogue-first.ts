@@ -27,11 +27,11 @@
  *        one; the server passes the capped Claude ask, no web search
  *        (identify/src/range-ask.ts `askTypicalRange`), and only when the range
  *        ladder has no range of its own (requirement 6.1). If that ask fails for
- *        any reason, or no ask is passed, the range comes from the last rungs
- *        (`lastRungRange`: the verdict ladder's own bell, else the fixed wide
- *        bell, both low confidence; requirement 3.1, "0 requests end without a
- *        range") and `noRangeReason` keeps the reason code (`no_shin_prices`
- *        when no ask was passed; RULINGS "Always answer");
+ *        any reason, or no ask is passed, the range comes from the prices of
+ *        similar items (`lastRungRange`, low confidence), and with none of those
+ *        there is no range (RULINGS "A price range is about the item, or it is
+ *        not shown", 2026-12-26). `noRangeReason` keeps the reason code
+ *        (`no_shin_prices` when no ask was passed);
  *     3. not found: before anything says so, the item is named elsewhere
  *        (RULINGS.md "A scan never ends with no result", 2026-10-10), in
  *        order: a live Open Food Facts lookup (identity only), a reading
@@ -55,7 +55,7 @@
  *   {
  *     kind: 'catalogue',
  *     outcome: 'catalogue_hit' | 'not_in_catalogue' | 'named_outside_catalogue' | 'frame_wanted',
- *     offerManualEntry: boolean,      // true exactly when outcome is not_in_catalogue
+ *     offerManualEntry: boolean,      // true when nothing named it: not_in_catalogue with no storeIdentity
  *     identitySource?: 'open_food_facts' | 'claude_reading' | 'shopper_picks',   // named_outside_catalogue only
  *     noNameReasons?: string[],       // a miss after the naming steps ran: why each failed
  *     catalogueUp: boolean,           // false: the catalogue is not attached at all, or its lookup threw
@@ -261,11 +261,10 @@ export interface CatalogueRange {
   readonly medianCents: number | null;
   readonly n: number | null;
   /**
-   * The first four are the range ladder's and Claude's. The rest are the LAST RUNGS (requirement
-   * 3.1, "0 requests end without a range"): when neither Pexi's prices nor Claude gave a range, the
-   * range is the verdict ladder's own bell, p10 to p90, under that ladder's basis (`category_prior`,
-   * `department_prior`, ...), and with no price in the item's department at all, `fixed_prior`, the
-   * fixed wide bell (EMPTY_PRIOR). Those always carry `confidence: 'low'`. A client that does not
+   * The first four are the range ladder's and Claude's. The rest are the LAST RUNGS: when
+   * neither Pexi's prices nor Claude gave a range, the range is the prices of similar items, p10 to
+   * p90, under that ladder's basis (`category_prior`, `department_prior`, ..., or `fixed_prior` when
+   * that ladder set its pool aside). With no similar item there is no range (2026-12-26). Those always carry `confidence: 'low'`. A client that does not
    * know a basis does not draw it (catalogue-range.js `usableRange`) and says `noRangeReason` instead.
    */
   readonly basis: 'this_product' | 'leaf_category' | 'parent_category' | 'gemini_typical' | Basis | 'fixed_prior';
@@ -299,7 +298,7 @@ export interface CatalogueAnswer {
   /**
    * `shin_estimate`: a last-rung range from the verdict ladder's bell over Pexi's data;
    * `national_average`: the verdict's bell when it stood on Statistics Canada's average (`nationalAverage` says which);
-   * `fixed_prior`: the fixed wide bell, no data at all (requirement 3.1).
+   * `fixed_prior`: a bell around the middle of similar items' prices (the name on the wire is historic).
    */
   readonly rangeSource: 'shin_prices' | 'claude_typical' | 'shin_estimate' | 'national_average' | 'fixed_prior' | null;
   readonly rangeAskedAt: string | null;
@@ -358,7 +357,7 @@ export interface CatalogueRecord {
   readonly resolvedCode: string | null;
   readonly resolvedLabel: string | null;
   readonly outcome: 'answered' | 'refused';
-  readonly failureClass: 'not_in_catalogue' | null;
+  readonly failureClass: 'not_in_catalogue' | 'no_price' | null;
   readonly answerPath: 'catalogue_hit' | 'not_in_catalogue' | 'open_food_facts' | 'claude_reading' | 'shopper_picks' | 'frame_wanted';
   readonly rangeSource: 'shin_prices' | 'claude_typical' | 'none' | null;
   readonly rangeBasis: string | null;
@@ -451,7 +450,7 @@ export interface BarcodeDeps {
    * The steps after a catalogue miss (RULINGS.md "A scan never ends with no result"): a live Open Food Facts
    * lookup, a saved Claude reading, the frame read by Claude. The server wires them; absent, a miss is a miss.
    */
-  readonly nameElsewhere?: (gtin: string, opts?: { readonly freeOnly?: boolean }) => Promise<NameElsewhereResult>;
+  readonly nameElsewhere?: (gtin: string, opts?: { readonly freeOnly?: boolean; /** A store's own scale label: no public list may name it. */ readonly storeOwn?: boolean }) => Promise<NameElsewhereResult>;
   /**
    * Learned barcode links (docs/decisions.md 2026-11-15): the catalogue code shoppers' picks have tied to a barcode
    * the catalogue lacks (`learnedPickFor`, scans.ts, holds the trust rule), or null. Asked only on a catalogue miss
@@ -566,7 +565,7 @@ function safeTaxonomy(guard: CategoryGuard | undefined): ReturnType<CategoryGuar
 }
 
 /**
- * THE LAST RUNGS (requirement 3.1, "0 requests end without a range"). Called only when neither
+ * THE LAST RUNGS (requirement 3.1). Called only when neither
  * Pexi's own prices (the range ladder) nor Claude gave a range. In order:
  *   1. the verdict ladder's own bell, p10 to p90, under its basis: the item's own prices, another
  *      size, its category, its brand, the widest category it sits in, or every priced product in its
@@ -577,14 +576,15 @@ function safeTaxonomy(guard: CategoryGuard | undefined): ReturnType<CategoryGuar
  *      Pexi held (Jamin's Coconut Palm drink: shelf $4.00, similar items from $4.09, shown "$5.76 to
  *      $17.35"). Measured that day on 218 priced products with their own price held out: the fixed bell
  *      held the real price 31% of the time, the pool's middle 73% (typical miss x2.51 against x1.39);
- *   3. no price in the item's department, or no estimate at all (it failed): the fixed bell, EMPTY_PRIOR
- *      p10 to p90 (`fixed_prior`, `n: 0`).
+ *   3. nothing at all: null, no range. Until 2026-12-26 this was the fixed $10 bell, the same "$5.76 to $17.35"
+ *      over a case of water as over anything else (Jamin: "why would pexi give a broad guess"; RULINGS "A price
+ *      range is about the item, or it is not shown").
  * Every last-rung range is `confidence: 'low'` (1.8). Never throws.
  */
 export function lastRungRange(
   est: Awaited<ReturnType<typeof estimate>> | null,
   currency: string,
-): { range: CatalogueRange; source: 'shin_estimate' | 'national_average' | 'fixed_prior' } {
+): { range: CatalogueRange; source: 'shin_estimate' | 'national_average' | 'fixed_prior' } | null {
   const v = est?.verdict ?? null;
   const cur = v?.currency || (currency ?? '').trim().toUpperCase() || 'CAD';
   // D-233: a too-thin bell is drawn from a prior, so it is never the range; rung 2 or 3 below answers.
@@ -597,14 +597,15 @@ export function lastRungRange(
       source: v.basis === 'national_average' ? 'national_average' : 'shin_estimate',
     };
   }
-  // RULINGS "A price range is never wider than one product's prices across shops": the fixed bell is held to
+  // RULINGS "A price range is never wider than one product's prices across shops": this bell is held to
   // MAX_SIGMA like the verdict's (it was $2.78 to $36.02 before 2026-11-15). The doubt is said by `confidence: 'low'`.
   const sigma = Math.min(EMPTY_PRIOR.sigmaLog, MAX_SIGMA);
   // Only a category's own prices: a brand pool is a markup guess, and was not what was measured.
   const wide = est?.trace.tooThin ? est.trace.widePool : null;
   const pool = wide && wide.rung !== 'brand_markup' ? [...wide.cents].sort((a, b) => a - b) : [];
+  if (pool.length === 0) return null;
   const half = Math.floor(pool.length / 2);
-  const centre = pool.length === 0 ? EMPTY_PRIOR.centreCents : pool.length % 2 ? pool[half]! : Math.sqrt(pool[half - 1]! * pool[half]!);
+  const centre = pool.length % 2 ? pool[half]! : Math.sqrt(pool[half - 1]! * pool[half]!);
   const low = Math.max(1, Math.round(centre * Math.exp(-Z10 * sigma)));
   const high = Math.max(low, Math.round(centre * Math.exp(Z10 * sigma)));
   return {
@@ -878,7 +879,7 @@ async function answerOneReading(
     if (!verdict && deps.nameElsewhere) {
       let named: NameElsewhereResult;
       try {
-        named = await deps.nameElsewhere(barcode.gtin, freeOnly ? { freeOnly: true } : undefined);
+        named = await deps.nameElsewhere(barcode.gtin, { freeOnly, storeOwn: barcode.how === 'variable_measure' });
       } catch (err) {
         warnCatalogueFault('name_elsewhere_failed', `${barcode.gtin} ${err instanceof Error ? err.message : String(err)}`);
         named = { ok: false, reasons: ['name_elsewhere_threw'], frameWanted: false };
@@ -906,6 +907,9 @@ async function answerOneReading(
         ...emptyAnswer(barcode.gtin, deps.lookup !== null && !lookupFailed, shelfPrice),
         verdict,
         storeIdentity,
+        // A store named it, so there is no name to ask for. The phone reads `true` as "nothing can name this" and takes
+        // the price pad away before the shopper has typed (2026-12-26, 1 in 8 of the U.S. codes tried live).
+        offerManualEntry: storeIdentity === null,
         ...(storeRange ? { range: storeRange.range, rangeSource: storeRange.source } : {}),
         ...(noName ? { noNameReasons: noName.reasons } : {}),
         ...nationalAverageOf(verdict, storeEstimate),
@@ -1254,9 +1258,9 @@ async function priceIdentity(
     warnCatalogueFault('pool_too_wide', `${row.code} range set aside as too wide, Claude ${claudeWhy ?? 'unknown'}; no range shown`);
   }
 
-  // 3.1: neither Pexi's prices nor Claude gave a range, so the last rungs do; `noRangeReason` keeps why.
-  if (!range) {
-    const last = lastRungRange(est, deps.currency);
+  // 3.1: neither Pexi's prices nor Claude gave a range, so the last rungs do when they can; `noRangeReason` keeps why.
+  const last = range ? null : lastRungRange(est, deps.currency);
+  if (last) {
     range = last.range;
     rangeSource = last.source;
   }
@@ -1310,7 +1314,8 @@ async function priceIdentity(
       resolvedCode: row.code,
       resolvedLabel: labelOf(identity),
       outcome: 'answered',
-      failureClass: null,
+      // Named, but no price of any kind to say: not one of the shopper's free scans (scan-quota.ts counts rows with none).
+      failureClass: range || verdict ? null : 'no_price',
       answerPath: how.answerPath,
       ...recordedRange(
         rangeSource,

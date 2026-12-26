@@ -21,7 +21,7 @@ import { AnthropicProvider, type MessagesClient } from '../../identify/src/provi
 import { askTypicalRange, RANGE_ASK_MODEL, type RangeIdentity } from '../../identify/src/range-ask.ts';
 import * as cf from '../src/catalogue-first.ts';
 import type { CanonicalBarcode } from '../src/barcode.ts';
-import { AS_OF, COOKIES, LONELY_CODE, NAMES, SIZES, WINES, buildWorld, pick, rangeOk, rng, type World } from './range-world.ts';
+import { AS_OF, COOKIES, LONELY_CODE, NAMES, SIZES, WINES, buildWorld, pick, endsHonestly, rng, type World } from './range-world.ts';
 
 afterEach(() => mock.restoreAll());
 
@@ -93,7 +93,7 @@ test('6.1: an item Pexi holds no price for in its department makes exactly one g
   assert.deepEqual([answer.range?.lowCents, answer.range?.highCents], [399, 649]);
 });
 
-test('6.1: under the monthly cap: with a cap of 3, six unpriced items send 3 calls, and all six still answer with a range', async () => {
+test('6.1: under the monthly cap: with a cap of 3, six unpriced items send 3 calls, and the other three say why they have no range', async () => {
   const world = buildWorld();
   const claude = capturingClaude();
   const ask = realAsk(claude, 3);
@@ -101,7 +101,7 @@ test('6.1: under the monthly cap: with a cap of 3, six unpriced items send 3 cal
   for (let i = 0; i < 6; i++) {
     const row: cf.CatalogueRow = { code: `06269900001${i}0`, name: `Balm ${i}`, brands: null, quantity: '15 ml', leafCategory: 'en:lonely-things', categoryPath: ['en:cosmetics', 'en:lonely-things'] };
     const { answer } = await cf.answerBarcodeFromCatalogue(code(row.code), deps(world, ask, { lookup: { byGtin: () => row } }));
-    assert.ok(rangeOk(answer.range), `item ${i} has a range`);
+    assert.ok(endsHonestly(answer), `item ${i} ends in a range about it, or none with the reason`);
     reasons.push(answer.noRangeReason);
   }
   assert.equal(claude.sent.length, 3);
@@ -138,7 +138,7 @@ test(`6.1 sweep: ${N} random requests over real prices; every outgoing body is g
     const entry = pick(r, ['barcode', 'named'] as const);
     const { answer } =
       entry === 'barcode' ? await cf.answerBarcodeFromCatalogue(code(row.code), d) : await cf.answerNamedItem(named, row.code, null, d);
-    assert.ok(rangeOk(answer.range), `request ${i} has a range`);
+    assert.ok(endsHonestly(answer), `request ${i} ends in a range about it, or none with the reason`);
     if (answer.rangeSource === 'shin_prices') shin += 1;
     if (claude.sent.length > before && answer.rangeSource === 'shin_prices') {
       wasted.push(`request ${i}: ${entry} ${JSON.stringify(entry === 'barcode' ? { q: row.quantity, leaf: row.leafCategory } : { ...named, sortTo })} -> ${answer.range?.basis}`);

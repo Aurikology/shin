@@ -414,6 +414,10 @@ test('a CAD shopper on a barcode with no catalogue row and no CAD price, known o
   const { body } = await identify(US_NAMELESS, '&shelfPriceCents=600');
   assert.equal(body.outcome, 'not_in_catalogue');
   assert.deepEqual(body.storeIdentity, { name: 'Maple Candy 200 g', brand: 'Sugarbush', size: '200 g', barcode: US_NAMELESS });
+  assert.equal(body.offerManualEntry, false, 'a product a store names was offered as one nothing can name');
+  const preview = (await identify(US_NAMELESS, '&preview=1')).body;
+  assert.equal(preview.outcome, 'named_outside_catalogue', 'the quick name answer called a named product unknown');
+  assert.equal(preview.identity.name, 'Maple Candy 200 g');
   const v = body.verdict;
   assert.equal(v.basis, 'cross_border');
   assert.equal(v.currency, 'CAD');

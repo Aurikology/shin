@@ -41,7 +41,7 @@ and every answer is saved as data, as an estimate kept apart from observed price
 requirements, 2026-10-01) (2026-09-30: *"Claude(the cheapest possible) is called if our
 catalogue cannot answer"*). **Claude never does a web search**, in any call Shin makes to it, for
 any feature: no search tool is ever offered to it (2026-09-30: *"claude never does a web search"*).
-These cases are fixable, never a reason to drop an answer. **The answer is always a price range
+These cases are fixable, never a reason to drop an answer; when Claude cannot tell what the item is, no range is drawn ("A price range is about the item, or it is not shown"). **The answer is always a price range
 estimated for this item from the data Shin has, never a single store's price** (2026-09-30: *"the
 app returns a price range. it takes the data it has and it returns a range that is estimated for
 this item"*). **No
@@ -64,7 +64,8 @@ item takes the ordinary price ladder. **Step (2) is a developer-only setting** (
 *"sending picture to claude is a developer only setting"*): off for every shopper, on only for a
 developer who switches it on in the Developer row, and the server refuses the pack read for anyone
 else, so a shopper's scan of a barcode that neither the catalogue nor Open Food Facts knows goes
-to the name step: typing the name, or reading it off the package ("One press answers anything with words on it"). Every change to this system counts as done only with tests that fail loudly
+on, in the same press, to the words on the package ("One press answers anything with words on it"), and to
+typing the name only when nothing on it can be read. Every change to this system counts as done only with tests that fail loudly
 and an end-to-end run through the Pexi app (2026-10-10: *"write tests that fail loudly, adn test
 this system end to end with the pexi app after you are done to confirm it works"*). A barcode reading that fails its check digit is a misread,
 not a missing product: the camera keeps scanning for a good reading instead of saying "not
@@ -204,6 +205,7 @@ items. · 2026-09-26 · *"there seems to be a communication problem, why are you
 Retired wording: `THE PRICE SHOULD NOT COME FROM US`, `no price from Shin's own data`, `Shin's own prices are not shown anywhere`
 Governs: SHIN_BARCODE_OWN_PRICES, app/test/barcode-own-prices-route.test.ts
 ### Always answer, never refuse for wasting time
+The answer is about the item: a made-up range is not one ("A price range is about the item, or it is not shown").
 An unchecked response beats telling the user the app doesn't know after a wait; confidence carries
 the doubt instead. This reverses an earlier Claude-authored, non-human "a wrong verdict is worse
 than no verdict" line. For a known name-brand item Shin has no price data on, the estimate is that
@@ -219,8 +221,8 @@ entire catalogue is split into categories, subcategories and deeper, split as th
 each category is a set of items with a similar price range ("vary" and "range" mean the same here,
 his word 2026-10-01): a group whose price range is narrow (apples, oranges) stays whole, one whose
 range is wide (wine) is split further. Priced products inform unpriced ones, including known relationships (one product
-typically costing so much less than another). Ranges start broad while data is thin and narrow as
-price coverage grows. Every Claude answer a shopper's scan produces is saved to improve the server
+typically costing so much less than another). Ranges narrow as price coverage grows, and one that is not
+about the item is never shown ("A price range is about the item, or it is not shown"). Every Claude answer a shopper's scan produces is saved to improve the server
 data, as an estimate kept apart from observed prices (the reference requirements, 2026-10-01). Each
 data source carries its own confidence level, set by the assistant as a starting guess and replaced
 by its measured accuracy; shopper reports are weighted by how well they check out and count in a
@@ -635,12 +637,13 @@ Governs: app/public/js/screens/agree.js, app/public/js/ui-strings.js (agree_*), 
 ## Design and screens
 ### V1 verdict screen mechanics
 The price verdict is an animated normal distribution chart of this item's estimated prices, with the
-shopper's price marked where it falls on it. It ALWAYS gives this answer; the one exception is a
+shopper's price marked where it falls on it. It ALWAYS gives this answer; the exceptions are an item
+Pexi cannot tell anything about ("A price range is about the item, or it is not shown") and a
 shopper who has run out of scans (2026-09-30: *"for the price verdict, the app will provide an
 animated normal distribution chart and where their product price falls on it. It will ALWAYS provide
 the answer(unless the user runs out of scans)"*). The verdict is one Shin face per tier, not a number. The primary action (Save/Watch, tier-keyed)
 sits in the peek detent, needing no drag; Correct and Share sit at half detent. There is no refusal
-screen: every scan that has a scan left ends in the chart. The primary CTA after a verdict is Save,
+screen: every scan that has a scan left ends in the chart, or in the quickest step that gets one. The primary CTA after a verdict is Save,
 not Buy: the primary user is a window shopper, not a buyer. **The top of the verdict is for useful information only** (2026-10-10: *"The second line on that is a line that says pexi is not sure about this price range. This is the most useless info put at the top of the page"*, then *"go ahead"*): no "not fully confident" line under the verdict word. Doubt is drawn (a wider bell, the hollow fill, the plain face); the reason in a few words ("few prices for this item") sits in the half detent beside where the estimate came from. **On the verdict the mascot shows its face only, with no bubble words** (its mood carries the tier: happy, plain, mad); the words only repeated the verdict word or hedged it (decided by Claude on his delegation · 2026-10-10 · Jamin, handing the open calls over: *"you can make these decisiosn"*). **App-wide, the first lines of a screen carry no repeat of what the screen already shows, no hedge, no internal wording and no promise of something not built** (the 2026-10-10 audit of 90 screens; same delegation). This narrows his 2026-09-17 *"put a we are not fully confident in this answer beside its answer"* to that one place. · 2026-09-03 · 2026-10-10 · log: docs/decisions.md#The primary action sits in the verdict's peek detent; docs/decisions.md#The top of the verdict is for useful information only
 Retired wording: `every action in the full detent`, `Move back instruction`, `A refusal hands back exactly one action`
 Governs: to fill
@@ -653,7 +656,7 @@ the number. · 2026-09-03 · log: docs/decisions.md#Shin's attitude is the user'
 Retired wording: none
 Governs: to fill
 ### Camera UX: guidance, target size, flash, continuous scan
-Camera-first app; every scan with a scan left ends in the answer chart, never a refusal (see "V1
+Camera-first app; every scan with a scan left ends in the answer chart, or the step that gets one, never a refusal (see "V1
 verdict screen mechanics", 2026-09-30). Guidance acts first, speaks last: silently fixes
 what it can, speaks only on four measured conditions. Barcode reading is continuous, highlighted
 every frame like a shift register; Scan sends only digits, except the one frame a catalogue and Open Food Facts miss sends to Claude on a developer's device only ("A scan never ends with no result"). Price-pad keys are at least 44×44 CSS
@@ -697,9 +700,9 @@ p99 across shops (sigmaLog 0.43, x0.58 to x1.73); doubt beyond that is said by t
 Retired wording: none
 Governs: price/src/estimate.ts (spread ladder)
 ### The shopper learns Pexi does not know a product before typing a price
-When a scanned barcode is not one Pexi knows, the shopper is told at once, before the price pad, and
-offered the next step there: type the name, or read it off the package ("One press answers anything
-with words on it"). The price is asked only for a product Pexi has named.
+When a scanned barcode is not one Pexi knows, the same press goes on to the words on the package before the
+price pad ("One press answers anything with words on it"); only a package with nothing readable on it asks
+the shopper for the name. The price is asked only for a product Pexi has named.
 The barcode's name preview already answers in about half a second (D-262), so the screen knows
 before the pad would open. Reverses docs/decisions.md "Seven calls" item 6 (2026-11-12, the shelf
 price still asked first, D-264's order). · 2026-11-14 · *"the user only knows pexi doesn't have a
@@ -725,12 +728,22 @@ don't understand"* · *"what if it reads it wrong, what if the user wants to cha
 docs/decisions.md#One press answers anything with words on it: what was weighed
 Retired wording: `Scan the package text`
 Governs: app/public/js/words-read.js, app/public/js/screens/camera.js, app/server.ts (/api/words), identify/src/words-ask.ts
+### A price range is about the item, or it is not shown
+Pexi never shows a price range that does not come from the item in front of it. When neither Pexi's prices nor
+Claude can say what the item is, there is no number: the screen says so in a line and gives the quickest step to
+a real answer, and it is not one of the free scans. A range drawn from similar items is about the item; it is
+allowed and says "From prices of similar items". Ends the fixed fallback range (D-240 and D-241, 2026-11-01).
+A store's own scale label is never named from a public list, because every store reuses those numbers. ·
+2026-12-26 · *"why would pexi give a broad guess"* (a Costco case of sparkling water, read as garbled words,
+answered $5.76 to $17.35) · log: docs/decisions.md#No price range that is not about the item
+Retired wording: `Ranges start broad while data is thin`
+Governs: app/src/catalogue-first.ts (lastRungRange), app/server.ts, app/public/js/ui-strings.js (cat_basis_broad, range_word_broad)
 ### Pexi works with U.S. products
 A product sold in the United States is named and priced in U.S. dollars like a Canadian one, whichever file
 holds it. The names file holds every named U.S. product, subtracting nothing. Coverage is measured on the most
 scanned U.S. products before and after a change (`scripts/us-coverage.mjs`). Whether Pexi is on sale in the U.S.
 App Store is a separate call and stays Jamin's. · 2026-12-26 · *"if it doesn't work for us, make it work"* · log:
-docs/decisions.md#U.S. products: why one in seven had no name
+docs/decisions.md#U.S. products: the names file, and what it did not fix
 Retired wording: none
 Governs: catalogue/src/fetch_us_names.py, app/src/us-names-index.ts
 ### The price pad opens on "Is this a good price?"

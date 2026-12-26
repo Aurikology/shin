@@ -84,6 +84,8 @@ export const WORDS_SYSTEM =
   'brand is the brand, or null when the text does not support one. When what is "unclear" because only a brand is clear, still give the brand. ' +
   'grocery is true for food, drink, and the cleaning, paper, pet and personal care things a grocery store sells. ' +
   'size is a size or count that was read, with its unit, or null. Never guess a size. ' +
+  'When the text gives how many are in the pack or case ("12 cans", "24 x 330 mL", "6 pack"), the shopper is buying the whole pack: ' +
+  'size holds the count and the size of one ("12 x 330 mL"), the range is for the whole pack, never for one of them, and unit names the pack ("case of 12 cans, 330 mL each"). ' +
   'tag_price_cents is the shelf price now if a price was read, tag_was_cents the regular price if a lower price is also shown, ' +
   'and tag_unit what the tag price buys: "each", "lb", "kg" or "100g". For "2 for $5" give the price of one. ' +
   'range_for says what your range buys: "lb", "kg" or "100g" for a thing sold loose by weight, the same as tag_unit when that is a weight; "thing" for everything else, and always for a bag or pack with its own size ("2 lb bag"), priced whole. ' +
@@ -182,8 +184,26 @@ export function withoutKiloTwin(lines: readonly string[]): string[] {
     .filter((line) => /[\p{L}\d]/u.test(line));
 }
 
+/**
+ * How many the pack holds, when that is printed: "12 CANS CANETTES", "24 x 330 mL", "6 pack", "pack of 8". Told to
+ * Claude as a fact of its own: with "12 CANS" only among the words it priced one can of a case (live, 2026-12-26).
+ */
+const COUNTED = 'cans?|canettes?|bottles?|bouteilles?|packs?|pk|ct|count|pieces?|pièces?|pouches|sachets?|bars?|barres?|rolls?|rouleaux|pods?|capsules?|cartons?|boxes|boîtes?|unités?|units?';
+export function packCount(lines: readonly string[]): number | null {
+  for (const line of lines) {
+    const m =
+      new RegExp(`(?<![\\d.,$])(\\d{1,3})\\s*(?:[-\\s]\\s*)?(?:${COUNTED})(?![\\p{L}])`, 'iu').exec(line) ??
+      /(?<![\d.,$])(\d{1,3})\s?[x×]\s?\d+(?:[.,]\d+)?\s?(?:ml|l|g|kg|oz|fl)(?!\p{L})/iu.exec(line) ??
+      /(?:pack|case|box|paquet|caisse|boîte)\s(?:of|de)\s(\d{1,3})(?!\d)/iu.exec(line);
+    const n = m ? Number(m[1]) : 0;
+    if (n >= 2) return n;
+  }
+  return null;
+}
+
 export function buildWordsPrompt(lines: readonly string[], country: string, currency: string, french = false): string {
-  return [`Country: ${country}`, `Currency: ${currency}`, `Shopper reads: ${french ? 'French' : 'English'}`, 'Text read by the camera, one line each:', ...lines.map((l) => JSON.stringify(l))].join('\n');
+  const count = packCount(lines);
+  return [`Country: ${country}`, `Currency: ${currency}`, `Shopper reads: ${french ? 'French' : 'English'}`, ...(count ? [`Printed on it: ${count} in the pack. Price all ${count} together.`] : []), 'Text read by the camera, one line each:', ...lines.map((l) => JSON.stringify(l))].join('\n');
 }
 
 /** Whether a price in cents is written in the words: "1.58", "1 58", "158", "$2", "5 $", "1,299.99", or one of an "N for $M". */
@@ -231,7 +251,7 @@ const GRAMS: Readonly<Record<WeightUnit, number>> = { lb: 453.592, kg: 1000, '10
 const UNITS: ReadonlySet<string> = new Set(['each', 'lb', 'kg', '100g']);
 
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
-export function readWordsAnswer(raw: unknown, lines: readonly string[], currency: string, ceiling: number): Omit<WordsReading, 'askedAt' | 'model'> | null {
+export function readWordsAnswer(raw: unknown, lines: readonly string[], currency: string, ceiling: number, french = false): Omit<WordsReading, 'askedAt' | 'model'> | null {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const o = raw as Record<string, unknown>;
   if (o.what !== 'product' && o.what !== 'kind' && o.what !== 'unclear') return null;
@@ -248,7 +268,10 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   const unit = (typeof o.tag_unit === 'string' && UNITS.has(o.tag_unit) ? o.tag_unit : 'each') as TagUnit;
   const low = cents(o.low_cents, ceiling);
   const high = cents(o.high_cents, ceiling);
-  const rangeUnit = text(o.unit, 80) ?? size ?? 'each';
+  const saidUnit = text(o.unit, 80) ?? size ?? 'each';
+  // A size nobody read is the usual one, and is called that: "one 500 mL bottle" was shown for a case of cans (2026-12-26).
+  const assumed = /\d/.test(saidUnit) && !sizeWasRead(saidUnit, lines) && weightOf(saidUnit) === null;
+  const rangeUnit = assumed ? `${saidUnit}${french ? ', le format habituel' : ', the usual size'}` : saidUnit;
   // What Claude says the range is for; the wording of the unit only when it did not say. A one pound pack of butter is a pack.
   const saidPer = typeof o.range_for === 'string' && o.range_for !== 'thing' && UNITS.has(o.range_for) ? (o.range_for as WeightUnit) : null;
   const readPer = o.range_for === undefined ? weightOf(rangeUnit) : saidPer;
@@ -268,7 +291,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words2-fr' : 'words2', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words3-fr' : 'words3', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */
@@ -348,7 +371,7 @@ export async function askWords(rawLines: readonly unknown[], marketCode: string,
     clearTimeout(timer);
   }
 
-  const checked = readWordsAnswer(value, lines, market.currency, ceiling);
+  const checked = readWordsAnswer(value, lines, market.currency, ceiling, deps.french);
   recordRangeAnswer(storePath, { ...row, model: answeredBy, outcome: checked ? checked.what : 'invalid_json', raw: value ?? null });
   if (!checked) return { ok: false, reason: 'invalid_json' };
   const reading: WordsReading = { ...checked, askedAt, model: answeredBy };

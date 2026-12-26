@@ -8,7 +8,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { askWords, cleanLines, priceWasRead, readWordsAnswer, sizeWasRead, weightOf, withoutKiloTwin } from '../src/words-ask.ts';
+import { askWords, cleanLines, packCount, priceWasRead, readWordsAnswer, sizeWasRead, weightOf, withoutKiloTwin } from '../src/words-ask.ts';
 import { monthlyRangeCalls } from '../src/range-ask-store.ts';
 import type { Provider } from '../src/provider.ts';
 
@@ -172,4 +172,26 @@ test('what the range is for is what Claude says it is, brought to the unit on th
   assert.deepEqual([butter?.range?.per, butter?.tag?.cents], [null, 599]);
   const bag = readWordsAnswer({ ...pack, size: '2 lb' }, ['Carrots', '2 lb', '5.99'], 'CAD', 1e6);
   assert.deepEqual([bag?.range?.per, bag?.tag], ['lb', null]);
+});
+
+test('a case is priced as a case: the printed count goes to Claude as a fact of its own', async () => {
+  // Jamin's box at Costco, 2026-12-26: "12 CANS CANETTES" was among the words, and one can was priced.
+  assert.equal(packCount(['WHITE PEACH', '12 CANS CANETTES', '330 mL']), 12);
+  for (const [line, n] of [['24 x 330 mL', 24], ['6-pack', 6], ['Paquet de 8', 8], ['30 ct', 30], ['12 rouleaux', 12]] as const) assert.equal(packCount([line]), n, line);
+  for (const line of ['330 mL', '$12 cans', '1 bottle', 'ITM. / ART. 2127666', '2% milk', '2.12 Bars', 'Vitamin C 500 mg']) assert.equal(packCount([line]), null, line);
+  const { provider, sent } = fake(CARTON);
+  await askWords(['CHI FOREST', '12 CANS CANETTES', '330 mL'], 'CA', { provider, storePath: store() });
+  assert.match(sent[0].user, /12 in the pack\. Price all 12 together/);
+  assert.match(sent[0].system, /range is for the whole pack/);
+  const single = fake(CARTON);
+  await askWords(['NATREL', '1 L'], 'CA', { provider: single.provider, storePath: store() });
+  assert.doesNotMatch(single.sent[0].user, /in the pack/);
+});
+
+test('a size nobody read is said to be the usual one', () => {
+  const water = { ...CARTON, size: null, unit: 'one 500 mL bottle' };
+  assert.equal(readWordsAnswer(water, ['CHI FOREST', 'ZERO'], 'CAD', 1e6)?.range?.unit, 'one 500 mL bottle, the usual size');
+  assert.equal(readWordsAnswer(water, ['CHI FOREST', 'ZERO'], 'CAD', 1e6, true)?.range?.unit, 'one 500 mL bottle, le format habituel');
+  assert.equal(readWordsAnswer(water, ['CHI FOREST', '500 mL'], 'CAD', 1e6)?.range?.unit, 'one 500 mL bottle');
+  assert.equal(readWordsAnswer({ ...water, unit: 'one pair' }, ['SHOES'], 'CAD', 1e6)?.range?.unit, 'one pair');
 });

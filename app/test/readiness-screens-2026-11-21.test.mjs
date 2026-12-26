@@ -119,7 +119,7 @@ test('5. no answer basis opens by saying what Pexi lacks', () => {
   }
   // The honest label stays: an estimate is still called one.
   assert.match(TABLES.en.vd_prov_claude_typical, /AI estimate|estimated by AI/i);
-  assert.match(TABLES.en.cat_basis_broad, /broad guess/i);
+  assert.match(TABLES.en.cat_basis_broad, /similar items/i);
 });
 
 /* ------------------------------------------------------------------ 6. the You screen */

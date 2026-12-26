@@ -28,17 +28,22 @@ export function printedCode(lines) {
 }
 
 /** Digits that look like part of a barcode: the shopper is aiming at one, so the bars get their full time. */
+/** Words worth a question about a package whose barcode nobody knows: not only digits, a "best before" or a lone word. */
+export const namesSomething = (lines) => (lines ?? []).filter((l) => letters([l]) >= 3).length >= 2;
+
 export const aimsAtCode = (lines) => (lines ?? []).some((l) => /\d{5,}/.test(String(l).replace(/[\s-]/g, '')) && letters([l]) === 0);
 
 /**
  * Reads until the words stop getting better, or READ_MAX_MS. Resolves `{ lines, result }`, or null when no words
- * were seen. `stop()` ends it at once with null. Null itself when this phone cannot read text.
+ * were seen. `stop()` ends it at once with null. Null itself when this phone cannot read text. `codeKnown`: the barcode
+ * has been read already, so its printed digits do not end the reading.
  */
 export function readWords({
   reader = packTextReader({ tickMs: READ_EVERY_MS, firstMs: 0, digits: true }),
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (id) => clearTimeout(id),
   maxMs = READ_MAX_MS,
+  codeKnown = false,
 } = {}) {
   if (!reader) return null;
   let best = null;
@@ -57,7 +62,7 @@ export function readWords({
   reader.start((lines, result) => {
     if (!finish) return;
     // The digits printed under a barcode are the barcode, whatever else is in the frame.
-    if (printedCode(lines)) { finish({ lines, result }); return; }
+    if (!codeKnown && printedCode(lines)) { finish({ lines, result }); return; }
     const score = letters(lines);
     if (score === 0) return;
     // A second frame that reads no more than the first: the picture has settled.

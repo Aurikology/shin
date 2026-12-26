@@ -82,7 +82,7 @@ export function matchesScan(h, query) {
  */
 export function row(h) {
   const isVerdict = h.result?.kind === 'verdict';
-  /* D-240: a range answer with no verdict: its name, its label ("A broad guess") and the range.
+  /* D-240: a range answer with no verdict: its name, its label ("An estimate") and the range.
      No verdict word, no face that judges, no typical price. */
   const range = rangeOf(h);
   if (range) {

@@ -168,7 +168,7 @@ export function rangeOf(entry) {
   return null;
 }
 
-/** The label a range answer wears where a verdict word would go: "A broad guess", "Estimated by AI", ... */
+/** The label a range answer wears where a verdict word would go: "An estimate", "Estimated by AI", ... */
 export function rangeWord(a) {
   if (a.basis === 'fixed_prior') return t('range_word_broad');
   if (a.basis === 'gemini_typical') return t('range_word_ai');

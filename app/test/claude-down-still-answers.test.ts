@@ -23,7 +23,7 @@ import { AnthropicProvider, type MessagesClient } from '../../identify/src/provi
 import { askTypicalRange, rangeBreaker, type RangeAskDeps, type RangeBreaker, type RangeIdentity } from '../../identify/src/range-ask.ts';
 import * as cf from '../src/catalogue-first.ts';
 import type { CanonicalBarcode } from '../src/barcode.ts';
-import { AS_OF, LONELY, WINES, buildWorld, rangeOk, type World } from './range-world.ts';
+import { AS_OF, LONELY, WINES, buildWorld, endsHonestly, type World } from './range-world.ts';
 
 afterEach(() => mock.restoreAll());
 
@@ -103,7 +103,7 @@ const EXPECTED: Record<Fault, string> = {
 };
 
 for (const fault of Object.keys(EXPECTED) as Fault[]) {
-  test(`6.7 ${fault}: every item that needed Claude still answers with a range on the next basis, the failure named`, async () => {
+  test(`6.7 ${fault}: every item that needed Claude still ends on the next basis or with no number, the failure named`, async () => {
     mock.method(console, 'warn', () => {});
     const world = buildWorld();
     const claude = brokenClaude(fault);
@@ -111,10 +111,10 @@ for (const fault of Object.keys(EXPECTED) as Fault[]) {
     const answers = await answerAll(world, ask(claude), fault === 'hang' ? 2000 : 40);
     assert.ok(claude.sent > 0, 'the fault was actually reached');
     for (const a of answers) {
-      assert.ok(rangeOk(a.range), `${a.barcode}: no range (${a.noRangeReason})`);
+      assert.ok(endsHonestly(a), `${a.barcode}: no range (${a.noRangeReason})`);
       assert.notEqual(a.rangeSource, 'claude_typical');
-      assert.ok(a.rangeSource === 'shin_estimate' || a.rangeSource === 'fixed_prior', `${a.barcode}: ${a.rangeSource}`);
-      assert.equal(a.range?.confidence, 'low');
+      // Amended 2026-12-26 (RULINGS "A price range is about the item, or it is not shown"): with nothing known, none.
+      if (a.range) assert.equal(a.range.confidence, 'low');
       // A too-wide pool keeps its own reason (D-233); every other item names the Claude failure.
       if (a.barcode !== '0626990000055') assert.equal(a.noRangeReason, EXPECTED[fault], a.barcode);
     }
@@ -126,7 +126,7 @@ test('6.7 capped: a monthly cap of 0 sends nothing, and every item still answers
   const claude = brokenClaude('outage');
   const answers = await answerAll(world, ask(claude, { monthlyCap: 0 }));
   assert.equal(claude.sent, 0);
-  for (const a of answers) assert.ok(rangeOk(a.range), a.barcode);
+  for (const a of answers) assert.ok(endsHonestly(a), a.barcode);
   assert.ok(answers.filter((a) => a.noRangeReason === 'monthly_cap_reached').length >= 3);
 });
 
@@ -137,7 +137,7 @@ test('6.7 a cap store that cannot be written sends nothing, and every item still
   writeFileSync(blocker, 'not a folder');
   const answers = await answerAll(world, ask(claude, { storePath: join(blocker, 'range-ask.json') }));
   assert.equal(claude.sent, 0);
-  for (const a of answers) assert.ok(rangeOk(a.range), a.barcode);
+  for (const a of answers) assert.ok(endsHonestly(a), a.barcode);
   assert.ok(answers.filter((a) => a.noRangeReason === 'cap_store_error').length >= 3);
 });
 
@@ -150,7 +150,7 @@ test('6.7 breaker: twenty scans while Claude is down send only the threshold, an
   const reasons = new Set<string | null>();
   for (let i = 0; i < 5; i++) {
     for (const a of await answerAll(world, ask(claude, { breaker, storePath: store }))) {
-      if (rangeOk(a.range)) answered += 1;
+      if (endsHonestly(a)) answered += 1;
       reasons.add(a.noRangeReason);
     }
   }

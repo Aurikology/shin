@@ -145,3 +145,15 @@ test('an EAN-13 in the European 20-29 in-store range is left unchanged', () => {
   assert.equal(canonicalGtin('2101234005996'), '2101234005996');
   assert.equal(canonicalBarcode('2101234005996')?.variableMeasure, null);
 });
+
+test('a store\'s own scale label is never named by a public list; an ordinary barcode still is', async () => {
+  // The public list named a made-up deli label "Mananek" and Claude priced it as a 2 L bottle (found in a test run, 2026-12-26).
+  const { answerBarcodeFromCatalogue } = await import('../src/catalogue-first.ts');
+  const told: unknown[] = [];
+  const deps = { lookup: { byGtin: () => null }, prices: null, catalogue: null, country: 'CA', currency: 'CAD',
+    nameElsewhere: async (_: string, step?: object) => { told.push(step); return { ok: false as const, reasons: ['x'], frameWanted: false }; } };
+  const label = canonicalBarcode(WEIGH_1)!;
+  await answerBarcodeFromCatalogue(label, deps as never);
+  await answerBarcodeFromCatalogue(canonicalBarcode('0627990010019')!, deps as never);
+  assert.deepEqual(told.map((s) => (s as { storeOwn?: boolean }).storeOwn), [true, false]);
+});

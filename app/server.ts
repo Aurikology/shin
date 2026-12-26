@@ -121,7 +121,7 @@ import {
   sweepGrounded,
 } from './src/grounded-record.ts';
 import { dailyLatency } from './src/latency.ts';
-import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, type OwnMatch } from './src/own-prices.ts';
+import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, warmPriceNames, type OwnMatch } from './src/own-prices.ts';
 import { checkPricesAtStart, notePricesOpened, pricesHealth } from './src/prices-health.ts';
 import { startFreezeWatch } from './src/freeze-watch.ts';
 import { startFolding } from './src/checkpoints.ts';
@@ -1277,11 +1277,11 @@ interface TypedVerdictContext {
  * barcode would be; no match is priced from the typed words alone, sorted by
  * the catalogue search and, when that finds nothing, asked of Claude once.
  *
- * D-241 / requirement 3.1: the answer always carries a range. A verdict's own bell is that range;
+ * D-241 / requirement 3.1: a verdict's own bell is the range;
  * a too-thin or empty estimate (no verdict) gets the same last rung a no-price barcode gets
- * (`lastRungRange`: the fixed wide bell, `fixed_prior`), which carries no verdict and so no word.
+ * (`lastRungRange`: similar items' prices, or none at all), which carries no verdict and so no word.
  */
-type TypedLast = { range: CatalogueRange; source: ReturnType<typeof lastRungRange>['source'] | 'claude_typical' };
+type TypedLast = { range: CatalogueRange; source: NonNullable<ReturnType<typeof lastRungRange>>['source'] | 'claude_typical' } | null;
 
 async function typedVerdict(
   text: string,
@@ -1515,7 +1515,7 @@ async function typedFromOwnData(
         }
       : // D-235: a typed answer with no barcode ladder behind it still says what its shown verdict stood on;
         // with no verdict, its last-rung range is recorded the way the barcode's is (source 'none', basis named).
-        { ...(shownRange(verdict) ?? (typedRange ? { rangeSource: 'none' as const, rangeBasis: typedRange.last.range.basis } : {})) }),
+        { ...(shownRange(verdict) ?? (typedRange ? { rangeSource: 'none' as const, rangeBasis: typedRange.last?.range.basis ?? null } : {})) }),
     ...verdictRecord(verdict),
     appVersion: telemetry.appVersion,
     platform: telemetry.platform,
@@ -1561,11 +1561,11 @@ async function typedFromOwnData(
       : {}),
     /*
      * D-241 / 3.1: no barcode answer brought a range, so the typed estimate's last rung does. With no
-     * verdict it is the broad guess (`rangeSource` and `range.basis` 'fixed_prior', `confidence: 'low'`),
+     * verdict it is similar items' prices (`rangeSource` and `range.basis` 'fixed_prior', `confidence: 'low'`) or null,
      * the very range a no-price barcode gets, and carries no verdict, so no word is read off it (D-239).
      */
     ...(typedRange
-      ? { range: typedRange.last.range, rangeSource: typedRange.last.source, noRangeReason: typedRange.noRangeReason, rangeAskedAt: typedRange.rangeAskedAt }
+      ? { range: typedRange.last?.range ?? null, rangeSource: typedRange.last?.source ?? null, noRangeReason: typedRange.noRangeReason, rangeAskedAt: typedRange.rangeAskedAt }
       : {}),
     ...shopperReportField(device, named?.code || match?.code || null),
     ...(scanId === null ? {} : { scanId }),
@@ -2180,9 +2180,11 @@ function nameElsewhereFor(opts: {
     const reasons: string[] = [];
     // (0) The offline US names index (catalogue/src/fetch_us_names.py): no network, no rate gate. A hit is named exactly
     // as a live Open Food Facts name is, because the index is a copy of Open Food Facts' own names.
-    const us = lookupUsName(gtin);
+    // A store's own scale label (deli, meat) means something else in every store, so no public list may name it: one
+    // answered "Mananek", a stranger's 2 L bottle, for a made-up label (2026-12-26).
+    const us = step?.storeOwn ? null : lookupUsName(gtin);
     if (us) return { ok: true, named: { name: us.name, brand: us.brand, size: us.size, source: 'open_food_facts' } };
-    const off = await lookupOpenFoodFactsWithReason(gtin);
+    const off = step?.storeOwn ? { product: null, miss: 'store_own_label' } : await lookupOpenFoodFactsWithReason(gtin);
     if (off.product) {
       return { ok: true, named: { name: off.product.name, brand: off.product.brand, size: off.product.size, source: 'open_food_facts' } };
     }
@@ -3647,7 +3649,8 @@ export const server = createServer(async (req, res) => {
         );
         return json(200, {
           kind: 'catalogue',
-          outcome: answer.outcome,
+          // A store's own name is a name: `not_in_catalogue` here tells the phone Pexi does not know the product.
+          outcome: answer.outcome === 'not_in_catalogue' && answer.storeIdentity ? 'named_outside_catalogue' : answer.outcome,
           barcode: answer.barcode,
           identity: answer.identity ?? answer.storeIdentity ?? null,
           ...(answer.identitySource ? { identitySource: answer.identitySource } : {}),
@@ -5278,7 +5281,7 @@ const BRIDGE = isBridge();
  * or a phone, opens a fresh connection for its next request, and the kernel can hand that to the new server.
  */
 if (BRIDGE) server.prependListener('request', (_req, res) => res.setHeader('connection', 'close'));
-const warmDeps = { pricesPath: PRICES_DB_PATH, catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => refreshChains(defaultPricesPath(), CHAIN_NAMES) };
+const warmDeps = { pricesPath: PRICES_DB_PATH, names: () => warmPriceNames(defaultPricesPath()), catalogue: () => catalogueDb, currencies: ['CAD', 'USD'], chains: () => refreshChains(defaultPricesPath(), CHAIN_NAMES) };
 /*
  * D-313: WARM BEFORE OPENING, WHEN SOMEBODY ELSE IS ANSWERING (src/handoff.ts). The bridge always builds its caches
  * first; the live server does only when a bridge is on the port. With nobody else answering it opens at once, as

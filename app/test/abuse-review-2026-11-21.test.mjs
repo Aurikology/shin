@@ -41,6 +41,7 @@ const ADMIN = 'admin-token-for-the-abuse-tests-0001';
 const CAP = 1000;
 const h = await boot({
   products: 10,
+  priced: true,
   consent: true,
   env: {
     SHIN_FREE_SCANS_PER_WEEK: '10',

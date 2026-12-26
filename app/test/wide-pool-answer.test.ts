@@ -207,8 +207,8 @@ test('D-235: a wide leaf set aside while the verdict stands on the narrow parent
 });
 
 /* Jamin, 2026-12-25: a drink on the shelf at $4.00 read "$5.76 to $17.35" while the sheet listed similar items from
-   $4.09. The fixed range is for an item with no similar prices at all. */
-test('a broad guess follows the similar items it has, and is the fixed one only when it has none', async () => {
+   $4.09. On 2026-12-26 the same fixed range came back over a case of sparkling water: "why would pexi give a broad guess". */
+test('the range follows the similar items it has, and with none there is no range', async () => {
   const drinks = [409, 436, 599, 624, 624, 899, 1299];
   const { out } = await logged(() => scan(world(drinks, LEAF_OTHERS), {}, 400));
   assert.equal(out.answer.verdict, null);
@@ -216,5 +216,9 @@ test('a broad guess follows the similar items it has, and is the fixed one only 
   assert.equal(out.answer.range?.highCents, 1083);
   assert.equal(out.answer.range?.n, 7);
   const { out: none } = await logged(() => scan(world([], LEAF_OTHERS), {}, 400));
-  assert.deepEqual([none.answer.range?.lowCents, none.answer.range?.highCents, none.answer.range?.n], [576, 1735, 0]);
+  assert.equal(none.answer.range, null);
+  assert.equal(none.answer.rangeSource, null);
+  assert.equal(none.answer.noRangeReason, 'no_shin_prices');
+  assert.equal(none.record.failureClass, 'no_price', 'an answer with no price was counted as one of the free scans');
+  assert.equal(out.record.failureClass, null);
 });

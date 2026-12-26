@@ -20,7 +20,7 @@ const OUT = process.env.OUT ?? tmpdir();
 const lang = process.env.LANG_ ?? 'en';
 const tmp = mkdtempSync(join(tmpdir(), 'words-walk-'));
 for (const s of await pathSettings()) process.env[s.env] = join(tmp, s.name);
-Object.assign(process.env, { PORT: '0', SHIN_CATALOGUE_FIRST: '1', SHIN_FREE_SCANS_PER_WEEK: '6' });
+Object.assign(process.env, { PORT: '0', SHIN_CATALOGUE_FIRST: '1', SHIN_FREE_SCANS_PER_WEEK: '7' });
 delete process.env.ANTHROPIC_API_KEY;
 delete process.env.SHIN_INVITE_CODE;
 
@@ -46,7 +46,8 @@ const claude = [
   [/orange/i, { ...none, what: 'kind', name: 'cara cara oranges', tag_price_cents: 158, tag_was_cents: 299, tag_unit: 'lb', low_cents: 249, high_cents: 399, unit: 'per lb' }],
   [/air max 95/i, { ...none, what: 'product', name: 'Air Max 95 shoes', brand: 'Nike', low_cents: 20000, high_cents: 25000, unit: 'one pair' }],
   [/air max/i, { ...none, what: 'product', name: 'Air Max 90 shoes', brand: 'Nike', low_cents: 15000, high_cents: 19000, unit: 'one pair' }],
-  [/rice/i, { ...none, what: 'product', name: 'Jasmine Rice', brand: 'Golden Phoenix', grocery: true, size: '8 kg', low_cents: 1999, high_cents: 2799, unit: '8 kg bag' }],
+  [/\brice/i, { ...none, what: 'product', name: 'Jasmine Rice', brand: 'Golden Phoenix', grocery: true, size: '8 kg', low_cents: 1999, high_cents: 2799, unit: '8 kg bag' }],
+  [/sparkling/i, { ...none, what: 'product', name: 'Lime sparkling water', grocery: true, size: '12 x 330 ml', low_cents: 599, high_cents: 899, unit: 'case of 12 cans' }],
   [/yamaha/i, { ...none, what: 'unclear', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
 ];
 const { server, setCatalogueForTests, setCatalogueFirstForTests } = await file('server.ts');
@@ -161,6 +162,15 @@ try {
   check('and is free', await used() === 2, await used());
   await home();
 
+  await see('YAMAHA'); await press(); await until('texting', 9000);
+  await p.locator('[data-textroute-input]').fill('Zzzq unknown'); await p.locator('[data-textroute-input]').press('Enter');
+  await until('result', 12000); await p.waitForTimeout(700); await shot('5b-no-price');
+  console.log('     no price:', (await text('.sheet') ?? '').replace(/\s+/g, ' ').slice(0, 260));
+  check('a name nobody knows shows no number', !/\$\d/.test(await text('.sheet') ?? ''), await text('.sheet'));
+  check('uses no scan', await used() === 2, await used());
+  check('and the way on is the package, not a barcode that failed', await p.locator('.sheet .actions-primary [data-act="cancel-scan"]').innerText().then((x) => /package|emballage/.test(x), () => false));
+  await home();
+
   const rows = () => p.evaluate(async () => (await import('/js/store.js')).get().history.map((h) => h.query?.text));
   const kept = (await rows()).length;
   await see('NIKE', 'AIR MAX 95', 'M 10'); await press(); await until('reading');
@@ -171,6 +181,15 @@ try {
   check('digits under a barcode are the barcode', await p.waitForFunction(() => /Maple Cola/.test(document.querySelector('#screen')?.innerText ?? ''), null, { timeout: 9000 }).then(() => true, () => false), await state());
   await p.waitForTimeout(500); await shot('6-digits');
   await p.reload(); await p.waitForTimeout(3500);
+
+  const kept2 = asks;
+  await see('0688888888882', 'SPARKLING WATER', 'LIME', '12 x 330 ML'); await press(); // nobody has it, but the box says what it is
+  check('an unknown barcode is priced from the words on the box, in the same press', await until('result', 12000), await state());
+  await p.waitForTimeout(700); await shot('7a-unknown-words');
+  check('named, for the whole case', /sparkling water/i.test(await text('[data-dist-name]') ?? '') && /12 cans/.test(await text('[data-words-unit]') ?? ''), [await text('[data-dist-name]'), await text('[data-words-unit]'), lastAsk]);
+  check('with one question to Claude', asks === kept2 + 1, asks - kept2);
+  check('and the name kept for that barcode', Boolean(await p.evaluate(async () => (await import('/js/store.js')).nameOfCode('0688888888882'))), await p.evaluate(async () => (await import('/js/store.js')).nameOfCode('0688888888882')));
+  await home();
 
   await see('0699999999992'); await press(); // a barcode nobody has
   check('an unknown barcode asks for the name', await until('texting', 12000), await state());

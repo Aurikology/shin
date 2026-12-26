@@ -234,8 +234,10 @@ const MARKETS: Readonly<Record<string, { country: string; currency: string }>> =
 
 export const RANGE_SYSTEM =
   'You estimate the typical shelf price range of one retail product in one country. ' +
-  'Answer only from what you already know. If you do not know this product well enough to give a range ' +
-  'a shopper in that country would recognise, set known to false and set both prices to null. ' +
+  'Answer only from what you already know. If you do not know this exact product, judge it by what its kind of product ' +
+  'sells for in that country, at that size and from that sort of brand, and set confidence to low. If no size is stated, ' +
+  'use the size it is most often sold in and name that size in unit. Set known to false, with both prices null, only when ' +
+  'the words do not say what the thing is. ' +
   'Prices are integer cents in the currency you are told, before sales tax, for exactly the size named. ' +
   'Never convert from another currency.';
 

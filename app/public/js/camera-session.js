@@ -108,6 +108,20 @@ export function release() {
   held = null;
 }
 
+/**
+ * Lays the picture out again when the app is back on screen: the same stream, taken off the video and put back, so the
+ * phone sizes it to the screen from nothing. Jamin's iPhone, 2026-12-26: straight after switching apps the camera
+ * picture was a narrow column with black either side. False when there was no running picture to lay out.
+ */
+export function relayout(video) {
+  const stream = video?.srcObject;
+  if (!stream || !live(stream)) return false;
+  video.srcObject = null;
+  video.srcObject = stream;
+  video.play?.()?.catch?.(() => {});
+  return true;
+}
+
 /* The app going away (closed, or put in the background on a phone that unloads
    it) gives the camera back: a kept stream is for page changes inside the app,
    never for holding the sensor while nobody is looking. */

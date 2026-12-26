@@ -90,3 +90,18 @@ test('a denied permission sets cameraDenied, which showInitialIdleContent reads 
   assert.match(ifBlock, /cameraDenied = false;/, 'the denial line is not one-time: the flag is never cleared');
   assert.match(ifBlock, /dockSay\('idle', 'cam_camera_denied', \{\}, 'idle-breath'\);/, 'the denial does not say the dedicated cam_camera_denied line');
 });
+
+/* Jamin's iPhone, 2026-12-26: back from another app, the camera picture was a narrow column between black bars. */
+test('coming back to the app puts the running picture on the screen again, and leaves a stopped one alone', async () => {
+  const { relayout } = await import('../public/js/camera-session.js');
+  const stream = (readyState) => ({ getTracks: () => [{ readyState }] });
+  const set = [];
+  const video = (s) => ({ cur: s, get srcObject() { return this.cur; }, set srcObject(v) { this.cur = v; set.push(v); }, play: async () => { set.push('play'); } });
+  const live = stream('live');
+  assert.equal(relayout(video(live)), true);
+  assert.deepEqual(set, [null, live, 'play']);
+  assert.equal(relayout(video(stream('ended'))), false);
+  assert.equal(relayout(video(null)), false);
+  assert.equal(set.length, 3);
+  assert.match(CAMERA, /else cameraSession\.relayout\(video\)/);
+});

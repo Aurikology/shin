@@ -15,6 +15,7 @@ import { setEntitlementFetchForTests } from '../src/scan-quota.ts';
 
 const h = await boot({
   products: 5,
+  priced: true,
   consent: true,
   env: {
     SHIN_FREE_SCANS_PER_WEEK: '3',

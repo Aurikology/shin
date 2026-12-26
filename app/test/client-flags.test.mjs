@@ -240,6 +240,8 @@ function runOnBarcode(flags, consentPhotos) {
     const PREVIEW_WAIT_MS = 0, sessionMisses = { record: () => false };
     let dead = false, gen = 0;
     const stopBarcodeLook = () => {}; // 2026-11-10: a read ends any press still looking
+    let packWords = null; const stopPackWords = () => {}, readWords = () => null, PACK_WORDS_MS = 0; // 2026-12-26: the words around the barcode
+    store.nameOfCode = () => null;
     let barcodeInFlight = false, scanBarcode = null, hintTimer = null, scanPressTimer = null, torchAckTimer = null, torchAckActive = false, pendingEscalation = null, coachKey = null, scanThumb = null, scanFrame = null;
     ${src}
     return onBarcode;

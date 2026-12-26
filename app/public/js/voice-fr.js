@@ -520,6 +520,11 @@ export const LINES_FR = {
     warm: () => "Je n'ai pas encore de prix pour celui-ci. Scanne son code-barres et je vais le chercher.",
     blunt: () => 'Pas encore de prix. Scanne le code-barres.',
   },
+  cam_text_no_price_words: {
+    deadpan: () => "Vise le nom sur l'emballage et touche Vérifier le prix.",
+    warm: () => "Montre-moi le nom sur l'emballage et touche Vérifier le prix. Je vais le lire.",
+    blunt: () => "Montre-moi le nom. Touche Vérifier le prix.",
+  },
   cam_notthis_failed: {
     deadpan: () => "Je n'ai pas pu retourner regarder.",
     warm: () => "Je n'ai pas pu retourner regarder là. La première réponse tient toujours.",

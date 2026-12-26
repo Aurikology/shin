@@ -157,26 +157,22 @@ test('control: an Open Food Facts product with no price IS asked of the model, s
   assert.equal(r.rangeSource, 'claude_typical');
 });
 
-test('Icecat only: a barcode scan answers with the broad guess and the model is never called', async () => {
+test('Icecat only: a barcode scan names the product with no number, and the model is never called', async () => {
   const before = asks.length;
   const r = await byBarcode(ICECAT);
   assert.equal(asks.length - before, 0, 'an Icecat-only identity was sent to the model');
   assert.equal(r.identity?.name, 'Glimmer Ice Cola', 'the product is still named from Icecat');
   assert.equal(r.verdict, null);
-  assert.equal(r.rangeSource, 'fixed_prior');
-  assert.equal(r.range?.basis, 'fixed_prior');
-  assert.equal(r.range?.confidence, 'low');
-  assert.ok(r.range.lowCents > 0 && r.range.lowCents < r.range.highCents);
+  assert.equal(r.range, null, 'amended 2026-12-26: no price and nothing similar is no range');
   assert.equal(r.noRangeReason, 'no_shin_prices');
 });
 
-test('Icecat only: the same product, typed by name, answers with the broad guess and the model is never called', async () => {
+test('Icecat only: the same product, typed by name, is named with no number and the model is never called', async () => {
   const before = asks.length;
   const r = await byName('Glimmer Ice Cola');
   assert.equal(asks.length - before, 0, 'an Icecat-only identity was sent to the model');
   assert.equal(r.ownMatch?.code, ICECAT);
-  assert.equal(r.rangeSource, 'fixed_prior');
-  assert.equal(r.range?.basis, 'fixed_prior');
+  assert.equal(r.range ?? null, null);
 });
 
 test('control: the same product typed by name from an Open Food Facts row is asked', async () => {

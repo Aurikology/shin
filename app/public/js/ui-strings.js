@@ -302,9 +302,9 @@ const EN = {
   cat_basis_category_bare: 'From similar products',
   cat_basis_cross_border: "From this item's prices across the border",
   cat_basis_ai: 'Estimated by AI',
-  cat_basis_broad: "Pexi's broad guess for items like this", // 2026-11-21 (business rank 10): say what Pexi knows, not what it lacks
+  cat_basis_broad: 'From prices of similar items', // 2026-12-26: a range is about the item or it is not shown (RULINGS)
   /* D-240: the short label a saved or past range answer wears instead of a verdict word. Never a typical price. */
-  range_word_broad: 'A broad guess',
+  range_word_broad: 'An estimate',
   range_word_ai: 'Estimated by AI',
   range_word_estimate: 'An estimate',
   range_word_own: "From Pexi's own prices",
@@ -605,6 +605,7 @@ const EN = {
   cam_hist_alt: (f) => `Your last ${f.n} prices for this item, oldest first.`,
   cam_scan_barcode: 'Check price',
   cam_scan_the_barcode: 'Scan the barcode',
+  cam_scan_the_package: 'Point at the package',
   // The torch setting on the You screen (item 11).
   you_torch_group: 'Flash',
   you_torch_auto: 'Auto',
@@ -1238,8 +1239,8 @@ const FR = {
   cat_basis_category_bare: 'D’après des produits semblables',
   cat_basis_cross_border: 'D’après les prix de cet article de l’autre côté de la frontière',
   cat_basis_ai: 'Estimé par l’IA',
-  cat_basis_broad: 'L’estimation large de Pexi pour ce genre d’article',
-  range_word_broad: 'Une estimation large',
+  cat_basis_broad: 'D’après les prix d’articles semblables',
+  range_word_broad: 'Une estimation',
   range_word_ai: 'Estimé par l’IA',
   range_word_estimate: 'Une estimation',
   range_word_own: 'D’après les prix de Pexi',
@@ -1475,6 +1476,7 @@ const FR = {
   cam_hist_alt: (f) => `Tes ${f.n} derniers prix pour cet article, du plus ancien au plus récent.`,
   cam_scan_barcode: 'Vérifier le prix',
   cam_scan_the_barcode: 'Scanner le code-barres',
+  cam_scan_the_package: 'Viser l’emballage',
   you_torch_group: 'Flash',
   you_torch_auto: 'Auto',
   you_torch_off: 'Éteint',

@@ -264,6 +264,7 @@ test('D-241: a typed name with no match names the words and offers the barcode, 
     assert.ok(!html.includes(say('refuse_unknown_why')), `${p}: "Type what it is and I will look it up" is still said`);
     assert.ok(!html.includes(say('refuse_unknown')), `${p}: the title says Pexi could not tell what it is`);
     assert.match(html, /kraft dinner original 225g/, `${p}: the typed words are not named`);
+    assert.ok(!html.includes(t('cam_refused_sentence')), `${p}: a typed miss says "Refused"`);
     assert.match(html, new RegExp(`data-act="cancel-scan"[^>]*>${t('cam_scan_the_barcode')}<`), `${p}: no way back to scan the barcode`);
   }
   setPersonality('deadpan');

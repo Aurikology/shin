@@ -486,9 +486,11 @@ function likeWord(q: readonly string[]): string | null {
 const SCAN_TIMEOUT_MS = 20_000;
 let scanWorker: Worker | null = null;
 let scanSeq = 0;
+const indexWaiting: ((ready: boolean) => void)[] = [];
 const scanWaiting = new Map<number, { resolve: (rows: PriceNameRow[]) => void; reject: (err: Error) => void; timer: NodeJS.Timeout }>();
 
 function failAllScans(err: Error): void {
+  for (const done of indexWaiting.splice(0)) done(false);
   for (const [id, w] of scanWaiting) {
     clearTimeout(w.timer);
     scanWaiting.delete(id);
@@ -498,14 +500,21 @@ function failAllScans(err: Error): void {
 
 /** Keeps the process waiting for the worker only while a scan is out; Node re-refs a worker on its message traffic. */
 function holdWorker(w: Worker): void {
-  if (scanWaiting.size > 0) w.ref();
+  if (scanWaiting.size > 0 || indexWaiting.length > 0) w.ref();
   else w.unref();
 }
 
 function startScanWorker(): Worker {
   const w = new Worker(new URL('./own-prices-worker.ts', import.meta.url));
   /* ref only while a scan is out (see `holdWorker`); an idle worker must never keep the server or a test run alive */
-  w.on('message', (msg: { id: number; rows?: PriceNameRow[]; error?: string }) => {
+  w.on('message', (msg: { id: number; rows?: PriceNameRow[]; error?: string; indexed?: string; indexFault?: string }) => {
+    if (msg.indexed !== undefined || msg.indexFault !== undefined) {
+      if (msg.indexFault !== undefined) console.error(`[own-prices] the name index is not in use, typed searches read the whole file: ${msg.indexFault}`);
+      const waiting = indexWaiting.splice(0);
+      for (const done of waiting) done(msg.indexed !== undefined);
+      holdWorker(w);
+      return;
+    }
     const waiting = scanWaiting.get(msg.id);
     if (!waiting) return;
     clearTimeout(waiting.timer);
@@ -523,6 +532,23 @@ function startScanWorker(): Worker {
     failAllScans(new Error('the price scan thread stopped'));
   });
   return w;
+}
+
+/**
+ * Has the scan thread index the names in this prices file (own-prices-index.ts), or catch up with it. Resolves true once
+ * searches use the index, false when it could not be built; either way every search is still answered.
+ */
+export function warmPriceNames(path: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    try {
+      scanWorker ??= startScanWorker();
+      indexWaiting.push(resolve);
+      scanWorker.postMessage({ warm: path });
+      holdWorker(scanWorker);
+    } catch {
+      resolve(false);
+    }
+  });
 }
 
 /** Runs `scanPriceNames` on a worker thread. Rejects on a worker fault or after SCAN_TIMEOUT_MS. */

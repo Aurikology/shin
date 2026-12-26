@@ -95,6 +95,15 @@ export const PATHS: readonly (readonly string[])[] = [[], COOKIES, WINES, LONELY
 export const EXTRA_CODES = ['0068100084245', '4006381333931', '012345678905', '9999999999994'];
 
 /** Whole cents, 0 < low <= high, a currency string. */
+/**
+ * The ending every named item gets since 2026-12-26 (RULINGS "A price range is about the item, or it is not shown"): a
+ * range drawn from something (the item's prices, similar items, Claude), or no range, no verdict and the reason why.
+ */
+export function endsHonestly(a: Pick<cf.CatalogueAnswer, 'range' | 'verdict' | 'rangeSource' | 'noRangeReason'>): boolean {
+  if (a.range === null) return a.verdict === null && a.rangeSource === null && Boolean(a.noRangeReason);
+  return rangeOk(a.range) && (a.rangeSource !== 'fixed_prior' || (a.range.n ?? 0) > 0);
+}
+
 export function rangeOk(range: cf.CatalogueRange | null): boolean {
   return (
     range !== null &&

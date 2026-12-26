@@ -131,6 +131,8 @@ export type FailureClass =
   | 'model_client_error'
   | 'spend_cap_reached'
   | 'not_in_catalogue'
+  /** The product was named and no price could be said about it (catalogue-first.ts, 2026-12-26). Never counted against the free scans. */
+  | 'no_price'
   /**
    * ITEM 2 (docs/scanner-build-order-2026-09-19.md section 2). A barcode that
    * fails the GS1 check digit in every zero-pad form (`app/src/barcode.ts`,

@@ -98,12 +98,13 @@ const scan = async (gtin: string, headers: Record<string, string> = {}) => {
   return (await r.json()) as Record<string, any>;
 };
 
-test('no yes on the request: nothing goes to Claude, and the scan still ends in a range', async () => {
+test('no yes on the request: nothing goes to Claude, and the scan still names the product', async () => {
   const before = asked.length;
   const body = await scan('0627990010019');
   assert.equal(asked.length, before, 'a product name went to Claude with no yes');
-  assert.ok(body.range, 'a shopper who said no got no range');
-  assert.equal(body.range.basis, 'fixed_prior', 'the answer is not the broad guess');
+  // Amended 2026-12-26: Pexi has no price for it and nothing similar, so there is no number to show.
+  assert.ok(body.identity?.name, 'a shopper who said no got no name');
+  assert.equal(body.range, null);
   assert.equal(body.rangeAskedAt ?? null, null);
 });
 

@@ -42,7 +42,7 @@ import { usableVerdict, shopperOf, shopperFor, multipleOf, multipleShown, zoneCu
 import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
 import { packName, packTextReader } from '../pack-name.js';
-import { readWords, printedCode, aimsAtCode, READ_MAX_MS } from '../words-read.js';
+import { readWords, printedCode, aimsAtCode, namesSomething, READ_MAX_MS } from '../words-read.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
 import { render as renderProse, renderLines } from '../prose.js';
@@ -107,6 +107,8 @@ export const MIN_CAPTURE_INTERVAL_MS = 1200;
 export const BARCODE_LOOK_MS = 2500;
 /** With words read and no barcode in sight, a press goes on the words after this long: long enough for a barcode in view to win. */
 export const WORDS_AFTER_MS = 1200;
+/** Longest the words around a barcode are looked for. */
+export const PACK_WORDS_MS = 2000;
 
 /**
  * Pure so the arithmetic is checked without a DOM: `lastCaptureAt` of 0 means
@@ -1125,7 +1127,7 @@ function refusalSheet(r, scenario, categoryLabels = [], keepable = null, opts = 
              keep_it_ack, which has all three. */
           ? `<button type="button" class="pill solid" data-act="keepit">${escapeHtml(t('cam_keep_it'))}</button>`
           : typedText
-            ? `<button type="button" class="pill solid" data-act="cancel-scan">${escapeHtml(t('cam_scan_the_barcode'))}</button>`
+            ? `<button type="button" class="pill solid" data-act="cancel-scan">${escapeHtml(t(opts.words ? 'cam_scan_the_package' : 'cam_scan_the_barcode'))}</button>`
           : isNoIdentity || isModelDown || isThrottled
             ? `<button type="button" class="pill solid" data-act="typeit">${escapeHtml(t('cam_type_what_it_is'))}</button>`
             : `<button type="button" class="pill solid" data-act="correct">${escapeHtml(t('cam_correct_it'))}</button>`
@@ -1150,7 +1152,7 @@ function refusalSheet(r, scenario, categoryLabels = [], keepable = null, opts = 
         <p class="detail">${escapeHtml(isCategory ? categoryShort : renderProse(r.structuredDetail, r.detail))}</p>
         ${repairBlock}
         ${priceRouteBtn(opts.priceRoute)}
-        <p class="itemname">${escapeHtml(r.identity ? r.identity.label : scenario?.unchecked && scenario?.text ? scenario.text : typedText ?? t('cam_no_confident_match'))} &middot; ${
+        ${/* A typed miss has said its words in the title: "Refused." under them only blamed the shopper (2026-12-26). */ typedText ? '' : `<p class="itemname">${escapeHtml(r.identity ? r.identity.label : scenario?.unchecked && scenario?.text ? scenario.text : t('cam_no_confident_match'))} &middot; ${
           /*
            * `refusalLabel` restates the reason as a full sentence, e.g.
            * "Refused. The photo reader took too long." -- exactly the fact
@@ -1161,14 +1163,13 @@ function refusalSheet(r, scenario, categoryLabels = [], keepable = null, opts = 
            * (the plain word "Refused") without repeating the one it does not
            * need to say twice.
            */
-          // D-241: "I could not identify it" is false of words the shopper typed; the plain word stays.
-          isModelDown || typedText ? t('cam_refused_sentence') : refusalLabel(r.reason)
-        }</p>
+          isModelDown ? t('cam_refused_sentence') : refusalLabel(r.reason)
+        }</p>`}
       </div>
       <div class="sheet-half">
         ${r.evidence.length
           ? `<p class="because">${say('refuse_evidence_some')}</p>${provenance(r.evidence)}`
-          : `<p class="because">${say('refuse_evidence_none')}</p>`}
+          : typedText ? '' : `<p class="because">${say('refuse_evidence_none')}</p>`}
         ${r.evidenceNote
           ? `<details class="why"><summary>${escapeHtml(t('cam_why'))}</summary><p class="detail">${escapeHtml(r.evidenceNote)}</p></details>`
           : ''}
@@ -2767,7 +2768,7 @@ export default {
              feed would be chrome for its own sake. -->
         <h1 class="sr-only" tabindex="-1">${escapeHtml(t('cam_label'))}</h1>
         <div class="feed">
-          <video class="feed-video" playsinline muted autoplay></video>
+          <video class="feed-video" playsinline muted autoplay disablepictureinpicture></video>
           <div class="feed-fallback" aria-hidden="true">
             <span class="shelf s1"></span><span class="shelf s2"></span><span class="shelf s3"></span>
           </div>
@@ -3009,6 +3010,7 @@ export default {
     let typedAhead = null;
     /** The package text reading under way on the name sheet, if any (togglePackText). */
     let wordsRead = null; // the reading under way for this press
+    let packWords = null; // { code, done, stop }: the words around a barcode just read, for when nobody knows it
     let wordsFor = null; // { code, cents }: the barcode whose package the next press reads
     let fixing = null; // { scanId, code, cents }: the answer whose name is being put right
     /* The frame a misread falls back to, held from `onMisread` until `catalogueLookup` sends it. */
@@ -3401,6 +3403,28 @@ export default {
       const reading = wordsRead;
       wordsRead = null;
       reading?.stop();
+    }
+
+    function stopPackWords() {
+      const reading = packWords;
+      packWords = null;
+      reading?.stop();
+    }
+
+    /**
+     * A barcode nobody knows goes on to the words around it, in the same press (Jamin at Costco, 2026-12-26: a case of
+     * sparkling water ended at an empty name field). The name step is only for a package with nothing readable on it.
+     */
+    async function wordsForUnknown(reading, { cents, code, fresh }) {
+      const mine = ++gen;
+      setState('reading');
+      slot.innerHTML = workingSheet(t('words_reading'), 0);
+      mounted();
+      const seen = await reading.done;
+      if (dead || mine !== gen) return;
+      track('unknown_barcode_words', { code, lines: seen?.lines.length ?? 0 });
+      if (seen && namesSomething(seen.lines)) { void askWords(seen.lines, { result: seen.result, code, cents }); return; }
+      askNameForUnknownBarcode(cents, code, { fresh });
     }
 
     /** "Read the package" on the name step: back to the live camera, and the next press reads the words for this barcode. */
@@ -4068,6 +4092,10 @@ export default {
          before typing one. The price follows the scan later (`submitHeld`, `fileShelfPrice`). */
       const mine = beginHeld(read.value);
       mine.wantsPad = openNow;
+      // Read now, while the package is still in front of the camera; dropped as soon as the barcode is known.
+      stopPackWords();
+      const around = store.nameOfCode(read.value) ? null : readWords({ codeKnown: true, maxMs: PACK_WORDS_MS });
+      packWords = around && { code: read.value, ...around };
       const holdGen = gen;
       // R-36: ask what this barcode is while the capture hold runs.
       nameCapturedCode(read.value);
@@ -4339,6 +4367,7 @@ export default {
           return;
         }
         if (!named) return;
+        if (packWords?.code === code) stopPackWords(); // somebody knows it: nothing to read
         mine.label = named.label;
         mine.query = named.query;
         if (held && held.code === code && !held.name) { held.name = named.label; paintHeld(); }
@@ -4573,6 +4602,12 @@ export default {
         typedAfterPad = null;
         manualSearch = false;
         void runTypedSearch(named, scanShelfCents, true, { skipPicks: true });
+        return;
+      }
+      if (code && packWords?.code === code) {
+        const reading = packWords;
+        packWords = null;
+        void wordsForUnknown(reading, { cents: scanShelfCents, code, fresh });
         return;
       }
       unknownCode = code;
@@ -5962,6 +5997,7 @@ export default {
       wordsFor = null;
       fixing = null;
       stopWords();
+      stopPackWords();
       unknownCode = null; // a name typed after a walk-away must not be filed against the old barcode
       // Drops the eye's pick AND any arming the shopper walked away from, so
       // coming back to the viewfinder is never mid-read.
@@ -7105,8 +7141,8 @@ export default {
         });
         return;
       }
-      /* D-241: no bell, but a range (the broad guess for a typed name nothing matched, or a
-         product with no price yet): the same range sheet a barcode's broad guess gets, drawn
+      /* D-241: no bell, but a range (similar items for a typed name, or a
+         product with no price yet): the same range sheet a barcode's similar-items range gets, drawn
          `reading`, no haptic, nothing placed against it, and written to history (D-240). */
       if (!(id.found && id.grounded) && usableRange(id?.range)) {
         const m = id.ownMatch ?? null;
@@ -7149,14 +7185,14 @@ export default {
         {
           kind: 'refusal',
           reason: 'no_identity',
-          detail: say('cam_text_no_own_price'),
+          detail: say(packTextReader() ? 'cam_text_no_price_words' : 'cam_text_no_own_price'),
           identity: null,
           evidence: [],
         },
         null,
         supportedCategories,
         null,
-        { priceRoute: false, typedText: text },
+        { priceRoute: false, typedText: text, words: packTextReader() !== null },
       );
       playRefusalLanding(slot);
       setState('result');
@@ -7705,6 +7741,7 @@ export default {
     // rather than leaking one listener per camera mount.
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) trackScanAbandonedIfMidScan('backgrounded');
+      else cameraSession.relayout(video);
     }, { signal: listeners.signal });
 
     /*
@@ -7750,6 +7787,7 @@ export default {
       eye?.stop();
       stopCamera(stream);
       stopWords();
+      stopPackWords();
       stopCaptureQueue();
       stopShelfCapture();
       clearTimeout(hintTimer);

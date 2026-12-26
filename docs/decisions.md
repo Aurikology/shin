@@ -3555,15 +3555,34 @@ estimate, a saved answer for the same words, and five free name fixes per answer
 **Reverses if:** on phones, more than about one words answer in five is put right or marked wrong (switch it off from the
 server with `packtext`), or its Claude cost passes what the scan limit was priced for.
 
-## U.S. products: why one in seven had no name
+## U.S. products: the names file, and what it did not fix
 **Date:** 2026-12-26 · **Status:** active
 
-Checked on the live server with the 393 most scanned U.S. products: 334 (85%) had a name, 242 (62%) had U.S. prices of their
-own, 92 were named and got an estimate, 59 had neither. The file of U.S. names left out anything also tagged as sold in Canada
-and anything the Canadian catalogue held on the day the file was built, so a product that later left the catalogue was in
-neither. That explained only 15 of the 59: the Parquet the file is built from has no row at all for the other 44, Lay's
-Classic and Dasani among them, though Open Food Facts has both. Its daily export does, so a second step adds them
-(`catalogue/src/add_us_export.py`). Measured on the finished file: 392 of the 393 have a name; the server reads it only after a catalogue miss, so nothing is
-answered twice. What is still in no list is answered by the words on the package, in U.S. dollars.
+On the 393 most scanned U.S. products the names file had 334 (85%), and 59 were in neither it nor the Canadian catalogue. The
+file left out anything also sold in Canada, and the Parquet it is built from has no row at all for 44 of the 59 (Lay's Classic,
+Dasani). A second step adds them from Open Food Facts' daily export (`catalogue/src/add_us_export.py`): 392 of 393.
+
+**Corrected the same day:** this was first written as "one in seven had no name", which was wrong for shoppers. Asked on the
+live server, 58 of those 59 were already named by the live Open Food Facts lookup (median 791 ms). So the bigger file makes
+those scans faster and keeps them working when that service is down; it did not make 59 dead products live.
 
 **Reverses if:** the file grows past what the server's disk allows.
+
+## No price range that is not about the item
+**Date:** 2026-12-26 · **Status:** active
+
+Jamin, at Costco with build 19: a case of sparkling water was read as "ULANUIE ENELEPINED eOMEL0 Z" and answered "$5.76 to
+$17.35, Pexi's broad guess for items like this". *"why would pexi give a broad guess"*. The range was one fixed pair of numbers,
+the same for every item nothing could place. It told him nothing and looked like an answer.
+
+**What it replaces.** Aurik's 2026-11-01 calls on D-240 (*"Save it, show range"*) and D-241 (*"Broad guess range."*), under
+their own condition, "testers read a saved broad guess as a real price judgement", and in RULINGS: *Ranges start broad while
+data is thin*; *It ALWAYS gives this answer; the one exception is a shopper who has run out of scans*; and the name step as the
+first thing an unknown barcode shows (*the shopper is told at once, before the price pad, and offered the next step there*).
+
+**Now.** Similar items still make a range and say so. With none, there is no number, it costs no scan, and the shopper gets the
+next step. A barcode nobody knows goes on to the words on the package in the same press. Claude is told how many are in a case
+and prices the case. A range already saved on a phone keeps its numbers under "An estimate".
+
+**Reverses if:** more than about 1 scan in 20 ends with no price on the live server, and a shopper test shows a labelled wide
+range is more use than none.

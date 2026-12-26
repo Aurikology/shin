@@ -920,6 +920,12 @@ const LINES_EN = {
     warm: () => 'I have no price for that yet. Scan its barcode.',
     blunt: () => 'No price for that yet. Scan the barcode.',
   },
+  /* 2026-12-26: on a phone that reads words, "scan the barcode" sent the shopper back to a code that had just failed. */
+  cam_text_no_price_words: {
+    deadpan: () => 'Point me at the name on the package and press Check price.',
+    warm: () => 'Show me the name on the package, then press Check price.',
+    blunt: () => 'Show me the name on it. Press Check price.',
+  },
   cam_notthis_failed: {
     deadpan: () => 'I could not go back and look again.',
     warm: () => 'I could not look again. The first answer stands.',

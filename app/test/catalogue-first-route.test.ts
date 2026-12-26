@@ -370,7 +370,7 @@ test('ON, Statistics Canada: a client that knows the source gets the shelf-adjus
   assert.equal(old.nationalAverage, undefined);
 });
 
-test('ON, the monthly ask cap reached: the identity still comes back, a low-confidence last-rung range, the reason, no model call', async () => {
+test('ON, the monthly ask cap reached: the identity still comes back, no made-up range, the reason, no model call', async () => {
   on();
   process.env.SHIN_RANGE_ASK_MONTHLY_CAP = '0';
   try {
@@ -378,11 +378,9 @@ test('ON, the monthly ask cap reached: the identity still comes back, a low-conf
     const body = await identify(CAP_HIT);
     assert.equal(body.outcome, 'catalogue_hit');
     assert.equal((body.identity as Record<string, unknown>).name, 'Cola Zero');
-    // 3.1 (2026-10-13): no request that names an item ends without a range; the last rung stands in,
-    // low confidence, and the reason Claude was not asked is kept.
-    const range = body.range as Record<string, unknown>;
-    assert.equal(range.confidence, 'low');
-    assert.ok(body.rangeSource === 'shin_estimate' || body.rangeSource === 'fixed_prior', String(body.rangeSource));
+    // Amended 2026-12-26: nothing similar has a price either, so no range; the reason Claude was not asked is kept.
+    assert.equal(body.range, null);
+    assert.equal(body.rangeSource, null);
     assert.equal(body.noRangeReason, 'monthly_cap_reached');
     assert.equal(askCalls.length, asksBefore, 'the ask went out past the cap');
     const row = scanRow(body.scanId);

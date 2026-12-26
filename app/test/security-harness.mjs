@@ -26,7 +26,7 @@ export function gtin13(body12) {
   return `${body12.padStart(12, '0')}${(10 - (sum % 10)) % 10}`;
 }
 
-export async function boot({ env = {}, products = 0, consent = true } = {}) {
+export async function boot({ env = {}, products = 0, consent = true, priced = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'shin-sec-'));
   mkdirSync(join(dir, 'data'), { recursive: true });
   const set = {
@@ -59,7 +59,7 @@ export async function boot({ env = {}, products = 0, consent = true } = {}) {
   const { rebuildCategoriesFromPaths } = await import('../../catalogue/test/helpers/path-taxonomy.ts');
   const { Catalogue } = await import('../../catalogue/src/search.ts');
   const { openPrices } = await import('../../price/src/store.ts');
-  openPrices(process.env.SHIN_PRICES).close();
+  const priceDb = openPrices(process.env.SHIN_PRICES, { enforceSources: false });
 
   const catDb = openCatalogue(':memory:');
   const insert = catDb.prepare(`
@@ -71,8 +71,14 @@ export async function boot({ env = {}, products = 0, consent = true } = {}) {
   for (let i = 0; i < products; i += 1) {
     const code = gtin13(String(627990100000 + i));
     codes.push(code);
+    // `priced`: three shops sell it, so a scan is an answer and counts against the week. A product with no price
+    // of any kind costs the shopper nothing (2026-12-26), so a test of the allowance needs priced ones.
+    if (priced) ['shop-a.ca', 'shop-b.ca', 'shop-c.ca'].forEach((seller, n) => priceDb.prepare(`INSERT INTO observation
+      (code, seller, seller_sku, seller_name, price_cents, kind, currency, country, join_method, seen_on)
+      VALUES (?, ?, ?, ?, ?, 'shelf', 'CAD', 'CA', 'gtin', ?)`).run(code, seller, `s${i}`, `Fizzco Cola Number${i}x 2 L`, 289 + 10 * n, new Date().toISOString().slice(0, 10)));
     insert.run(code, `Fizzco Cola Number${i}x`, `Fizzco Cola Number${i}x`, 'Fizzco', '2 L', 2000, 'ml', path, 'en:colas');
   }
+  priceDb.close();
   rebuildFts(catDb);
   rebuildCategoriesFromPaths(catDb);
   const noEmbedder = {

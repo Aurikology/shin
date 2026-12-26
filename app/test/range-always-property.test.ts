@@ -1,5 +1,6 @@
 /**
- * REQUIREMENT 3.1, PROVEN BY RANDOM INPUT: every request that names an item ends in a range.
+ * REQUIREMENT 3.1, PROVEN BY RANDOM INPUT: every request that names an item ends in a range about that item, or in
+ * none with the reason (amended 2026-12-26, RULINGS "A price range is about the item, or it is not shown").
  *
  * docs/price-category-requirements-2026-10-01.md 3.1: "Return a range for every request that has a
  * scan left. Pass when 0 requests end without a range." The plan (Part 6, 3.1): "A fallback ladder
@@ -32,7 +33,7 @@ import { openPrices } from '../../price/src/store.ts';
 import * as cf from '../src/catalogue-first.ts';
 import type { CanonicalBarcode } from '../src/barcode.ts';
 import {
-  AS_OF, COOKIES, EXTRA_CODES, NAMES, OWN, PATHS, SIZES, TAGS, buildWorld, pick, rangeOk, rng, throwingDb, type World,
+  AS_OF, COOKIES, EXTRA_CODES, NAMES, OWN, PATHS, SIZES, TAGS, buildWorld, endsHonestly, pick, rng, throwingDb, type World,
 } from './range-world.ts';
 
 afterEach(() => mock.restoreAll());
@@ -169,14 +170,15 @@ export async function judge(c: Case): Promise<'range' | 'unnamed' | string> {
   if (!named) {
     return a.outcome === 'not_in_catalogue' || a.outcome === 'frame_wanted' ? 'unnamed' : `no identity on outcome ${a.outcome}`;
   }
-  if (!rangeOk(a.range)) return `named, no range: range=${JSON.stringify(a.range)} noRangeReason=${a.noRangeReason}`;
+  // Amended 2026-12-26: no range is an honest ending when nothing is known of the price; a made-up one is not.
+  if (!endsHonestly(a)) return `named, no range: range=${JSON.stringify(a.range)} noRangeReason=${a.noRangeReason}`;
   return 'range';
 }
 
 const SEED = Number(process.env.SHIN_PROPERTY_SEED ?? 20261013);
 const N = Number(process.env.SHIN_PROPERTY_N ?? 2000);
 
-test(`3.1: ${N} random requests (seed ${SEED}); every one that names an item ends in a range, none throws or hangs`, async () => {
+test(`3.1: ${N} random requests (seed ${SEED}); every one that names an item ends in a range drawn from something or in none with the reason, none throws or hangs`, async () => {
   mock.method(console, 'warn', () => {});
   mock.method(console, 'error', () => {});
   const world = buildWorld();
@@ -206,14 +208,17 @@ test(`3.1: ${N} random requests (seed ${SEED}); every one that names an item end
   );
 });
 
-test('3.1 negative control: the judge calls a named answer with no range a failure, and a thrown request a failure', async () => {
+test('3.1 negative control: the judge calls a made-up range, an upside-down one and a missing reason failures, and a thrown request a failure', async () => {
   const base: cf.CatalogueAnswer = {
     kind: 'catalogue', outcome: 'catalogue_hit', offerManualEntry: false, catalogueUp: true, barcode: '1',
     identity: { name: 'X', brand: null, size: null, barcode: '1', category: null }, range: null, rangeSource: null,
     rangeAskedAt: null, noRangeReason: 'no_shin_prices', shelfPrice: null, verdict: null, storeIdentity: null,
   };
   const record = {} as cf.CatalogueRecord;
-  assert.match(await judge({ label: 'c', run: async () => ({ answer: base, record }) }), /^named, no range/);
+  assert.equal(await judge({ label: 'c', run: async () => ({ answer: base, record }) }), 'range', 'no range with its reason is an honest ending');
+  assert.match(await judge({ label: 'c', run: async () => ({ answer: { ...base, noRangeReason: null }, record }) }), /^named, no range/);
+  const fixed = { lowCents: 576, highCents: 1735, medianCents: null, n: 0, basis: 'fixed_prior' as const, category: null, currency: 'CAD', unit: null, confidence: 'low' as const };
+  assert.match(await judge({ label: 'c', run: async () => ({ answer: { ...base, range: fixed, rangeSource: 'fixed_prior' }, record }) }), /^named, no range/);
   assert.match(await judge({ label: 'c', run: async () => { throw new Error('x'); } }), /^threw/);
   assert.match(
     await judge({ label: 'c', run: async () => ({ answer: { ...base, range: { lowCents: 9, highCents: 3, medianCents: null, n: null, basis: 'this_product', category: null, currency: 'CAD', unit: null } }, record }) }),
