@@ -1442,6 +1442,19 @@ function wordsOf(s: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Whether a product's name says something the words never did: "100% Italian Extra Virgin Olive Oil" for a bottle
+ * that reads "Extra Virgin Olive Oil" (live, 2026-12-26). It may be another product, so it is not named as this one.
+ */
+export function saysMoreThan(words: string, row: TypedRow): boolean {
+  const read = new Set([...wordsOf(words), ...wordsOf(row.brands), ...wordsOf(row.quantity)]);
+  const joined = [...read].join('');
+  const small = new Set(['a', 'an', 'the', 'of', 'and', 'with', 'in', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'au', 'aux', 'en']);
+  const more = (name: string) => wordsOf(name).some((w) => !small.has(w) && !read.has(w) && !read.has(`${w}s`) && !read.has(w.replace(/s$/, '')) && !(w.length > 3 && joined.includes(w)));
+  // The row's name in either language will do: a French package never says the English one.
+  return more(row.name) && (!row.nameEn || more(row.nameEn));
+}
+
 function brandWordsOf(row: TypedRow): string {
   return wordsOf((row.brands ?? '').split(',')[0]).join(' ');
 }

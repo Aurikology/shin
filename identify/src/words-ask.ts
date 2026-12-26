@@ -86,8 +86,9 @@ export const WORDS_SYSTEM =
   'size is a size or count that was read, with its unit, or null. Never guess a size. ' +
   'tag_price_cents is the shelf price now if a price was read, tag_was_cents the regular price if a lower price is also shown, ' +
   'and tag_unit what the tag price buys: "each", "lb", "kg" or "100g". For "2 for $5" give the price of one. ' +
+  'range_for says what your range buys: "lb", "kg" or "100g" for a thing sold by weight, the same as tag_unit when that is a weight, otherwise "thing". ' +
   'low_cents and high_cents are the ordinary non-sale price range at ordinary retailers, integer cents in the currency named, ' +
-  'before sales tax, never converted from another currency: for one pound, kilogram or 100 g when tag_unit says so, ' +
+  'before sales tax, never converted from another currency: for exactly what range_for says when it is a weight, ' +
   'otherwise for the size read, otherwise for the size most often sold. unit is what that range buys, for example "1 L carton" or "one pair". ' +
   'Write unit, and the name of a kind of thing, in the language the shopper reads; keep a product name as its package prints it. ' +
   'Give null for both prices only when what is "unclear" or you do not know what such a thing sells for.';
@@ -105,13 +106,14 @@ export const WORDS_SCHEMA = {
       size: nullable('string'),
       tag_price_cents: nullable('integer'),
       tag_was_cents: nullable('integer'),
-      tag_unit: nullable('string'),
+      tag_unit: { anyOf: [{ type: 'string', enum: ['each', 'lb', 'kg', '100g'] }, { type: 'null' }] },
+      range_for: { type: 'string', enum: ['thing', 'lb', 'kg', '100g'] },
       low_cents: nullable('integer'),
       high_cents: nullable('integer'),
       unit: nullable('string'),
       confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
     },
-    required: ['what', 'name', 'brand', 'grocery', 'size', 'tag_price_cents', 'tag_was_cents', 'tag_unit', 'low_cents', 'high_cents', 'unit', 'confidence'],
+    required: ['what', 'name', 'brand', 'grocery', 'size', 'tag_price_cents', 'tag_was_cents', 'tag_unit', 'range_for', 'low_cents', 'high_cents', 'unit', 'confidence'],
     additionalProperties: false,
   },
 } as const;
@@ -153,6 +155,31 @@ export function cleanLines(lines: readonly unknown[]): string[] {
     chars += line.length;
   }
   return out;
+}
+
+/*
+ * A Canadian shelf tag prints one price twice, "6.99 lb" and "15.41 kg". Given both, Claude called a range per
+ * kilogram a range per pound (live, 2026-12-26: beef at $6.99 a pound beside $11 to $17), which reads as a bargain
+ * that is not one. The kilogram copy is left out of what is sent; the pound is the price stores put in large type.
+ */
+const LB_PER_KG = 2.20462;
+const MONEY = /(?<![\d.,])(\d{1,3})\s?[.,]\s?(\d{2})(?![\d.,]*\d)/g;
+const KILO = '(?:kg|kilo(?:gram(?:me)?)?s?)';
+export function withoutKiloTwin(lines: readonly string[]): string[] {
+  const all = lines.join('\n');
+  if (!/(?:^|[^\p{L}])(?:lbs?|pounds?|livres?)(?!\p{L})/iu.test(all) || !new RegExp(`(?:^|[^\\p{L}])${KILO}(?!\\p{L})`, 'iu').test(all)) return [...lines];
+  const amounts = [...all.matchAll(MONEY)].map((m) => Number(m[1]) * 100 + Number(m[2]));
+  const twins = new Set(amounts.filter((kg) => amounts.some((lb) => lb >= 20 && Math.abs(lb * LB_PER_KG - kg) <= 2)));
+  if (twins.size === 0) return [...lines];
+  return lines
+    .map((line) => {
+      let cut = false;
+      const kept = line.replace(MONEY, (whole, d: string, c: string) => (twins.has(Number(d) * 100 + Number(c)) ? ((cut = true), '\u0000') : whole));
+      const bare = new RegExp(`^\\W*(?:(?:per|le|la|par|au)\\s+)?${KILO}\\W*$`, 'i').test(line);
+      if (!cut) return bare ? '' : line;
+      return kept.replace(new RegExp(`\\$?\\s*\\u0000\\s*\\$?\\s*(?:(?:/|per|le|la|par|au)\\s*)?(?:${KILO}(?!\\p{L}))?`, 'giu'), ' ').replace(/\s+/g, ' ').trim();
+    })
+    .filter((line) => /[\p{L}\d]/u.test(line));
 }
 
 export function buildWordsPrompt(lines: readonly string[], country: string, currency: string, french = false): string {
@@ -200,6 +227,7 @@ export function weightOf(unit: string): WeightUnit | null {
   if (/^(?:per|\/|l[ae]s?|par|aux)?\s*100\s*(?:g|gram(?:me)?s?)$/.test(u)) return '100g';
   return null;
 }
+const GRAMS: Readonly<Record<WeightUnit, number>> = { lb: 453.592, kg: 1000, '100g': 100 };
 const UNITS: ReadonlySet<string> = new Set(['each', 'lb', 'kg', '100g']);
 
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
@@ -221,19 +249,26 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   const low = cents(o.low_cents, ceiling);
   const high = cents(o.high_cents, ceiling);
   const rangeUnit = text(o.unit, 80) ?? size ?? 'each';
-  const per = weightOf(rangeUnit) !== null && (unit !== 'each' || size === null) ? weightOf(rangeUnit) : null;
+  // What Claude says the range is for; the wording of the unit only when it did not say. A one pound pack of butter is a pack.
+  const saidPer = typeof o.range_for === 'string' && o.range_for !== 'thing' && UNITS.has(o.range_for) ? (o.range_for as WeightUnit) : null;
+  const readPer = o.range_for === undefined ? weightOf(rangeUnit) : saidPer;
+  const wholePack = unit === 'each' && size !== null && (o.range_for === undefined || weightOf(size) === readPer);
+  const rangePer = wholePack ? null : readPer;
+  // The tag's own unit wins: a range per kilogram is brought to the pound the tag is in.
+  const per = rangePer !== null && unit !== 'each' ? unit : rangePer;
+  const scale = rangePer !== null && per !== null ? GRAMS[per] / GRAMS[rangePer] : 1;
   // A price per pound is never set beside a range for a bag, nor the other way round.
   const tag = tagCents !== null && unit === (per ?? 'each') && priceWasRead(tagCents, lines)
     ? { cents: tagCents, wasCents: was !== null && was > tagCents && priceWasRead(was, lines) ? was : null, unit }
     : null;
   const range = low !== null && high !== null && low <= high
-    ? { lowCents: low, highCents: high, currency, unit: rangeUnit, per, confidence: o.confidence as RangeConfidence }
+    ? { lowCents: Math.max(1, Math.round(low * scale)), highCents: Math.max(1, Math.round(high * scale)), currency, unit: scale !== 1 ? (per === '100g' ? '100 g' : `1 ${per}`) : rangeUnit, per, confidence: o.confidence as RangeConfidence }
     : null;
   return { what: o.what, name, brand, grocery: o.grocery === true, size, tag, range };
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words-fr' : 'words', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words2-fr' : 'words2', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */
@@ -293,7 +328,7 @@ export async function askWords(rawLines: readonly unknown[], marketCode: string,
       model,
       images: [],
       system: WORDS_SYSTEM,
-      user: buildWordsPrompt(lines, market.country, market.currency, deps.french),
+      user: buildWordsPrompt(withoutKiloTwin(lines), market.country, market.currency, deps.french),
       schema: WORDS_SCHEMA as unknown as { name: string; schema: Record<string, unknown> },
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       thinking: 'disabled',

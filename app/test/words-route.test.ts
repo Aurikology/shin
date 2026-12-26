@@ -49,6 +49,7 @@ const base0 = { tag_price_cents: null, tag_was_cents: null, tag_unit: null, size
 const ANSWERS: [RegExp, Record<string, unknown> | Error][] = [
   [/SHOE/, { ...base0, what: 'product', name: 'Air Max 90 shoes', brand: 'Nike', low_cents: 15000, high_cents: 19000, unit: 'one pair' }],
   [/ORANGE/, { ...base0, what: 'kind', name: 'cara cara oranges', tag_price_cents: 158, tag_was_cents: 299, tag_unit: 'lb', low_cents: 249, high_cents: 399, unit: 'per lb' }],
+  [/PLAIN COLA/, { ...base0, what: 'product', name: 'Maple Cola', brand: 'Fizzco', grocery: true, size: '2 L', low_cents: 199, high_cents: 349, unit: '2 L bottle' }],
   [/COLA/, { ...base0, what: 'product', name: 'Maple Cola Classic', brand: 'Fizzco', grocery: true, size: '2 L', low_cents: 199, high_cents: 349, unit: '2 L bottle' }],
   [/KETTLE/, { ...base0, what: 'kind', name: 'electric kettle', tag_price_cents: 2499, tag_unit: 'each', low_cents: 2500, high_cents: 4500, unit: 'one kettle' }],
   [/YAMAHA/, { ...base0, what: 'unclear', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
@@ -128,6 +129,14 @@ test('a price the shopper typed for a thing beats the one on its tag', async () 
 test('a product the catalogue holds is answered as its own barcode', async () => {
   const { body } = await words(newPhone(), ['FIZZCO', 'MAPLE COLA CLASSIC', '2 L']);
   assert.equal(body.ownMatch?.code, COLA);
+  assert.ok(body.verdict);
+});
+
+test('a product whose name says more than the package did is not named as that product', async () => {
+  // The catalogue's only cola is "Maple Cola Classic"; nobody read "Classic", so it may be another one.
+  const { body } = await words(newPhone(), ['FIZZCO', 'PLAIN COLA', '2 L']);
+  assert.equal(body.label, 'Fizzco Maple Cola 2 L');
+  assert.equal(body.ownMatch ?? null, null);
   assert.ok(body.verdict);
 });
 

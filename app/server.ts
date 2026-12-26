@@ -68,6 +68,7 @@ import {
   rangeAskSettings,
   readMatchTextBody,
   resolveTypedName,
+  saysMoreThan,
   typedIdentity,
   type Identity,
   safeEstimate,
@@ -1892,7 +1893,7 @@ async function wordsAnswer(
       const searched = await typedCatalogueSearch(named, device);
       const resolution = resolveTypedName(named, searched.rows, searched.band, searched.correctedTo ?? null);
       const id: Identity = typedIdentity(named, searched.rows, resolution, null);
-      const code = resolution.row && id.grade === 'sure' ? canonicalBarcode(resolution.row.code ?? '') : null;
+      const code = resolution.row && id.grade === 'sure' && !saysMoreThan(`${named} ${lines.join(' ')}`, resolution.row) ? canonicalBarcode(resolution.row.code ?? '') : null;
       if (code) own = await catalogueFirstBarcode(ready, code, market, device, shopper, undefined, id);
     } catch (err) {
       logError({ where: 'words.catalogue', deviceId: device, scanId: null, err });

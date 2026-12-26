@@ -8,7 +8,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { askWords, cleanLines, priceWasRead, readWordsAnswer, sizeWasRead, weightOf } from '../src/words-ask.ts';
+import { askWords, cleanLines, priceWasRead, readWordsAnswer, sizeWasRead, weightOf, withoutKiloTwin } from '../src/words-ask.ts';
 import { monthlyRangeCalls } from '../src/range-ask-store.ts';
 import type { Provider } from '../src/provider.ts';
 
@@ -147,4 +147,29 @@ test('dollars over a thousand and French whole dollars are prices; a weight or a
 
 test('a weight is a weight in French too', () => {
   assert.deepEqual(['la livre', 'par livre', 'une livre', 'le kg', 'le kilo', 'au kg', 'les 100 g', 'sac de 3 lb'].map(weightOf), ['lb', 'lb', 'lb', 'kg', 'kg', 'kg', '100g', null]);
+});
+
+test('a tag that prints one price by the pound and by the kilogram is sent as one price', () => {
+  assert.deepEqual(withoutKiloTwin(['Lean Ground Beef', '15.41/kg', '6.99/lb']), ['Lean Ground Beef', '6.99/lb']);
+  assert.deepEqual(withoutKiloTwin(['Pommes Gala', '2,49 $ / lb', '5,49 $ / kg']), ['Pommes Gala', '2,49 $ / lb']);
+  assert.deepEqual(withoutKiloTwin(['BOEUF', '6,99', 'lb', '15,41', 'kg']), ['BOEUF', '6,99', 'lb']);
+  assert.deepEqual(withoutKiloTwin(['Gala $2.49 lb $5.49 kg']), ['Gala $2.49 lb']);
+  // Two prices that are not the same price, and a bag's weight, are left as they were read.
+  assert.deepEqual(withoutKiloTwin(['Beef 6.99/lb', 'Pork 9.99/kg']), ['Beef 6.99/lb', 'Pork 9.99/kg']);
+  assert.deepEqual(withoutKiloTwin(['Rice', '8 kg', '12.99']), ['Rice', '8 kg', '12.99']);
+});
+
+test('what the range is for is what Claude says it is, brought to the unit on the tag', () => {
+  const apple = { ...CARTON, what: 'kind', name: 'Pommes Gala', brand: null, size: null, tag_price_cents: 249, tag_unit: 'lb', low_cents: 249, high_cents: 349 };
+  const words = ['Pommes Gala', '2,49 $ / lb'];
+  const lb = readWordsAnswer({ ...apple, range_for: 'lb', unit: '1 lb (454 g) de pommes Gala' }, words, 'CAD', 1e6);
+  assert.deepEqual([lb?.range?.per, lb?.range?.lowCents, lb?.tag?.cents], ['lb', 249, 249]);
+  const kg = readWordsAnswer({ ...apple, range_for: 'kg', low_cents: 1100, high_cents: 1700, unit: '1 lb' }, words, 'CAD', 1e6);
+  assert.deepEqual([kg?.range?.per, kg?.range?.lowCents, kg?.range?.highCents, kg?.range?.unit, kg?.tag?.unit], ['lb', 499, 771, '1 lb', 'lb']);
+  // A pound of butter is a pack at its own price; a two pound bag is never set beside the price of one pound.
+  const pack = { ...CARTON, name: 'butter', tag_price_cents: 599, tag_unit: 'each', range_for: 'lb', unit: '1 lb' };
+  const butter = readWordsAnswer({ ...pack, size: '1 lb' }, ['Butter', '1 lb', '5.99'], 'CAD', 1e6);
+  assert.deepEqual([butter?.range?.per, butter?.tag?.cents], [null, 599]);
+  const bag = readWordsAnswer({ ...pack, size: '2 lb' }, ['Carrots', '2 lb', '5.99'], 'CAD', 1e6);
+  assert.deepEqual([bag?.range?.per, bag?.tag], ['lb', null]);
 });
