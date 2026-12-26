@@ -39,6 +39,8 @@ BUILD (on the Mac, where the local food.parquet lives):
   out.db        default catalogue/data/us-names.db
   food.parquet  default the HuggingFace URL (rate-limited: prefer a local copy)
 
+THEN run add_us_export.py on the result: the Parquet has no row for some of the most scanned U.S. products.
+
 The file is a build product and is not committed. The server finds it at SHIN_US_NAMES_INDEX, or
 catalogue/data/us-names.db when that is unset.
 """

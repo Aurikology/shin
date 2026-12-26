@@ -3561,7 +3561,9 @@ server with `packtext`), or its Claude cost passes what the scan limit was price
 Checked on the live server with the 393 most scanned U.S. products: 334 (85%) had a name, 242 (62%) had U.S. prices of their
 own, 92 were named and got an estimate, 59 had neither. The file of U.S. names left out anything also tagged as sold in Canada
 and anything the Canadian catalogue held on the day the file was built, so a product that later left the catalogue was in
-neither. The file now holds every named U.S. product; the server reads it only after a catalogue miss, so nothing is
+neither. That explained only 15 of the 59: the Parquet the file is built from has no row at all for the other 44, Lay's
+Classic and Dasani among them, though Open Food Facts has both. Its daily export does, so a second step adds them
+(`catalogue/src/add_us_export.py`). Measured on the finished file: 392 of the 393 have a name; the server reads it only after a catalogue miss, so nothing is
 answered twice. What is still in no list is answered by the words on the package, in U.S. dollars.
 
 **Reverses if:** the file grows past what the server's disk allows.
