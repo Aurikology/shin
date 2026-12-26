@@ -86,7 +86,7 @@ export const WORDS_SYSTEM =
   'size is a size or count that was read, with its unit, or null. Never guess a size. ' +
   'tag_price_cents is the shelf price now if a price was read, tag_was_cents the regular price if a lower price is also shown, ' +
   'and tag_unit what the tag price buys: "each", "lb", "kg" or "100g". For "2 for $5" give the price of one. ' +
-  'range_for says what your range buys: "lb", "kg" or "100g" for a thing sold by weight, the same as tag_unit when that is a weight, otherwise "thing". ' +
+  'range_for says what your range buys: "lb", "kg" or "100g" for a thing sold loose by weight, the same as tag_unit when that is a weight; "thing" for everything else, and always for a bag or pack with its own size ("2 lb bag"), priced whole. ' +
   'low_cents and high_cents are the ordinary non-sale price range at ordinary retailers, integer cents in the currency named, ' +
   'before sales tax, never converted from another currency: for exactly what range_for says when it is a weight, ' +
   'otherwise for the size read, otherwise for the size most often sold. unit is what that range buys, for example "1 L carton" or "one pair". ' +
