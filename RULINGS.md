@@ -887,6 +887,17 @@ scratch file or a run report (HARD RULE 5). · 2026-10-21 · *"go ahead and set 
 Retired wording: none
 Governs: ~/.appstoreconnect/private_keys, xcodebuild -allowProvisioningUpdates, xcrun altool upload
 ## Anything else
+### Nothing is reported to Jamin before it is thoroughly checked
+Build it, run the checks, and make sure everything works before reporting. A report on something not very
+thoroughly checked wastes Jamin's time. This holds most for work that is prone to failure, complex to build or
+sensitive. The worst outcome is a failure in a customer's hands. · 2026-12-26 · *"all of these things are very,
+very prone to failure, very complex to build, and sensitive. You have to build this out, run checks, make sure
+everything works. The worst thing possible is to have this fail in a customer's hands. Build this out, verify
+everything works for sure. Do not waste my time by reporting to me something that clearly you have not checked
+very thoroughly"* · *"you should only report to me when you have a product that is ready to be shipped. DO NOT
+WASTE MY TIME"* · log: none
+Retired wording: none
+Governs: every piece of work reported to Jamin
 ### A plan covers every case and every requirement, never assumes it will work, and carries its own recovery and error analysis
 A plan is not acceptable until it names every case the feature meets: each input the user can
 give, each way a step can fail or return nothing, and what happens then. A plan to achieve Shin's
