@@ -95,9 +95,13 @@ export const WORDS_SYSTEM =
   '"several" when it lists separate things for sale and no one of them is the main one (a receipt, a menu, a flyer, a shelf of different products or price tags); ' +
   '"unreadable" when the letters are too scrambled or too few to make out what they say; "unknown" when it is something for sale, or a brand, but you cannot tell what. ' +
   'It is "none" when what is "product" or "kind". A receipt or a menu is always "unclear" and "several", even when its items are easy to name. ' +
+  'Several kinds of goods with no brand, size or price ("CEREAL", "BREAKFAST", "GRANOLA BARS") are an aisle sign: "unclear", "not_for_sale". ' +
   'A package with a few words from its neighbours mixed in is still that one package, and a price tag is for its one product. ' +
+  'brand_as_read is the brand or maker name exactly as the camera read it, letter for letter, or null when none was read. ' +
+  'A brand you have never heard of stays that brand: never swap it for a famous one that sells the same kind of thing. Correct a brand only when a letter or two were misread ("HE1NZ" is Heinz). ' +
   'brand_unknown is true only when a brand or maker name was clearly read and you have never heard of it; false for a brand you know, a store brand, and when no brand was read. ' +
   'With an unknown brand, still name the kind of thing and price what such things usually sell for. ' +
+  'A set, model or item number is not a name: unless you are certain which product carries that number, never name one from it; use the words that were read ("City set") and what is "kind". ' +
   'name is the short name a shopper would use for the thing, spelled correctly, without the brand and without the size. ' +
   'brand is the brand, or null when the text does not support one. When what is "unclear" because only a brand is clear, still give the brand. ' +
   'grocery is true for food, drink, and the cleaning, paper, pet and personal care things a grocery store sells. ' +
@@ -108,8 +112,9 @@ export const WORDS_SYSTEM =
   'and tag_unit what the tag price buys: "each", "lb", "kg" or "100g". For "2 for $5" give the price of one. ' +
   'range_for says what your range buys: "lb", "kg" or "100g" for a thing sold loose by weight, the same as tag_unit when that is a weight; "thing" for everything else, and always for a bag or pack with its own size ("2 lb bag"), priced whole. ' +
   'low_cents and high_cents are the ordinary non-sale price range at ordinary retailers, integer cents in the currency named, ' +
+  'what stores charge today and not a launch price (a mainstream television or gadget sells well below it), ' +
   'before sales tax, never converted from another currency: for exactly what range_for says when it is a weight, ' +
-  'otherwise for the size read, otherwise for the size most often sold. unit is what that range buys, for example "1 L carton" or "one pair". ' +
+  'for a building set with a piece count about 8 to 16 cents a piece, otherwise for the size read, otherwise for the size most often sold. unit is what that range buys, for example "1 L carton" or "one pair". ' +
   'Write unit, and the name of a kind of thing, in the language the shopper reads; keep a product name as its package prints it. ' +
   'Give null for both prices only when what is "unclear" or you do not know what such a thing sells for.';
 
@@ -121,6 +126,7 @@ export const WORDS_SCHEMA = {
     properties: {
       what: { type: 'string', enum: ['product', 'kind', 'unclear'] },
       why_unclear: { type: 'string', enum: ['none', 'not_for_sale', 'several', 'unreadable', 'unknown'] },
+      brand_as_read: nullable('string'),
       brand_unknown: { type: 'boolean' },
       name: nullable('string'),
       brand: nullable('string'),
@@ -135,7 +141,7 @@ export const WORDS_SCHEMA = {
       unit: nullable('string'),
       confidence: { type: 'string', enum: ['low', 'medium', 'high'] },
     },
-    required: ['what', 'why_unclear', 'brand_unknown', 'name', 'brand', 'grocery', 'size', 'tag_price_cents', 'tag_was_cents', 'tag_unit', 'range_for', 'low_cents', 'high_cents', 'unit', 'confidence'],
+    required: ['what', 'why_unclear', 'brand_as_read', 'brand_unknown', 'name', 'brand', 'grocery', 'size', 'tag_price_cents', 'tag_was_cents', 'tag_unit', 'range_for', 'low_cents', 'high_cents', 'unit', 'confidence'],
     additionalProperties: false,
   },
 } as const;
@@ -285,6 +291,14 @@ const nothingPriced = (why: MissWhy, brand: string | null = null): Omit<WordsRea
   ({ what: 'unclear', why, brandUnknown: false, name: null, brand, grocery: false, size: null, tag: null, range: null });
 const UNITS: ReadonlySet<string> = new Set(['each', 'lb', 'kg', '100g']);
 
+/** A brand Claude does not know is shown as it was read, never as a famous one it brought to mind ("MOOBLINS" came back as Pop Mart, live 2026-12-26). */
+function keptBrand(brand: string | null, asRead: string | null, unknown: boolean, lines: readonly string[]): string | null {
+  const plain = (s: string): string => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
+  const all = plain(lines.join(''));
+  if (!unknown || asRead === null || plain(asRead) === '' || !all.includes(plain(asRead))) return brand;
+  return brand !== null && all.includes(plain(brand)) ? brand : asRead;
+}
+
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
 export function readWordsAnswer(raw: unknown, lines: readonly string[], currency: string, ceiling: number, french = false): Omit<WordsReading, 'askedAt' | 'model'> | null {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -292,7 +306,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   if (o.what !== 'product' && o.what !== 'kind' && o.what !== 'unclear') return null;
   if (o.confidence !== 'low' && o.confidence !== 'medium' && o.confidence !== 'high') return null;
   const name = text(o.name, 80);
-  const brand = text(o.brand, 40);
+  const brand = keptBrand(text(o.brand, 40), text(o.brand_as_read, 40), o.brand_unknown === true, lines);
   if (o.what === 'unclear' || name === null) {
     const why = typeof o.why_unclear === 'string' && WHYS.has(o.why_unclear) ? (o.why_unclear as MissWhy) : 'unknown';
     return nothingPriced(why, brand);
@@ -327,7 +341,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words4-fr' : 'words4', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words5-fr' : 'words5', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */

@@ -217,6 +217,15 @@ test('a brand Claude has never heard of is said, only when a brand was read', ()
   assert.equal(readWordsAnswer(CARTON, ['NATREL'], 'CAD', 1e6)?.brandUnknown, false);
 });
 
+test('an unknown brand is shown as it was read, never as a famous one', () => {
+  const brand = (over: object, lines: string[]) => readWordsAnswer({ ...CARTON, ...over }, lines, 'CAD', 1e6)?.brand;
+  assert.equal(brand({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', brand_unknown: true }, ['MOOBLINS', 'BLIND BOX']), 'MOOBLINS');
+  assert.equal(brand({ brand: null, brand_as_read: 'MOOBLINS', brand_unknown: true }, ['MOOBLINS', 'BLIND BOX']), 'MOOBLINS');
+  assert.equal(brand({ brand: 'Trunkleby\u2019s', brand_as_read: "TRUNKLEBY'S", brand_unknown: true }, ["TRUNKLEBY'S", 'HOT SAUCE']), 'Trunkleby\u2019s', 'its tidy spelling stays');
+  assert.equal(brand({ brand: 'Heinz', brand_as_read: 'HE1NZ', brand_unknown: false }, ['HE1NZ', 'KETCHUP']), 'Heinz', 'a known brand is still corrected');
+  assert.equal(brand({ brand: 'Zorvella', brand_as_read: 'NOT THERE', brand_unknown: true }, ['LIP OIL']), 'Zorvella', 'words that were not read replace nothing');
+});
+
 test('a receipt is several things, known without asking Claude', async () => {
   const receipts = [
     ['COSTCO WHOLESALE', 'MEMBER 1118', 'BANANAS 1.99', 'EGGS 24CT 7.49', 'SUBTOTAL 9.48', 'TOTAL 9.48'],
