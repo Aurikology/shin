@@ -1,0 +1,69 @@
+/**
+ * One press reads the words in front of the camera, on the phone, and hands back the best frame of them (Jamin,
+ * 2026-12-26: "people will think it can scan everything and then they will scan a bunch of random things and they
+ * will get nothing"). The picture never leaves the phone and no field is ever written to while it reads.
+ *
+ * It replaced a button on the name step that wrote each frame's words into the name field for 15 seconds: "the text
+ * constantly gets inputted into the input field which makes it unusable".
+ */
+import { packTextReader } from './pack-name.js';
+
+/** A frame is tried this often; the first one at once. */
+export const READ_EVERY_MS = 300;
+/** Longest wait for a frame with words in it. */
+export const READ_MAX_MS = 3500;
+
+const letters = (lines) => lines.join('').match(/\p{L}/gu)?.length ?? 0;
+
+/** The barcode printed as digits under the bars, when the bars themselves would not read: 12 or 13 digits that check. */
+export function printedCode(lines) {
+  for (const line of lines ?? []) {
+    const digits = String(line).replace(/[\s-]/g, '');
+    if (!/^\d{12,13}$/.test(digits)) continue;
+    const d = [...digits].reverse().map(Number);
+    const sum = d.slice(1).reduce((a, n, i) => a + n * (i % 2 === 0 ? 3 : 1), 0);
+    if ((10 - (sum % 10)) % 10 === d[0]) return digits;
+  }
+  return null;
+}
+
+/** Digits that look like part of a barcode: the shopper is aiming at one, so the bars get their full time. */
+export const aimsAtCode = (lines) => (lines ?? []).some((l) => /\d{5,}/.test(String(l).replace(/[\s-]/g, '')) && letters([l]) === 0);
+
+/**
+ * Reads until the words stop getting better, or READ_MAX_MS. Resolves `{ lines, result }`, or null when no words
+ * were seen. `stop()` ends it at once with null. Null itself when this phone cannot read text.
+ */
+export function readWords({
+  reader = packTextReader({ tickMs: READ_EVERY_MS, firstMs: 0, digits: true }),
+  setTimer = (fn, ms) => setTimeout(fn, ms),
+  clearTimer = (id) => clearTimeout(id),
+  maxMs = READ_MAX_MS,
+} = {}) {
+  if (!reader) return null;
+  let best = null;
+  let timer = null;
+  let finish;
+  const done = new Promise((resolve) => {
+    finish = (value) => {
+      if (!finish) return;
+      finish = null;
+      clearTimer(timer);
+      reader.stop();
+      resolve(value);
+    };
+  });
+  timer = setTimer(() => finish?.(best), maxMs);
+  reader.start((lines, result) => {
+    if (!finish) return;
+    // The digits printed under a barcode are the barcode, whatever else is in the frame.
+    if (printedCode(lines)) { finish({ lines, result }); return; }
+    const score = letters(lines);
+    if (score === 0) return;
+    // A second frame that reads no more than the first: the picture has settled.
+    const settled = best !== null && score <= best.score * 1.1;
+    if (best === null || score > best.score) best = { lines, result, score };
+    if (settled) finish(best);
+  });
+  return { done, stop: () => finish?.(null) };
+}

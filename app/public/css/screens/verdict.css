@@ -135,6 +135,10 @@
   cursor: pointer;
 }
 .vpage .itemname.is-open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+/* An answer priced from the words: what the price is for, and the way to put the name right. */
+.v-words { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: -14px 0; font: 500 14px/1.3 var(--f-ui); color: var(--ink-muted); }
+.v-words button { min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink); font: 600 14px var(--f-ui); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.v-words:has([role="status"]) { margin-top: 4px; }
 .v-price {
   flex: none;
   display: flex;
@@ -343,10 +347,10 @@
 
 /* ------------------------------------------------------ produce by weight */
 
-.vd-amount { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vd-amount { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .vd-amt-step { display: flex; align-items: center; flex: none; }
 .vd-amt-btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--raised); color: inherit; font: 700 22px/1 var(--f-ui); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
-.vd-amt-qty { min-width: 62px; text-align: center; font: 700 16px var(--f-ui); font-variant-numeric: tabular-nums; }
+.vd-amt-qty { min-width: clamp(46px, 15vw, 62px); text-align: center; font: 700 16px var(--f-ui); font-variant-numeric: tabular-nums; }
 .vd-amt-units { display: flex; flex: none; border-radius: 22px; background: var(--raised); overflow: hidden; }
 .vd-amt-u { min-width: 44px; height: 44px; border: 0; background: transparent; color: inherit; font: 700 14px var(--f-ui); padding: 0 8px; cursor: pointer; }
 .vd-amt-u[aria-checked="true"] { background: var(--ink); color: var(--ground); }

@@ -18,7 +18,7 @@ export const WAITING_MAX = 60;
 export const UNFINISHED_MAX = 200;
 export const RETRY_SECONDS = 5;
 
-const HEAVY = new Set(['/api/identify', '/api/identify/photo', '/api/identify/pack', '/api/price', '/api/search', '/api/match-text', '/api/catalogue']);
+const HEAVY = new Set(['/api/identify', '/api/identify/photo', '/api/identify/pack', '/api/price', '/api/search', '/api/match-text', '/api/words', '/api/catalogue']);
 
 interface Waiting {
   readonly gone: () => boolean;

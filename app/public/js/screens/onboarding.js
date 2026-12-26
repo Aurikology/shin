@@ -34,7 +34,7 @@ import {
   positionOf, recordAnswer, applyThreshold, applyMode, applyAlertStyle, finish, firstScreen, isReplay, endReplay,
 } from '../onboarding-flow.js';
 import { say } from '../voice.js';
-import { panelHtml, paintPanel, tapPermission, fillDemoSlot } from '../permissions-panel.js';
+import { panelHtml, paintPanel, tapPermission, showDemo } from '../permissions-panel.js';
 import { FLAGS } from '../flags.js';
 import { locale as currentLocale } from '../lib/locale.js';
 import { planFacts } from '../plus-config.js';
@@ -516,7 +516,7 @@ export default {
         (replay ? endReplay : finish)(DEPS);
         leave(null);
       } else if (act === 'see-demo') {
-        await fillDemoSlot(root, ctx, { signal: ac.signal, track });
+        showDemo(root, { track });
       }
     }, ac.signal);
 

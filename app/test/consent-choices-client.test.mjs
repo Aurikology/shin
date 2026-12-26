@@ -12,7 +12,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
 test('owner ruling 2026-11-26: accepting stores aiText yes and improve yes, each with a time; unticking stores improve no', async () => {
   const { agreementRecord, improveOn, aiTextAnswer, needsAgreement, AGREEMENT_VERSION } = await import('../public/js/screens/agree.js');
-  assert.equal(AGREEMENT_VERSION, 5, 'the document changed enough to ask again');
+  assert.equal(AGREEMENT_VERSION, 6, 'the document changed enough to ask again');
   const now = new Date('2026-11-26T12:00:00Z');
   const r = agreementRecord(now);
   assert.equal(r.aiText, 'yes', 'Accept covers typed searches to Claude');
@@ -38,6 +38,14 @@ test('an older acceptance sees the first screen once more', async () => {
   const noImprove = { ...cur }; delete noImprove.improve;
   assert.equal(needsAgreement({ agreement: noImprove }), true, 'no improve on file');
   assert.equal(needsAgreement({ agreement: { ...cur, aiText: 'no' } }), false, 'a no switched in Settings is an answer, not a reason to ask again');
+});
+
+test('a shopper who switched words to Claude off keeps that answer when the changed document is accepted', async () => {
+  const { accept, aiTextAnswer } = await import('../public/js/screens/agree.js');
+  const store = await import('../public/js/store.js');
+  store.update({ agreement: { at: 'x', version: 5, claude: true, improve: true, aiText: 'no' } });
+  accept({ postConsent: async () => ({ stored: true }) });
+  assert.equal(aiTextAnswer(), 'no', 'accepting turned Claude back on');
 });
 
 test('accepting on the screen posts both values; unticking posts improve false', async () => {
@@ -123,6 +131,6 @@ test('every new string exists in English and in French', () => {
 
 test('the exact line above Accept, in English and French', async () => {
   const { TABLES } = await import('../public/js/ui-strings.js');
-  assert.equal(TABLES.en.agree_ai_line, 'Typed searches are sent to Anthropic’s Claude to estimate prices.');
-  assert.equal(TABLES.fr.agree_ai_line, 'Tes recherches écrites sont envoyées à Claude, d’Anthropic, pour estimer les prix.');
+  assert.equal(TABLES.en.agree_ai_line, 'Words you type or scan are sent to Anthropic’s Claude to estimate prices. Pictures never are.');
+  assert.equal(TABLES.fr.agree_ai_line, 'Les mots que tu écris ou scannes sont envoyés à Claude, d’Anthropic, pour estimer les prix. Les images, jamais.');
 });

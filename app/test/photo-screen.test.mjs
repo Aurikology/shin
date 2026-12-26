@@ -18,7 +18,7 @@ import { cameraSource } from './camera-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { identify, identifyPhoto, identifyDemo, needsShrinking, nextShrinkScale, PHOTO_TARGET_BYTES } from '../public/js/api.js';
+import { identify, identifyPhoto, needsShrinking, nextShrinkScale, PHOTO_TARGET_BYTES } from '../public/js/api.js';
 import { say, refusalLabel } from '../public/js/voice.js';
 import { refusalSheet, retryCountdownLine } from '../public/js/screens/camera.js';
 
@@ -213,29 +213,6 @@ test('identify() still returns the plain body on an ordinary 200, unchanged', as
   try {
     const out = await identify({ gtin: '0123456789012' });
     assert.deepEqual(out, { product: { code: 'x' }, band: 'confident' });
-  } finally {
-    restoreFetch();
-  }
-});
-
-/* ---------------------------------------------------------------- item 19: demo */
-
-test('identifyDemo degrades to null when the demo route does not exist yet (getSoft, same as consent/rating/events)', async () => {
-  stubFetch(async () => jsonResponse(404, {}));
-  try {
-    const out = await identifyDemo();
-    assert.equal(out, null);
-  } finally {
-    restoreFetch();
-  }
-});
-
-test('identifyDemo passes a real demo answer straight through', async () => {
-  const demo = { demo: true, model: 'deterministic-sample-v1', product: { code: 'd', name: 'Demo Thing', brand: 'Demo', size: '1 ea' }, category: 'demo', askingCents: 199, verdictWord: 'fair', band: 'confident' };
-  stubFetch(async () => jsonResponse(200, demo));
-  try {
-    const out = await identifyDemo();
-    assert.deepEqual(out, demo);
   } finally {
     restoreFetch();
   }

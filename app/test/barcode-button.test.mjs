@@ -277,9 +277,9 @@ test('a press before the vote settles keeps looking, visibly, then coaches', () 
   const h = between(SCREEN, "if (act === 'scan-barcode') {", "if (act === 'watchlist')", 'scan-barcode handler');
   assert.ok(h.includes("classList.add('is-looking')"), 'the press no longer shows that it is looking');
   assert.ok(/barcodeLook = setInterval\(/.test(h), 'the press no longer keeps asking the eye');
-  assert.ok(/if \(eye\?\.scanBarcode\?\.\(\)\) \{ stopBarcodeLook\(\); lastCaptureAt = Date\.now\(\); return; \}/.test(h),
+  assert.ok(/if \(askEye\(\)\) \{ stopBarcodeLook\(\); lastCaptureAt = Date\.now\(\); return; \}/.test(h),
     'a code that settles while looking does not fire');
-  assert.ok(/if \(Date\.now\(\) < until\) return;\s*stopBarcodeLook\(\);[\s\S]*sayNoBarcode\(\);/.test(h),
+  assert.ok(/BARCODE_LOOK_MS\)\) return;\s*stopBarcodeLook\(\);[\s\S]*sayNoBarcode\(\);/.test(h),
     'a miss after the look does not coach');
   assert.match(SCREEN, /export const BARCODE_LOOK_MS = 2500;/);
   assert.match(CSS, /\.scan-code-btn\.is-looking \{/, 'no pressed look for a press that is looking');

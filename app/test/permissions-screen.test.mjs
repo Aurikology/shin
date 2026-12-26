@@ -54,12 +54,12 @@ function resetStore() {
 }
 
 /** Renders the standalone screen and hands back what a test needs to click. */
-function render({ identifyDemo } = {}) {
+function render() {
   const root = doc.createElement('div');
   const calls = [];
   const cleanup = screen.render(root, {
     params: {},
-    api: { postConsent() {}, postEvent() {}, identifyDemo },
+    api: { postConsent() {}, postEvent() {} },
     go: (...a) => calls.push(['go', ...a]),
     replace: (...a) => calls.push(['replace', ...a]),
   });
@@ -261,17 +261,17 @@ test('Continue never bounces back into the welcome flow, whatever the flag says'
   assert.notEqual(r.calls.at(-1)[1], 'onboarding');
 });
 
-test('the demo scan is reachable here too, and degrades honestly with no route', async () => {
+// Amended 2026-12-26: the sample is built in, so there is no route to miss.
+test('the demo scan is reachable here too, and always answers', async () => {
   resetStore();
   let slotHtml = '';
-  const r = render({ identifyDemo: async () => null });
+  const r = render();
   r.root.querySelector = (sel) => (sel === '[data-demo-slot]'
     ? { get innerHTML() { return slotHtml; }, set innerHTML(v) { slotHtml = v; } }
     : null);
   await r.click({ '[data-act]': { dataset: { act: 'see-demo' } } });
   r.cleanup();
-  assert.ok(!slotHtml.includes('onb-demo-badge'), 'a missing route painted a demo card anyway');
-  assert.ok(slotHtml.length > 0, 'the demo link did nothing at all');
+  assert.match(slotHtml, /data-demo-result/, 'the demo link did nothing at all');
 });
 
 /* Jamin, 2026-12-25: "when setting up, somethings should be asked before we enter the app, for example, if the

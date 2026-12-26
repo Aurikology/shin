@@ -15,7 +15,7 @@ const en = plain('en');
 const fr = plain('fr');
 
 test('the document is dated for this change', () => {
-  assert.equal(LEGAL_EFFECTIVE, '2026-11-28');
+  assert.equal(LEGAL_EFFECTIVE, '2026-12-26');
 });
 
 test('A G4: it says data may leave Canada and may be reachable by foreign authorities, naming who', () => {
@@ -44,7 +44,7 @@ test('A G1 to G3 (owner ruling 2026-11-26): Claude is part of accepting, Help im
   }
   assert.match(en, /Help improve Pexi, which is on unless you untick it/);
   assert.match(en, /Pexi's server keeps your answer with the time you gave it and follows it/);
-  assert.match(en, /You can switch it off at any time in Settings: Pexi then still replies to your search from its own data/);
+  assert.match(en, /You can switch it off at any time in Settings: Pexi then still answers barcodes and typed names from its own data/);
 });
 
 test('E gap 4: one age position, the same for every shopper, with the under-14 choices made by a parent', () => {

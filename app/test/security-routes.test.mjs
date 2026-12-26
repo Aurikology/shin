@@ -167,6 +167,29 @@ test('a11: the demo route does not write scan rows into a bound device by name a
   assert.ok(r.status === 403 || after_ === before, `demo wrote ${after_ - before} scan row(s) into B with no key`);
 });
 
+/* Jamin, 2026-12-26, on an iPhone: "why would you offer a demo when it's no available". Every phone sends its id and
+   key as headers and no deviceId in the address, and A4 (2026-11-16) answered that 403, so the link was dead on every phone. */
+test('a11b: the demo answers a request sent the way a phone sends it, new or known, and files it under that phone', async () => {
+  const fresh = 'device-demo-new-0009';
+  for (const [id, headers] of [[A, phoneA], [fresh, h.phone(fresh, 'keyDDDDDDDDDDDDDDDDDDDD')]]) {
+    const r = await h.get('/api/identify/demo', headers);
+    assert.equal(r.status, 200, `${id} was refused its own demo`);
+    const body = await r.json();
+    assert.equal(scanOf(body.scanId).device_id, id);
+    assert.equal(typeof body.askingCents, 'number', 'the demo names a product and no price');
+    assert.equal(body.verdictWord, 'Good price');
+  }
+  const fr = await (await h.get('/api/identify/demo', { ...phoneA, 'x-shin-lang': 'fr' })).json();
+  assert.equal(fr.verdictWord, 'Bon prix');
+});
+
+test('a11c: a demo asked with another phone\'s id and the wrong key never writes into that phone', async () => {
+  const count = () => rows('SELECT COUNT(*) AS n FROM scan WHERE device_id = ?', B)[0].n;
+  const was = count();
+  await h.get('/api/identify/demo', h.phone(B, KEY_A));
+  assert.equal(count(), was);
+});
+
 test('a12: a device id nobody has bound yet is not open to whoever names it (the legacy window)', async () => {
   const legacy = 'legacy-unbound-0003';
   const first = await h.get(`/api/identify?gtin=${h.codes[2]}&countryCode=CA&region=Ontario&deviceId=${legacy}`);

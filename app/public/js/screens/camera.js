@@ -41,7 +41,8 @@ import { AMOUNT_DEFAULT, AMOUNT_UNITS, cleanAmount, soldByWeight, stepAmount, sw
 import { usableVerdict, shopperOf, shopperFor, multipleOf, multipleShown, zoneCuts, ZONE_TIER, checkVerdict, asShown, roundEstimateCents } from '../lib/verdict-chart.js';
 import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
-import { createPackText, packTextReader } from '../pack-name.js';
+import { packName, packTextReader } from '../pack-name.js';
+import { readWords, printedCode, aimsAtCode, READ_MAX_MS } from '../words-read.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
 import { render as renderProse, renderLines } from '../prose.js';
@@ -104,6 +105,8 @@ export const MIN_CAPTURE_INTERVAL_MS = 1200;
 
 /** How long one press of the barcode button keeps looking for a settled code before it coaches. */
 export const BARCODE_LOOK_MS = 2500;
+/** With words read and no barcode in sight, a press goes on the words after this long: long enough for a barcode in view to win. */
+export const WORDS_AFTER_MS = 1200;
 
 /**
  * Pure so the arithmetic is checked without a DOM: `lastCaptureAt` of 0 means
@@ -1660,7 +1663,14 @@ function wordFit(text) {
   return Math.min(1, Math.round((12 / Math.max(1, text.length)) * 100) / 100);
 }
 
-function distributionSheet(raw, { name = '', thumb = null, saved = false, typedCents = null, tryCents = null, still = false, shopperReport = null, sold = null, amount = null, bought = false } = {}) {
+/** An answer priced from the words on the thing says what it is a price for, and lets the name be put right. */
+function wordsLine(words, v) {
+  const unit = words.per ? t(`words_per_${words.per}`) : v.basis === 'claude_typical' && words.unit ? t('words_price_for', { unit: words.unit }) : '';
+  if (words.failed) return `<p class="v-words"><span role="status">${escapeHtml(t('words_fix_failed'))}</span><button type="button" data-act="words-fix">${escapeHtml(t('words_fix'))}</button></p>`;
+  return `<p class="v-words">${unit ? `<span data-words-unit>${escapeHtml(unit)}</span>` : ''}<button type="button" data-act="words-fix">${escapeHtml(t('words_fix'))}</button></p>`;
+}
+
+function distributionSheet(raw, { name = '', thumb = null, saved = false, typedCents = null, tryCents = null, still = false, shopperReport = null, sold = null, amount = null, bought = false, words = null } = {}) {
   checkVerdict(raw);
   if (typedCents !== null && typedCents !== undefined && !(typeof typedCents === 'number' && Number.isFinite(typedCents) && typedCents > 0)) {
     throw new Error(`distributionSheet: the typed price (typedCents ${JSON.stringify(typedCents) ?? String(typedCents)}) is not a price`);
@@ -1749,6 +1759,7 @@ function distributionSheet(raw, { name = '', thumb = null, saved = false, typedC
               ? `<span class="price">${escapeHtml(fmt(s.cents))}</span>${byWeight ? `<span class="vd-ask-cap">${escapeHtml(t('vd_on_tag_per_lb'))}</span>` : ''}${trying ? '' : icon('edit', 16)}<span class="sr-only">${escapeHtml(t('vd_change_price'))}</span>`
               : escapeHtml(t('vd_add_price'))}</button>
           </div>
+          ${words ? wordsLine(byWeight ? { ...words, per: null, unit: null } : words, v) : ''}
           ${byWeight ? amountBlock(s.cents, amount, v.currency) : ''}
           <div class="dashed"></div>
           <div class="v-say">${thumb ? who : ''}<div><p class="vd-line" data-dist-line data-live="line">${explain}</p><p class="vd-small" data-live="small">${small}</p></div></div>
@@ -2610,11 +2621,11 @@ function workingSheet(itemLabel, step = 0, opts = {}) {
  * typed name has to hit the fixed corpus, which is what it is matched
  * against.
  */
-function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = false, packText = packTextReader() !== null } = {}) {
+function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = false, fixing = false, unclear = false, packText = packTextReader() !== null } = {}) {
   // The heading asks, with the mascot small beside it and no words (2026-10-10 audit row 13: its line asked the same thing).
   /* 2026-11-14: a barcode the name preview says Pexi does not know says so before any price is asked, and
      the field on this same sheet is the offer to type the name. */
-  const headingKey = notInCatalogue ? 'cat_unknown_one' : unknownBarcode ? 'cat_unknown_ask_name' : 'cam_name_it';
+  const headingKey = fixing ? 'words_fix_title' : notInCatalogue ? 'cat_unknown_one' : unknownBarcode ? 'cat_unknown_ask_name' : unclear ? 'words_unclear' : 'cam_name_it';
   const placeholderKey = notInCatalogue ? 'cat_type_the_name' : 'cam_brand_model_placeholder';
   return `
     <section class="sheet textroute" data-tier="unknown" data-conf="reading" tabindex="-1"${notInCatalogue ? ' data-not-in-catalogue' : ''}>
@@ -2628,9 +2639,8 @@ function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = f
           <button type="submit" class="iconbtn-inline" aria-label="${escapeHtml(t('cam_search'))}">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </button>
-        </form>${packText ? `
-        <button type="button" class="pill ghost wide pack-text" data-act="pack-text">${escapeHtml(t('pack_text_scan'))}</button>
-        <p class="detail pack-status" data-pack-status role="status"></p>` : ''}
+        </form>${packText && !fixing ? `
+        <button type="button" class="pill ghost wide pack-text" data-act="pack-text">${icon('scan', 18)}<span>${escapeHtml(t('pack_text_scan'))}</span></button>` : ''}
         <div class="cands textroute-suggestions" data-suggestions aria-live="polite"></div>
       </div>
     </section>`;
@@ -2998,7 +3008,9 @@ export default {
        (Aurik 2026-11-25: "make it faster when the use inputs the prices"). { text, promise } or null. */
     let typedAhead = null;
     /** The package text reading under way on the name sheet, if any (togglePackText). */
-    let packText = null;
+    let wordsRead = null; // the reading under way for this press
+    let wordsFor = null; // { code, cents }: the barcode whose package the next press reads
+    let fixing = null; // { scanId, code, cents }: the answer whose name is being put right
     /* The frame a misread falls back to, held from `onMisread` until `catalogueLookup` sends it. */
     let misreadFrame = null;
     let coachKey = null;
@@ -3380,44 +3392,109 @@ export default {
     }
 
     /*
-     * "Scan the package text" (pack-name.js). The words land in the field as the camera reads them, so the shopper
-     * sees the name before using it; "Use this name", a tap in the field, a suggestion or Search ends the reading.
+     * Words instead of a barcode (Jamin, 2026-12-26: "people will think it can scan everything and then they will
+     * scan a bunch of random things and they will get nothing"). The words the phone read go to /api/words and come
+     * back as the ordinary answer, one scan. Whatever cannot be priced ends at the name field with what was read
+     * already in it, never at a dead end and never at a list of products to choose from.
      */
-    function paintPackText(status) {
-      const on = Boolean(packText?.running());
-      cam.toggleAttribute('data-packtext', on);
-      const btn = slot.querySelector('[data-act="pack-text"]');
-      if (btn) btn.textContent = t(on ? 'pack_text_stop' : 'pack_text_scan');
-      const line = slot.querySelector('[data-pack-status]');
-      if (line) line.textContent = status ? t(status) : '';
+    function stopWords() {
+      const reading = wordsRead;
+      wordsRead = null;
+      reading?.stop();
     }
 
-    function stopPackText(status = null) {
-      if (!packText?.running()) return;
-      packText.stop();
-      paintPackText(status);
+    /** "Read the package" on the name step: back to the live camera, and the next press reads the words for this barcode. */
+    function readPackageNext() {
+      const about = { code: unknownCode, cents: typedAfterPad?.cents ?? null };
+      typedSearchPending = false;
+      reset();
+      wordsFor = about;
+      track('pack_text', { code: about.code });
+      clearTimeout(hintTimer);
+      dockSay('asking', 'cam_point_name', {}, 'nudge-arrive');
     }
 
-    function togglePackText() {
-      const field = slot.querySelector('[data-textroute-input]');
-      if (!field) return;
-      if (packText?.running()) { stopPackText(field.value.trim() ? 'pack_text_check' : null); return; }
-      field.blur(); // the keyboard covers the package
-      packText = createPackText();
-      const started = packText.start({
-        onName: (name) => {
-          const into = slot.querySelector('[data-textroute-input]');
-          if (dead || !into) return;
-          into.value = name;
-          scheduleSuggest(name);
-        },
-        onEnd: (found) => {
-          if (dead) return;
-          track('pack_text', { found });
-          paintPackText(found ? 'pack_text_check' : 'pack_text_none');
-        },
-      });
-      paintPackText(started ? 'pack_text_aim' : 'pack_text_none');
+    /**
+     * The answer's name, opened to be put right. The price goes with it the way it was read: a tag's price, or any
+     * price on a by-weight card, as the words of a tag ("$1.58 / lb"), so the new name is priced for that weight too;
+     * only a price the shopper typed for the thing itself goes as theirs.
+     */
+    function fixWords(words) {
+      const own = dist.typedCents ?? words.own ?? null;
+      const tag = words.per && own ? { cents: own, unit: words.per } : own ? null : words.tag;
+      const tagLine = tag ? `$${(tag.cents / 100).toFixed(2)}${tag.unit && tag.unit !== 'each' ? ` / ${tag.unit}` : ''}` : null;
+      fixing = { scanId: words.scanId, code: words.code, cents: words.per ? null : own, tagLine, rowId: dist.historyId, card: dist };
+      dist = null;
+      setState('texting');
+      slot.innerHTML = textRouteSheet(words.text, { fixing: true });
+      mounted('[data-textroute-input]');
+    }
+
+    async function askWords(lines, { result = null, requestId = ctx.api.newRequestId?.(), code = null, cents = null, fixScanId, rowId = null, card = null, typed = false }) {
+      const mine = ++gen;
+      const thumb = scanThumb;
+      wordsFor = null;
+      scanShelfCents = typeof cents === 'number' && cents > 0 ? cents : null;
+      const guess = typed ? lines[0] : packName(result);
+      setState('reading');
+      slot.innerHTML = workingSheet(guess || t('words_reading'), 0);
+      mounted();
+      let answer = null;
+      let fault = null;
+      try {
+        answer = await ctx.api.words(lines, { requestId, shelfPriceCents: cents ?? undefined, fixScanId, typed });
+      } catch (err) {
+        fault = err;
+      }
+      // The shopper closed the wait: the answer was paid for, so it is kept in Past scans.
+      if (dead || mine !== gen) { if (answer?.outcome === 'answered') keepLateWords(answer, { cents, code, rowId, thumb }); return; }
+      if (fault) {
+        last = null;
+        lastLookup = { words: { lines, result, requestId, code, cents, fixScanId, rowId, card, typed } };
+        slot.innerHTML = isBusy(fault) ? busySheet() : isServerFault(fault) ? serverFaultSheet() : needsConnectionSheet();
+        playRefusalLanding(slot);
+        setState('result');
+        mounted('[data-act="lookup-retry"]');
+        return;
+      }
+      if (answer?.failure === 'scan_limit') { openPaywall(answer); return; }
+      // A price per pound is not a price for a pack, and is not filed as one.
+      if (answer?.words?.range?.per) scanShelfCents = null;
+      if (Number.isInteger(answer?.scanId)) { lastScanId = answer.scanId; fileShelfPrice(answer); }
+      track('words_answer', { outcome: answer?.outcome ?? null, reason: answer?.reason ?? null, typed, code });
+      if (answer?.outcome === 'answered') {
+        if (code) store.rememberName(code, answer.label);
+        showOwnData({ ...answer, wordsCode: code, rowId }, answer.label, cents);
+        return;
+      }
+      // A fix that could not be priced leaves the answer it was made on, and says so.
+      if (card) {
+        dist = { ...card, words: { ...card.words, failed: true } };
+        paintDistribution(false);
+        setState('result');
+        mounted();
+        return;
+      }
+      // A typed name goes on to the search every typed name had before.
+      if (typed) { await runTypedSearch(lines[0], cents, true, { skipPicks: true }); return; }
+      unknownCode = code;
+      typedAfterPad = { cents };
+      manualSearch = false;
+      typedSearchPending = true;
+      setState('texting');
+      slot.innerHTML = textRouteSheet(answer?.prefill || guess, { unknownBarcode: Boolean(code), unclear: true });
+      mounted('[data-textroute-input]');
+    }
+
+    function keepLateWords(answer, { cents, code, rowId, thumb }) {
+      if (code) store.rememberName(code, answer.label);
+      if (!usableVerdict(answer.verdict)) return;
+      const gtin = answer.identity?.barcode ?? code ?? null;
+      const snap = answerSnapshot(answer.verdict, { key: gtin ?? `name:${answer.label}`, name: answer.label, typedCents: null });
+      if (!snap) return;
+      const askingCents = snap.askingCents ?? cents ?? undefined;
+      if (rowId) store.patchHistory(rowId, { result: snap, query: { askingCents, text: answer.label } });
+      else store.recordVerdict(snap, { text: answer.label, askingCents, thumb, ...(gtin ? { gtin } : {}), answered: true });
     }
 
     function openManualSearch() {
@@ -3446,6 +3523,7 @@ export default {
     function stopBarcodeLook() {
       clearInterval(barcodeLook);
       barcodeLook = null;
+      stopWords();
       const btn = root.querySelector('.scan-code-btn');
       btn?.classList.remove('is-looking');
       btn?.removeAttribute('aria-busy');
@@ -3490,7 +3568,7 @@ export default {
       track('coaching_line_shown', { key: 'no_barcode' });
       // With the photo route off there is no other way in, so the line names
       // the one there is (docs/mvp-plan.md: "Point me at the barcode").
-      dockSay('asking', FLAGS.photoId ? 'cam_no_barcode' : 'cam_point_barcode', {}, 'nudge-arrive');
+      dockSay('asking', FLAGS.photoId ? 'cam_no_barcode' : packTextReader() ? 'cam_point_words' : 'cam_point_barcode', {}, 'nudge-arrive');
       // @budget reactive: it answers the shopper's own press of the scan control, so it is not an interruption.
       scanPressTimer = setTimeout(() => {
         if (dead || cam.dataset.state !== 'idle' || coachKey) return;
@@ -3548,7 +3626,6 @@ export default {
     function setState(next) {
       if (cam.dataset.state !== next) stateEnteredAt = Date.now();
       cam.dataset.state = next;
-      if (next !== 'texting') stopPackText();
       syncBars();
       const sheetUp = next === 'result' || next === 'choosing' || next === 'asking' || next === 'texting';
       if (camBar) camBar.inert = sheetUp;
@@ -3676,12 +3753,12 @@ export default {
       // A measured line is on screen. It is about this frame, it names a thing
       // to do, and the generic hint would be talking over it.
       if (coachKey) return;
-      if (hintEscalated) dockSay('asking', FLAGS.photoId ? 'hint_escalated' : 'hint_escalated_barcode', {}, anim ?? 'nudge-arrive');
-      else dockSay('idle', FLAGS.photoId ? 'cam_aim_hint' : 'cam_aim_barcode', {}, anim);
+      if (hintEscalated) dockSay('asking', FLAGS.photoId ? 'hint_escalated' : packTextReader() ? 'hint_escalated_words' : 'hint_escalated_barcode', {}, anim ?? 'nudge-arrive');
+      else dockSay('idle', FLAGS.photoId ? 'cam_aim_hint' : packTextReader() ? 'cam_aim_words' : 'cam_aim_barcode', {}, anim);
       /* 2026-11-14: until a first barcode has been read on this phone, one line over the feed says where Pexi is strongest. */
       if (!firstTipShown && firstRunTipPending() && !earlyAccessOpen()) {
         firstTipShown = true;
-        showScanNote(t('note_first_tip'), 9000);
+        showScanNote(t(packTextReader() ? 'note_first_tip_words' : 'note_first_tip'), 9000);
       }
     }
 
@@ -3968,6 +4045,7 @@ export default {
       // lowers it again on the way back to idle.
       const openNow = padOnScan;
       padOnScan = false;
+      wordsFor = null;
       // The same code again, while its answer is held: the shopper wants to type the price.
       if (held && !held.priced && held.code === read.value) { openHeldPad(); return; }
       barcodeInFlight = true;
@@ -4028,6 +4106,10 @@ export default {
       }
       if (mineName && heedPreview(mine, mineName.preview)) return;
       openHeldPad();
+      // The preview was slower than the wait: said as soon as it is known, while no price has been typed yet.
+      void mineName?.done?.then(() => {
+        if (!dead && held === mine && !mine.priced && cam.dataset.state === 'asking') heedPreview(mine, mineName.preview);
+      });
     }
 
     /** What the name preview said. True when it ended the scan: a code Pexi does not know asks its name at once. */
@@ -5877,6 +5959,9 @@ export default {
       scanBarcode = null;
       manualSearch = false;
       typedAfterPad = null;
+      wordsFor = null;
+      fixing = null;
+      stopWords();
       unknownCode = null; // a name typed after a walk-away must not be filed against the old barcode
       // Drops the eye's pick AND any arming the shopper walked away from, so
       // coming back to the viewfinder is never mid-read.
@@ -6146,8 +6231,11 @@ export default {
         if (barcodeLook) return; // already looking for this press
         track('barcode_scan_pressed', {});
         padOnScan = true;
-        const sent = eye?.scanBarcode?.();
-        if (!sent && eye?.scanBarcode) {
+        // The barcode whose package is being read is in view more often than not: it is not scanned again.
+        const askEye = () => (wordsFor && barcodeReady?.value === wordsFor.code ? false : eye?.scanBarcode?.());
+        const sent = askEye();
+        const reading = sent ? null : readWords();
+        if (!sent && (reading || eye?.scanBarcode)) {
           /* Aurik, 2026-11-10, build 6 on a phone: "make the capture button like an actual button
              because if you click it nothing happens". A press before the vote settled used to end
              here with only a dock line. Now the button stays pressed (is-looking) and keeps asking
@@ -6155,11 +6243,35 @@ export default {
           const btn = root.querySelector('.scan-code-btn');
           btn?.classList.add('is-looking');
           btn?.setAttribute('aria-busy', 'true');
-          const until = Date.now() + BARCODE_LOOK_MS;
+          /* The same press reads the words (2026-12-26): a barcode wins while it can, and a thing with no barcode is
+             priced from what is written on it. */
+          let seen;
+          wordsRead = reading;
+          reading?.done.then((r) => { seen = r; });
+          const from = Date.now();
           barcodeLook = setInterval(() => {
             if (dead || cam.dataset.state !== 'idle') { stopBarcodeLook(); return; }
-            if (eye?.scanBarcode?.()) { stopBarcodeLook(); lastCaptureAt = Date.now(); return; }
-            if (Date.now() < until) return;
+            if (askEye()) { stopBarcodeLook(); lastCaptureAt = Date.now(); return; }
+            const gone = Date.now() - from;
+            const code = seen ? printedCode(seen.lines) : null;
+            if (code && code !== wordsFor?.code) {
+              stopBarcodeLook();
+              lastCaptureAt = Date.now();
+              void onBarcode({ value: code, format: 'text_match', frames: 0 });
+              return;
+            }
+            if (seen && gone >= (aimsAtCode(seen.lines) && !wordsFor ? BARCODE_LOOK_MS : WORDS_AFTER_MS)) {
+              const { lines, result } = seen;
+              const about = wordsFor;
+              stopBarcodeLook();
+              lastCaptureAt = Date.now();
+              padOnScan = false;
+              dropHeld();
+              scanThumb = captureThumb(video, cam.dataset.camera === 'live');
+              void askWords(lines, { result, code: about?.code ?? null, cents: about?.cents ?? null });
+              return;
+            }
+            if (gone < (reading && seen === undefined ? READ_MAX_MS + 500 : BARCODE_LOOK_MS)) return;
             stopBarcodeLook();
             barcodeReady = null;
             paintBarcodeButton();
@@ -6228,7 +6340,7 @@ export default {
           // Typed off the shelf after the answer: it still reaches the server for the next shopper (BRIEF.md).
           scanShelfCents = cents;
           shelfFiledFor = null;
-          fileShelfPrice(typeof dist.key === 'string' && !dist.key.startsWith('name:') ? { product: { code: dist.key } } : null);
+          if (!dist.words?.per) fileShelfPrice(typeof dist.key === 'string' && !dist.key.startsWith('name:') ? { product: { code: dist.key } } : null);
           setState('result');
           paintDistribution(false);
           syncAnswer();
@@ -6300,7 +6412,8 @@ export default {
       }
 
       // Row 17, 88, 89, take: the second route out of a no-identity refusal.
-      if (act === 'pack-text') { togglePackText(); return; }
+      if (act === 'pack-text') { readPackageNext(); return; }
+      if (act === 'words-fix' && dist?.words) { fixWords(dist.words); return; }
 
       if (act === 'typeit') {
         typedAfterPad = btn.hasAttribute('data-carry-price') ? { cents: scanShelfCents } : null;
@@ -6319,7 +6432,20 @@ export default {
       // the same thing; this is the discoverable control both rows ask for,
       // now shared by the working sheet's close, the verdict's own Done, and
       // the candidate list / price pad / type-it route's new back button.
-      if (act === 'cancel-scan') { reset(); return; }
+      if (act === 'cancel-scan') {
+        // Closing the fix goes back to the answer it was opened on.
+        const back = fixing?.card;
+        if (back && cam.dataset.state === 'texting') {
+          fixing = null;
+          dist = back;
+          paintDistribution(false);
+          setState('result');
+          mounted();
+          return;
+        }
+        reset();
+        return;
+      }
       /* The verdict bell's own two actions. "Did you mean": the suggested price
          replaces the one read, and the chart stays. Save: the watchlist, keyed
          on the barcode, with Pexi's estimate as the usual price. */
@@ -6589,6 +6715,7 @@ export default {
       /* D17, D37: Retry on the offline and server-fault sheets sends the same barcode again. */
       if (act === 'lookup-retry' && lastLookup) {
         const again = lastLookup;
+        if (again.words) { void askWords(again.words.lines, again.words); return; }
         if (again.typed) {
           setState('reading');
           slot.innerHTML = workingSheet(again.text, 0);
@@ -6665,7 +6792,8 @@ export default {
       if (nameInput) { padLabel = nameInput.value; return; }
       /* R-28: the typed name, searched after the third letter. */
       const typedName = e.target.closest('[data-textroute-input]');
-      if (typedName) { stopPackText(); scheduleSuggest(typedName.value); return; }
+      // A barcode Pexi does not have, or a name being put right: the catalogue's own products are the wrong list to offer.
+      if (typedName) { if (!unknownCode && !fixing) scheduleSuggest(typedName.value); return; }
       /* R-30: the shop typed into the correction. Only the gate and Save move. */
       const corrSeller = e.target.closest('[data-corr-seller]');
       if (corrSeller && corr) {
@@ -6684,11 +6812,6 @@ export default {
       if (padModifier.kind === 'percent') padModifier.pct = Number.isFinite(n) ? n : NaN;
       else if (padModifier.kind === 'nfor') padModifier.n = Number.isFinite(n) ? n : NaN;
       paintPadEffective();
-    }, { signal: listeners.signal });
-
-    // A tap in the name field takes over from the package text reading, so it never overwrites what is being edited.
-    root.addEventListener('focusin', (e) => {
-      if (e.target.closest?.('[data-textroute-input]')) stopPackText();
     }, { signal: listeners.signal });
 
     root.addEventListener('submit', async (e) => {
@@ -6711,12 +6834,33 @@ export default {
         const { cents } = typedAfterPad;
         typedAfterPad = null;
         /* N08: the name given to the unknown barcode is kept on this device. */
-        if (unknownCode) { store.rememberName(unknownCode, text); unknownCode = null; }
+        if (unknownCode) {
+          /* The barcode is known not to be in the catalogue, so the list of catalogue products to pick from is a list
+             of other things (Jamin, 2026-12-26: "a multiple choice question with titles of products they probably
+             don't understand"). The name goes straight to a price. */
+          const code = unknownCode;
+          store.rememberName(code, text);
+          unknownCode = null;
+          await askWords([text], { typed: true, code, cents });
+          return;
+        }
         await runTypedSearch(text, cents, true);
         return;
       }
+      if (fixing) {
+        const { scanId, code, cents, tagLine, rowId, card } = fixing;
+        fixing = null;
+        await askWords(tagLine ? [text, tagLine] : [text], { typed: true, fixScanId: scanId, code, cents, rowId, card });
+        return;
+      }
       /* N08, and the name preview's offer (nothing typed yet, so the price follows the name): kept on this device. */
-      if (unknownCode) { store.rememberName(unknownCode, text); unknownCode = null; }
+      if (unknownCode) {
+        const code = unknownCode;
+        store.rememberName(code, text);
+        unknownCode = null;
+        await askWords([text], { typed: true, code });
+        return;
+      }
       await runTypedSearch(text, null, false);
     }, { signal: listeners.signal });
 
@@ -6955,7 +7099,9 @@ export default {
           key: m?.code ?? id.identity?.barcode ?? (text ? `name:${text}` : null),
           cents,
           shopperReport: id.shopperReport ?? null,
-          sold: id.identity?.unit ?? null,
+          sold: id.words?.range?.per === 'lb' ? 'lb' : id.identity?.unit ?? null,
+          rowId: id.rowId ?? null, // a name put right rewrites the entry it was wrong in
+          words: id.words ? { unit: id.words.range?.unit ?? null, per: id.words.range?.per ?? null, tag: id.words.tag ?? null, own: cents ?? null, text: id.label, scanId: id.scanId ?? null, code: id.wordsCode ?? null } : null,
         });
         return;
       }
@@ -7245,9 +7391,9 @@ export default {
     /* R17: the one automatic retry of a "busy" answer. */
     let busyTimer = null;
     let busyRetriesUsed = 0;
-    function showDistribution(raw, { name = '', key = null, cents = null, scenario = null, shopperReport = null, historyId = null, rowId = null, sold = null } = {}) {
+    function showDistribution(raw, { name = '', key = null, cents = null, scenario = null, shopperReport = null, historyId = null, rowId = null, sold = null, words = null } = {}) {
       const v = usableVerdict(raw);
-      dist = { raw, name, key: key ?? (name ? `name:${name}` : null), typedCents: !v?.shopper && cents ? cents : null, shopperReport, historyId, ownRow: false, sold, amount: { ...AMOUNT_DEFAULT } };
+      dist = { raw, name, words, key: key ?? (name ? `name:${name}` : null), typedCents: !v?.shopper && cents ? cents : null, shopperReport, historyId, ownRow: false, sold, amount: { ...AMOUNT_DEFAULT } };
       /* D07: every answer is written to Past scans, the catalogue-first and
          typed-name ones as much as a Gemini one. A Gemini scan already wrote
          its own row (`historyId`), which gets the answer attached instead of
@@ -7260,7 +7406,7 @@ export default {
           // The row this scan wrote when its answer landed, before the price (`recordHeld`).
           dist.ownRow = true;
           dist.historyId = rowId;
-          store.patchHistory(rowId, { result: snap, query: { askingCents: snap.askingCents ?? cents ?? undefined } });
+          store.patchHistory(rowId, { result: snap, query: { askingCents: snap.askingCents ?? cents ?? undefined, ...(words ? { text: name } : {}) } });
         } else {
           dist.ownRow = true;
           const code = typeof dist.key === 'string' && !dist.key.startsWith('name:') ? dist.key : '';
@@ -7308,6 +7454,7 @@ export default {
           shopperReport: dist.shopperReport ?? null,
           sold: dist.sold ?? null,
           amount: dist.amount ?? null,
+          words: dist.words ?? null,
         });
       } catch (err) {
         // Fails loudly (RULINGS.md "Errors never go unnoticed"): said on the console, sent with the scan's
@@ -7602,7 +7749,7 @@ export default {
       unsub();
       eye?.stop();
       stopCamera(stream);
-      stopPackText();
+      stopWords();
       stopCaptureQueue();
       stopShelfCapture();
       clearTimeout(hintTimer);

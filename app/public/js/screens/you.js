@@ -861,7 +861,7 @@ export default {
       // No branch for data-act="you": the bar marks it as the current page, and
       // pressing the page you are on must not push a second entry for it.
       if (e.target.closest('[data-act="market"]')) { ctx.go('market'); return; }
-      // Watch the welcome again: opt-in, unlimited. `replay` is what tells the
+      // Setup instructions: opt-in, unlimited. `replay` is what tells the
       // onboarding screen to change nothing it does not have to (onboarding-flow.js).
       if (e.target.closest('[data-act="welcome"]')) { ctx.go('onboarding', { replay: 1 }); return; }
       if (e.target.closest('[data-act="guide"]')) { ctx.go('guide', { replay: 1 }); return; }

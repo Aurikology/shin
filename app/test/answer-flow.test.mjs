@@ -213,7 +213,7 @@ test('D18: with photo ID off the camera lines are about barcodes', () => {
     setPersonality(was);
   }
   assert.match(CAMERA, /FLAGS\.photoId \? 'cam_aim_hint' : 'cam_aim_barcode'/);
-  assert.match(CAMERA, /FLAGS\.photoId \? 'hint_escalated' : 'hint_escalated_barcode'/);
+  assert.match(CAMERA, /FLAGS\.photoId \? 'hint_escalated' : packTextReader\(\) \? 'hint_escalated_words' : 'hint_escalated_barcode'/);
   assert.match(CAMERA, /FLAGS\.photoId \? 'reading' : 'reading_barcode'/);
 });
 

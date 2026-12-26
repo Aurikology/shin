@@ -1,12 +1,6 @@
 /**
- * "Scan the package text" on the name sheet: the name of a product Pexi does not have, read off the package
- * instead of typed (Jamin, 2026-12-25: "shouldn't the user be able to scan the text on the package in order to
- * input it that way instead of typing").
- *
- * It is the on-phone reader (native-text-reader.js) pointed at one job: fill the name field. The picture never
- * leaves the phone, nothing is identified or priced from it, and the words go nowhere until the shopper searches,
- * exactly as if they had typed them. It is not the pick-of-3 that watched the camera all the time (text-match.js),
- * which stays switched off: this one runs only after a tap, and stops by itself.
+ * The name on a package, read off the camera on the phone: what the wait says while Pexi prices it, and what the
+ * name field starts with when it cannot. The reading itself is words-read.js.
  */
 import { createNativeTextReader, linesFromResult } from './native-text-reader.js';
 import { featureOff } from './remote-status.js';
@@ -15,8 +9,6 @@ import { featureOff } from './remote-status.js';
 export const BIG_SHARE = 0.45;
 export const MAX_LINES = 3;
 export const MAX_CHARS = 80;
-/** It reads for this long after the tap, then stops. */
-export const READ_MS = 15000;
 
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const letters = (s) => (s.match(/\p{L}/gu) ?? []).length;
@@ -48,41 +40,4 @@ export function packName(result) {
 /** The phone's reader, or null: a browser, a build without the plugin, or switched off by the server. */
 export function packTextReader(options) {
   return featureOff('packtext') ? null : createNativeTextReader(options);
-}
-
-/**
- * One reading at a time. `onName` gets each new name while it reads; `onEnd(found)` runs once when it stops by
- * itself after READ_MS. `stop()` is silent, for the caller that already knows.
- */
-export function createPackText({
-  reader = packTextReader(),
-  setTimer = (fn, ms) => setTimeout(fn, ms),
-  clearTimer = (id) => clearTimeout(id),
-} = {}) {
-  let timer = null;
-  let running = false;
-  function stop() {
-    if (!running) return;
-    running = false;
-    clearTimer(timer);
-    timer = null;
-    reader.stop();
-  }
-  return {
-    running: () => running,
-    start({ onName, onEnd }) {
-      if (!reader || running) return false;
-      running = true;
-      let last = '';
-      reader.start((_lines, result) => {
-        const name = packName(result);
-        if (!running || name === '' || name === last) return;
-        last = name;
-        onName(name);
-      });
-      timer = setTimer(() => { stop(); onEnd(last !== ''); }, READ_MS);
-      return true;
-    },
-    stop,
-  };
 }

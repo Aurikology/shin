@@ -36,7 +36,7 @@ import { t } from '../ui-strings.js';
 import { recordAnswer, firstScreen } from '../onboarding-flow.js';
 import { FLAGS } from '../flags.js';
 import { landing } from '../guide-state.js';
-import { panelHtml, paintPanel, tapPermission, fillDemoSlot } from '../permissions-panel.js';
+import { panelHtml, paintPanel, tapPermission, showDemo } from '../permissions-panel.js';
 
 const DEPS = { store, track };
 
@@ -80,7 +80,7 @@ export default {
 
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (act === 'see-demo') {
-        await fillDemoSlot(root, ctx, { signal: ac.signal, track });
+        showDemo(root, { track });
         return;
       }
       if (act === 'go') {

@@ -445,8 +445,6 @@
 /* Row 89, take: the field rises over a blurred, still-visible viewfinder,
    never a hidden one. */
 .cam[data-state="texting"] .feed { filter: blur(3px); }
-/* Reading the package text: the shopper has to see what the camera is pointed at. */
-.cam[data-state="texting"][data-packtext] .feed { filter: none; }
 
 /*
  * Pexi, docked on the viewfinder, in the lower band between the frame and the
@@ -1868,7 +1866,7 @@
   color: var(--ink);
   min-width: 0;
 }
-.pack-text { margin-top: 10px; }
+.pack-text { margin-top: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .pack-status { margin: 8px 0 0; text-align: center; }
 .pack-status:empty { display: none; }
 /*

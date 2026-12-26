@@ -621,6 +621,45 @@ export async function matchText(lines) {
 }
 
 /**
+ * The words the phone read off whatever the camera sees, or a name the shopper typed, for a price: `POST /api/words`.
+ * `requestId` makes a repeat of the same press the same scan. A shape for every no: `{ outcome: 'not_asked', reason }`
+ * when it was not asked (the caller goes to the name field), the scan limit as in `identify`. Anything else throws.
+ */
+export async function words(lines, { requestId = newRequestId(), shelfPriceCents, fixScanId, typed = false } = {}) {
+  const device = getDeviceId()?.id;
+  const shelf = shelfPriceOf(shelfPriceCents);
+  const thresholds = thresholdsFrom(storeState());
+  const res = await edgeFetch(`${BASE}/api/words`, {
+    method: 'POST',
+    headers: headers({ 'content-type': 'application/json' }),
+    body: JSON.stringify({
+      ...scanContext(),
+      ...identifyExtras(),
+      // The server takes at most 60 lines of 200 characters; a page of print is more, and the first lines name the thing.
+      lines: lines.slice(0, 60).map((l) => String(l).slice(0, 200)),
+      requestId,
+      ...(shelf !== undefined ? { shelfPriceCents: shelf } : {}),
+      ...(thresholds ? { thresholds } : {}),
+      ...(Number.isInteger(fixScanId) ? { fixScanId } : {}),
+      ...(typed ? { typed: true } : {}),
+      ...(device ? { deviceId: device } : {}),
+    }),
+  });
+  if (res.status === 402) return scanLimitFrom(await res.json().catch(() => null));
+  if (res.status === 404) return { outcome: 'not_asked', reason: 'off' };
+  if (res.status === 429) return { outcome: 'not_asked', reason: 'rate_limited' };
+  if (!res.ok) throw new Error(`/api/words returned ${res.status}`);
+  const answer = await res.json();
+  if (answer?.outcome === 'answered' && !typed && fixScanId === undefined) announceCountedScan();
+  return answer;
+}
+
+/** One press, one id. */
+export function newRequestId() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/**
  * The weekly free scans are used up (2026-09-21, docs/mvp-plan.md
  * "Subscription"). The server answers `/api/identify` with 402
  * `{ error: "scan_limit", limit, used, resetsAt }`, and the camera opens the
@@ -689,34 +728,6 @@ export function postScanOutcome({ scanId, outcome }) {
   if (!Number.isInteger(scanId) || !OUTCOMES.includes(outcome)) return Promise.resolve({ stored: false });
   const deviceId = getDeviceId()?.id;
   return postSoft(`/api/scan/${scanId}/outcome`, { outcome, deviceId }, { stored: false });
-}
-
-/**
- * Item 19: a scripted demo scan, no provider call and no rate-limit charge,
- * so someone can see the product work before granting camera permission
- * (docs/scanner-build-order-2026-09-19.md item 19; failure.md D19).
- *
- * SEAM. `/api/identify/demo` is another session's to build. This asks for it
- * in the shape failure.md's D19 analysis and the reference client both
- * describe (a fixed sample tagged with the model name that produced it,
- * `src/server/recognition.ts`'s `model:"deterministic-sample-v1"`):
- *
- *   { demo: true, model: 'deterministic-sample-v1',
- *     product: { code, name, brand, size }, category,
- *     askingCents, verdictWord, band }
- *
- * `demo: true` is the field this app's own hard rule 3 needs on the response
- * (never let a canned answer look like a real one; the caller labels it on
- * screen too) -- confirm the exact shape with whoever builds the route before
- * relying on any field beyond that one.
- *
- * `getSoft` (above) is the same "may not exist yet" degrade this app already
- * gives consent, rating, events and the store picker: a 404 today (the route
- * not shipped) returns `null` rather than throwing into a screen that has
- * nothing to do with it.
- */
-export function identifyDemo() {
-  return getSoft('/api/identify/demo', null);
 }
 
 /**

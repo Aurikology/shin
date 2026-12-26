@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+/**
+ * Words walk: the whole "press on anything with words" flow in a real browser (Jamin, 2026-12-26), with a fake
+ * camera, a fake on-phone text reader (window.__words is what it "reads") and a fake Claude behind the real server.
+ * Prints one line per step and exits 1 if any is wrong. Screenshots to OUT.
+ *
+ *   PLAYWRIGHT_DIR=<folder holding node_modules/playwright> [LANG_=fr] [SCHEME=dark] OUT=<dir> node scripts/words-walk.mjs
+ *
+ * NOT a phone: how well a real phone reads a real shelf only a build can show.
+ */
+import { mkdtempSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+const APP = resolve(fileURLToPath(new URL('../app', import.meta.url)));
+if (!process.env.PLAYWRIGHT_DIR) { console.error('[words-walk] set PLAYWRIGHT_DIR'); process.exit(2); }
+const { chromium, devices } = await import(pathToFileURL(join(process.env.PLAYWRIGHT_DIR, 'node_modules/playwright/index.mjs')).href);
+const { pathSettings } = await import(pathToFileURL(join(APP, 'test/setup/data-paths.mjs')).href);
+const OUT = process.env.OUT ?? tmpdir();
+const lang = process.env.LANG_ ?? 'en';
+const tmp = mkdtempSync(join(tmpdir(), 'words-walk-'));
+for (const s of await pathSettings()) process.env[s.env] = join(tmp, s.name);
+Object.assign(process.env, { PORT: '0', SHIN_CATALOGUE_FIRST: '1', SHIN_FREE_SCANS_PER_WEEK: '6' });
+delete process.env.ANTHROPIC_API_KEY;
+delete process.env.SHIN_INVITE_CODE;
+
+// Nothing leaves this computer: the live lookups a barcode falls back on answer "unknown".
+const realFetch = globalThis.fetch;
+globalThis.fetch = (url, init) => (/^http:\/\/(127\.0\.0\.1|localhost)/.test(String(url?.url ?? url)) ? realFetch(url, init) : Promise.resolve(new Response('{"status":0}', { status: 404 })));
+const file = (p) => import(pathToFileURL(join(APP, p)).href);
+const { openCatalogue, rebuildFts } = await file('../catalogue/src/schema.ts');
+const { Catalogue } = await file('../catalogue/src/search.ts');
+const { openPrices } = await file('../price/src/store.ts');
+openPrices(process.env.SHIN_PRICES).close();
+const db = openCatalogue(':memory:');
+db.prepare(`INSERT INTO product (code, name, name_en, name_fr, brands, quantity, size_value, size_unit, category_path, leaf_category, allergens, sold_in_canada, source)
+  VALUES (?,?,?,NULL,?,?,?,?,?,?,'[]',1,'test')`).run('0627990010019', 'Maple Cola Classic', 'Maple Cola Classic', 'Fizzco', '2 L', 2000, 'ml', '["en:beverages","en:colas"]', 'en:colas');
+rebuildFts(db);
+const off = async () => { throw new Error('off'); };
+const catalogue = new Catalogue(db, { id: 'test:none', dim: 384, embedPassages: off, embedQuery: off });
+const none = { tag_price_cents: null, tag_was_cents: null, tag_unit: null, size: null, brand: null, grocery: false, confidence: 'medium' };
+let asks = 0;
+let lastAsk = '';
+const claude = [
+  [/navel/i, { ...none, what: 'kind', name: 'navel oranges', tag_price_cents: 158, tag_unit: 'lb', low_cents: 229, high_cents: 349, unit: 'per lb' }],
+  [/orange/i, { ...none, what: 'kind', name: 'cara cara oranges', tag_price_cents: 158, tag_was_cents: 299, tag_unit: 'lb', low_cents: 249, high_cents: 399, unit: 'per lb' }],
+  [/air max 95/i, { ...none, what: 'product', name: 'Air Max 95 shoes', brand: 'Nike', low_cents: 20000, high_cents: 25000, unit: 'one pair' }],
+  [/air max/i, { ...none, what: 'product', name: 'Air Max 90 shoes', brand: 'Nike', low_cents: 15000, high_cents: 19000, unit: 'one pair' }],
+  [/rice/i, { ...none, what: 'product', name: 'Jasmine Rice', brand: 'Golden Phoenix', grocery: true, size: '8 kg', low_cents: 1999, high_cents: 2799, unit: '8 kg bag' }],
+  [/yamaha/i, { ...none, what: 'unclear', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
+];
+const { server, setCatalogueForTests, setCatalogueFirstForTests } = await file('server.ts');
+if (!server.listening) await new Promise((r) => server.once('listening', r));
+setCatalogueForTests(catalogue);
+setCatalogueFirstForTests({ searcher: catalogue, db, requireClaudeConsent: false, rangeAskProvider: { name: 'fake', async send(req) {
+  asks += 1;
+  lastAsk = req.user;
+  await new Promise((r) => setTimeout(r, 400));
+  const value = claude.find(([re]) => re.test(req.user))?.[1];
+  if (!value) throw new Error('no answer');
+  return { value, usage: { inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheCreationTokens: null }, provider: 'anthropic', model: 'claude-test' };
+} } });
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+let bad = 0;
+const check = (name, ok, got = '') => { if (!ok) bad += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `  got: ${JSON.stringify(got)}`}`); };
+const errs = [];
+const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+try {
+  const ctx = await b.newContext({ ...devices[process.env.DEVICE ?? 'iPhone 13'], permissions: ['camera'], locale: lang === 'fr' ? 'fr-CA' : 'en-CA', colorScheme: process.env.SCHEME ?? 'light' });
+  await ctx.addInitScript(() => {
+    window.__words = [];
+    const lines = () => window.__words.map((text, i) => ({ text, boundingBox: { left: 10, right: 300, top: 40 + i * 60, bottom: 90 + i * 60 } }));
+    window.Capacitor = {
+      getPlatform: () => 'ios',
+      isPluginAvailable: (n) => ['TextRecognition', 'Filesystem'].includes(n),
+      Plugins: {
+        TextRecognition: { processImage: async () => { await new Promise((r) => setTimeout(r, 120)); const l = lines(); return { text: '', blocks: l.map((x) => ({ lines: [x], boundingBox: x.boundingBox })) }; } },
+        Filesystem: { writeFile: async () => ({ uri: 'file:///x.jpg' }), deleteFile: async () => {} },
+      },
+    };
+  });
+  const p = await ctx.newPage();
+  const filed = [];
+  p.on('request', (r) => { if (/\/api\/scan-price/.test(r.url())) filed.push(r.postData()); });
+  p.setDefaultTimeout(8000);
+  p.on('pageerror', (e) => errs.push(`pageerror ${e.message}`));
+  p.on('console', (m) => { if (m.type() === 'error' && !/402|Failed to load|haptic fault|scan ended with no name/.test(m.text())) errs.push(`console ${m.text().slice(0, 200)}`); });
+  await p.goto(BASE); await p.waitForTimeout(1200);
+  if (await p.locator('[data-act="agree-go"]').count()) await p.locator('[data-act="agree-go"]').click();
+  for (let i = 0; i < 40; i += 1) {
+    if (await p.evaluate(() => document.querySelector('.cam')?.dataset.camera === 'live')) break;
+    const opt = p.locator('#screen .onb-opt:visible').first();
+    if (await opt.count()) await opt.click({ timeout: 1000 }).catch(() => {});
+    const go = p.locator('#screen .cta:visible:enabled, #screen button.solid:visible:enabled').last();
+    if (await go.count()) await go.click({ timeout: 1000 }).catch(() => {});
+    await p.waitForTimeout(400);
+  }
+  const where = () => p.evaluate(() => document.querySelector('#screen')?.dataset.screen);
+  const state = () => p.evaluate(() => document.querySelector('.cam')?.dataset.state);
+  const dock = () => p.evaluate(() => document.querySelector('.cam-shin')?.innerText.trim() ?? '');
+  const text = (sel) => p.locator(sel).first().innerText({ timeout: 6000 }).catch(() => null);
+  const shot = (n) => p.screenshot({ path: join(OUT, `${n}-${lang}.png`) });
+  const see = (...l) => p.evaluate((x) => { window.__words = x; }, l);
+  const press = async () => { await p.waitForTimeout(700); await p.locator('.scan-code-btn').click(); };
+  const until = (s, ms = 7000) => p.waitForFunction((x) => document.querySelector('.cam')?.dataset.state === x, s, { timeout: ms }).then(() => true, () => false);
+  const home = async () => { if (await state() !== 'idle') await p.locator('#screen [data-act="cancel-scan"]:visible').first().click(); await until('idle'); };
+  const used = () => p.evaluate(async () => (await (await import('/js/api.js')).quota())?.used);
+  await p.waitForTimeout(2500);
+  check('camera is live', await state() === 'idle', await state());
+  await shot('0-idle'); console.log('     dock:', await dock());
+
+  await press();
+  await p.waitForTimeout(4600);
+  check('no words in view: stays on the camera with a line that says what to do', await state() === 'idle', await state());
+  console.log('     dock:', await dock());
+  check('and nothing was asked', asks === 0, asks);
+
+  await see('NIKE', 'AIR MAX 90'); await press();
+  check('a shoe box is read', await until('reading'));
+  await shot('1-reading');
+  check('and answered', await until('result'));
+  await p.waitForTimeout(900); await shot('2-shoes');
+  check('named', /Nike Air Max 90/.test(await text('[data-dist-name]') ?? ''), await text('[data-dist-name]'));
+  check('says what the price is for', /one pair/.test(await text('[data-words-unit]') ?? ''), await text('[data-words-unit]'));
+  check('one scan', await used() === 1, await used());
+
+  await p.locator('[data-act="words-fix"]').click(); await until('texting'); await p.waitForTimeout(500); await shot('3-fix');
+  check('the fix starts from the name', await p.locator('[data-textroute-input]').inputValue() === 'Nike Air Max 90 shoes', await p.locator('[data-textroute-input]').inputValue());
+  await p.locator('#screen [data-act="cancel-scan"]:visible').first().click(); await until('result');
+  check('closing the fix goes back to the answer', /Air Max 90/.test(await text('[data-dist-name]') ?? ''));
+  await p.locator('[data-act="words-fix"]').click(); await until('texting');
+  await p.locator('[data-textroute-input]').fill('Nike Air Max 95'); await p.locator('[data-textroute-input]').press('Enter');
+  await until('reading'); await until('result'); await p.waitForTimeout(500);
+  check('the fixed name is priced', /Air Max 95/.test(await text('[data-dist-name]') ?? ''), await text('[data-dist-name]'));
+  check('the fix is free', await used() === 1, await used());
+  check('Past scans has the item once, under the right name', JSON.stringify(await p.evaluate(async () => (await import('/js/store.js')).get().history.map((h) => h.query?.text))) === '["Nike Air Max 95 shoes"]', await p.evaluate(async () => (await import('/js/store.js')).get().history.map((h) => h.query?.text)));
+  await home();
+
+  await see('CARA CARA ORANGES', '$1.58 LB', 'Reg $2.99'); await press();
+  check('a sale tag is answered', await until('result', 9000));
+  await p.waitForTimeout(900); await shot('4-tag');
+  check('against the price on the tag', /1[.,]58/.test(await text('.v-price') ?? ''), await text('.v-price'));
+  await p.locator('[data-act="words-fix"]').click(); await until('texting');
+  await p.locator('[data-textroute-input]').fill('Navel oranges'); await p.locator('[data-textroute-input]').press('Enter');
+  await until('reading'); await until('result'); await p.waitForTimeout(500);
+  check('a fixed name keeps the tag price per pound', /Navel/.test(await text('[data-dist-name]') ?? '') && /1[.,]58[\s\S]*\b(lb|livre)\b/.test(await text('.v-price') ?? ''), [await text('[data-dist-name]'), await text('.v-price')]);
+  check('the tag went to Claude with the name', /1\.58 \/ lb/.test(lastAsk), lastAsk);
+  check('a price the camera read is not filed as the shopper\'s', filed.length === 0, filed);
+  await p.locator('[data-act="words-fix"]').click(); await until('texting');
+  await p.locator('[data-textroute-input]').fill('Zzz unknown'); await p.locator('[data-textroute-input]').press('Enter');
+  await until('reading'); await until('result'); await p.waitForTimeout(500);
+  check('a fix that cannot be priced keeps the last answer and says so', /Navel/.test(await text('[data-dist-name]') ?? '') && Boolean(await text('.v-words [role="status"]')), await text('.v-words'));
+  await shot('4b-fix-failed');
+  await home();
+
+  await see('YAMAHA'); await press();
+  check('a brand alone ends at the name field', await until('texting', 9000), await state());
+  await p.waitForTimeout(500); await shot('5-unclear');
+  check('with what was read in it', await p.locator('[data-textroute-input]').inputValue() === 'Yamaha', await p.locator('[data-textroute-input]').inputValue());
+  check('and is free', await used() === 2, await used());
+  await home();
+
+  const rows = () => p.evaluate(async () => (await import('/js/store.js')).get().history.map((h) => h.query?.text));
+  const kept = (await rows()).length;
+  await see('NIKE', 'AIR MAX 95', 'M 10'); await press(); await until('reading');
+  await p.locator('#screen [data-act="cancel-scan"]:visible').first().click(); await until('idle'); await p.waitForTimeout(1500);
+  check('closing the wait keeps the answer in Past scans', (await rows()).length === kept + 1 && (await rows()).some((r) => /Air Max 95/.test(r)), await rows());
+
+  await see('0 627990 010019'); await press();
+  check('digits under a barcode are the barcode', await p.waitForFunction(() => /Maple Cola/.test(document.querySelector('#screen')?.innerText ?? ''), null, { timeout: 9000 }).then(() => true, () => false), await state());
+  await p.waitForTimeout(500); await shot('6-digits');
+  await p.reload(); await p.waitForTimeout(3500);
+
+  await see('0699999999992'); await press(); // a barcode nobody has
+  check('an unknown barcode asks for the name', await until('texting', 12000), await state());
+  await p.waitForTimeout(600); await shot('7-unknown');
+  console.log('     heading:', await text('.textroute h2'));
+  await p.locator('[data-act="pack-text"]').click(); await until('idle');
+  check('reading the package goes back to the camera and says so', /Check price|Vérifier le prix/.test(await dock()), await dock());
+  await shot('8-turn');
+  await see('GOLDEN PHOENIX', 'JASMINE RICE', '8 KG'); await press();
+  check('the package is priced', await until('result', 9000), await state());
+  await p.waitForTimeout(900); await shot('9-rice');
+  check('and the name is kept for that barcode', /Jasmine Rice/.test(await p.evaluate(async () => (await import('/js/store.js')).nameOfCode('0699999999992')) ?? ''), await p.evaluate(async () => (await import('/js/store.js')).nameOfCode('0699999999992')));
+  await home();
+
+  await ctx.setOffline(true);
+  await see('NIKE', 'AIR MAX 90'); await press();
+  check('no signal says so, with Try again', await p.locator('[data-act="lookup-retry"]').waitFor({ timeout: 20000 }).then(() => true, () => false), await state());
+  await shot('10-offline');
+  await ctx.setOffline(false);
+  const before = await used();
+  await p.locator('[data-act="lookup-retry"]').click();
+  await p.waitForTimeout(3000);
+  console.log('     used', before, '->', await used(), 'screen', await where());
+  await home().catch(() => {});
+  for (let i = 0; i < 4 && !/paywall/.test(await where()); i += 1) { await see('NIKE', `AIR MAX 90 ${i}`); await press(); await p.waitForTimeout(3500); await home().catch(() => {}); }
+  check('no scans left opens the subscription screen', /paywall/.test(await where()), await where());
+  await shot('11-paywall');
+  check('no page errors', errs.length === 0, errs);
+} catch (e) {
+  bad += 1; console.log('FAIL walk stopped:', e.message.slice(0, 400), errs);
+} finally { await b.close(); server.close(); }
+console.log(bad ? `${bad} wrong` : 'all right');
+process.exit(bad ? 1 : 0);

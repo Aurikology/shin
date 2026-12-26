@@ -43,7 +43,7 @@ function rig({ state = 'idle', canInterrupt = true } = {}) {
   const body = `
     let hintTimer = null, torchAckTimer = null, hintEscalated = false, coachKey = null, torchOn = false, dead = false;
     let held = null, torchAckActive = false, pendingEscalation = null, codesInView = 0, firstTipShown = true;
-    const firstRunTipPending = () => false, showScanNote = () => {}, t = (k) => k;
+    const firstRunTipPending = () => false, showScanNote = () => {}, t = (k) => k, packTextReader = () => null;
     const camShinEl = { querySelector: () => ({ dataset: {} }) };
     const FLAGS = { photoId: false };
     const root = { querySelector: () => null };

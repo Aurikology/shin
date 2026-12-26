@@ -23,7 +23,7 @@ export const ONB_EN = {
   onb_not_now: 'Not now',
   onb_multi_hint: 'Pick all that apply',
   onb_finish: 'Get started',
-  onb_replay_row: 'Watch the welcome again',
+  onb_replay_row: 'Setup instructions',
 
   /* 1 and 2 */
   onb_welcome_name: 'PEXI',
@@ -186,7 +186,7 @@ export const ONB_EN = {
   /* D32, 2026-10-06: this step promised a free trial of "PEXI Pro". There is no
      trial and no product called Pro: the plan is Pexi Plus, with the two prices
      from plus-config.js (RULINGS.md "Pexi Plus pricing and free scans"). */
-  onb_trial_title: 'Pexi Plus gives you 100 barcode scans a week',
+  onb_trial_title: 'Pexi Plus gives you 100 scans a week',
   onb_trial_note: (f) => `${f.monthly} a month or ${f.yearly} a year, and you choose on the next screen.`,
   onb_trial_try: 'See the plans',
 
@@ -197,21 +197,18 @@ export const ONB_EN = {
   onb_perm_location: 'Location access',
   onb_perm_location_sub: 'for store prices',
   onb_perm_flash: 'Automatic flash',
-  onb_perm_flash_sub: 'turns the torch on when it is dark',
+  onb_perm_flash_sub: 'turns on by itself when it is dark',
   onb_perm_camera_denied: 'Camera access was not allowed on this device.',
   onb_perm_location_denied: 'Location access was not allowed on this device. Turn it on in Settings to see store prices near you.',
   /* Item 19: a scripted demo scan, so a sample answer can be seen before
      camera permission is granted. Chrome, not Pexi: this screen carries none
      of Pexi's voice (see the file header on screens/onboarding.js), so the
-     badge and the fallback line are both plain labels, never a sentence in
-     the first person. */
+     badge is a plain label, never a sentence in the first person. */
   onb_see_demo: 'See a demo scan',
   onb_demo_badge: 'DEMO',
-  onb_demo_unavailable: 'The demo scan is not available yet.',
-  onb_demo_loading: 'Fetching the demo scan...',
 
   /* 25 */
-  onb_plans_title: 'Choose a plan for 100 barcode scans a week',
+  onb_plans_title: 'Choose a plan for 100 scans a week',
   onb_plans_annual: (f) => `${f.yearly} billed annually`,
   onb_plans_annual_sub: (f) => `(${f.perMonth}/mo)`,
   onb_plans_monthly: (f) => `${f.monthly}/mo`,
@@ -256,7 +253,7 @@ export const ONB_FR = {
   onb_not_now: 'Plus tard',
   onb_multi_hint: 'Choisis tout ce qui s’applique',
   onb_finish: 'C’est parti',
-  onb_replay_row: 'Revoir l’accueil',
+  onb_replay_row: 'Instructions de configuration',
 
   onb_welcome_name: 'PEXI',
   onb_welcome_title: 'Est-ce un bon prix ?',
@@ -391,7 +388,7 @@ export const ONB_FR = {
   onb_signin_google: 'Se connecter avec Google',
   onb_signin_email: 'Continuer avec un courriel',
 
-  onb_trial_title: 'Pexi Plus donne 100 scans de codes-barres par semaine',
+  onb_trial_title: 'Pexi Plus donne 100 scans par semaine',
   onb_trial_note: (f) => `${f.monthly} par mois ou ${f.yearly} par année, et tu choisis à l’écran suivant.`,
   onb_trial_try: 'Voir les forfaits',
 
@@ -401,15 +398,13 @@ export const ONB_FR = {
   onb_perm_location: 'Accès à la localisation',
   onb_perm_location_sub: 'pour les prix en magasin',
   onb_perm_flash: 'Flash automatique',
-  onb_perm_flash_sub: 'allume la lampe quand il fait sombre',
+  onb_perm_flash_sub: 's’allume tout seul quand il fait sombre',
   onb_perm_camera_denied: 'L’accès à la caméra n’a pas été autorisé sur cet appareil.',
   onb_perm_location_denied: 'L’accès à la localisation n’a pas été autorisé sur cet appareil. Active-la dans les Réglages pour voir les prix des magasins près de toi.',
   onb_see_demo: 'Voir un exemple de scan',
   onb_demo_badge: 'DÉMO',
-  onb_demo_unavailable: 'L’exemple de scan n’est pas encore disponible.',
-  onb_demo_loading: 'Chargement de l’exemple de scan...',
 
-  onb_plans_title: 'Choisis un forfait pour 100 scans de codes-barres par semaine',
+  onb_plans_title: 'Choisis un forfait pour 100 scans par semaine',
   onb_plans_annual: (f) => `${f.yearly} facturés par année`,
   onb_plans_annual_sub: (f) => `(${f.perMonth}/mois)`,
   onb_plans_monthly: (f) => `${f.monthly}/mois`,

@@ -26,8 +26,12 @@ import { poseHtml } from '../shin.js';
 import { track } from '../track.js';
 import { dismissEarlyAccess } from '../early-access.js';
 import { markGuideSeen } from '../guide-state.js';
+import { packTextReader } from '../pack-name.js';
 
 /** The cards, in the order a scan happens. `face` is the mascot state drawn above each. */
+/** A phone that reads words says so on the first and last card; a browser reads barcodes only. */
+const cardKey = (id, part) => (packTextReader() && (id === 1 || id === 4) ? `guide_words_${id}_${part}` : `guide_${id}_${part}`);
+
 export const GUIDE_CARDS = Object.freeze([
   // Receipt design 2026-12-20: each card is a band in one of the design's two tones with a full-body Pexi on it.
   Object.freeze({ id: 1, pose: 'warm', tone: 'lime', art: 'barcode' }),
@@ -81,8 +85,8 @@ export default {
           </div>
           <section class="guide-card paper tear" aria-live="polite" data-card="${card.id}">
             <p class="guide-step">${escapeHtml(t('guide_step', { n: String(at + 1), total: String(total) }))}</p>
-            <h1 tabindex="-1">${escapeHtml(t(`guide_${card.id}_title`))}</h1>
-            <p class="guide-body">${escapeHtml(t(`guide_${card.id}_body`))}</p>
+            <h1 tabindex="-1">${escapeHtml(t(cardKey(card.id, 'title')))}</h1>
+            <p class="guide-body">${escapeHtml(t(cardKey(card.id, 'body')))}</p>
           </section>
           <div class="guide-dots" aria-hidden="true">
             ${GUIDE_CARDS.map((_, i) => `<i class="${i === at ? 'on' : ''}"></i>`).join('')}

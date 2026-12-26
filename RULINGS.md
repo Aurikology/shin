@@ -28,9 +28,8 @@ Retired wording: none
 Governs: every price, catalogue and scan build; the per-market no-result and bad-result numbers
 ## Scanning and Gemini
 ### Catalogue first; Claude, with no web search, is the capped price-range fallback
-Shin names a product from its own catalogue: a barcode by lookup; anything else by reading every
-piece of text on the object (price tag, cereal box, container) and searching the catalogue with it,
-returning the top 3 for the shopper to pick, never one row forced out of millions; manual entry
+Shin names a product from its own catalogue: a barcode by lookup; anything else from the words on it
+("One press answers anything with words on it"), never from a list to pick from; manual entry
 only after every fallback in "A scan never ends with no result" has failed. The price range comes from Shin's own data by math: the product's own
 prices, else a prediction from every data point Shin holds (see "How Shin predicts a price it has
 not seen" and "The price answer must tell the shopper whether the price is good"). Whenever the
@@ -65,7 +64,7 @@ item takes the ordinary price ladder. **Step (2) is a developer-only setting** (
 *"sending picture to claude is a developer only setting"*): off for every shopper, on only for a
 developer who switches it on in the Developer row, and the server refuses the pack read for anyone
 else, so a shopper's scan of a barcode that neither the catalogue nor Open Food Facts knows goes
-to the name step: typing the name, or scanning the package text, which the phone reads itself. Every change to this system counts as done only with tests that fail loudly
+to the name step: typing the name, or reading it off the package ("One press answers anything with words on it"). Every change to this system counts as done only with tests that fail loudly
 and an end-to-end run through the Pexi app (2026-10-10: *"write tests that fail loudly, adn test
 this system end to end with the pexi app after you are done to confirm it works"*). A barcode reading that fails its check digit is a misread,
 not a missing product: the camera keeps scanning for a good reading instead of saying "not
@@ -495,7 +494,8 @@ Governs: to fill
 ### Shin Plus pricing and free scans
 CA$3.99/month, CA$29.99/year, set in each store's own product config, not the app. Barcode scans:
 10 a week free, 100 a week with Pexi Plus, rolling 7 days (`SHIN_FREE_SCANS_PER_WEEK=10`,
-`SHIN_PLUS_SCANS_PER_WEEK=100`); typed searches are free and uncounted. Both switch on only once a
+`SHIN_PLUS_SCANS_PER_WEEK=100`); a package or price tag read by the camera that gets an answer is one
+of those scans (2026-12-26), and putting its name right is free; typed searches are free and uncounted. Both switch on only once a
 test purchase works end to end, so no tester hits the wall against a subscribe button that can't
 yet take a purchase. The free limit was found on early (2026-11-17); on 2026-11-21 Jamin chose to
 switch it off again until a test purchase works (Aurik's question of 2026-11-18). The paywall no longer
@@ -652,12 +652,12 @@ defaulting Deadpan, tripling every string and face variant; attitude changes wor
 the number. · 2026-09-03 · log: docs/decisions.md#Shin's attitude is the user's choice, not ours
 Retired wording: none
 Governs: to fill
-### Camera UX: guidance, target size, torch, continuous scan
+### Camera UX: guidance, target size, flash, continuous scan
 Camera-first app; every scan with a scan left ends in the answer chart, never a refusal (see "V1
 verdict screen mechanics", 2026-09-30). Guidance acts first, speaks last: silently fixes
 what it can, speaks only on four measured conditions. Barcode reading is continuous, highlighted
 every frame like a shift register; Scan sends only digits, except the one frame a catalogue and Open Food Facts miss sends to Claude on a developer's device only ("A scan never ends with no result"). Price-pad keys are at least 44×44 CSS
-px, 48-52px on the primary target. Torch is a user setting: auto-on at a slider brightness, or off
+px, 48-52px on the primary target. The flash is a user setting: auto-on at a slider brightness, or off
 with an on-screen too-dark prompt. On automatic, it comes on again every time the light goes low,
 including after bright light put it out. Setup asks, before the app opens, whether the flash turns on
 by itself; things of that kind are asked there, not found later in Settings. · 2026-09-17 · 2026-12-25
@@ -667,6 +667,16 @@ somethings should be asked before we enter the app, for example, if the flash tu
 automatrically."* · log: docs/walkthrough/jamin-notes-2026-09-17.md#notes-typed-into-the-tabs
 Retired wording: `Move back instruction`, `The lighting is bad instruction`, `no automatic barcode detection`, `refusal is a designed state`
 Governs: to fill
+### Nothing on screen leads nowhere, and labels say it in the shopper's words
+A button or link is offered only when what it opens works; one that would answer "not available" is
+fixed or taken off. A label names what the shopper gets: the Settings row that shows setup again is
+"Setup instructions". The phone's light is called "flash" everywhere a shopper reads or hears it,
+never "torch" (French: "flash", never "lampe"). · 2026-12-26 · *"why would you offer a demo when it's
+no available. why would you offer a button in the settings called: watch the setup again, shouldn't it
+be called, sometime like: setup instructions. Why would you called the flashlight, 'torch' through the
+ui"* · log: docs/decisions.md#Flash, not torch, and no dead ends: what Jamin's 2026-12-26 words replaced
+Retired wording: `The demo scan is not available yet`
+Governs: app/public/js (every on-screen string), app/test/flash-wording.test.mjs
 ### A barcode is scanned only when the shopper taps it
 Every barcode the camera can see carries a green outline, continuously, the one being aimed at and
 every other one in view. Nothing is scanned and no sheet opens until the shopper taps an outlined
@@ -688,24 +698,41 @@ Retired wording: none
 Governs: price/src/estimate.ts (spread ladder)
 ### The shopper learns Pexi does not know a product before typing a price
 When a scanned barcode is not one Pexi knows, the shopper is told at once, before the price pad, and
-offered the next step there: type the name, or scan the text on the package ("A product Pexi doesn't
-have can be named by scanning its package text"). The price is asked only for a product Pexi has named.
+offered the next step there: type the name, or read it off the package ("One press answers anything
+with words on it"). The price is asked only for a product Pexi has named.
 The barcode's name preview already answers in about half a second (D-262), so the screen knows
 before the pad would open. Reverses docs/decisions.md "Seven calls" item 6 (2026-11-12, the shelf
 price still asked first, D-264's order). · 2026-11-14 · *"the user only knows pexi doesn't have a
 product after they put in a price"* · log: DEFECTS D-264
 Retired wording: none
 Governs: app/public/js/screens/camera.js (the scan's order: preview, then pad)
-### A product Pexi doesn't have can be named by scanning its package text
-On the name step the shopper can scan the text on the package instead of typing it. The phone reads the
-words into the name field and the shopper checks them before searching. No picture leaves the phone, so
-this is not photo scanning, which stays off ("Pexi uses Gemini for nothing, and photo scanning is not a
-shipped feature"). · 2026-12-25 · *"when inputting a product that pexi doesn't have, shouldn't the user
-be able to scan the text on the package in order to input it that way instead of typing. We previously
-built out a feature where we scan the text on a package. Why is that no longer shipped?"* · log:
-docs/decisions.md#Package text and automatic flash: what Jamin's 2026-12-25 words replaced
-Retired wording: `Text scan stays off for 1.0`
-Governs: app/public/js/pack-name.js, app/public/js/screens/camera.js (the name step)
+### One press answers anything with words on it
+The biggest risk to Pexi is that people point it at everything and get nothing back, so the one button
+answers whatever is in front of it: a barcode first; with no barcode, the words on the thing (a package, a
+shelf tag, a shoe box, a tool). The phone reads the words, Claude says what the thing is and what it usually
+costs in the shopper's country, and Pexi's own prices are used wherever it has them. An answer is one scan.
+Rules for it: the words are read once per press and never written into a field while the shopper is typing;
+no list of product titles to choose from; the answer says what it took the thing to be, and one tap puts a
+wrong name or size right for free; words that do not say what is for sale cost nothing and ask for the
+name; the picture never leaves the phone, so this is not photo scanning, which stays off ("Pexi uses Gemini
+for nothing, and photo scanning is not a shipped feature"); the switch in Settings that keeps words from
+Claude covers it. · 2026-12-26 · *"the main problem with pexi is that people will think it can scan
+everything and then they will scan a bunch of random things and they will get nothing. i need an innovative
+solution to this"* · *"users should have an option to send the text to claude api for the product price and
+count as one of their scans. when scanning, the text constantly gets inputted into the input field which
+makes it unusable, and then the user gets a multiple choice question with titles of products they probably
+don't understand"* · *"what if it reads it wrong, what if the user wants to change smth"* · log:
+docs/decisions.md#One press answers anything with words on it: what was weighed
+Retired wording: `Scan the package text`
+Governs: app/public/js/words-read.js, app/public/js/screens/camera.js, app/server.ts (/api/words), identify/src/words-ask.ts
+### Pexi works with U.S. products
+A product sold in the United States is named and priced in U.S. dollars like a Canadian one, whichever file
+holds it. The names file holds every named U.S. product, subtracting nothing. Coverage is measured on the most
+scanned U.S. products before and after a change (`scripts/us-coverage.mjs`). Whether Pexi is on sale in the U.S.
+App Store is a separate call and stays Jamin's. · 2026-12-26 · *"if it doesn't work for us, make it work"* · log:
+docs/decisions.md#U.S. products: why one in seven had no name
+Retired wording: none
+Governs: catalogue/src/fetch_us_names.py, app/src/us-names-index.ts
 ### The price pad opens on "Is this a good price?"
 On the screen for typing the shelf price, the choice selected when it opens is "Is this a good
 price?" (validation), never "Find a better buy" (switching), whether or not a price has been typed.

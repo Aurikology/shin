@@ -3487,7 +3487,7 @@ answer about this release, not a standing rule.
 **Reverses if:** Apple refuses "None" for alcohol (then "Infrequent", 13+).
 
 ## Package text and automatic flash: what Jamin's 2026-12-25 words replaced
-**Date:** 2026-12-25 · **Status:** active
+**Date:** 2026-12-25 · **Status:** the flash part active; the package text part replaced 2026-12-26 by "One press answers anything with words on it"
 
 Four RULINGS entries were rewritten or added on his report of 2026-12-25. The old text:
 
@@ -3517,3 +3517,51 @@ time (typical miss 2.51 times), the middle of similar items 73% (1.39 times). Th
 similar items at all, the fixed range still answers.
 
 **Reverses if:** the same measurement on a larger set shows the fixed range holding the real price more often.
+
+## Flash, not torch, and no dead ends: what Jamin's 2026-12-26 words replaced
+**Date:** 2026-12-26 · **Status:** active
+
+RULINGS "Camera UX" said *torch* where it now says *flash*. The Settings row was "Watch the welcome again" and is "Setup
+instructions". The demo in setup answered that it was not there because a security change on 2026-11-16 refused the phone's own
+headers on that one route, and its test called the route without them; the test now sends what a phone sends, and the
+demo card is built into the app so it cannot fail on a bad connection.
+
+## One press answers anything with words on it: what was weighed
+**Date:** 2026-12-26 · **Status:** active · **Who:** Jamin asked for the innovation; the pick is Claude's
+
+**The problem, measured.** Of 103 phones that opened the camera, 68 ever got an answer. 20 read or typed something and never
+did. People left most at "type the name" (126 times), "which one is it" (118) and the price pad (72).
+
+**Weighed on real photos, not on paper:**
+- *Recognise the object on the phone* (free, works on things with no words). Best model that fits a phone named the right
+  product type first 42% of the time, the small one 19%. Rejected: wrong more often than right.
+- *Send the picture to Claude.* Works, but photo scanning is ruled out and it costs the privacy line "pictures never leave
+  your phone". Rejected.
+- *Read the words on the phone, send only the words to the cheapest Claude.* Named about 35 of 40 real package photos with
+  sensible ranges, did shoes, furniture, a monitor and shelf tags, and refused a keyboard, signs and cards. **Picked.**
+- *Teach people what not to scan.* Rejected: it moves the failure to the shopper.
+
+**What it replaces.** RULINGS "A product Pexi doesn't have can be named by scanning its package text" (2026-12-25): *On the
+name step the shopper can scan the text on the package instead of typing it. The phone reads the words into the name field
+and the shopper checks them before searching.* And in "Catalogue first": *anything else by reading every piece of text on
+the object (price tag, cereal box, container) and searching the catalogue with it, returning the top 3 for the shopper to
+pick, never one row forced out of millions.* The list still shows for a name typed by hand in the search box.
+
+**Costs held down by:** the weekly scan limit (an answer is a scan), the same monthly and daily Claude caps as every other
+estimate, a saved answer for the same words, and five free name fixes per answer inside a day.
+
+**Not known yet:** how well a real iPhone reads real packages in a real shop; every number above is from photos and a browser.
+
+**Reverses if:** on phones, more than about one words answer in five is put right or marked wrong (switch it off from the
+server with `packtext`), or its Claude cost passes what the scan limit was priced for.
+
+## U.S. products: why one in seven had no name
+**Date:** 2026-12-26 · **Status:** active
+
+Checked on the live server with the 393 most scanned U.S. products: 334 (85%) had a name, 242 (62%) had U.S. prices of their
+own, 92 were named and got an estimate, 59 had neither. The file of U.S. names left out anything also tagged as sold in Canada
+and anything the Canadian catalogue held on the day the file was built, so a product that later left the catalogue was in
+neither. The file now holds every named U.S. product; the server reads it only after a catalogue miss, so nothing is
+answered twice. What is still in no list is answered by the words on the package, in U.S. dollars.
+
+**Reverses if:** the file grows past what the server's disk allows.

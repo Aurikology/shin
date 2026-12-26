@@ -192,7 +192,7 @@ The answer sheet used to show the verdict tags a38 to a40 and its could-not-answ
 | Consent, setup and market storage-not-kept line | One inline sentence added to a screen that is already tagged. |
 | The list-screen "loading" state on Saved, Past scans, Recently removed | Coded but unreachable: phase is never set to loading. If a path that sets it is added, give it tags then. |
 | Share with no scan to share | It redirects to the camera at once, so nobody lands on it. |
-| Onboarding replay (Watch the welcome again) | Runs the same 30 steps with ?replay=1, so a1 to a29 and a84 cover it. |
+| Onboarding replay (Setup instructions) | Runs the same 30 steps with ?replay=1, so a1 to a29 and a84 cover it. |
 | Row-delete confirm state on Recently removed (Tap again) | A button changing its label, not a view. |
 | The bottom page bar and the back button | Chrome on tagged screens, not screens. |
 | The phone's own permission prompts (camera, location) and share sheet | Drawn by the operating system, not by this app; the app cannot tag them. |

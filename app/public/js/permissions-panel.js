@@ -28,6 +28,7 @@
  */
 
 import * as store from './store.js';
+import { money } from './lib/money.js';
 import { escapeHtml } from './lib/dom.js';
 import { t } from './ui-strings.js';
 import { refreshCell } from './geocell.js';
@@ -83,7 +84,7 @@ export function panelHtml({ heading = true } = {}) {
     </div>`;
   // Item 19: a demo scan, reachable before camera permission is asked for
   // real (docs/scanner-build-order-2026-09-19.md item 19). `data-demo-slot`
-  // is empty until tapped; `fillDemoSlot` below fills it.
+  // is empty until tapped; `showDemo` below fills it.
   return `${heading ? `<h1>${escapeHtml(t('onb_perm_title'))}</h1>` : ''}${row('camera')}${row('location')}${row('flash')}
     <p class="fineprint onb-perm-note" role="status" hidden>${escapeHtml(t('onb_perm_camera_denied'))}</p>
     <p class="fineprint onb-perm-note-location" role="status" hidden>${escapeHtml(t('onb_perm_location_denied'))}</p>
@@ -97,7 +98,7 @@ export function panelStates() {
     location: store.get().onboarding?.answers?.locationAllowed === true,
     camera: store.get().onboarding?.answers?.cameraPermission === 'granted',
     /* Jamin, 2026-12-25: "when setting up, somethings should be asked before we enter the app, for example, if
-       the flash turns on automatically". The same setting as Settings, Torch: one value, two places to change it. */
+       the flash turns on automatically". The same setting as Settings, Flash: one value, two places to change it. */
     flash: store.get().torchMode !== 'off',
   };
 }
@@ -152,70 +153,36 @@ export async function tapPermission(root, ctx, key, record) {
 }
 
 /**
- * Item 19's own card: a scripted demo answer, always visibly marked as one
- * wherever it carries a price or a verdict. Onboarding's own rule ("Figures
- * show only when real", onboarding-flow.js) governs published marketing
- * figures (shoppers, rating, reviews); a demo scan is a different kind of
- * thing and does not go through that gate at all, because it is never claimed
- * as real in the first place -- the badge is the claim's whole shape.
+ * Item 19's own card: a sample answer, so someone can see what a scan gives
+ * before the camera is allowed. It is the same for everyone, so it lives here
+ * and needs no server. It used to be fetched, and every phone was refused and
+ * told the demo was not there (Jamin, 2026-12-26: "why would
+ * you offer a demo when it's no available"). The server route stays for builds
+ * up to 19, with the same sample (server.ts DEMO_SAMPLE).
  *
- * `demo` is whatever `ctx.api.identifyDemo()` resolved to (SEAM: the exact
- * server shape is not yet fixed; see api.js's own comment on `identifyDemo`).
- * Pure and exported so the labelling rule is checked without a DOM.
+ * The badge rides on the price and on the verdict, so neither can be read, or
+ * screenshotted, as a real answer.
  */
-export function demoResultHtml(demo) {
+const DEMO = { label: 'Kraft Dinner Original, 225 g', askingCents: 149 };
+
+export function demoResultHtml() {
   const badge = `<span class="onb-demo-badge">${escapeHtml(t('onb_demo_badge'))}</span>`;
-  /*
-   * The route already sends a written label ("Kraft Dinner Original, 225 g")
-   * and it is preferred over rebuilding one, because gluing brand to name
-   * printed "Kraft Kraft Dinner Original" on screen: most catalogue names
-   * carry the brand already. Brand is only prefixed when the name does not
-   * start with it, and only when there is no label to use.
-   */
-  const rawName = demo?.product?.name ? String(demo.product.name) : '';
-  const rawBrand = demo?.product?.brand ? String(demo.product.brand) : '';
-  const rawLabel = demo?.product?.label ? String(demo.product.label) : '';
-  const joined =
-    rawBrand && rawName && !rawName.toLowerCase().startsWith(rawBrand.toLowerCase())
-      ? `${rawBrand} ${rawName}`
-      : rawName || rawBrand;
-  const label = escapeHtml(rawLabel || joined);
-  const priceCents = typeof demo?.askingCents === 'number' ? demo.askingCents : null;
-  const price = priceCents !== null ? `$${(priceCents / 100).toFixed(2)}` : null;
-  /* D22: the demo route sends a `band` (one of the price line's three zones) and
-     no verdict word, so the card showed only a product name. The band reads as
-     the price line's own zone words, still under the DEMO badge. */
-  const ZONE_KEY = { under_your_line: 'priceline_zone_under', middle: 'priceline_zone_middle', over_your_line: 'priceline_zone_over' };
-  const verdict = demo?.verdictWord
-    ? escapeHtml(String(demo.verdictWord))
-    : ZONE_KEY[demo?.band] ? escapeHtml(t(ZONE_KEY[demo.band])) : '';
   return `<div class="onb-demo-card" data-demo-result>
-    ${badge}
-    ${label ? `<p class="onb-demo-item">${label}</p>` : ''}
-    ${price !== null ? `<p class="onb-demo-price">${badge} ${escapeHtml(price)}</p>` : ''}
-    ${verdict ? `<p class="onb-demo-verdict">${badge} ${verdict}</p>` : ''}
+    <p class="onb-demo-item">${escapeHtml(DEMO.label)}</p>
+    <p class="onb-demo-price">${badge} ${escapeHtml(money(DEMO.askingCents))}</p>
+    <p class="onb-demo-verdict">${badge} ${escapeHtml(t('vd_zone_good'))}</p>
   </div>`;
 }
 
 /**
- * Fetches the demo scan and paints it into the panel's own slot.
- * `identifyDemo` degrades to `null` when the route is not there yet (api.js's
- * `getSoft`), which is honest rather than something faked to fill the space --
- * the fallback line says so.
- *
- * `track` is passed in rather than imported so the caller keeps firing its own
- * events from its own screen.
+ * Paints the demo into the panel's own slot and brings it into view, so a card
+ * below the fold never looks like nothing happened (D22). `track` is passed in
+ * so the caller keeps firing its own events from its own screen.
  */
-export async function fillDemoSlot(root, ctx, { signal, track } = {}) {
+export function showDemo(root, { track } = {}) {
   const demoSlot = root.querySelector('[data-demo-slot]');
   if (!demoSlot) return;
-  /* D22: something shows the instant the link is tapped, and the slot is brought
-     into view, so a slow answer or one below the fold never looks like nothing. */
-  demoSlot.innerHTML = `<p class="fineprint">${escapeHtml(t('onb_demo_loading'))}</p>`;
+  demoSlot.innerHTML = demoResultHtml();
   demoSlot.scrollIntoView?.({ block: 'nearest' });
-  const demo = await ctx.api.identifyDemo?.();
-  if (signal?.aborted) return;
-  track?.('demo_scan_shown', { shown: Boolean(demo) });
-  demoSlot.innerHTML = demo ? demoResultHtml(demo) : `<p class="fineprint">${escapeHtml(t('onb_demo_unavailable'))}</p>`;
-  demoSlot.scrollIntoView?.({ block: 'nearest' });
+  track?.('demo_scan_shown', { shown: true });
 }

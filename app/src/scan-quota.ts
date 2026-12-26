@@ -40,7 +40,7 @@
  */
 import * as settings from '../../settings/src/index.ts';
 import type { IncomingHttpHeaders } from 'node:http';
-import { activeScanStore, openScanStore } from './scans.ts';
+import { activeScanStore, COUNTED_KIND, openScanStore } from './scans.ts';
 import { provesDevice } from './device-key.ts';
 import { KeyedLimiter } from './rate-limit.ts';
 import { creditsFor, spendCredit } from './referral.ts';
@@ -166,7 +166,7 @@ export function usageFor(deviceId: string, limit: number | null, now: Date = new
     const rows = store.db
       .prepare(
         `SELECT scanned_at FROM scan
-          WHERE device_id = ? AND kind = 'barcode' AND outcome = 'answered'
+          WHERE device_id = ? AND ${COUNTED_KIND} AND outcome = 'answered'
             AND failure_class IS NULL AND resolved_label IS NOT NULL AND is_demo = 0
             AND scanned_at >= ?
           ORDER BY scanned_at ASC`,
@@ -346,7 +346,7 @@ function everPlus(deviceId: string, nowMs: number): boolean {
 }
 
 /** The same rows `usageFor` counts, any age: a scan the shopper was charged for. */
-const COUNTED_SCAN = `device_id = ? AND kind = 'barcode' AND outcome = 'answered'
+const COUNTED_SCAN = `device_id = ? AND ${COUNTED_KIND} AND outcome = 'answered'
   AND failure_class IS NULL AND resolved_label IS NOT NULL AND is_demo = 0`;
 
 /** True when this device has at least one counted barcode scan. A made-up id has none. */

@@ -54,14 +54,14 @@ function stubRoot() {
 test('1. the Plus screen no longer says typing a name is free, in either language', () => {
   assert.doesNotMatch(TABLES.en.paywall_step_free_d, /typ|always free/i);
   assert.doesNotMatch(TABLES.fr.paywall_step_free_d, /taper|toujours gratuit/i);
-  assert.match(TABLES.en.paywall_step_free_d, /10 barcode scans/);
+  assert.match(TABLES.en.paywall_step_free_d, /10 scans/);
 });
 
 test('1. the Plus heading sells the result, not a count', () => {
   for (const lang of LANGS) assert.doesNotMatch(TABLES[lang].paywall_heading, /\d/, `${lang}: ${TABLES[lang].paywall_heading}`);
   assert.match(TABLES.en.paywall_heading, /price/i);
   // The count is still said, underneath, as the Plus step.
-  assert.match(TABLES.en.paywall_step_plus_d, /100 barcode scans/);
+  assert.match(TABLES.en.paywall_step_plus_d, /100 scans/);
 });
 
 test('1. the seller line and the renewal terms Apple and the legal review need are unchanged', () => {

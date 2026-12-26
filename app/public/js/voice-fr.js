@@ -340,6 +340,11 @@ export const LINES_FR = {
     warm: () => "Pas de code-barres à lire ? Dis-moi plutôt ce que c'est.",
     blunt: () => "Pas de code-barres. Écris le nom.",
   },
+  hint_escalated_words: {
+    deadpan: () => "Pas de code-barres ? Vise le nom et touche.",
+    warm: () => "Pas de code-barres ? Pointe-moi vers le nom et touche.",
+    blunt: () => "Pas de code-barres ? Le nom suffit.",
+  },
   hint_escalated: {
     deadpan: () => "Pas d'étiquette dessus ? Pointe l'objet lui-même, ou écris ce que c'est.",
     warm: () => "Pas d'étiquette dessus ? Pointe l'objet lui-même, ou dis-moi plutôt ce que c'est.",
@@ -770,6 +775,11 @@ export const LINES_FR = {
     warm: () => "Pointe-moi vers une étiquette de prix.",
     blunt: () => "L'étiquette. Pointe-la.",
   },
+  cam_aim_words: {
+    deadpan: () => "Pointe un code-barres, un nom ou une étiquette de prix.",
+    warm: () => "Pointe-moi vers un code-barres, un nom ou une étiquette de prix.",
+    blunt: () => "Code-barres, nom ou étiquette. Pointe-le.",
+  },
   cam_aim_barcode: {
     deadpan: () => "Pointe un code-barres, puis touche son cadre.",
     warm: () => "Pointe-moi vers un code-barres, puis touche son cadre.",
@@ -826,14 +836,14 @@ export const LINES_FR = {
     blunt: () => "Pas de code-barres. Pointe-en un. Tiens.",
   },
   cam_torch_on: {
-    deadpan: () => "Lampe allumée.",
-    warm: () => "Lampe allumée, ça devrait aider.",
-    blunt: () => "Lumière allumée.",
+    deadpan: () => "Flash allumé.",
+    warm: () => "Flash allumé, ça devrait aider.",
+    blunt: () => "Flash allumé.",
   },
   cam_torch_none: {
-    deadpan: () => "Ce téléphone n'a pas de lampe que je peux atteindre.",
-    warm: () => "Je n'atteins pas de lampe sur ce téléphone. Cherche de la lumière.",
-    blunt: () => "Pas de lampe ici.",
+    deadpan: () => "Ce téléphone n'a pas de flash que je peux atteindre.",
+    warm: () => "Je n'atteins pas de flash sur ce téléphone. Cherche de la lumière.",
+    blunt: () => "Pas de flash ici.",
   },
   cam_second_visit: {
     deadpan: (f) => `La dernière fois : ${f.item}${f.seller ? ` chez ${f.seller}` : ''}${f.asking ? `, ${f.asking}` : ''}. ${f.word}.`,
@@ -871,6 +881,16 @@ export const LINES_FR = {
     deadpan: () => "Pointe-moi vers le code-barres.",
     warm: () => "Pointe-moi vers le code-barres et tiens-le là.",
     blunt: () => "Code-barres. Pointe-moi dessus.",
+  },
+  cam_point_words: {
+    deadpan: () => "Pointe-moi vers un code-barres, ou vers le nom.",
+    warm: () => "Pointe-moi vers le code-barres ou le nom, et tiens-le là.",
+    blunt: () => "Code-barres ou nom. Pointe-moi dessus.",
+  },
+  cam_point_name: {
+    deadpan: () => "Pointe-moi vers le nom, puis touche Vérifier le prix.",
+    warm: () => "Pointe-moi vers le nom à l'avant, puis touche Vérifier le prix.",
+    blunt: () => "Le nom en vue. Touche Vérifier le prix.",
   },
   paywall_say: {
     deadpan: () => "Voilà les scans gratuits de la semaine. Plus en donne davantage chaque semaine.",

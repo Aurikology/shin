@@ -70,6 +70,12 @@ import { runMigrations } from './migrations.ts';
 import { customerDataFault } from './customer-data-faults.ts';
 import { shopperVoiceOff } from './shopper-voice.ts';
 
+/**
+ * What is charged as a scan: a barcode, and since 2026-12-26 a thing priced from the words on it
+ * (`/api/words`; Jamin: "count as one of their scans"). A typed name is still free.
+ */
+export const COUNTED_KIND = `(kind = 'barcode' OR (kind = 'text' AND answer_path = 'words'))`;
+
 const DDL = `
 CREATE TABLE IF NOT EXISTS scan (
   id             INTEGER PRIMARY KEY,
@@ -344,7 +350,7 @@ export interface ScanInput {
    * Gemini is a capped fallback, never the identity"). Every older caller
    * leaves these out and writes nulls, exactly as before.
    */
-  readonly answerPath?: 'catalogue_hit' | 'not_in_catalogue' | 'text_match' | 'open_food_facts' | 'claude_reading' | 'shopper_picks' | 'frame_wanted' | null;
+  readonly answerPath?: 'catalogue_hit' | 'not_in_catalogue' | 'text_match' | 'words' | 'words_free' | 'open_food_facts' | 'claude_reading' | 'shopper_picks' | 'frame_wanted' | null;
   readonly rangeSource?: 'shin_prices' | 'claude_typical' | 'none' | null;
   readonly rangeBasis?: string | null;
   readonly rangeMissReason?: string | null;

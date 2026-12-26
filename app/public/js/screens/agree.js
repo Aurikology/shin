@@ -59,8 +59,10 @@ export { improveOn, aiTextAnswer, setChoice, syncChoices };
  * 4: the optional "Help improve Pexi" choice and the cross-border and recipient wording (2026-11-26).
  * 5: Accept itself covers typed searches going to Claude, and Help improve Pexi is pre-ticked on this screen
  * (the owner's ruling, 2026-11-26); every install that accepted before sees the screen once more.
+ * 6: words scanned off a package or price tag go to Claude too (2026-12-26). A shopper who had switched words to
+ * Claude off keeps that answer: accepting again never turns it back on.
  */
-export const AGREEMENT_VERSION = 5;
+export const AGREEMENT_VERSION = 6;
 
 /**
  * True until this install has accepted the current version with both answers on file: typed searches to
@@ -79,12 +81,12 @@ export function needsAgreement(s) {
  * location the shopper's phone allows. Usage recording beyond that is the separate `improve` choice: ticked on
  * the first screen, so yes unless the shopper unticks it.
  */
-export function agreementRecord(now = new Date(), { improve = true } = {}) {
+export function agreementRecord(now = new Date(), { improve = true, aiText = 'yes' } = {}) {
   const on = improve !== false;
   const at = now.toISOString();
   return {
     at, version: AGREEMENT_VERSION, document: LEGAL_EFFECTIVE,
-    claude: true, usage: on, improve: on, aiText: 'yes', photos: true, location: true,
+    claude: true, usage: on, improve: on, aiText: aiText === 'no' ? 'no' : 'yes', photos: true, location: true,
     choicesAt: at, aiTextAt: at, improveAt: at,
   };
 }
@@ -94,7 +96,7 @@ export function agreementRecord(now = new Date(), { improve = true } = {}) {
  * server's consent row, then the event. Exported so a test can run it without a DOM.
  */
 export function accept(api, now = new Date(), choices = {}) {
-  const record = agreementRecord(now, choices);
+  const record = agreementRecord(now, { aiText: aiTextAnswer(), ...choices });
   store.update({ agreement: record });
   store.setConsent({ photos: true, location: true });
   void syncAgreement(api);

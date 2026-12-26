@@ -434,13 +434,14 @@ test('R-84 (fails loudly): a spent screen with a reset time that is present but 
 test('R-85 (amended 2026-11-21): the heading sells the result, and the steps still name what Plus buys, when opened from You', async () => {
   const { page, html, stop } = await open({});
   assert.match(page, /<h1>Check every price in your cart<\/h1>/);
-  assert.match(html, /100 barcode scans every week/);
+  // Amended 2026-12-26: a package that gets an answer is a scan too, so the copy says scans.
+  assert.match(html, /100 scans every week/);
   stop();
 });
 
 test('R-85: the zero-scan screen still names what Plus buys', async () => {
   const { page, stop } = await open(SPENT);
-  assert.match(text(page), /100 barcode scans a week/, 'the zero-scan headline replaced the statement of what Plus is');
+  assert.match(text(page), /100 scans a week/, 'the zero-scan headline replaced the statement of what Plus is');
   assert.equal(text(/<h1>([\s\S]*?)<\/h1>/.exec(page)[1]), "That is all of this week's scans.", 'the zero-scan screen lost its R-84 headline');
   stop();
 });

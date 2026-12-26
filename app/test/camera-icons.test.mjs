@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { TABLES } from '../public/js/ui-strings.js';
 import { LINES_FR } from '../public/js/voice-fr.js';
 import { captureAllowed } from '../public/js/screens/camera.js';
+import { printedCode, aimsAtCode } from '../public/js/words-read.js';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const CAMERA = cameraSource();
@@ -161,8 +162,8 @@ test('every icon button is at least 44px each way, and the scan control is the w
 // needs it fails on its own if the source it cuts from has moved.
 const runDispatch = (...args) => new Function(
   'act', 'cam', 'track', 'eye', 'paintBarcodeButton', 'sayNoBarcode', 'buzz', 'openManualSearch', 'shoot', 'btn', 'out',
-  'captureAllowed', 'lastCaptureAt', 'root', 'stopBarcodeLook', 'setInterval', 'BARCODE_LOOK_MS',
-  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false; const dead = false;\ntry {\n${
+  'captureAllowed', 'lastCaptureAt', 'root', 'stopBarcodeLook', 'setInterval', 'BARCODE_LOOK_MS', 'words',
+  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false, wordsFor = null, wordsRead = null, scanThumb = null, video = null; const dead = false, WORDS_AFTER_MS = 0, READ_MAX_MS = -500;\nconst { readWords, printedCode, aimsAtCode, askWords, onBarcode } = words, dropHeld = () => {}, captureThumb = () => null;\ntry {\n${
     between(CAMERA, "      if (act === 'shoot') { shoot(); return; }", "      if (act === 'watchlist')", 'the click dispatch')
   }\n} finally { Object.defineProperty(out, 'barcodeReady', { get: () => barcodeReady }); }`,
 )(...args);
@@ -171,7 +172,7 @@ const runDispatch = (...args) => new Function(
 // export, not a stub) treats as "nothing captured yet" and always allows;
 // these tests are about the barcode/eye wiring, not the throttle, so they
 // run as if the last capture was long enough ago.
-function press(act, { state = 'idle', sent = true, noEye = false, lastCaptureAt = 0, later = [] } = {}) {
+function press(act, { state = 'idle', sent = true, noEye = false, lastCaptureAt = 0, later = [], read = null } = {}) {
   const log = [];
   // `sent` answers the press; `later` answers each tick of the look that follows a miss.
   const answers = [sent, ...later];
@@ -197,6 +198,13 @@ function press(act, { state = 'idle', sent = true, noEye = false, lastCaptureAt 
     () => log.push('stopLook'),
     (fn) => { ticks.push(fn); return 1; },
     0, // the look runs out on its first tick, so a test steps it by hand
+    {
+      // `read`: the words the phone hands back, already read; null is a phone with no reader.
+      readWords: () => (read ? { done: { then: (fn) => fn({ lines: read }) }, stop: () => {} } : null),
+      printedCode, aimsAtCode,
+      askWords: (lines) => log.push(`askWords:${lines.join('/')}`),
+      onBarcode: ({ value }) => log.push(`onBarcode:${value}`),
+    },
   );
   for (let i = 0; i < ticks.length; i += 1) ticks[i]();
   return { log, ready: out.barcodeReady };
@@ -232,6 +240,20 @@ test('a code that settles while the press is looking fires, with no coaching lin
   assert.deepEqual(log, ['track:barcode_scan_pressed', 'eye.scanBarcode', 'add:is-looking', 'eye.scanBarcode', 'stopLook']);
 });
 
+test('one press, no barcode, words in view: the words are priced (Jamin, 2026-12-26: "people will think it can scan everything")', () => {
+  assert.deepEqual(press('scan-barcode', { sent: false, read: ['NIKE', 'AIR MAX 90'] }).log.slice(-2), ['stopLook', 'askWords:NIKE/AIR MAX 90']);
+});
+
+test('a barcode that settles while the words are being read still wins', () => {
+  const { log } = press('scan-barcode', { sent: false, later: [true], read: ['CAMPBELL'] });
+  assert.equal(log.some((l) => l.startsWith('askWords')), false);
+});
+
+test('the digits printed under the bars are the barcode, not words to price', () => {
+  const { log } = press('scan-barcode', { sent: false, read: ['Soup', '4 006381 333931'] });
+  assert.deepEqual(log.slice(-2), ['stopLook', 'onBarcode:4006381333931']);
+});
+
 test('neither scan button fires under a sheet that is already up', () => {
   for (const state of ['framing', 'reading', 'asking', 'texting', 'result', 'choosing']) {
     assert.deepEqual(press('scan-barcode', { state }).log, [], `the barcode button fired in ${state}`);
@@ -263,13 +285,13 @@ test('the barcode button is throttled by the same minimum interval as the shutte
 
 const makeSay = (ctx) => new Function(
   'ctx',
-  `const { dockSay, track, COACH_LINES, showAimHint, armHintEscalation, cam, setTimeout, clearTimeout, FLAGS } = ctx;
+  `const { dockSay, track, COACH_LINES, showAimHint, armHintEscalation, cam, setTimeout, clearTimeout, FLAGS, packTextReader } = ctx;
    let scanPressTimer = null; let hintTimer = null; let dead = false; let coachKey = ctx.coachKey;
    ${between(CAMERA, '    function sayNoBarcode() {', '    /**\n     * The state, and with it', 'sayNoBarcode')}
    return sayNoBarcode;`,
 )(ctx);
 
-function harness({ coachKey = null, state = 'idle', photoId = false } = {}) {
+function harness({ coachKey = null, state = 'idle', photoId = false, reader = null } = {}) {
   const log = [];
   const timers = [];
   const ctx = {
@@ -279,6 +301,7 @@ function harness({ coachKey = null, state = 'idle', photoId = false } = {}) {
     FLAGS: { photoId },
     cam: { dataset: { state } },
     COACH_LINES: { hold: 'cam_hold_still' },
+    packTextReader: () => reader,
     dockSay: (...a) => log.push(['dockSay', a[0], a[1], a[3]]),
     track: (name, props) => log.push(['track', name, props?.key]),
     showAimHint: () => log.push(['showAimHint']),
@@ -293,6 +316,10 @@ test('with nothing read, the docked face says to point at a barcode, then the ai
   const h = harness();
   h.say();
   assert.deepEqual(h.log, [['track', 'coaching_line_shown', 'no_barcode'], ['dockSay', 'asking', 'cam_point_barcode', 'nudge-arrive']]);
+  // A phone that reads words says so (2026-12-26).
+  const reads = harness({ reader: {} });
+  reads.say();
+  assert.equal(reads.log[1][2], 'cam_point_words');
   const on = harness({ photoId: true });
   on.say();
   assert.deepEqual(on.log[1], ['dockSay', 'asking', 'cam_no_barcode', 'nudge-arrive'], 'with the photo route on, the older line is gone');

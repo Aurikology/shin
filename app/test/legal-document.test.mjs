@@ -102,13 +102,13 @@ test('the hosted terms and privacy pages are exactly what the document renders, 
 /* ------------------------------------------------------------------------------------- the screen */
 
 test('version 3: every install that accepted the old screen sees the document once more', () => {
-  assert.equal(agree.AGREEMENT_VERSION, 5);
+  assert.equal(agree.AGREEMENT_VERSION, 6);
   assert.equal(agree.needsAgreement({ agreement: { at: 'x', version: 2, claude: true, usage: true } }), true);
   assert.equal(agree.needsAgreement({}), true);
   const rec = agree.agreementRecord(new Date('2026-11-25T10:00:00Z'));
   assert.deepEqual(
     { version: rec.version, claude: rec.claude, usage: rec.usage, photos: rec.photos, location: rec.location, document: rec.document },
-    { version: 5, claude: true, usage: true, photos: true, location: true, document: legal.LEGAL_EFFECTIVE },
+    { version: 6, claude: true, usage: true, photos: true, location: true, document: legal.LEGAL_EFFECTIVE },
   );
   assert.equal(agree.needsAgreement({ agreement: rec }), false);
 });
@@ -157,7 +157,7 @@ test('pressing it is a yes to everything: the record, photos and location locall
   const { tap, calls, posted } = mount(agree.default);
   tap('agree-go');
   const rec = store.get().agreement;
-  assert.equal(rec.version, 5);
+  assert.equal(rec.version, 6);
   assert.equal(rec.claude, true);
   assert.equal(store.consent().photos, true);
   assert.equal(store.consent().location, true);
@@ -168,8 +168,8 @@ test('pressing it is a yes to everything: the record, photos and location locall
 });
 
 test('the screen shows the Claude line right above Accept, in both languages, and no notice', () => {
-  for (const [lang, line] of [['en', 'Typed searches are sent to Anthropic’s Claude to estimate prices.'],
-    ['fr', 'Tes recherches écrites sont envoyées à Claude, d’Anthropic, pour estimer les prix.']]) {
+  for (const [lang, line] of [['en', 'Words you type or scan are sent to Anthropic’s Claude to estimate prices. Pictures never are.'],
+    ['fr', 'Les mots que tu écris ou scannes sont envoyés à Claude, d’Anthropic, pour estimer les prix. Les images, jamais.']]) {
     setLocale(lang);
     store.update({ agreement: null });
     const { root } = mount(agree.default);
@@ -199,7 +199,7 @@ test('unticking Help improve Pexi before Accept stores improve = no; leaving it 
 test('an install that accepted before (version 4, or no aiText or improve) is sent to this screen again', () => {
   store.update({ agreement: { at: 'x', version: 4, claude: true, usage: false, improve: false, choicesAt: 'x' } });
   assert.equal(agree.needsAgreement(store.get()), true);
-  store.update({ agreement: { at: 'x', version: 5, claude: true, usage: true } });
+  store.update({ agreement: { at: 'x', version: 6, claude: true, usage: true } });
   assert.equal(agree.needsAgreement(store.get()), true, 'version 5 without both answers on file');
   assert.match(read('../public/js/main.js'), /router\.setGuard\(\(id\) => \(id !== 'agree' && needsAgreement/);
 });
@@ -213,14 +213,14 @@ test('the document says Claude is part of accepting and Help improve is on unles
   // line about Claude that sits above the button (RULINGS "One agreement opens the app" keeps that line). Part A
   // still says accepting includes typed words going to Claude, and that it can be switched off in Settings.
   const en = plain(legal.legalBodyHtml('en'));
-  assert.match(en, /typed words would be the name Claude receives\. Accepting this document includes that, and the line above the Accept button says so\. You can switch it off at any time in Settings/);
+  assert.match(en, /the words go to Claude so it can say what the product is[^.]*\. Your phone reads the words and the picture stays on it;[^.]*\. Any other words in view, such as a name on a label, are sent as they were read[^.]*\. Accepting this document includes that, and the line above the Accept button says so\. You can switch it off at any time in Settings/);
   assert.match(en, /Help improve Pexi, which is on unless you untick it/);
   assert.doesNotMatch(en, /Accepting also covers sending the words you type to Claude/);
   const fr = plain(legal.legalBodyHtml('fr'));
   assert.match(fr, /L’acceptation de ce document l’inclut, et la ligne au-dessus du bouton Accepter le dit\. Tu peux le désactiver à tout moment dans Réglages/);
   assert.doesNotMatch(fr, /L’acceptation couvre aussi l’envoi à Claude des mots que tu saisis/);
   const ui = read('../public/js/ui-strings.js');
-  assert.match(ui, /agree_ai_line: 'Typed searches are sent to Anthropic’s Claude to estimate prices\.'/, 'the line above the button stays');
+  assert.match(ui, /agree_ai_line: 'Words you type or scan are sent to Anthropic’s Claude to estimate prices\. Pictures never are\.'/, 'the line above the button stays');
 });
 
 test('nothing else on the screen stores a record, and the guard stays in main.js', () => {

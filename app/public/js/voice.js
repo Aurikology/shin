@@ -598,6 +598,11 @@ const LINES_EN = {
     warm: () => 'No barcode to scan? Tell me what it is instead.',
     blunt: () => 'No barcode. Type the name.',
   },
+  hint_escalated_words: {
+    deadpan: () => 'No barcode? Point at the name and press.',
+    warm: () => 'No barcode? Point me at the name and press.',
+    blunt: () => 'No barcode? The name will do.',
+  },
   hint_escalated: {
     deadpan: () => 'No tag? Point at the thing, or type what it is.',
     warm: () => 'No tag? Point at the thing, or tell me what it is.',
@@ -1319,6 +1324,12 @@ const LINES_EN = {
     warm: () => 'Point me at a price tag.',
     blunt: () => 'Tag. Point at it.',
   },
+  /* The phone reads words too (2026-12-26). */
+  cam_aim_words: {
+    deadpan: () => 'Point at a barcode, a name or a price tag.',
+    warm: () => 'Point me at a barcode, a name or a price tag.',
+    blunt: () => 'Barcode, name or tag. Point at it.',
+  },
   /* D18: the hint while photo ID is off (flags.js `photoId:false`): the camera reads barcodes only. */
   cam_aim_barcode: {
     deadpan: () => 'Point at a barcode, then tap its box.',
@@ -1415,15 +1426,15 @@ const LINES_EN = {
    * already showing. State idle, no animation of its own. ---
    */
   cam_torch_on: {
-    deadpan: () => 'Torch on.',
-    warm: () => 'Torch on, that should help.',
-    blunt: () => 'Light on.',
+    deadpan: () => 'Flash on.',
+    warm: () => 'Flash on, that should help.',
+    blunt: () => 'Flash on.',
   },
   /** The torch button was tapped on a phone with no torch the page can reach. Said once, then the aim hint returns. */
   cam_torch_none: {
-    deadpan: () => 'This phone has no torch I can reach.',
-    warm: () => 'I cannot reach a torch on this phone. Find some light.',
-    blunt: () => 'No torch here.',
+    deadpan: () => 'This phone has no flash I can reach.',
+    warm: () => 'I cannot reach a flash on this phone. Find some light.',
+    blunt: () => 'No flash here.',
   },
   /**
    * --- second visit, the docked camera's first bubble instead of the aim
@@ -1543,6 +1554,18 @@ const LINES_EN = {
     deadpan: () => 'Point me at the barcode.',
     warm: () => 'Point me at the barcode and hold it there.',
     blunt: () => 'Barcode. Point me at it.',
+  },
+  /* A press that found no barcode and no words (2026-12-26). */
+  cam_point_words: {
+    deadpan: () => 'Point me at a barcode, or the name on it.',
+    warm: () => 'Point me at the barcode or the name, and hold it there.',
+    blunt: () => 'Barcode or name. Point me at it.',
+  },
+  /* "Read it off the package": what to do next. */
+  cam_point_name: {
+    deadpan: () => 'Point me at the name, then press Check price.',
+    warm: () => 'Point me at the name on the front, then press Check price.',
+    blunt: () => 'Name in view. Press Check price.',
   },
   /**
    * The subscription screen, opened by the scan after the weekly free ones

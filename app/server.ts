@@ -1759,6 +1759,220 @@ function claudeRangeAsk(req: IncomingMessage, device: string | null = null, type
 }
 
 /**
+ * WORDS TO A PRICE (`POST /api/words`, Jamin 2026-12-26). The words the phone read off whatever the shopper
+ * pointed at go to Claude once (identify/src/words-ask.ts). A product Pexi holds for certain is answered from
+ * its own barcode, exactly as scanning it would be; anything else is priced from the range that came back with
+ * the name, so a scan asks Claude once and never twice. Charged as one scan, only when a price is shown.
+ */
+type WordsBody = Record<string, unknown> & { scanId?: number };
+const WORDS_KEPT_MS = 10 * 60_000;
+/** Answers by phone and request id: a retry after a lost connection gets the same answer and is not charged again. */
+const wordsAnswers = new Map<string, { at: number; answer: Promise<{ status: number; body: WordsBody }> }>();
+function wordsOnce(key: string | null, run: () => Promise<{ status: number; body: WordsBody }>): Promise<{ status: number; body: WordsBody }> {
+  const now = Date.now();
+  for (const [k, v] of wordsAnswers) if (now - v.at > WORDS_KEPT_MS) wordsAnswers.delete(k);
+  if (key === null) return run();
+  const kept = wordsAnswers.get(key);
+  if (kept) return kept.answer;
+  const answer = run();
+  wordsAnswers.set(key, { at: now, answer });
+  // Only an answer is kept: a failed ask may be tried again.
+  answer.then((a) => { if (a.body.outcome !== 'answered') wordsAnswers.delete(key); }, () => wordsAnswers.delete(key));
+  return answer;
+}
+
+/** Fixing the name or the size of an answer already paid for is free this many times. */
+const FREE_WORD_FIXES = 5;
+const wordFixes = new Map<number, number>();
+/** A fix of a fix counts against the answer that was paid for: the scan a fix wrote, to that answer's scan. */
+const wordFixRoots = new Map<number, number>();
+/** The answer this fix belongs to, or null when it is not a free fix. */
+function freeFixOf(scanId: unknown, device: string): number | null {
+  if (typeof scanId !== 'number' || !Number.isInteger(scanId)) return null;
+  const row = getScan(scanId) as { device_id?: string; answer_path?: string | null; outcome?: string; scanned_at?: string } | null;
+  if (!row || row.device_id !== device || (row.answer_path !== 'words' && row.answer_path !== 'words_free') || row.outcome !== 'answered') return null;
+  if (Date.now() - Date.parse(row.scanned_at ?? '') > 24 * 60 * 60_000) return null;
+  const root = wordFixRoots.get(scanId) ?? scanId;
+  const n = wordFixes.get(root) ?? 0;
+  if (n >= FREE_WORD_FIXES) return null;
+  if (wordFixes.size > 5000) { wordFixes.clear(); wordFixRoots.clear(); }
+  wordFixes.set(root, n + 1);
+  return root;
+}
+
+async function wordsAnswer(
+  req: IncomingMessage,
+  device: string,
+  rawLines: readonly string[],
+  posted: Record<string, unknown>,
+  telemetry: ReturnType<typeof telemetryFrom>,
+  where: ReturnType<typeof locationFor>,
+): Promise<{ status: number; body: WordsBody }> {
+  const startedAt = Date.now();
+  const test = catalogueFirstTest ?? null;
+  const consented = claudeAllowed(req) && ((test !== null && test.requireClaudeConsent !== true) || mayAskClaudeWithText(device));
+  // No permission: the phone fills the name field from what it read and the shopper searches Pexi's own data.
+  if (!consented) return { status: 200, body: { outcome: 'not_asked', reason: 'no_permission' } };
+  const { askWords, cleanLines } = await import('../identify/src/words-ask.ts');
+  const lines = cleanLines(rawLines);
+  const fixRoot = freeFixOf(posted.fixScanId, device);
+  const fixing = fixRoot !== null;
+  // A name typed by hand is free, as every typed search is; what bounds it is the weekly ask allowance below.
+  const typed = posted.typed === true;
+  const uncharged = fixing || typed;
+  const overLimit = uncharged ? null : await scanLimitRefusal(device, req.headers, process.env, new Date(), plusAddressOf(req));
+  if (!uncharged) noteSpentPhone(req, device, overLimit);
+  if (overLimit) return { status: 402, body: { ...overLimit } };
+  const overAddress = uncharged ? null : await freeScanAddressRefusal(req, device);
+  if (overAddress) {
+    const free = freeScanLimit() ?? 0;
+    return { status: 402, body: { error: 'scan_limit', limit: free, used: free, resetsAt: new Date(Date.now() + overAddress.retryAfterSeconds * 1000).toISOString() } };
+  }
+  // A counted scan has the scan limit above as its weekly limit, so the weekly ask allowance is for typed names only.
+  // Not for a fix either: it has its own small limit, and it used to eat the allowance typed names live on.
+  if (await claudeAskRefusal(req, device, typed && !fixing)) return { status: 200, body: { outcome: 'not_asked', reason: 'rate_limited' } };
+
+  const market = marketOfContext(contextFrom((key) => posted[key]));
+  const s = rangeAskSettings();
+  const asked = await askWords(lines, market.country ?? 'CA', {
+    french: /^fr/i.test(String(req.headers['x-shin-lang'] ?? '')),
+    monthlyCap: s.monthlyCap,
+    ceilingCents: s.ceilingCents,
+    ...(s.storePath ? { storePath: s.storePath } : {}),
+    ...(test?.rangeAskProvider ? { provider: test.rangeAskProvider } : {}),
+  });
+  noteClaudeCall(asked);
+  if (!asked.ok) {
+    noteClaudeCapIfReached('words ask', asked.reason);
+    return { status: 200, body: { outcome: 'not_asked', reason: asked.reason } };
+  }
+  const { askedAt, model: _model, ...words } = asked.reading;
+  const row = {
+    deviceId: device,
+    kind: 'text' as const,
+    query: lines.join('\n'),
+    country: market.country,
+    currency: market.currency,
+    answerPath: uncharged ? ('words_free' as const) : ('words' as const),
+    matchLines: lines.length,
+    matchPriceRead: words.tag !== null,
+    appVersion: telemetry.appVersion,
+    platform: telemetry.platform,
+    cell: where.cell,
+    storeId: where.storeId,
+    storeName: where.storeName,
+    exactLat: where.exactLat,
+    exactLon: where.exactLon,
+    exactAccuracy: where.exactAccuracy,
+    exactAt: where.exactAt,
+  };
+  const branded = words.brand && !(words.name ?? '').toLowerCase().includes(words.brand.toLowerCase()) ? words.brand : null;
+  // A plain thing ("cara cara oranges") starts with a capital; a brand keeps its own spelling ("iRobot").
+  const label = branded || words.brand ? [branded, words.name].filter(Boolean).join(' ') : (words.name ?? '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  const { range } = words;
+  if (words.what === 'unclear' || range === null || !usableClaudeRange(range, market.currency ?? 'CAD')) {
+    // Free: nothing was priced. The phone asks for the name with what was read already in the field.
+    const scanId = recordScan({ ...row, source: 'claude_words', outcome: 'refused', failureClass: 'not_in_catalogue', latencyMs: Date.now() - startedAt });
+    return { status: 200, body: { outcome: 'unclear', words, prefill: label || words.brand || '', ...(scanId === null ? {} : { scanId }) } };
+  }
+  const named = [label, words.size].filter(Boolean).join(' ');
+  // A price typed for the thing itself is never set against a price for one pound: "Great price!" on $1.58 a pound beside a bag.
+  const typedCents = range.per === null || posted.shelfPriceCents === words.tag?.cents ? posted.shelfPriceCents : undefined;
+  const shopper = shopperFrom(typedCents ?? words.tag?.cents, posted.thresholds);
+  const ready: RangeAsk = async () => ({
+    ok: true as const,
+    range: { lowCents: range.lowCents, highCents: range.highCents, currency: range.currency, unit: range.unit, confidence: range.confidence, askedAt, model: asked.reading.model },
+    cached: true,
+  });
+
+  /* A product the catalogue holds for certain: its own barcode's answer, with the stores' prices behind it. */
+  let own: Awaited<ReturnType<typeof catalogueFirstBarcode>> | null = null;
+  if (range.per === null) {
+    try {
+      const searched = await typedCatalogueSearch(named, device);
+      const resolution = resolveTypedName(named, searched.rows, searched.band, searched.correctedTo ?? null);
+      const id: Identity = typedIdentity(named, searched.rows, resolution, null);
+      const code = resolution.row && id.grade === 'sure' ? canonicalBarcode(resolution.row.code ?? '') : null;
+      if (code) own = await catalogueFirstBarcode(ready, code, market, device, shopper, undefined, id);
+    } catch (err) {
+      logError({ where: 'words.catalogue', deviceId: device, scanId: null, err });
+    }
+  }
+  const hit = own !== null && own.answer.outcome === 'catalogue_hit' && own.answer.verdict ? own : null;
+
+  let verdict: Verdict | null = hit?.answer.verdict ?? null;
+  /*
+   * A grocery Pexi cannot pin to one product is priced as its typed name is: Pexi's own prices for such things
+   * first, Claude's range after (RULINGS "Catalogue first"). Claude read the whole label, so an answer that lands
+   * at less than half its low end or more than twice its high end was filed with the wrong things, and is dropped.
+   */
+  if (!hit && words.grocery && range.per === null) {
+    try {
+      const est = await typedVerdict(named, null, { shopper, market, askRange: ready }, device);
+      const c = est.verdict?.centreCents ?? 0;
+      if (est.verdict && est.verdict.basis !== 'claude_typical' && c * 2 >= range.lowCents && c <= range.highCents * 2) verdict = est.verdict;
+    } catch (err) {
+      logError({ where: 'words.own_prices', deviceId: device, scanId: null, err });
+    }
+  }
+  if (!verdict) {
+    const size = range.per !== null ? (range.per === '100g' ? '100 g' : `1 ${range.per}`) : words.size;
+    // Priced from this one range and nothing else: a pool of groceries says nothing about a monitor.
+    const est = await safeEstimate(
+      { barcode: null, name: label, brand: words.brand, size, region: market.region ?? null, country: market.country, currency: market.currency ?? 'CAD', asOf: new Date().toISOString().slice(0, 10) },
+      shopper,
+      {
+        prices: null,
+        catalogue: null,
+        askClaude: async () => ({ ok: true as const, lowCents: range.lowCents, highCents: range.highCents, currency: range.currency, unit: range.unit, confidence: range.confidence }),
+      },
+      { grade: 'sure' },
+    );
+    const shown = shownVerdict(est, `words:${named.slice(0, 40)}`);
+    // The card says which size the price is for, so the bare "size assumed" note would only repeat it.
+    if (shown?.basis === 'claude_typical') verdict = { ...shown, notes: shown.notes.filter((n) => n !== 'size_assumed') };
+  }
+  const identity = hit?.answer.identity ?? null;
+  const shownLabel = identity ? shownName(identity.name, identity.brand, identity.size) : named;
+  const typical: CatalogueRange = {
+    lowCents: range.lowCents, highCents: range.highCents, medianCents: null, n: null, basis: 'gemini_typical', category: null, currency: range.currency, unit: range.unit,
+  };
+  const scanId = recordScan({
+    ...row,
+    source: hit ? 'catalogue' : 'claude_words',
+    resolvedCode: identity?.barcode ?? null,
+    resolvedLabel: shownLabel,
+    outcome: 'answered',
+    failureClass: null,
+    ...(hit
+      ? { rangeSource: hit.record.rangeSource, rangeBasis: hit.record.rangeBasis, rangeMissReason: hit.record.rangeMissReason }
+      : (shownRange(verdict) ?? { rangeSource: 'claude_typical' as const, rangeBasis: 'gemini_typical' as const })),
+    ...verdictRecord(verdict),
+    latencyMs: Date.now() - startedAt,
+  });
+  if (fixRoot !== null && scanId !== null) wordFixRoots.set(scanId, fixRoot);
+  return {
+    status: 200,
+    body: {
+      outcome: 'answered',
+      words,
+      label: shownLabel,
+      ownData: true,
+      found: false,
+      verdict,
+      range: hit?.answer.range ?? typical,
+      rangeSource: hit ? hit.answer.rangeSource : 'claude_typical',
+      rangeAskedAt: hit ? null : askedAt,
+      ...(identity
+        ? { identity, ownMatch: { name: shownLabel, brand: identity.brand, size: identity.size, code: identity.barcode, score: 1 } }
+        : {}),
+      ...shopperReportField(device, identity?.barcode ?? null),
+      ...(scanId === null ? {} : { scanId }),
+    },
+  };
+}
+
+/**
  * The health page is open to anyone who can reach the server, so no sentence on it may name a folder
  * on this machine (security check A6). A fault message that carries a path keeps its words and loses
  * the path: the full text stays in the error log, which only the operator reads.
@@ -1810,7 +2024,7 @@ let dailyCaps = new DailyCaps();
 function refuseClaude(): true {
   return true;
 }
-async function claudeAskRefusal(req: IncomingMessage, device: string | null): Promise<boolean> {
+async function claudeAskRefusal(req: IncomingMessage, device: string | null, weeklyToo = true): Promise<boolean> {
   const local = isLocalRequest(req.headers, req.socket.remoteAddress);
   const phone = device !== null && device !== UNATTRIBUTED ? device : null;
   // Like every per-caller limit here, not counted for a caller on this machine itself (the operator, the suite).
@@ -1820,7 +2034,7 @@ async function claudeAskRefusal(req: IncomingMessage, device: string | null): Pr
     const day = dailyCaps.use('claude', phone, limitKeyOf(req));
     if (day !== null) return refuseClaude();
   }
-  if (device !== null && device !== UNATTRIBUTED) {
+  if (weeklyToo && device !== null && device !== UNATTRIBUTED) {
     // The weekly allowance applies to asks as it does to scans, for a device that proves it is who it says.
     const plus = await isPlus(device, req.headers, process.env, new Date(), plusAddressOf(req));
     const weekly = plus ? plusScanLimit() : freeScanLimit();
@@ -2713,6 +2927,10 @@ const DEMO_SAMPLE = {
   brand: 'Kraft',
   name: 'Kraft Dinner Original',
   size: '225 g',
+  // Builds before 20 draw their card from this answer; newer ones carry the same sample (public/js/permissions-panel.js).
+  askingCents: 149,
+  word: 'Good price',
+  wordFr: 'Bon prix',
   zone: 'middle',
 } as const;
 
@@ -3206,12 +3424,17 @@ export const server = createServer(async (req, res) => {
         if (body === TOO_LARGE) return refuseTooLarge();
         if (body !== null && typeof body === 'object') posted = body as Record<string, unknown>;
       }
-      const deviceId =
+      const named =
         (posted && typeof posted.deviceId === 'string' && posted.deviceId.trim()) ||
         url.searchParams.get('deviceId')?.trim() ||
-        UNATTRIBUTED;
+        null;
       // A demo row is written into a device's history, so only that device (or an id nobody has bound) may ask for one.
-      if (!owns(deviceId)) return notYours();
+      if (named !== null && !owns(named)) return notYours();
+      /* The app names no deviceId here, only its headers, and was refused as "not this device" on every phone
+         (Jamin, 2026-12-26: "why would you offer a demo when it's no available"). The demo is filed under the
+         phone its headers prove, or under nobody; the sample itself is the same for everyone. */
+      const speaking = deviceHeaderOf(req.headers);
+      const deviceId = named ?? (speaking !== null && owns(speaking) ? speaking : UNATTRIBUTED);
       deviceForLog = deviceId;
       const demoScanId = recordScan({
         deviceId,
@@ -3233,6 +3456,8 @@ export const server = createServer(async (req, res) => {
           size: DEMO_SAMPLE.size,
         },
         matchedBy: 'demo',
+        askingCents: DEMO_SAMPLE.askingCents,
+        verdictWord: /^fr/i.test(String(req.headers['x-shin-lang'] ?? '')) ? DEMO_SAMPLE.wordFr : DEMO_SAMPLE.word,
         band: DEMO_SAMPLE.zone,
         catalogueUp: false,
         model: 'demo-sample-v1',
@@ -3624,6 +3849,31 @@ export const server = createServer(async (req, res) => {
       scanForLog = matchScanId;
       recordOffer(device, matched.candidates.map((c) => (c as { code?: unknown })?.code));
       return json(200, { ...matched, verdict: textVerdict, ms, ...(matchScanId === null ? {} : { scanId: matchScanId }) });
+    }
+
+    /* Anything with words on it, priced from the words (wordsAnswer above). One scan when a price is shown. */
+    if (url.pathname === '/api/words') {
+      if (!catalogueFirstOn()) return json(404, { error: 'no such endpoint' });
+      if (originRefused(req)) return json(403, { error: 'that origin is not allowed to call this route' });
+      if (req.method !== 'POST') return json(405, { error: 'POST only' });
+      const limitedWords = matchTextRefusal(req);
+      if (limitedWords) return tooManyCalls(limitedWords.retryAfterSeconds);
+      const body = await readBody(req);
+      if (body === TOO_LARGE) return refuseTooLarge();
+      const read = readMatchTextBody(body);
+      if (!read.ok) return json(400, { error: read.error });
+      const posted = body as Record<string, unknown>;
+      const device = (typeof posted.deviceId === 'string' ? posted.deviceId.trim() : '') || deviceFromHeaders(req.headers) || UNATTRIBUTED;
+      // It costs money and a scan, so it is only ever answered to a phone that proves which one it is.
+      if (device === UNATTRIBUTED || !owns(device)) return notYours();
+      deviceForLog = device;
+      const requestId = typeof posted.requestId === 'string' && /^[\w-]{8,64}$/.test(posted.requestId) ? posted.requestId : null;
+      const where = locationFor(device, posted.cell, posted.storeId, posted.storeName, { lat: posted.lat, lon: posted.lon, accuracy: posted.accuracy, at: posted.locatedAt });
+      const answer = await wordsOnce(requestId === null ? null : `${device}|${requestId}`, () =>
+        wordsAnswer(req, device, read.lines, posted, telemetryFrom(posted), where),
+      );
+      if (typeof answer.body.scanId === 'number') scanForLog = answer.body.scanId;
+      return json(answer.status, answer.body);
     }
 
     /*

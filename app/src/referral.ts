@@ -24,7 +24,7 @@
  * refusal the screen reads as "try again".
  */
 import { randomInt } from 'node:crypto';
-import { activeScanStore, openScanStore } from './scans.ts';
+import { activeScanStore, COUNTED_KIND, openScanStore } from './scans.ts';
 
 /** Free scans each side gets per invite. */
 export const REWARD = 5;
@@ -106,7 +106,7 @@ function settleSpends(db: NonNullable<ReturnType<typeof store>['db']>, deviceId:
   if (open.length === 0) return;
   const findScan = db.prepare(
     `SELECT id FROM scan
-      WHERE device_id = ? AND kind = 'barcode' AND outcome = 'answered'
+      WHERE device_id = ? AND ${COUNTED_KIND} AND outcome = 'answered'
         AND failure_class IS NULL AND resolved_label IS NOT NULL AND is_demo = 0
         AND scanned_at >= ? AND scanned_at <= ?
         AND id NOT IN (SELECT scan_id FROM referral_spend WHERE device_id = ? AND scan_id IS NOT NULL)

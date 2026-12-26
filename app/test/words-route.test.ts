@@ -1,0 +1,248 @@
+/**
+ * `POST /api/words` (Jamin, 2026-12-26): anything with words on it gets a price, "and count as one of their
+ * scans". Read out of HTTP responses with a fake Claude: what is charged, what is free, whose prices win.
+ */
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import type { AddressInfo } from 'node:net';
+
+const dir = mkdtempSync(join(tmpdir(), 'shin-words-route-'));
+process.env.SHIN_SCANS = join(dir, 'scans.db');
+process.env.SHIN_REPEAT_CACHE = join(dir, 'repeat-cache.db');
+process.env.SHIN_GAPS = join(dir, 'gaps.db');
+process.env.SHIN_CORRECTIONS = join(dir, 'corrections.db');
+process.env.SHIN_PHOTOS = join(dir, 'photos');
+process.env.SHIN_CATALOGUE = join(dir, 'no-catalogue.db');
+process.env.SHIN_PRICES = join(dir, 'prices.db');
+process.env.SHIN_RANGE_ASK_STORE_PATH = join(dir, 'range-ask.json');
+process.env.PORT = '0';
+process.env.SHIN_CATALOGUE_FIRST = '1';
+process.env.SHIN_FREE_SCANS_PER_WEEK = '3';
+delete process.env.SHIN_INVITE_CODE;
+delete process.env.SHIN_RANGE_ASK_MONTHLY_CAP;
+delete process.env.SHIN_RANGE_ASK_CEILING_CENTS;
+delete process.env.ANTHROPIC_API_KEY;
+process.env.GEMINI_API_KEY = 'test-key-never-sent';
+
+const { openCatalogue, rebuildFts } = await import('../../catalogue/src/schema.ts');
+const { rebuildCategoriesFromPaths } = await import('../../catalogue/test/helpers/path-taxonomy.ts');
+const { Catalogue } = await import('../../catalogue/src/search.ts');
+const { openPrices } = await import('../../price/src/store.ts');
+openPrices(process.env.SHIN_PRICES!).close();
+
+const COLA = '0627990010019';
+const catDb = openCatalogue(':memory:');
+catDb.prepare(`
+  INSERT INTO product (code, name, name_en, name_fr, brands, quantity, size_value,
+    size_unit, category_path, leaf_category, allergens, sold_in_canada, source)
+  VALUES (?,?,?,NULL,?,?,?,?,?,?,'[]',1,'test')`)
+  .run(COLA, 'Maple Cola Classic', 'Maple Cola Classic', 'Fizzco', '2 L', 2000, 'ml', '["en:beverages","en:sodas","en:colas"]', 'en:colas');
+rebuildFts(catDb);
+rebuildCategoriesFromPaths(catDb);
+const off = async () => { throw new Error('vector arm should be off'); };
+const catalogue = new Catalogue(catDb, { id: 'test:none', dim: 384, embedPassages: off, embedQuery: off } as unknown as ConstructorParameters<typeof Catalogue>[1]);
+
+const base0 = { tag_price_cents: null, tag_was_cents: null, tag_unit: null, size: null, brand: null, grocery: false, confidence: 'medium' };
+const ANSWERS: [RegExp, Record<string, unknown> | Error][] = [
+  [/SHOE/, { ...base0, what: 'product', name: 'Air Max 90 shoes', brand: 'Nike', low_cents: 15000, high_cents: 19000, unit: 'one pair' }],
+  [/ORANGE/, { ...base0, what: 'kind', name: 'cara cara oranges', tag_price_cents: 158, tag_was_cents: 299, tag_unit: 'lb', low_cents: 249, high_cents: 399, unit: 'per lb' }],
+  [/COLA/, { ...base0, what: 'product', name: 'Maple Cola Classic', brand: 'Fizzco', grocery: true, size: '2 L', low_cents: 199, high_cents: 349, unit: '2 L bottle' }],
+  [/KETTLE/, { ...base0, what: 'kind', name: 'electric kettle', tag_price_cents: 2499, tag_unit: 'each', low_cents: 2500, high_cents: 4500, unit: 'one kettle' }],
+  [/YAMAHA/, { ...base0, what: 'unclear', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
+  [/OUTAGE/, new Error('socket closed')],
+];
+const asked: string[] = [];
+const rangeAskProvider = {
+  name: 'fake-claude-words',
+  async send(req: { user: string }) {
+    asked.push(req.user);
+    const value = ANSWERS.find(([re]) => re.test(req.user))?.[1];
+    if (value instanceof Error || value === undefined) throw value ?? new Error('no answer set');
+    return { value, usage: { inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheCreationTokens: null }, provider: 'anthropic', model: 'claude-test' };
+  },
+};
+
+const { server, setCatalogueForTests, setCatalogueFirstForTests } = await import('../server.ts');
+const { getScan } = await import('../src/scans.ts');
+const { usageFor } = await import('../src/scan-quota.ts');
+let base = '';
+const seam = (requireClaudeConsent: boolean) => setCatalogueFirstForTests({ searcher: catalogue, db: catDb, rangeAskProvider: rangeAskProvider as never, requireClaudeConsent });
+before(async () => {
+  if (!server.listening) await new Promise<void>((r) => server.once('listening', () => r()));
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  setCatalogueForTests(catalogue);
+  seam(false);
+});
+after(async () => {
+  setCatalogueForTests(null);
+  setCatalogueFirstForTests(null);
+  delete process.env.SHIN_CATALOGUE_FIRST;
+  delete process.env.SHIN_FREE_SCANS_PER_WEEK;
+  await new Promise<void>((r) => server.close(() => r()));
+  try { rmSync(dir, { recursive: true, force: true }); } catch { /* Windows keeps the sqlite file locked. */ }
+});
+
+let phones = 0;
+const newPhone = () => `words-phone-${(phones += 1)}`;
+async function words(deviceId: string, lines: string[], more: Record<string, unknown> = {}) {
+  const r = await fetch(`${base}/api/words`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ lines, deviceId, countryCode: 'CA', region: 'Ontario', ...more }),
+  });
+  return { status: r.status, body: (await r.json()) as Record<string, any> };
+}
+const used = async (deviceId: string) => usageFor(deviceId, 3).used;
+
+test('a pair of shoes gets a price, says what the price is for, and is one scan', async () => {
+  const phone = newPhone();
+  const { status, body } = await words(phone, ['NIKE', 'SHOE AIR MAX 90']);
+  assert.equal(status, 200);
+  assert.equal(body.outcome, 'answered');
+  assert.equal(body.label, 'Nike Air Max 90 shoes');
+  assert.equal(body.words.range.unit, 'one pair');
+  assert.equal(body.verdict.basis, 'claude_typical');
+  assert.ok(body.verdict.centreCents > 14000 && body.verdict.centreCents < 20000, `centre ${body.verdict.centreCents}`);
+  assert.ok(!body.verdict.notes.includes('size_assumed'));
+  assert.equal(await used(phone), 1);
+  assert.equal(getScan(body.scanId)?.resolved_label, 'Nike Air Max 90 shoes');
+});
+
+test('a sale tag read off the shelf is the price the answer is about, per pound', async () => {
+  const { body } = await words(newPhone(), ['CARA CARA ORANGE', '$1.58 LB', 'Reg $2.99']);
+  assert.equal(body.verdict.shopper.cents, 158);
+  assert.ok(['great', 'good'].includes(body.verdict.shopper.zone), body.verdict.shopper.zone);
+  assert.ok(body.verdict.centreCents >= 249 && body.verdict.centreCents <= 399, `centre ${body.verdict.centreCents}`);
+  assert.equal(body.words.tag.unit, 'lb');
+});
+
+test('a price the shopper typed for a thing beats the one on its tag', async () => {
+  const { body } = await words(newPhone(), ['KETTLE', '$24.99'], { shelfPriceCents: 1999 });
+  assert.equal(body.words.tag.cents, 2499);
+  assert.equal(body.verdict.shopper.cents, 1999);
+});
+
+test('a product the catalogue holds is answered as its own barcode', async () => {
+  const { body } = await words(newPhone(), ['FIZZCO', 'MAPLE COLA CLASSIC', '2 L']);
+  assert.equal(body.ownMatch?.code, COLA);
+  assert.ok(body.verdict);
+});
+
+test('Claude is asked once for an answer, never twice', async () => {
+  const before = asked.length;
+  await words(newPhone(), ['FIZZCO', 'MAPLE COLA', 'CLASSIC', '2 L']);
+  assert.equal(asked.length, before + 1);
+});
+
+test('a brand alone is free, and hands back what was read', async () => {
+  const phone = newPhone();
+  const { body } = await words(phone, ['YAMAHA']);
+  assert.deepEqual([body.outcome, body.prefill, body.verdict ?? null], ['unclear', 'Yamaha', null]);
+  assert.equal(await used(phone), 0);
+});
+
+test('Claude down is free and says so, and can be tried again', async () => {
+  const phone = newPhone();
+  const { status, body } = await words(phone, ['OUTAGE'], { requestId: 'req-outage-1' });
+  assert.deepEqual([status, body.outcome], [200, 'not_asked']);
+  assert.equal(await used(phone), 0);
+  const before = asked.length;
+  await words(phone, ['OUTAGE'], { requestId: 'req-outage-1' });
+  assert.equal(asked.length, before + 1);
+});
+
+test('the same press sent twice is one scan', async () => {
+  const phone = newPhone();
+  const [a, b] = await Promise.all([1, 2].map(() => words(phone, ['SHOE'], { requestId: 'req-double-1' })));
+  assert.equal(a.body.scanId, b.body.scanId);
+  assert.equal(await used(phone), 1);
+});
+
+test('the scan after the last free one is refused before Claude is asked', async () => {
+  const phone = newPhone();
+  for (let i = 0; i < 3; i += 1) assert.equal((await words(phone, ['SHOE', `row ${i}`])).status, 200);
+  const before = asked.length;
+  const { status, body } = await words(phone, ['SHOE', 'one more']);
+  assert.deepEqual([status, body.error, body.used], [402, 'scan_limit', 3]);
+  assert.equal(asked.length, before);
+});
+
+test('fixing the name of an answer is free, only on your own answer, and not for ever', async () => {
+  const phone = newPhone();
+  const first = await words(phone, ['SHOE', 'fix me']);
+  for (let i = 0; i < 5; i += 1) {
+    const fixed = await words(phone, ['MAPLE COLA', `try ${i}`], { fixScanId: first.body.scanId });
+    assert.equal(fixed.body.outcome, 'answered');
+  }
+  assert.equal(await used(phone), 1);
+  await words(phone, ['MAPLE COLA', 'sixth'], { fixScanId: first.body.scanId });
+  assert.equal(await used(phone), 2, 'a sixth fix is a scan of its own');
+  const other = newPhone();
+  await words(other, ['MAPLE COLA', 'theirs'], { fixScanId: first.body.scanId });
+  assert.equal(await used(other), 1, "another phone's answer does not make this one free");
+});
+
+test('a name typed by hand is free, as every typed name is', async () => {
+  const phone = newPhone();
+  const { body } = await words(phone, ['SHOE typed by hand'], { typed: true });
+  assert.equal(body.outcome, 'answered');
+  assert.equal(await used(phone), 0);
+});
+
+test('no yes to Claude: nothing is sent, nothing is charged', async () => {
+  seam(true);
+  try {
+    const phone = newPhone();
+    const before = asked.length;
+    const { body } = await words(phone, ['SHOE', 'no consent']);
+    assert.deepEqual([body.outcome, body.reason], ['not_asked', 'no_permission']);
+    assert.equal(asked.length, before);
+    assert.equal(await used(phone), 0);
+  } finally {
+    seam(false);
+  }
+});
+
+test('a French shopper gets the unit in French, and never the English answer kept from before', async () => {
+  await words(newPhone(), ['SHOE both languages']);
+  const before = asked.length;
+  const r = await fetch(`${base}/api/words`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-shin-lang': 'fr' },
+    body: JSON.stringify({ lines: ['SHOE both languages'], deviceId: newPhone(), countryCode: 'CA', region: 'Quebec' }),
+  });
+  assert.equal(((await r.json()) as { outcome: string }).outcome, 'answered');
+  assert.equal(asked.length, before + 1);
+  assert.match(asked.at(-1) ?? '', /Shopper reads: French/);
+});
+
+test('no phone id, no words and a wrong method are refused', async () => {
+  assert.equal((await words('', ['SHOE'])).status, 403);
+  assert.equal((await words(newPhone(), [])).status, 400);
+  assert.equal((await fetch(`${base}/api/words`)).status, 405);
+});
+
+test('a fix sent the way the app sends it leaves the typed-name allowance alone, and a fix of a fix is free too', async () => {
+  const phone = newPhone();
+  const first = await words(phone, ['SHOE']);
+  let last = first.body.scanId;
+  for (let i = 0; i < 5; i += 1) {
+    const fixed = await words(phone, ['SHOE', `again ${i}`], { typed: true, fixScanId: last });
+    assert.equal(fixed.body.outcome, 'answered', `fix ${i + 1}`);
+    last = fixed.body.scanId;
+  }
+  // Three typed asks a week here: all three are still there after five fixes.
+  for (let i = 0; i < 3; i += 1) assert.equal((await words(phone, ['SHOE', `typed ${i}`], { typed: true })).body.outcome, 'answered', `typed ${i + 1}`);
+  // The five are shared by the whole chain: a sixth fix is an ordinary typed ask, and that allowance is now used.
+  assert.equal((await words(phone, ['SHOE', 'sixth'], { typed: true, fixScanId: last })).body.outcome, 'not_asked');
+});
+
+test('a price typed for the thing itself is never set against a price per pound', async () => {
+  const phone = newPhone();
+  const got = await words(phone, ['ORANGE', '$1.58 LB', 'Reg $2.99'], { shelfPriceCents: 60 });
+  assert.equal(got.body.words.range.per, 'lb');
+  assert.equal(got.body.verdict.shopper.cents, 158);
+});

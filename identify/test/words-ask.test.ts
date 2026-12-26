@@ -1,0 +1,150 @@
+/**
+ * WORDS TO A PRICE (src/words-ask.ts). A fake Claude behind the provider seam, a temp store, no network. What
+ * these prove: which words are sent, and that a size or a tag price Claude did not read off them is never kept.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { askWords, cleanLines, priceWasRead, readWordsAnswer, sizeWasRead, weightOf } from '../src/words-ask.ts';
+import { monthlyRangeCalls } from '../src/range-ask-store.ts';
+import type { Provider } from '../src/provider.ts';
+
+const CARTON = {
+  what: 'product', name: '2% milk', brand: 'Natrel', grocery: true, size: '1 L', tag_price_cents: null, tag_was_cents: null, tag_unit: null,
+  low_cents: 299, high_cents: 449, unit: '1 L carton', confidence: 'high',
+};
+const store = () => join(mkdtempSync(join(tmpdir(), 'shin-words-')), 'range-ask.json');
+function fake(value: unknown) {
+  const sent: { user: string; images: unknown[]; system: string }[] = [];
+  const provider = {
+    name: 'fake',
+    async send(req: { user: string; images: unknown[]; system: string }) {
+      sent.push(req);
+      if (value instanceof Error) throw value;
+      return { value, usage: { inputTokens: null, outputTokens: null, cacheReadTokens: null, cacheCreationTokens: null }, provider: 'anthropic', model: 'claude-test' };
+    },
+  };
+  return { provider: provider as unknown as Provider, sent };
+}
+
+test('a read package comes back named and priced, in the market asked for', async () => {
+  const { provider, sent } = fake(CARTON);
+  const got = await askWords(['NATREL', '2%', '1 L'], 'CA', { provider, storePath: store() });
+  assert.ok(got.ok);
+  assert.equal(got.reading.name, '2% milk');
+  assert.equal(got.reading.size, '1 L');
+  assert.deepEqual([got.reading.range?.lowCents, got.reading.range?.highCents, got.reading.range?.currency], [299, 449, 'CAD']);
+  assert.deepEqual(sent[0].images, [], 'a picture is never sent');
+  assert.match(sent[0].user, /Country: Canada/);
+  const us = fake(CARTON);
+  const there = await askWords(['NATREL'], 'US', { provider: us.provider, storePath: store() });
+  assert.ok(there.ok);
+  assert.equal(there.reading.range?.currency, 'USD');
+  assert.match(us.sent[0].user, /United States/);
+});
+
+test('the same words are paid for once', async () => {
+  const { provider, sent } = fake(CARTON);
+  const storePath = store();
+  const now = () => Date.parse('2026-12-26T12:00:00Z');
+  await askWords(['NATREL', '1 L'], 'CA', { provider, storePath, now });
+  const again = await askWords(['Natrel', '1 l'], 'CA', { provider, storePath, now });
+  assert.ok(again.ok && again.cached);
+  assert.equal(sent.length, 1);
+  assert.equal(monthlyRangeCalls(storePath, now()).calls, 1);
+});
+
+test('no words, no market and a used-up month never call Claude', async () => {
+  const { provider, sent } = fake(CARTON);
+  assert.deepEqual(await askWords(['12345', '--'], 'CA', { provider, storePath: store() }), { ok: false, reason: 'no_name' });
+  assert.equal((await askWords(['milk'], 'FR', { provider, storePath: store() })).ok, false);
+  const capped = await askWords(['milk'], 'CA', { provider, storePath: store(), monthlyCap: 0 });
+  assert.deepEqual(capped, { ok: false, reason: 'monthly_cap_reached' });
+  assert.equal(sent.length, 0);
+});
+
+test('Claude down or answering nonsense is a reason, never a throw', async () => {
+  const down = await askWords(['milk'], 'CA', { provider: fake(new Error('socket')).provider, storePath: store() });
+  assert.equal(down.ok, false);
+  const odd = await askWords(['milk'], 'CA', { provider: fake({ what: 'poem' }).provider, storePath: store() });
+  assert.deepEqual(odd, { ok: false, reason: 'invalid_json' });
+});
+
+test('a size Claude did not read is dropped, one it read is kept', () => {
+  assert.equal(readWordsAnswer({ ...CARTON, size: '2 L' }, ['NATREL', '1 L'], 'CAD', 1e6)?.size, null);
+  assert.equal(readWordsAnswer(CARTON, ['NATREL 1L'], 'CAD', 1e6)?.size, '1 L');
+  assert.equal(sizeWasRead('1.89 L', ['1,89 L']), true);
+  assert.equal(sizeWasRead('99 g', ['990 g']), false);
+  assert.equal(sizeWasRead('large', ['large']), false);
+});
+
+test('a tag price has to be in the words, in any way a tag prints it', () => {
+  assert.equal(priceWasRead(158, ['Cara Cara Orange $1.58 LB', 'Reg $2.99']), true);
+  assert.equal(priceWasRead(499, ['4', '99']), true);
+  assert.equal(priceWasRead(499, ['499']), true);
+  assert.equal(priceWasRead(250, ['2 FOR $5']), true);
+  assert.equal(priceWasRead(167, ['3/$5.00']), true);
+  assert.equal(priceWasRead(500, ['$5']), true);
+  assert.equal(priceWasRead(99, ['99¢']), true);
+  assert.equal(priceWasRead(499, ['1499']), false);
+  assert.equal(priceWasRead(349, ['NATREL 1 L']), false);
+  const made = readWordsAnswer({ ...CARTON, tag_price_cents: 349, tag_unit: 'each' }, ['NATREL', '1 L'], 'CAD', 1e6);
+  assert.equal(made?.tag, null);
+});
+
+test('a price per pound is only ever beside a range per pound', () => {
+  const orange = { ...CARTON, name: 'cara cara oranges', brand: null, size: null, tag_price_cents: 158, tag_was_cents: 299, tag_unit: 'lb', low_cents: 249, high_cents: 399, unit: 'per lb' };
+  const words = ['Cara Cara Orange', '$1.58 LB', 'Reg $2.99'];
+  const lb = readWordsAnswer(orange, words, 'CAD', 1e6);
+  assert.deepEqual(lb?.tag, { cents: 158, wasCents: 299, unit: 'lb' });
+  assert.equal(lb?.range?.per, 'lb');
+  assert.equal(readWordsAnswer({ ...orange, unit: '3 lb bag' }, words, 'CAD', 1e6)?.tag, null);
+  assert.equal(readWordsAnswer({ ...orange, tag_unit: 'each' }, words, 'CAD', 1e6)?.tag, null);
+  assert.deepEqual(['per lb', '/kg', 'one pound', 'per 100 g', '3 lb bag', '100 g bar', 'one pair'].map(weightOf), ['lb', 'kg', 'lb', '100g', null, null, null]);
+});
+
+test('unclear keeps the brand and nothing else, so a keyboard has no price', () => {
+  const got = readWordsAnswer({ ...CARTON, what: 'unclear', tag_price_cents: 999, tag_unit: 'each' }, ['9 99', 'YAMAHA'], 'CAD', 1e6);
+  assert.deepEqual([got?.what, got?.brand, got?.tag, got?.range, got?.name], ['unclear', 'Natrel', null, null, null]);
+});
+
+test('a range upside down, free or absurd is no range', () => {
+  for (const bad of [{ low_cents: 500, high_cents: 400 }, { low_cents: 0 }, { high_cents: 1e9 }, { low_cents: 2.5 }]) {
+    assert.equal(readWordsAnswer({ ...CARTON, ...bad }, ['1 L'], 'CAD', 1e6)?.range, null, JSON.stringify(bad));
+  }
+});
+
+test('card numbers, phone numbers and emails never leave', () => {
+  assert.deepEqual(cleanLines(['4500 1234 5678 9010', 'call 604-555-0199 now', 'me@example.com', 'MILK', 'MILK', 7]), ['call now', 'MILK']);
+  assert.deepEqual(cleanLines(['0 55773 00079 5', '750 ml']), ['750 ml']);
+  assert.ok(cleanLines(Array.from({ length: 90 }, (_, i) => `line number ${i} of a long label`)).join('').length <= 700);
+});
+
+test('a phone number in brackets or dots, a card printed over two lines and a prescription line never leave', () => {
+  assert.deepEqual(cleanLines(['(416) 555-1234', '416.555.1234', '+1 (800) 555 0199', 'Tel 555-0199', 'MILK']), ['Tel', 'MILK']);
+  assert.deepEqual(cleanLines(['4500 1234', '5678 9010', 'VISA']), ['VISA']);
+  assert.deepEqual(cleanLines(['Rx 7654321 JANE DOE', 'Rx only', 'ADVIL']), ['Rx only', 'ADVIL']);
+  // Prices, model numbers and short digit lines stay.
+  assert.deepEqual(cleanLines(['$1.99 $2.49 $3.99', '75192', '1 58', 'DCD771', '1,299.99']), ['$1.99 $2.49 $3.99', '75192', '1 58', 'DCD771', '1,299.99']);
+});
+
+test('dollars over a thousand and French whole dollars are prices; a weight or a percentage is not', () => {
+  assert.equal(priceWasRead(129999, ['SONY TV', '$1,299.99']), true);
+  assert.equal(priceWasRead(129999, ['1 299,99 $']), true);
+  assert.equal(priceWasRead(500, ['5 $']), true);
+  assert.equal(priceWasRead(500, ['$5.']), true);
+  assert.equal(priceWasRead(549, ['5,49 $ / kg']), true);
+  assert.equal(priceWasRead(158, ['DCD771', '1 58']), true);
+  assert.equal(priceWasRead(250, ['250 g']), false);
+  assert.equal(priceWasRead(99, ['99 % natural']), false);
+  assert.equal(priceWasRead(99, ['99 ct']), false);
+  assert.equal(priceWasRead(29900, ['$1,299.00']), false);
+  assert.equal(priceWasRead(500, ['$5.49']), false);
+});
+
+test('a weight is a weight in French too', () => {
+  assert.deepEqual(['la livre', 'par livre', 'une livre', 'le kg', 'le kilo', 'au kg', 'les 100 g', 'sac de 3 lb'].map(weightOf), ['lb', 'lb', 'lb', 'kg', 'kg', 'kg', '100g', null]);
+});

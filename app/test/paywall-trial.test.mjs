@@ -27,7 +27,7 @@ test('no store trial: no trial words anywhere, one line says what free and Plus 
   const html = paywallBody('plans', { plans: plans(), now: NOW });
   const words = text(html);
   assert.doesNotMatch(words, /trial|days free|No payment due|free trial/i, `a trial is promised that the store does not offer: ${words}`);
-  assert.match(words, /100 barcode scans every week/);
+  assert.match(words, /100 scans every week/);
   assert.match(words, /free plan includes 10/);
   assert.match(words, /cancel at least 24 hours/);
   assert.match(html, /data-act="subscribe"[^>]*>Subscribe</);
@@ -37,7 +37,7 @@ test('a store trial on the chosen plan: the timeline, the charge day and price, 
   const html = paywallBody('plans', { plans: plans(3), now: NOW, chosen: 'yearly' });
   const words = text(html);
   const day = chargeDay(3, NOW);
-  assert.match(words, /Today Pexi Plus starts: 100 barcode scans every week\./);
+  assert.match(words, /Today Pexi Plus starts: 100 scans every week\./);
   assert.ok(words.includes(`Until ${day}`), words);
   assert.ok(words.includes(`${day}: billing starts You are charged CA$29.99 a year unless you cancel`), words);
   assert.match(html, /data-pw-tab[^>]*>3 days free</);

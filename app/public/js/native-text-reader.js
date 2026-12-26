@@ -170,6 +170,8 @@ export function createNativeTextReader({
   clearTimer = (id) => clearTimeout(id),
   getVideo = () => feedVideo(doc),
   tickMs = TICK_MS,
+  firstMs = tickMs,
+  digits = false,
 } = {}) {
   const recogniser = plugin(win, 'TextRecognition');
   const files = plugin(win, 'Filesystem');
@@ -180,6 +182,7 @@ export function createNativeTextReader({
   let onLines = null;
   let timer = null;
   let busy = false;
+  let first = true;
   let wroteFile = false;
   // Bumped on every stop, so a recognition that finishes after stop() is dropped.
   let generation = 0;
@@ -191,7 +194,8 @@ export function createNativeTextReader({
       timer = null;
       tick();
       schedule();
-    }, tickMs);
+    }, first ? firstMs : tickMs);
+    first = false;
   }
 
   function unschedule() {
@@ -214,7 +218,7 @@ export function createNativeTextReader({
     if (gen !== generation || !onLines) return;
     const lines = linesFromResult(result);
     // The raw result goes along for a reader that needs the lines' sizes (pack-name.js).
-    if (lines.length > 0 && hasLetter(lines)) onLines(lines, result);
+    if (lines.length > 0 && (digits || hasLetter(lines))) onLines(lines, result);
   }
 
   /** The cached frame is removed once nothing is reading it. */
@@ -247,6 +251,7 @@ export function createNativeTextReader({
     start(fn) {
       if (onLines || typeof fn !== 'function') return;
       onLines = fn;
+      first = true;
       if (!listening) {
         doc.addEventListener?.('visibilitychange', onVisibility);
         listening = true;

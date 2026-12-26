@@ -106,5 +106,8 @@ test('a saved price is said with the running count', () => {
 test('the first-run tip is one line over the feed, in English and French, shown once per visit until a barcode is read', () => {
   assert.equal(t('note_first_tip'), 'Works best on packaged groceries at Loblaws, No Frills, Metro, Walmart and Save-On-Foods');
   assert.match(TABLES.fr.note_first_tip, /Loblaws, No Frills, Metro, Walmart/);
-  assert.match(CAMERA, /if \(!firstTipShown && firstRunTipPending\(\) && !earlyAccessOpen\(\)\) \{\s+firstTipShown = true;\s+showScanNote\(t\('note_first_tip'\), 9000\);/);
+  assert.match(CAMERA, /if \(!firstTipShown && firstRunTipPending\(\) && !earlyAccessOpen\(\)\) \{\s+firstTipShown = true;\s+showScanNote\(t\(packTextReader\(\) \? 'note_first_tip_words' : 'note_first_tip'\), 9000\);/);
+  // A phone that reads words is told so before the first press (2026-12-26).
+  assert.match(t('note_first_tip_words'), /Barcode, brand name or price tag/);
+  assert.match(TABLES.fr.note_first_tip_words, /Code-barres, marque ou étiquette de prix/);
 });

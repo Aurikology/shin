@@ -95,6 +95,7 @@ const ROUTES = [
   { kind: 'get', path: '/api/attribution', label: 'data licences screen' },
   { kind: 'post', path: '/api/price', label: 'price a scan' },
   { kind: 'post', path: '/api/match-text', label: 'match pack text' },
+  { kind: 'post', path: '/api/words', label: 'price anything by its words' },
   { kind: 'post', path: '/api/identify/pack', label: 'read the pack' },
   { kind: 'post', path: '/api/identify/photo', label: 'identify by photo' },
   { kind: 'post', path: '/api/correction', label: 'correct an answer' },

@@ -280,7 +280,7 @@ export function recordAnswer({ store, track }, stepId, key, value, extra = {}, {
 }
 
 /**
- * REPLAY. "Watch the welcome again" (You screen) and `?onboarding=1` run the
+ * REPLAY. "Setup instructions" (You screen) and `?onboarding=1` run the
  * whole flow again, from the first screen, in the same order and text, as many
  * times as the person likes. Three promises, each held by a line below and each
  * with a test:

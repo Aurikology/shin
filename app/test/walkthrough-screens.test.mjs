@@ -120,17 +120,17 @@ test('D21: the empty Saved state has a Scan button that opens the camera', () =>
 
 /* ------------------------------------------------------------------ D22 */
 
-test('D22: the demo card shows a zone word under the DEMO badge, and something shows the instant the link is tapped', async () => {
-  const card = panel.demoResultHtml({ product: { label: 'Kraft Dinner Original, 225 g' }, band: 'middle' });
-  assert.match(card, /Kraft Dinner Original, 225 g/);
-  assert.match(card, /onb-demo-verdict">.*DEMO.*in the middle/s);
-  const writes = [];
-  const slot = { set innerHTML(v) { writes.push(v); }, get innerHTML() { return writes.at(-1) ?? ''; }, scrollIntoView() {} };
-  const root = { querySelector: (s) => (s === '[data-demo-slot]' ? slot : null) };
-  const done = panel.fillDemoSlot(root, { api: { identifyDemo: async () => ({ product: { label: 'X' }, band: 'middle' }) } }, {});
-  assert.match(writes[0], /Fetching the demo scan/, 'nothing was shown while the demo loaded');
-  await done;
-  assert.match(writes.at(-1), /data-demo-result/);
+// Amended 2026-12-26: the card used to be fetched and say "in the middle", with no price. It is built in now.
+test('D22: the demo card shows a price and a verdict the instant the link is tapped, and is brought into view', () => {
+  let html = '';
+  let scrolled = 0;
+  const slot = { set innerHTML(v) { html = v; }, get innerHTML() { return html; }, scrollIntoView() { scrolled += 1; } };
+  const events = [];
+  panel.showDemo({ querySelector: (s) => (s === '[data-demo-slot]' ? slot : null) }, { track: (...a) => events.push(a) });
+  assert.match(html, /Kraft Dinner Original, 225 g/);
+  assert.match(html, /onb-demo-verdict">.*DEMO.*Good price/s);
+  assert.equal(scrolled, 1);
+  assert.deepEqual(events, [['demo_scan_shown', { shown: true }]]);
 });
 
 /* ------------------------------------------------------------------ D23 */

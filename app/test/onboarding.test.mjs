@@ -301,13 +301,13 @@ test('every step can be left with nothing chosen, and Skip leaves from any step'
 test('the plan steps show the real plan prices, no invented trial and no "PEXI Pro" (D32)', () => {
   resetStore();
   const trial = render('trial');
-  assert.match(trial.html, /Pexi Plus gives you 100 barcode scans a week/);
+  assert.match(trial.html, /Pexi Plus gives you 100 scans a week/);
   assert.match(trial.html, /CA\$3\.99 a month or CA\$29\.99 a year/);
   assert.match(trial.html, /See the plans/);
   assert.doesNotMatch(trial.html, /PEXI Pro|free trial|No Payment Due/i);
   trial.cleanup();
   const plans = render('plans');
-  assert.match(plans.html, /Choose a plan for 100 barcode scans a week/);
+  assert.match(plans.html, /Choose a plan for 100 scans a week/);
   assert.match(plans.html, /CA\$29\.99 billed annually/);
   assert.match(plans.html, /\(CA\$2\.50\/mo\)/);
   assert.match(plans.html, /CA\$3\.99\/mo/);
@@ -472,7 +472,7 @@ test('the onboarding text has no em dash in either language, and both have the s
 
 /* ------------------------------------------------------------ 6. replay */
 /*
- * "Watch the welcome again": opt-in, unlimited, from the You screen and from
+ * "Setup instructions": opt-in, unlimited, from the You screen and from
  * `?onboarding=1`. It must run the whole flow in the same order, land on the
  * camera, record itself like a first run, wipe nothing, and re-trigger nothing
  * one-time.
@@ -529,12 +529,12 @@ async function walkReplay() {
   throw new Error('the replay never ended');
 }
 
-test('the You screen has a Watch the welcome again row that starts a replay', () => {
+test('the You screen has a Setup instructions row that starts a replay', () => {
   const you = readFileSync(fileURLToPath(new URL('../public/js/screens/you.js', import.meta.url)), 'utf8');
   assert.match(you, /data-act="welcome"/);
   assert.match(you, /t\('onb_replay_row'\)/);
   assert.match(you, /ctx\.go\('onboarding', \{ replay: 1 \}\)/);
-  assert.equal(t('onb_replay_row'), 'Watch the welcome again');
+  assert.equal(t('onb_replay_row'), 'Setup instructions');
 });
 
 test('?onboarding=1 replays once, and only for someone who has finished the first run', () => {
@@ -681,20 +681,17 @@ test('a replay flag on a first run is ignored: the first run still finishes and 
 /**
  * A demo scan on the permissions step, so someone can see the product work
  * before granting camera permission (docs/scanner-build-order-2026-09-19.md
- * item 19; failure.md D19). `identifyDemo` is a SEAM: `/api/identify/demo`
- * is another session's route to build, so it is stubbed here rather than
- * hit for real, the same way `postConsent`/`postEvent` already are above.
+ * item 19; failure.md D19). The sample is built into the app (2026-12-26).
  *
- * `render()`'s shared helper only stubs `[data-range="threshold"]`, and its
- * `api` carries no `identifyDemo`, so this uses its own small render that
- * adds both without touching the shared helper other tests in this file
- * depend on.
+ * `render()`'s shared helper only stubs `[data-range="threshold"]`, so this
+ * uses its own small render without touching the helper other tests in this
+ * file depend on.
  */
-function renderPermissions(identifyDemo) {
+function renderPermissions() {
   const root = doc.createElement('div');
   const cleanup = screen.render(root, {
     params: { step: 'permissions' },
-    api: { postConsent() {}, postEvent() {}, identifyDemo },
+    api: { postConsent() {}, postEvent() {} },
     go: () => {},
     replace: () => {},
   });
@@ -716,71 +713,22 @@ function renderPermissions(identifyDemo) {
   };
 }
 
-const DEMO_ANSWER = {
-  demo: true,
-  model: 'deterministic-sample-v1',
-  product: { code: 'd', name: 'Demo Thing', brand: 'Demo Co', size: '1 ea' },
-  category: 'demo',
-  askingCents: 199,
-  verdictWord: 'fair',
-  band: 'confident',
-};
-
-test('the demo link paints a real demo answer, always badged as one', async () => {
-  const r = renderPermissions(async () => DEMO_ANSWER);
+/* Amended 2026-12-26: the sample is built into the app, so there is no fetch, no missing route and no missing fact. */
+test('the demo link paints the sample at once, with nothing to fetch: product, price and verdict', async () => {
+  const r = renderPermissions();
   await r.seeDemo();
   r.cleanup();
-  assert.match(r.slot(), /DEMO/, 'the demo card does not carry the demo badge at all');
-  assert.match(r.slot(), /Demo Co Demo Thing/);
-  assert.match(r.slot(), /\$1\.99/);
+  assert.match(r.slot(), /Kraft Dinner Original, 225 g/);
+  assert.match(r.slot(), /1\.49/);
+  assert.match(r.slot(), new RegExp(t('vd_zone_good')));
 });
 
 test('the price and the verdict never render without the demo badge beside them', () => {
-  const html = demoResultHtml(DEMO_ANSWER);
+  const html = demoResultHtml();
   const priceLine = /<p class="onb-demo-price">([\s\S]*?)<\/p>/.exec(html);
   const verdictLine = /<p class="onb-demo-verdict">([\s\S]*?)<\/p>/.exec(html);
-  assert.ok(priceLine, 'no price line rendered for a demo with an asking price');
   assert.match(priceLine[1], /onb-demo-badge/, 'the price shows with no demo badge next to it');
-  assert.ok(verdictLine, 'no verdict line rendered for a demo with a verdict word');
   assert.match(verdictLine[1], /onb-demo-badge/, 'the verdict shows with no demo badge next to it');
-});
-
-test('a demo with no price and no verdict still shows the top badge, and renders neither line', () => {
-  const html = demoResultHtml({ demo: true, product: { name: 'Thing' } });
-  assert.match(html, /onb-demo-badge/);
-  assert.doesNotMatch(html, /onb-demo-price/);
-  assert.doesNotMatch(html, /onb-demo-verdict/);
-});
-
-test('the demo link degrades honestly when the route does not exist yet, never a fabricated answer', async () => {
-  const r = renderPermissions(async () => null);
-  await r.seeDemo();
-  r.cleanup();
-  assert.ok(!r.slot().includes('onb-demo-badge'), 'a missing route painted a demo card anyway');
-  assert.match(r.slot(), new RegExp(t('onb_demo_unavailable')));
-});
-
-test('the demo card prints the label the route sends, so the brand is not said twice', () => {
-  /* The live /api/identify/demo answer: a label that already contains the
-     brand, plus brand and name separately. Gluing brand to name printed
-     "Kraft Kraft Dinner Original" on the permissions step, seen at 390px. */
-  const html = demoResultHtml({
-    demo: true,
-    product: { label: 'Kraft Dinner Original, 225 g', brand: 'Kraft', name: 'Kraft Dinner Original', size: '225 g' },
-  });
-  assert.match(html, /Kraft Dinner Original, 225 g/);
-  assert.doesNotMatch(html, /Kraft Kraft/);
-});
-
-test('with no label, a name that already starts with the brand is not prefixed again', () => {
-  const html = demoResultHtml({ demo: true, product: { brand: 'Kraft', name: 'Kraft Dinner Original' } });
-  assert.doesNotMatch(html, /Kraft Kraft/);
-  assert.match(html, /Kraft Dinner Original/);
-});
-
-test('a demo card never leaks a missing fact onto the screen', () => {
-  const html = demoResultHtml({ demo: true, product: {} });
-  assert.doesNotMatch(html, /undefined|null|NaN/);
 });
 
 /* Aurik, 2026-11-25, on the phone: "when it asks the user where do they typically shop, one of the

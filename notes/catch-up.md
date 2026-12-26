@@ -14,6 +14,25 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-26 (Jamin's PC): one press answers anything with words on it, U.S. products, and three setup faults
+
+### To do
+- **Jamin or Aurik, on a real iPhone, build 20:** press Check price at five things with no barcode in view (a shelf tag, a
+  shoe box, a tool, a cereal front, a sign). The first four should be named and priced; the sign should ask what it is and
+  cost no scan. Then tap "Not it? Fix the name" on one: the new answer costs no scan.
+- **Aurik:** these are your screens, changed on Jamin's word. `comms/messages/2026-12-26-jamin-to-aurik-one-press.md`.
+
+### What changed
+
+- Check price reads the words on a thing when there is no barcode, and Claude names and prices it. One answer is one scan.
+  The words are never typed into a field while the shopper is typing, and there is no list of titles to choose from.
+- Everyone sees the agreement once more, because words read by the camera can now go to Claude. A shopper who had switched
+  that off stays off. The picture never leaves the phone.
+- Every named U.S. product is in the U.S. names file; 1 in 7 of the most scanned ones used to have no name.
+- Setup's demo works on a phone again, the Settings row is "Setup instructions", and the light is called "flash" everywhere.
+
+**Read by:** Jamin
+
 ## 2026-12-25 evening (Jamin's PC): six problems Jamin saw on his iPhone
 
 ### To do
@@ -21,7 +40,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 - **Build 19 (1.0.1) is on TestFlight** (12-26, on Jamin's word; 44fa3c61), internal testers only, all five simulator cases
   green. Build 18 is still the one attached in the App Store; nothing is submitted.
 - **Jamin or Aurik, on a real iPhone, build 19:** the nine-step check below (read 19 where it says 18), plus: cover the camera, shine a light, cover it again (the flash comes back);
-  brush the screen with two fingers (nothing zooms); on a product Pexi doesn't have, tap "Scan the package text".
+  brush the screen with two fingers (nothing zooms); on a product Pexi doesn't have, scan its package text (build 20 replaces this, see 12-26).
 - **Jamin:** after that check, say whether 19 replaces 18 for Apple's review.
 - **Aurik:** these are your screens, changed on Jamin's word. `comms/messages/2026-12-25-jamin-to-aurik-six-phone-fixes.md`.
 
@@ -29,7 +48,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 - Automatic flash comes back on when it gets dark again after a bright light. It used to stay off for the session.
 - The last setup screen has a third switch, "Automatic flash". It starts off.
-- "Scan the package text" is on the name step in the phone app. The phone reads the name; no picture leaves it. It reads Latin
+- A package text button is on the name step in the phone app. The phone reads the name; no picture leaves it. It reads Latin
   letters only, and has not been tried on a real package.
 - The phone app's page can no longer be zoomed.
 - A product with too few prices gets a range built on similar items: the real price was inside it 73% of the time, against 31%.
