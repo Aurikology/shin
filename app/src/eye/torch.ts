@@ -32,6 +32,14 @@ export type TorchMode = 'auto' | 'off';
 export const DEFAULT_TORCH_THRESHOLD = 52;
 /** How long it has to stay dark first, so a passing shadow does not flash the torch. */
 export const DARK_HOLD_MS = 700;
+/**
+ * How far above the threshold the light must be, with the torch OFF, before a
+ * torch the glare rule put out may light again. The torch cannot fool this one:
+ * it is only read while the torch is out.
+ */
+export const BRIGHT_MARGIN = 20;
+/** How long it has to stay that bright, so one bright frame does not count. */
+export const BRIGHT_HOLD_MS = 700;
 /** The slider's ends. Below 10 nothing is ever dark; above 120 a lit shop counts as dark. */
 export const TORCH_THRESHOLD_MIN = 10;
 export const TORCH_THRESHOLD_MAX = 120;
@@ -59,7 +67,7 @@ export interface TorchInput {
   /** When it first went dark and has stayed dark, or null if it is not dark. */
   readonly darkSince: number | null;
   readonly torchOn: boolean;
-  /** The torch was the thing blowing the label out, so it stays off this session. */
+  /** The glare rule put the torch out, so it stays off until `brightWithoutTorch` has held. */
   readonly blocked: boolean;
 }
 
@@ -69,6 +77,23 @@ export interface TorchDecision {
   readonly action: 'on' | 'off' | null;
   /** Whether the screen should be saying it is too dark. Only ever true in `off` mode. */
   readonly tooDark: boolean;
+}
+
+/**
+ * Whether the light around the shopper is bright by itself, which is what lets a
+ * glare-blocked torch come back the next time it is dark. A shiny pack in a dark
+ * aisle goes dark as soon as the torch is out, so it never gets here and never loops.
+ */
+export function brightWithoutTorch(i: {
+  readonly setting: TorchSetting;
+  readonly mean: number;
+  readonly now: number;
+  readonly brightSince: number | null;
+  readonly torchOn: boolean;
+}): { readonly brightSince: number | null; readonly held: boolean } {
+  const bright = !i.torchOn && i.mean >= i.setting.threshold + BRIGHT_MARGIN;
+  const brightSince = bright ? (i.brightSince ?? i.now) : null;
+  return { brightSince, held: brightSince !== null && i.now - brightSince >= BRIGHT_HOLD_MS };
 }
 
 export function decideTorch(i: TorchInput): TorchDecision {

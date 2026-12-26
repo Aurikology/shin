@@ -31,7 +31,8 @@ interface Rig {
   track: FakeTrack;
   /** Runs n frames of the loop, moving the clock. */
   frames(n: number): Promise<void>;
-  setBrightness(luma: number): void;
+  /** A flat level, or one that depends on whether the LED is lit (a torch that lights the frame). */
+  setBrightness(luma: number | ((lit: boolean) => number)): void;
   torchEvents: boolean[];
   coach: (string | null)[];
   doc: FakeDocument;
@@ -94,7 +95,7 @@ async function rig(
   opts: { hasTorch?: boolean; refuses?: boolean; mode?: 'auto' | 'off'; luma?: number; boxLuma?: number } = {},
 ): Promise<Rig> {
   let T = 1_000_000;
-  let luma = opts.luma ?? 200;
+  let level: number | ((lit: boolean) => number) = opts.luma ?? 200;
   let copies = 0;
   const queue: (() => void)[] = [];
   const pending: { due: number; run(): void }[] = [];
@@ -132,6 +133,7 @@ async function rig(
         getImageData() {
           if (width === W) copies += 1;
           const data = new Uint8ClampedArray(width * height * 4);
+          const luma = typeof level === 'function' ? level(track.lit) : level;
           const box = opts.boxLuma ?? luma;
           for (let y = 0; y < height; y += 1) {
             for (let x = 0; x < width; x += 1) {
@@ -186,7 +188,7 @@ async function rig(
     coach,
     doc,
     copies: () => copies,
-    setBrightness: (v) => { luma = v; },
+    setBrightness: (v) => { level = v; },
     async frames(n) {
       for (let i = 0; i < n; i += 1) {
         T += FRAME_MS;
@@ -310,6 +312,42 @@ test('glare does not put out a torch the shopper lit themselves', async () => {
     await Promise.all([r.camera.setTorch(true), r.frames(10)]);
     await r.frames(seconds(2));
     assert.equal(r.track.lit, true, 'the torch the shopper tapped on went out by itself');
+  } finally {
+    r.done();
+  }
+});
+
+test('auto lights the torch again after a bright light put it out and the aisle goes dark', async () => {
+  // Jamin, 2026-12-25: "if the flash is on because of low light, then theres bright light the flash
+  // turns off, then theres low light, the flash doesn't turn on again".
+  const r = await rig({ mode: 'auto', luma: 15 });
+  try {
+    await r.frames(seconds(2));
+    assert.equal(r.track.lit, true, 'precondition: auto mode lit the torch in the dark');
+    r.setBrightness(255);
+    await r.frames(seconds(2));
+    assert.equal(r.track.lit, false, 'precondition: a blown-out frame put the torch out');
+    r.setBrightness(15);
+    await r.frames(seconds(2));
+    assert.equal(r.track.lit, true, 'the torch never came back on in the dark');
+    r.setBrightness(255);
+    await r.frames(seconds(2));
+    r.setBrightness(15);
+    await r.frames(seconds(2));
+    assert.equal(r.track.lit, true, 'the torch came back once and never again');
+  } finally {
+    r.done();
+  }
+});
+
+test('a torch that blows out the label itself goes out once and does not flash', async () => {
+  // A shiny pack in a dark aisle: bright only because the torch is on. D-251 is what a loop here looks like.
+  const r = await rig({ mode: 'auto', luma: 15 });
+  try {
+    r.setBrightness((lit) => (lit ? 255 : 15));
+    await r.frames(seconds(10));
+    assert.equal(r.track.lit, false);
+    assert.equal(r.torchEvents.length, 2, `the torch switched ${r.torchEvents.length} times in ten seconds`);
   } finally {
     r.done();
   }

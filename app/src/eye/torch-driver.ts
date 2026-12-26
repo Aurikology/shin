@@ -28,7 +28,7 @@
  *      now falls back to the too-dark line, the same as the `off` setting.
  */
 
-import { decideTorch, normaliseTorchSetting, type TorchSetting } from './torch.ts';
+import { brightWithoutTorch, decideTorch, normaliseTorchSetting, type TorchSetting } from './torch.ts';
 
 /** The slice of a MediaStreamTrack the torch needs, so a test can hand in a stub. */
 export interface TorchTrack {
@@ -54,8 +54,13 @@ export class TorchDriver {
   #on = false;
   /** The shopper's last tap: true or false once they have tapped, null before. Beats the app. */
   #pinned: boolean | null = null;
-  /** The torch itself was blowing the label out, so auto keeps it off this session. */
+  /**
+   * The glare rule put the torch out. Auto keeps it out until the frame has been bright without it, so a
+   * shiny pack in the dark cannot flash the torch, and a bright light does not end it for the session
+   * (Jamin, 2026-12-25: "then theres low light, the flash doesn't turn on again").
+   */
   #blocked = false;
+  #brightSince: number | null = null;
   /** The hardware refused once; auto does not ask again. */
   #refused = false;
   #darkSince: number | null = null;
@@ -112,6 +117,14 @@ export class TorchDriver {
     // line instead, exactly as in the `off` setting.
     const noHardware = this.supported === false || this.#refused;
     const setting: TorchSetting = noHardware ? { ...this.#setting, mode: 'off' } : this.#setting;
+    if (this.#blocked) {
+      const light = brightWithoutTorch({ setting, mean, now, brightSince: this.#brightSince, torchOn: this.#on });
+      this.#brightSince = light.brightSince;
+      if (light.held) {
+        this.#blocked = false;
+        this.#brightSince = null;
+      }
+    }
     const decision = decideTorch({
       setting,
       mean,
@@ -133,6 +146,7 @@ export class TorchDriver {
   glare(amount: number): void {
     if (!this.#on || amount < 0.2 || this.#pinned === true) return;
     this.#blocked = true;
+    this.#brightSince = null;
     void this.#set(false);
   }
 
@@ -171,6 +185,7 @@ export class TorchDriver {
     this.#on = false;
     this.#pinned = null;
     this.#blocked = false;
+    this.#brightSince = null;
     this.#darkSince = null;
     this.#tooDark = false;
   }

@@ -792,7 +792,8 @@ export class Camera {
    * A torch fired at a shrink wrapped package or a freezer door comes straight
    * back and takes the label with it, and the user reads that as the app having
    * broken the picture it just fixed. So a blown box while the torch is on puts
-   * the torch back out and keeps it out for this session. The coach line for
+   * the torch back out, until the light around it is bright by itself (torch.ts,
+   * `brightWithoutTorch`). The coach line for
    * glare still fires afterwards if the ambient light is doing it too, which is
    * the case the user can actually fix by moving.
    */
