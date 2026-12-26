@@ -3470,3 +3470,17 @@ reversible and says what reverses it.
 
 **Reverses if:** (1) an answer ever differs with and without the list (dropping its two tables and three triggers goes back
 to the full read); (2) a restore needs a price file older than two nights and the off-site copy cannot give it.
+
+## 1.0.1 (build 18): the open listing questions · 2026-12-25 · Decided
+
+Jamin asked for the new version on the App Store, then on the questions left open: *"you decide for all quesitons"*. An
+answer about this release, not a standing rule.
+
+1. **Age rating 4+**, as RULINGS "Pexi is for all ages" already says; the store still showed 12+. Answers stay the table in
+   docs/store/listing.md; none is bent to reach 4+.
+2. **Review contact email usepexiapp@gmail.com**, the app's own address, in place of his personal one.
+3. **What's New** as written in docs/store/listing.md.
+4. **The real-iPhone check stays required.** A simulator has no camera, no App Store purchase and no phone call, and the
+   last look at a real phone is older than 33 fixes. Nobody but a person with an iPhone can do it.
+
+**Reverses if:** Apple refuses "None" for alcohol (then "Infrequent", 13+).
