@@ -25,9 +25,9 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
-- **2026-12-26 (Jamin's PC and the Mac):** build 20 (1.0.1, 378a3141) is on TestFlight, VALID, internal only, gate 5 of 5; the word
-  reading in it has been on no real iPhone. Build 21 is next (no broad guess, unknown barcode to the words on the box, camera
-  picture). Build 19 (44fa3c61) added
+- **2026-12-26 (Jamin's PC and the Mac):** build 21 (1.0.1, b7ccef27) is on TestFlight, VALID, internal only; 18 is still the one
+  attached. Word reading has been on no real iPhone. Next is build 22: what Pexi says when it can't give a price (six endings,
+  docs/decisions.md) and the fix for iPhones on iOS 16.0 to 16.3 (D-372). Build 19 (44fa3c61) added
   Jamin's six phone fixes (D-355 to D-358, automatic flash in setup, package text scan) to 18. 18 is still attached; nothing
   submitted. Waits on the real-iPhone check and Jamin's word on which build replaces 18. The price-range fix is live (431384ad).
 - **2026-12-23 (Aurik's PC):** polish-loop while build 18 waits on Jamin (Aurik does the phone run tonight). Live server health 200; gate typecheck 0, 2914 pass with one load flake in Jamin's answer-key test (10/10 alone), ux 581/0. Walk EN 0 problems on 110 screens; FR on the two narrowest phones 0 (the five-phone FR walk was stopped by the PC running low on memory). Read by eye: D-348 the Claude line above Accept had the switch row showing through it (4a8f1a2), D-349 the asleep zZ vanished in dark (f757484); ledger A5 How Pexi works' back is the round chevron (04192825). Build 18 from 04192825 or later. **Open for Aurik:** Progress before any Bought mark says "$0.00 · Less than the typical shopper · on 0 buys" (his 11-25 ruling shows the comparison from the first visit); on zero buys that line is a comparison with nothing behind it. Proposed: until the first Bought mark the hero shows only the quiet $0.00 and the line under the tear says what to do. Not built until he rules. Not seen on a phone.
