@@ -134,6 +134,24 @@ test('units drift: an exact install matches, and a changed, missing or extra-new
   assert.deepEqual(unitDrift(join(dest, 'nope'), dest), [join(dest, 'nope') + ' unreadable']);
 });
 
+test('a reworded label or comment in a unit is not drift; a changed setting still is', () => {
+  const src = join(REPO, 'linux', 'systemd');
+  const dest = mkdtempSync(join(tmpdir(), 'pexi-units-'));
+  cpSync(src, dest, { recursive: true });
+  const file = join(dest, 'pexi-backup.service');
+  const text = readFileSync(file, 'utf8');
+  const reworded = `# an older note\n${text.replace(/^Description=.*$/m, 'Description=older words')}`;
+  assert.notEqual(reworded, text);
+  writeFileSync(file, reworded);
+  assert.deepEqual(unitDrift(src, dest), []);
+  for (const [was, now] of [[/^ExecStart=.*$/m, 'ExecStart=/bin/true'], [/^OnFailure=.*\r?\n/m, ''], [/^\[Service\]$/m, '[Service]\nNice=5']]) {
+    const changed = reworded.replace(was, now);
+    assert.notEqual(changed, reworded);
+    writeFileSync(file, changed);
+    assert.deepEqual(unitDrift(src, dest), ['pexi-backup.service'], String(was));
+  }
+});
+
 const ageHours = (file, h) => { const t = Date.now() / 1000 - h * 3600; utimesSync(file, t, t); };
 const BOTH = { SHIN_HC_PING_KEY: 'K', SHIN_ALERT_URL: 'https://ntfy.sh/t' };
 const tails = (calls) => calls.map((c) => (c.url.includes('ntfy') ? 'phone' : c.url.replace(/^.*pexi-/, '')));

@@ -41,12 +41,18 @@ const UNIT = 'pexi-server.service';
 const BRIDGE_UNIT = 'pexi-bridge.service';
 const UNIT_DIR = process.env.PEXI_UNIT_DIR || '/etc/systemd/system';
 
-/** Unit files in `src` (what install-units.sh installs) that are missing from `dest` or differ from it. */
+/**
+ * A unit file without what does nothing: comments, blank lines and the Description= label. Only root can install a
+ * unit, so a reworded label kept the alert red with nothing wrong, hiding the next real failure (2026-12-25).
+ */
+const unitSettings = (file) => readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !/^\s*[#;]|^Description=/.test(l)).join('\n');
+
+/** Unit files in `src` (what install-units.sh installs) that are missing from `dest` or whose settings differ from it. */
 export function unitDrift(src, dest) {
   let names;
   try { names = readdirSync(src).filter((n) => /\.(service|timer|path)$/.test(n)).sort(); } catch { return [`${src} unreadable`]; }
   return names.filter((n) => {
-    try { return !readFileSync(join(src, n)).equals(readFileSync(join(dest, n))); } catch { return true; }
+    try { return unitSettings(join(src, n)) !== unitSettings(join(dest, n)); } catch { return true; }
   });
 }
 const PACKAGES = ['spine', 'catalogue', 'identify', 'price', 'app'];

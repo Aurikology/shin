@@ -18,7 +18,8 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 
-- **Done 12-25 (Jamin):** usepexiapp@gmail.com forwards, so server alerts and customer mail arrive without opening it. UptimeRobot checks the public address every 5 minutes and emails when it is unreachable or reports a problem.
+- **Done 12-25 (Jamin):** usepexiapp@gmail.com forwards. UptimeRobot checks the public address every 5 minutes and emails when it is unreachable or reports a problem.
+- **Jamin:** the server's own alarms (a refused update, a failed backup or price load) come from Healthchecks and reach only your personal Gmail. Add usepexiapp@gmail.com there (Integrations, email) so Aurik gets them too, and check UptimeRobot's alert contact is that address: its 12-25 alert was addressed to your personal one.
 - **Aurik:** on the next build, check the camera once: the barcode reader now loads while the first picture comes, and with an answer on screen the light is checked every 180 ms, so the torch may react a quarter of a second later.
 
 ### What changed
