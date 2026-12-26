@@ -18,10 +18,11 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 
-- **Jamin:** say whether 1.0.1 goes to Apple as build 18, or waits for a build 19 that carries these fixes. Only the price
-  range fix reaches phones without a new build.
-- **Whoever holds the next build, on a real iPhone:** cover the camera, shine a light, cover it again (the flash comes back);
+- **Build 19 (1.0.1) is on TestFlight** (12-26, on Jamin's word; 44fa3c61), internal testers only, all five simulator cases
+  green. Build 18 is still the one attached in the App Store; nothing is submitted.
+- **Jamin or Aurik, on a real iPhone, build 19:** the nine-step check below (read 19 where it says 18), plus: cover the camera, shine a light, cover it again (the flash comes back);
   brush the screen with two fingers (nothing zooms); on a product Pexi doesn't have, tap "Scan the package text".
+- **Jamin:** after that check, say whether 19 replaces 18 for Apple's review.
 - **Aurik:** these are your screens, changed on Jamin's word. `comms/messages/2026-12-25-jamin-to-aurik-six-phone-fixes.md`.
 
 ### What changed
