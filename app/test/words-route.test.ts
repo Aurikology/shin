@@ -71,7 +71,7 @@ const rangeAskProvider = {
   },
 };
 
-const { server, setCatalogueForTests, setCatalogueFirstForTests } = await import('../server.ts');
+const { server, setCatalogueForTests, setCatalogueFirstForTests, resetPaidCallLimitersForTests } = await import('../server.ts');
 const { getScan } = await import('../src/scans.ts');
 const { usageFor } = await import('../src/scan-quota.ts');
 let base = '';
@@ -294,4 +294,25 @@ test('a brand nobody has heard of is priced as its kind, and says so', async () 
   assert.equal(body.outcome, 'answered');
   assert.equal((body.words as { brandUnknown: boolean }).brandUnknown, true);
   assert.equal(((await words(newPhone(), ['SHOE', 'NIKE'])).body.words as { brandUnknown: boolean }).brandUnknown, false);
+});
+
+test('shoppers with no invite code never use up one limit between them; one address still has its own (D-373)', async () => {
+  const press = async (ip: string): Promise<number> => {
+    const r = await fetch(`${base}/api/words`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip },
+      body: JSON.stringify({ lines: ['MILK 4.99', 'EGGS 7.49', 'SUBTOTAL 12.48'], deviceId: newPhone(), countryCode: 'CA', region: 'Ontario' }),
+    });
+    await r.arrayBuffer();
+    return r.status;
+  };
+  resetPaidCallLimitersForTests({ SHIN_RATE_CODE_PER_10MIN: '3', SHIN_RATE_CODE_PER_DAY: '3', SHIN_RATE_IP_PER_10MIN: '4' });
+  try {
+    for (let i = 1; i <= 8; i++) assert.notEqual(await press(`203.0.113.${i}`), 429, `shopper ${i} was refused for what the others did`);
+    const one: number[] = [];
+    for (let i = 0; i < 5; i++) one.push(await press('198.51.100.7'));
+    assert.deepEqual(one.map((s) => s === 429), [false, false, false, false, true]);
+  } finally {
+    resetPaidCallLimitersForTests({});
+  }
 });

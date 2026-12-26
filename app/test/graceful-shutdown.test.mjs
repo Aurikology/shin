@@ -10,6 +10,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { connect, createServer as createNetServer } from 'node:net';
 import { spawn } from 'node:child_process';
@@ -34,8 +35,9 @@ test('drain: a slow request in flight finishes after the signal, new connections
   const exits = [];
   let closed = 0;
   const shutdown = createShutdown({ servers: [s], graceMs: 5000, closers: [() => { closed += 1; }], exit: (c) => exits.push(c) });
+  const arrived = once(s, 'request'); // a fixed wait was too short on a busy machine
   const slow = fetch(`http://127.0.0.1:${port}/`).then((r) => r.text());
-  await sleep(100);
+  await arrived;
   const draining = shutdown('SIGTERM');
   await sleep(100);
   await assert.rejects(fetch(`http://127.0.0.1:${port}/`), 'a new connection must be refused while draining');
@@ -55,8 +57,9 @@ test('drain: a request that outlasts the deadline is cut, the databases still cl
     servers: [s], graceMs: 300, closers: [() => { closed += 1; }],
     exit: (c) => exits.push(c), error: (m) => errors.push(m),
   });
+  const arrived = once(s, 'request'); // a fixed wait was too short on a busy machine
   const hung = fetch(`http://127.0.0.1:${port}/`).then(() => 'answered', () => 'cut');
-  await sleep(100);
+  await arrived;
   const t0 = Date.now();
   await shutdown('SIGTERM');
   assert.ok(Date.now() - t0 < 2000);
@@ -73,8 +76,9 @@ test('drain: a second signal while a request is open cuts it at once and exits 1
   const exits = [];
   const errors = [];
   const shutdown = createShutdown({ servers: [s], graceMs: 60_000, closers: [], exit: (c) => exits.push(c), error: (m) => errors.push(m) });
+  const arrived = once(s, 'request'); // a fixed wait was too short on a busy machine
   const hung = fetch(`http://127.0.0.1:${port}/`).then(() => 'answered', () => 'cut');
-  await sleep(100);
+  await arrived;
   const first = shutdown('SIGTERM');
   await sleep(100);
   assert.deepEqual(exits, [], 'still waiting after the first signal');

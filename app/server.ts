@@ -1024,8 +1024,10 @@ let matchTextCodeLimiter = new KeyedLimiter(codeWindows());
 let matchTextAddressLimiter = new KeyedLimiter(addressWindows());
 
 function matchTextRefusal(req: IncomingMessage): { retryAfterSeconds: number } | null {
-  const who = inviteWho(req.headers[INVITE_HEADER]) ?? 'open';
-  const byCode = matchTextCodeLimiter.check(`code:${who}`);
+  // Everybody who installed from a store has no code. Counted as one caller they shared 200 presses in ten minutes and
+  // 1,500 a day between them (D-373), so a busy day would have refused every shopper at once. A code still has its own bucket.
+  const who = inviteWho(req.headers[INVITE_HEADER]);
+  const byCode = who === null || who === undefined ? { allowed: true as const } : matchTextCodeLimiter.check(`code:${who}`);
   if (!byCode.allowed) return { retryAfterSeconds: byCode.retryAfterSeconds };
   const byAddress = matchTextAddressLimiter.check(`ip:${limitKeyOf(req)}`);
   if (!byAddress.allowed) return { retryAfterSeconds: byAddress.retryAfterSeconds };
