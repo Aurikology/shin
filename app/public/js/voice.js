@@ -98,7 +98,7 @@ export function assertMascotLine(line, key) {
   if (line.includes(String.fromCharCode(0x2013)) || line.includes(String.fromCharCode(0x2014))) throw new Error(`voice: the mascot line "${name}" contains a dash: ${line}`);
   const words = line.trim().split(/\s+/).length;
   if (words > MASCOT_MAX_WORDS) throw new Error(`voice: the mascot line "${name}" is ${words} words, the limit is ${MASCOT_MAX_WORDS}: ${line}`);
-  const sentences = line.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean).length;
+  const sentences = line.trim().replace(/([.!?])\s+/g, '$1\n').split('\n').filter(Boolean).length;
   if (sentences > MASCOT_MAX_SENTENCES) throw new Error(`voice: the mascot line "${name}" is ${sentences} sentences, the limit is ${MASCOT_MAX_SENTENCES}: ${line}`);
   return line;
 }
