@@ -134,6 +134,14 @@ export type FailureClass =
   /** The product was named and no price could be said about it (catalogue-first.ts, 2026-12-26). Never counted against the free scans. */
   | 'no_price'
   /**
+   * What /api/words had no price for, each counted apart (Jamin 2026-12-26): a thing no store prices (a sign, a plate),
+   * several things at once (a receipt, a menu, a shelf), and words too scrambled to read. Something for sale nobody
+   * could name stays 'not_in_catalogue'. None is counted against the free scans.
+   */
+  | 'not_for_sale'
+  | 'several_things'
+  | 'words_unreadable'
+  /**
    * ITEM 2 (docs/scanner-build-order-2026-09-19.md section 2). A barcode that
    * fails the GS1 check digit in every zero-pad form (`app/src/barcode.ts`,
    * `canonicalGtin`) and is refused before Gemini is ever called, so it is

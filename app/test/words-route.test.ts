@@ -54,6 +54,11 @@ const ANSWERS: [RegExp, Record<string, unknown> | Error][] = [
   [/KETTLE/, { ...base0, what: 'kind', name: 'electric kettle', tag_price_cents: 2499, tag_unit: 'each', low_cents: 2500, high_cents: 4500, unit: 'one kettle' }],
   [/YAMAHA/, { ...base0, what: 'unclear', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
   [/OUTAGE/, new Error('socket closed')],
+  [/SORTIE/, { ...base0, what: 'unclear', why_unclear: 'not_for_sale', name: null, low_cents: null, high_cents: null, unit: null }],
+  [/GARLIC NAAN/, { ...base0, what: 'unclear', why_unclear: 'several', name: null, low_cents: null, high_cents: null, unit: null }],
+  [/X1L TT/, { ...base0, what: 'unclear', why_unclear: 'unreadable', name: null, low_cents: null, high_cents: null, unit: null }],
+  [/WIDGET/, { ...base0, what: 'kind', why_unclear: 'none', name: 'widget', low_cents: null, high_cents: null, unit: null }],
+  [/ZORVELLA/, { ...base0, what: 'product', why_unclear: 'none', brand_unknown: true, name: 'hydrating lip oil', brand: 'Zorvella', low_cents: 1000, high_cents: 2500, unit: 'one tube' }],
 ];
 const asked: string[] = [];
 const rangeAskProvider = {
@@ -254,4 +259,39 @@ test('a price typed for the thing itself is never set against a price per pound'
   const got = await words(phone, ['ORANGE', '$1.58 LB', 'Reg $2.99'], { shelfPriceCents: 60 });
   assert.equal(got.body.words.range.per, 'lb');
   assert.equal(got.body.verdict.shopper.cents, 158);
+});
+
+test('every press with no price says why, is free, and is counted under its own name', async () => {
+  const phone = newPhone();
+  for (const [lines, why, filed] of [
+    [['EXIT', 'SORTIE'], 'not_for_sale', 'not_for_sale'],
+    [['BUTTER CHICKEN 16.95', 'GARLIC NAAN 3.95'], 'several', 'several_things'],
+    [['MILK 4.99', 'EGGS 7.49', 'SUBTOTAL 12.48'], 'several', 'several_things'],
+    [['X1L TT', '|||'], 'unreadable', 'words_unreadable'],
+    [['YAMAHA'], 'unknown', 'not_in_catalogue'],
+    [['WIDGET 9'], 'unknown', 'no_price'],
+  ] as const) {
+    const { body } = await words(phone, [...lines]);
+    assert.deepEqual([body.outcome, body.why, body.verdict ?? null], ['unclear', why, null], lines.join('|'));
+    const row = getScan(body.scanId as number) as { failure_class: string; outcome: string };
+    assert.deepEqual([row.outcome, row.failure_class], ['refused', filed], lines.join('|'));
+  }
+  assert.equal(await used(phone), 0);
+});
+
+test('a bank card or an ID card from an older build goes to nobody and is not written down', async () => {
+  const phone = newPhone();
+  const before = asked.length;
+  for (const lines of [['VISA', '4111 1111 1111 1111', 'JANE DOE'], ['DRIVER LICENCE', 'ONTARIO', 'DOE JANE']]) {
+    const { status, body } = await words(phone, lines);
+    assert.deepEqual([status, body.outcome, body.why, body.scanId ?? null, body.prefill], [200, 'unclear', 'private_card', null, '']);
+  }
+  assert.equal(asked.length, before);
+});
+
+test('a brand nobody has heard of is priced as its kind, and says so', async () => {
+  const { body } = await words(newPhone(), ['ZORVELLA', 'Hydrating Lip Oil']);
+  assert.equal(body.outcome, 'answered');
+  assert.equal((body.words as { brandUnknown: boolean }).brandUnknown, true);
+  assert.equal(((await words(newPhone(), ['SHOE', 'NIKE'])).body.words as { brandUnknown: boolean }).brandUnknown, false);
 });

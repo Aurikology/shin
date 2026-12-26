@@ -38,7 +38,7 @@ db.prepare(`INSERT INTO product (code, name, name_en, name_fr, brands, quantity,
 rebuildFts(db);
 const off = async () => { throw new Error('off'); };
 const catalogue = new Catalogue(db, { id: 'test:none', dim: 384, embedPassages: off, embedQuery: off });
-const none = { tag_price_cents: null, tag_was_cents: null, tag_unit: null, size: null, brand: null, grocery: false, confidence: 'medium' };
+const none = { why_unclear: 'none', brand_unknown: false, tag_price_cents: null, tag_was_cents: null, tag_unit: null, size: null, brand: null, grocery: false, confidence: 'medium' };
 let asks = 0;
 let lastAsk = '';
 const claude = [
@@ -48,7 +48,11 @@ const claude = [
   [/air max/i, { ...none, what: 'product', name: 'Air Max 90 shoes', brand: 'Nike', low_cents: 15000, high_cents: 19000, unit: 'one pair' }],
   [/\brice/i, { ...none, what: 'product', name: 'Jasmine Rice', brand: 'Golden Phoenix', grocery: true, size: '8 kg', low_cents: 1999, high_cents: 2799, unit: '8 kg bag' }],
   [/sparkling/i, { ...none, what: 'product', name: 'Lime sparkling water', grocery: true, size: '12 x 330 ml', low_cents: 599, high_cents: 899, unit: 'case of 12 cans' }],
-  [/yamaha/i, { ...none, what: 'unclear', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
+  [/zorvella/i, { ...none, what: 'kind', name: 'Lip oil', brand: 'Zorvella', brand_unknown: true, low_cents: 1000, high_cents: 2500, unit: 'one tube' }],
+  [/sortie|exit/i, { ...none, what: 'unclear', why_unclear: 'not_for_sale', name: null, brand: null, low_cents: null, high_cents: null, unit: null }],
+  [/naan/i, { ...none, what: 'unclear', why_unclear: 'several', name: null, brand: null, low_cents: null, high_cents: null, unit: null }],
+  [/x1l tt/i, { ...none, what: 'unclear', why_unclear: 'unreadable', name: null, brand: null, low_cents: null, high_cents: null, unit: null }],
+  [/yamaha/i, { ...none, what: 'unclear', why_unclear: 'unknown', name: null, brand: 'Yamaha', low_cents: null, high_cents: null, unit: null }],
 ];
 const { server, setCatalogueForTests, setCatalogueFirstForTests } = await file('server.ts');
 if (!server.listening) await new Promise((r) => server.once('listening', r));
@@ -71,7 +75,8 @@ try {
   const ctx = await b.newContext({ ...devices[process.env.DEVICE ?? 'iPhone 13'], permissions: ['camera'], locale: lang === 'fr' ? 'fr-CA' : 'en-CA', colorScheme: process.env.SCHEME ?? 'light' });
   await ctx.addInitScript(() => {
     window.__words = [];
-    const lines = () => window.__words.map((text, i) => ({ text, boundingBox: { left: 10, right: 300, top: 40 + i * 60, bottom: 90 + i * 60 } }));
+    window.__tall = 50; // how tall the letters are in the picture
+    const lines = () => window.__words.map((text, i) => ({ text, boundingBox: { left: 10, right: 300, top: 40 + i * 60, bottom: 40 + window.__tall + i * 60 } }));
     window.Capacitor = {
       getPlatform: () => 'ios',
       isPluginAvailable: (n) => ['TextRecognition', 'Filesystem'].includes(n),
@@ -202,6 +207,60 @@ try {
   check('the package is priced', await until('result', 9000), await state());
   await p.waitForTimeout(900); await shot('9-rice');
   check('and the name is kept for that barcode', /Jasmine Rice/.test(await p.evaluate(async () => (await import('/js/store.js')).nameOfCode('0699999999992')) ?? ''), await p.evaluate(async () => (await import('/js/store.js')).nameOfCode('0699999999992')));
+  await home();
+
+  /* A press with no price: each ending says its own thing on the live camera, uses no scan, and asks for no typing. */
+  const L = lang === 'fr' ? 1 : 0;
+  const free = await used();
+  const fresh = async () => { await p.reload(); await p.waitForTimeout(3500); }; // misses in a row start again
+  const dockIs = (re) => p.waitForFunction((s) => new RegExp(s, 'i').test(document.querySelector('.cam-shin')?.innerText ?? ''), re.source, { timeout: 9000 }).then(() => true, () => false);
+  const ending = async (name, words, re, { tall = 50, sent = 1 } = {}) => {
+    await fresh();
+    const was = asks;
+    await p.evaluate((n) => { window.__tall = n; }, tall);
+    await see(...words); await press();
+    check(`${name}: says so`, await dockIs(re[L]), await dock());
+    check(`${name}: the camera stays open`, await state() === 'idle' && await p.locator('.textroute').count() === 0, await state());
+    check(`${name}: ${sent} question${sent === 1 ? '' : 's'} to Claude`, asks === was + sent, asks - was);
+    await p.waitForTimeout(3000);
+    check(`${name}: still there after 3 s`, re[L].test(await dock()), await dock());
+    await shot(`e-${name}`);
+    await p.evaluate(() => { window.__tall = 50; });
+  };
+  await ending('sign', ['SORTIE', 'EXIT'], [/not for me/i, /pas pour moi/i]);
+  await ending('menu', ['GARLIC NAAN 4.50', 'BUTTER CHICKEN 15.95'], [/point (me )?at (just )?one/i, /une seule|vise-en une/i]);
+  await ending('receipt', ['EGGS LARGE 12 4.99', 'MILK 2L 5.49', 'SUBTOTAL 10.48', 'TOTAL 10.48'], [/point (me )?at (just )?one/i, /une seule|vise-en une/i], { sent: 0 });
+  await ending('far', ['X1L TT', 'QQ RRV'], [/tiny|too far/i, /tout petit|trop loin/i], { tall: 9 });
+  await ending('card', ['SCOTIABANK', '4539 1488 0343 6467', 'VALID THRU 09/28', 'J SMITH'], [/personal card/i, /carte personnelle/i], { sent: 0 });
+  await ending('nothing', [], [/no words/i, /aucun texte|trop flou|flou/i], { sent: 0 });
+
+  // Two in a row: three things that work, once.
+  await see('SORTIE', 'EXIT'); await press();
+  check('the second miss in a row shows three things that work', await p.locator('.sheet.miss .miss-tries li').count().then(async (n) => { if (n) return n === 3; await p.locator('.sheet.miss').waitFor({ timeout: 9000 }).catch(() => {}); return await p.locator('.miss-tries li').count() === 3; }), await state());
+  await p.waitForTimeout(700); await shot('e-examples');
+  console.log('     examples:', (await text('.sheet.miss') ?? '').replace(/\s+/g, ' '));
+  const pill = await p.locator('.sheet.miss .pill').boundingBox();
+  check('its button is whole on the screen', pill !== null && pill.y + pill.height <= p.viewportSize().height, [pill, p.viewportSize()]);
+  await p.locator('.sheet.miss .pill').click(); check('its button goes back to the camera', await until('idle'), await state());
+  await see('SORTIE', 'EXIT'); await press();
+  check('and the third is one line again', await dockIs([/not for me/i, /pas pour moi/i][L]) && await p.locator('.sheet.miss').count() === 0, await state());
+  check('none of them used a scan', await used() === free, [free, await used()]);
+
+  await fresh();
+  await see('YAMAHA'); await press(); await until('texting', 9000);
+  check('something for sale it cannot name says so', [/don.t know this one yet/i, /connais pas encore/i][L].test(await text('.textroute h2') ?? ''), await text('.textroute h2'));
+  await p.waitForTimeout(400); await shot('e-unknown'); await home();
+
+  await see('ZORVELLA', 'LIP OIL', 'ROSE'); await press(); await until('result', 9000); await p.waitForTimeout(800);
+  check('an unknown brand says so, with a price for the kind', [/don.t know this brand/i, /connais pas cette marque/i][L].test(await text('.v-words-brand') ?? '') && /\$|\d/.test(await text('.sheet') ?? ''), await text('.v-words-brand'));
+  await shot('e-brand'); await home();
+
+  const missNow = asks;
+  await see('NOBODY ANSWERS', 'THIS QUESTION'); await press();
+  check('trouble on our side says so, with Try again', await p.locator('[data-server-fault] [data-act="lookup-retry"]').waitFor({ timeout: 12000 }).then(() => true, () => false), await state());
+  await shot('e-fault'); await p.locator('[data-act="lookup-retry"]').click();
+  await p.waitForTimeout(3500);
+  check('and Try again asks again', asks > missNow + 1, asks - missNow);
   await home();
 
   await ctx.setOffline(true);

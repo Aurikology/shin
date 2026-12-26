@@ -274,7 +274,7 @@ test('tapping a candidate hands its barcode to the camera, and the rows clear', 
 test('the camera runs the ordinary barcode scan with the picked barcode', () => {
   const cam = cameraSource();
   const wire = cam.slice(cam.indexOf('textMatch = mountTextMatch({'), cam.indexOf('textMatch = mountTextMatch({') + 600);
-  assert.match(wire, /send: \(lines\) => ctx\.api\.matchText\(lines\)/);
+  assert.match(wire, /send: async \(lines\) => \(privateCard\(lines\) !== null \? [^:]*: 'text_match'[^:]*:[^:]*: null \} : ctx\.api\.matchText\(lines\)\)/);
   assert.match(wire, /onPick: \(code\) => \{\s*if \(dead \|\| cam\.dataset\.state !== 'idle'\) return;/);
   assert.match(wire, /void onBarcode\(\{ value: code, format: 'text_match', frames: 0 \}\);/);
   // onBarcode is the barcode button's own path: the scan goes out, and its answer waits for the shelf price.

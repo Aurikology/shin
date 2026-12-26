@@ -109,6 +109,7 @@ import { listenProblem, startupProblems } from './src/startup.ts';
 import { DailyCaps, capMessage } from './src/daily-caps.ts';
 import { safetyCopyDir, sweepPeople, sweepRequestLog, sweepSafetyCopies, sweepScanData, sweepShopperPrices, sweepUserCatalogue } from './src/retention.ts';
 import { recordAccess } from './src/access-log.ts';
+import { privateCard } from './public/js/private-card.js';
 import { ADMIN_HEADER, adminAllows, closePeople, handleAdmin } from './src/admin.ts';
 import { createShutdown, graceFromEnv } from './src/shutdown.ts';
 import { DEVICE_REFUSAL, bindDevice, deviceHeaderOf, ownsDevice, provesDevice } from './src/device-key.ts';
@@ -1782,6 +1783,8 @@ function wordsOnce(key: string | null, run: () => Promise<{ status: number; body
   return answer;
 }
 
+const MISS_CLASS = { not_for_sale: 'not_for_sale', several: 'several_things', unreadable: 'words_unreadable', unknown: 'not_in_catalogue' } as const;
+
 /** Fixing the name or the size of an answer already paid for is free this many times. */
 const FREE_WORD_FIXES = 5;
 const wordFixes = new Map<number, number>();
@@ -1810,6 +1813,10 @@ async function wordsAnswer(
   where: ReturnType<typeof locationFor>,
 ): Promise<{ status: number; body: WordsBody }> {
   const startedAt = Date.now();
+  // A bank card or an ID card: the phone stops these itself; a phone on an older build sends them, and they go no further.
+  if (privateCard(rawLines) !== null) {
+    return { status: 200, body: { outcome: 'unclear', why: 'private_card', words: { what: 'unclear', name: null, brand: null, size: null, tag: null, range: null }, prefill: '' } };
+  }
   const test = catalogueFirstTest ?? null;
   const consented = claudeAllowed(req) && ((test !== null && test.requireClaudeConsent !== true) || mayAskClaudeWithText(device));
   // No permission: the phone fills the name field from what it read and the shopper searches Pexi's own data.
@@ -1872,9 +1879,10 @@ async function wordsAnswer(
   const label = branded || words.brand ? [branded, words.name].filter(Boolean).join(' ') : (words.name ?? '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
   const { range } = words;
   if (words.what === 'unclear' || range === null || !usableClaudeRange(range, market.currency ?? 'CAD')) {
-    // Free: nothing was priced. The phone asks for the name with what was read already in the field.
-    const scanId = recordScan({ ...row, source: 'claude_words', outcome: 'refused', failureClass: 'not_in_catalogue', latencyMs: Date.now() - startedAt });
-    return { status: 200, body: { outcome: 'unclear', words, prefill: label || words.brand || '', ...(scanId === null ? {} : { scanId }) } };
+    // Free: nothing was priced. `why` picks the screen; a build before 22 ignores it and opens the name field on `prefill`.
+    const why = words.why ?? 'unknown';
+    const scanId = recordScan({ ...row, source: 'claude_words', outcome: 'refused', failureClass: words.name !== null && why === 'unknown' ? 'no_price' : MISS_CLASS[why], latencyMs: Date.now() - startedAt });
+    return { status: 200, body: { outcome: 'unclear', why, words, prefill: label || words.brand || '', ...(scanId === null ? {} : { scanId }) } };
   }
   const named = [label, words.size].filter(Boolean).join(' ');
   // A price typed for the thing itself is never set against a price for one pound: "Great price!" on $1.58 a pound beside a bag.
@@ -1956,7 +1964,8 @@ async function wordsAnswer(
     status: 200,
     body: {
       outcome: 'answered',
-      words,
+      // Pexi holds this very product, so its brand is known whatever Claude said.
+      words: hit ? { ...words, brandUnknown: false } : words,
       label: shownLabel,
       ownData: true,
       found: false,

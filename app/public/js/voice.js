@@ -1332,9 +1332,9 @@ const LINES_EN = {
   },
   /* The phone reads words too (2026-12-26). */
   cam_aim_words: {
-    deadpan: () => 'Point at a barcode, a name or a price tag.',
-    warm: () => 'Point me at a barcode, a name or a price tag.',
-    blunt: () => 'Barcode, name or tag. Point at it.',
+    deadpan: () => 'Point at a barcode, a price tag or a package.',
+    warm: () => 'Point me at a barcode, a price tag or a package.',
+    blunt: () => 'Barcode, price tag or package. Point at it.',
   },
   /* D18: the hint while photo ID is off (flags.js `photoId:false`): the camera reads barcodes only. */
   cam_aim_barcode: {
@@ -1563,9 +1563,40 @@ const LINES_EN = {
   },
   /* A press that found no barcode and no words (2026-12-26). */
   cam_point_words: {
-    deadpan: () => 'Point me at a barcode, or the name on it.',
-    warm: () => 'Point me at the barcode or the name, and hold it there.',
-    blunt: () => 'Barcode or name. Point me at it.',
+    deadpan: () => 'No words there. Try a barcode, a price tag or a package.',
+    warm: () => 'I saw no words there. Show me a barcode, tag or package.',
+    blunt: () => 'No words there. Barcode, tag or package.',
+  },
+  /* A press with no price (2026-12-26, misses.js): what happened and the one thing to do, never the shopper's fault. */
+  miss_not_for_sale: {
+    deadpan: () => 'That one\'s not for me. Try a package or a price tag.',
+    warm: () => 'That one\'s not for me. Show me a package or price tag.',
+    blunt: () => 'Not for me. Try a package or a price tag.',
+  },
+  miss_several: {
+    deadpan: () => 'I see a few things. Point at just one.',
+    warm: () => 'I see a few things. Point me at just one.',
+    blunt: () => 'A few things there. Point at one.',
+  },
+  miss_private_card: {
+    deadpan: () => 'Looks like a personal card, so nothing was sent. Try a package.',
+    warm: () => 'Looks like a personal card, so I sent nothing. Try a package.',
+    blunt: () => 'Personal card. Nothing sent, so try a package.',
+  },
+  miss_blurry: {
+    deadpan: () => 'Too blurry. Move a bit closer.',
+    warm: () => 'A bit blurry for me. Move a little closer.',
+    blunt: () => 'Too blurry. Closer.',
+  },
+  miss_far: {
+    deadpan: () => 'Too far to read. Move a bit closer.',
+    warm: () => 'The words are tiny from here. Move a bit closer.',
+    blunt: () => 'Too far. Closer.',
+  },
+  miss_unreadable: {
+    deadpan: () => 'I couldn\'t read that. Move a bit closer.',
+    warm: () => 'I couldn\'t quite read that. Move a bit closer.',
+    blunt: () => 'Couldn\'t read that. Closer.',
   },
   /* "Read it off the package": what to do next. */
   cam_point_name: {

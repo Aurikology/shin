@@ -77,6 +77,9 @@ import { normalizeForCompare, displayName, productLabel, categoryLineOf, candida
 import { thumbImg, backButton, grabber } from './camera/chrome.js';
 import { heldFacts, heldPillHtml, padLiveHtml } from './camera/held.js';
 import { icon, doodles, stamp } from '../lib/icons.js';
+import { privateCard } from '../private-card.js';
+import { frameFault, wordsTooSmall } from '../frame-quality.js';
+import { MISS_LINES, MISS_LINE_MS, MISS_HOLD_MS, createMissRun, missExamplesSheet } from './camera/misses.js';
 import { wordmarkSvg } from '../lib/brand-art.js';
 import { fitSheet } from '../lib/sheet-fit.js';
 import { dismissSheet } from '../lib/sheet-exit.js';
@@ -1664,11 +1667,14 @@ function wordFit(text) {
   return Math.min(1, Math.round((12 / Math.max(1, text.length)) * 100) / 100);
 }
 
+/** Misses in a row, for the whole session: leaving the camera and coming back does not start it again. */
+const missRun = createMissRun();
+
 /** An answer priced from the words on the thing says what it is a price for, and lets the name be put right. */
 function wordsLine(words, v) {
   const unit = words.per ? t(`words_per_${words.per}`) : v.basis === 'claude_typical' && words.unit ? t('words_price_for', { unit: words.unit }) : '';
   if (words.failed) return `<p class="v-words"><span role="status">${escapeHtml(t('words_fix_failed'))}</span><button type="button" data-act="words-fix">${escapeHtml(t('words_fix'))}</button></p>`;
-  return `<p class="v-words">${unit ? `<span data-words-unit>${escapeHtml(unit)}</span>` : ''}<button type="button" data-act="words-fix">${escapeHtml(t('words_fix'))}</button></p>`;
+  return `${words.brandUnknown ? `<p class="v-words-brand">${escapeHtml(t('words_brand_unknown'))}</p>` : ''}<p class="v-words">${unit ? `<span data-words-unit>${escapeHtml(unit)}</span>` : ''}<button type="button" data-act="words-fix">${escapeHtml(t('words_fix'))}</button></p>`;
 }
 
 function distributionSheet(raw, { name = '', thumb = null, saved = false, typedCents = null, tryCents = null, still = false, shopperReport = null, sold = null, amount = null, bought = false, words = null } = {}) {
@@ -2622,11 +2628,11 @@ function workingSheet(itemLabel, step = 0, opts = {}) {
  * typed name has to hit the fixed corpus, which is what it is matched
  * against.
  */
-function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = false, fixing = false, unclear = false, packText = packTextReader() !== null } = {}) {
+function textRouteSheet(value = '', { unknownBarcode = false, notInCatalogue = false, fixing = false, unclear = false, dontKnow = false, packText = packTextReader() !== null } = {}) {
   // The heading asks, with the mascot small beside it and no words (2026-10-10 audit row 13: its line asked the same thing).
   /* 2026-11-14: a barcode the name preview says Pexi does not know says so before any price is asked, and
      the field on this same sheet is the offer to type the name. */
-  const headingKey = fixing ? 'words_fix_title' : notInCatalogue ? 'cat_unknown_one' : unknownBarcode ? 'cat_unknown_ask_name' : unclear ? 'words_unclear' : 'cam_name_it';
+  const headingKey = fixing ? 'words_fix_title' : notInCatalogue ? 'cat_unknown_one' : unknownBarcode ? 'cat_unknown_ask_name' : dontKnow ? 'words_dont_know' : unclear ? 'words_unclear' : 'cam_name_it';
   const placeholderKey = notInCatalogue ? 'cat_type_the_name' : 'cam_brand_model_placeholder';
   return `
     <section class="sheet textroute" data-tier="unknown" data-conf="reading" tabindex="-1"${notInCatalogue ? ' data-not-in-catalogue' : ''}>
@@ -3016,6 +3022,8 @@ export default {
     /* The frame a misread falls back to, held from `onMisread` until `catalogueLookup` sends it. */
     let misreadFrame = null;
     let coachKey = null;
+    /* The line for a press that got no price, while it is up: `{ from, until }`. */
+    let missLine = null;
     let camShinEl = camShin ? camShin.querySelector('.shin-say') : null;
     /* Decision 15: a stable barcode is truth and never competes with a photo
        for the same capture. Set the instant a barcode read begins, so a crop
@@ -3186,6 +3194,8 @@ export default {
       onCoach: (key) => {
         if (dead || held || cam.dataset.state !== 'idle') return;
         coachKey = key;
+        // A press just ended with no price: its line stays, and the frame's own advice waits its turn.
+        if (missLine && Date.now() < (key ? missLine.from + MISS_HOLD_MS : missLine.until)) return;
         if (key) {
           // A real problem outranks the four-second nothing-detected nudge,
           // and having something to say means the nudge is not the thing
@@ -3454,7 +3464,42 @@ export default {
       mounted('[data-textroute-input]');
     }
 
-    async function askWords(lines, { result = null, requestId = ctx.api.newRequestId?.(), code = null, cents = null, fixScanId, rowId = null, card = null, typed = false }) {
+    /**
+     * A press that ends with no price and nothing to type (misses.js): back to the live camera with one line, or the
+     * three examples on the second in a row. It is kept up long enough to read, whatever the next frame looks like.
+     */
+    function sayMiss(ending, { readable = packTextReader() !== null } = {}) {
+      const { run, examples } = missRun.miss(readable);
+      track('miss_shown', { ending, run, examples });
+      if (examples) {
+        slot.innerHTML = missExamplesSheet(ending);
+        playRefusalLanding(slot);
+        setState('result');
+        mounted('[data-act="cancel-scan"]');
+        return;
+      }
+      if (cam.dataset.state !== 'idle') {
+        setState('result'); // answered, so closing it is not an abandoned scan
+        reset();
+      }
+      clearTimeout(hintTimer);
+      clearTimeout(scanPressTimer);
+      const from = Date.now();
+      missLine = { from, until: from + MISS_LINE_MS };
+      dockSay('asking', MISS_LINES[ending] ?? MISS_LINES.unreadable, {}, 'nudge-arrive');
+      // @budget reactive: it answers the shopper's own press of the scan control, so it is not an interruption.
+      scanPressTimer = setTimeout(() => {
+        missLine = null;
+        if (dead || cam.dataset.state !== 'idle') return;
+        if (coachKey) { dockSay('asking', COACH_LINES[coachKey], {}, 'nudge-arrive'); return; }
+        showAimHint();
+        armHintEscalation();
+      }, MISS_LINE_MS);
+    }
+
+    async function askWords(lines, { result = null, requestId = ctx.api.newRequestId?.(), code = null, cents = null, fixScanId, rowId = null, card = null, typed = false, fault: seenFault = null }) {
+      // A bank card or an ID card goes no further than this phone, and no picture of it is kept.
+      if (!typed && privateCard(lines) !== null) { scanThumb = null; sayMiss('private_card'); return; }
       const mine = ++gen;
       const thumb = scanThumb;
       wordsFor = null;
@@ -3474,7 +3519,7 @@ export default {
       if (dead || mine !== gen) { if (answer?.outcome === 'answered') keepLateWords(answer, { cents, code, rowId, thumb }); return; }
       if (fault) {
         last = null;
-        lastLookup = { words: { lines, result, requestId, code, cents, fixScanId, rowId, card, typed } };
+        lastLookup = { words: { lines, result, requestId, code, cents, fixScanId, rowId, card, typed, fault: seenFault } };
         slot.innerHTML = isBusy(fault) ? busySheet() : isServerFault(fault) ? serverFaultSheet() : needsConnectionSheet();
         playRefusalLanding(slot);
         setState('result');
@@ -3501,12 +3546,31 @@ export default {
       }
       // A typed name goes on to the search every typed name had before.
       if (typed) { await runTypedSearch(lines[0], cents, true, { skipPicks: true }); return; }
+      const why = answer?.outcome === 'unclear' ? answer.why ?? 'unknown' : null;
+      // A barcode nobody knows is still a product, so its next step is always the name.
+      if (why && why !== 'unknown' && (!code || why === 'private_card')) {
+        if (why === 'private_card') scanThumb = null;
+        sayMiss(why === 'unreadable' ? seenFault ?? (wordsTooSmall(result) ? 'far' : 'unreadable') : why);
+        return;
+      }
+      // Pexi's own trouble is said as that, and tried again; it is not the thing's fault.
+      if (!why && ['model_error', 'circuit_open', 'invalid_json', 'cap_store_error'].includes(answer?.reason)) {
+        track('miss_shown', { ending: 'our_fault', run: 0, examples: false });
+        last = null;
+        lastLookup = { words: { lines, result, requestId: ctx.api.newRequestId?.(), code, cents, fixScanId, rowId, card, typed, fault: seenFault } };
+        slot.innerHTML = serverFaultSheet();
+        playRefusalLanding(slot);
+        setState('result');
+        mounted('[data-act="lookup-retry"]');
+        return;
+      }
+      track('miss_shown', { ending: why ? 'unknown' : 'not_asked', run: missRun.miss(false).run, examples: false });
       unknownCode = code;
       typedAfterPad = { cents };
       manualSearch = false;
       typedSearchPending = true;
       setState('texting');
-      slot.innerHTML = textRouteSheet(answer?.prefill || guess, { unknownBarcode: Boolean(code), unclear: true });
+      slot.innerHTML = textRouteSheet(answer?.prefill || guess, { unknownBarcode: Boolean(code), unclear: true, dontKnow: why === 'unknown' });
       mounted('[data-textroute-input]');
     }
 
@@ -3583,6 +3647,11 @@ export default {
      * general one, so it is said again, visibly, instead of being talked over.
      */
     function sayNoBarcode() {
+      if (!FLAGS.photoId && packTextReader()) {
+        track('coaching_line_shown', { key: 'no_barcode' });
+        sayMiss(frameFault(video) ?? 'nothing_read');
+        return;
+      }
       clearTimeout(scanPressTimer);
       if (coachKey) {
         dockSay('asking', COACH_LINES[coachKey], {}, 'nudge-arrive');
@@ -3592,7 +3661,7 @@ export default {
       track('coaching_line_shown', { key: 'no_barcode' });
       // With the photo route off there is no other way in, so the line names
       // the one there is (docs/mvp-plan.md: "Point me at the barcode").
-      dockSay('asking', FLAGS.photoId ? 'cam_no_barcode' : packTextReader() ? 'cam_point_words' : 'cam_point_barcode', {}, 'nudge-arrive');
+      dockSay('asking', FLAGS.photoId ? 'cam_no_barcode' : 'cam_point_barcode', {}, 'nudge-arrive');
       // @budget reactive: it answers the shopper's own press of the scan control, so it is not an interruption.
       scanPressTimer = setTimeout(() => {
         if (dead || cam.dataset.state !== 'idle' || coachKey) return;
@@ -4076,6 +4145,7 @@ export default {
       scanBarcode = read.value;
       markFirstRunTipSeen();
       clearTimeout(hintTimer);
+      missLine = null;
       clearTimeout(scanPressTimer);
       stopBarcodeLook();
       clearTimeout(torchAckTimer);
@@ -5954,6 +6024,7 @@ export default {
       }
       trackScanAbandonedIfMidScan('reset');
       clearTimeout(scanPressTimer);
+      missLine = null;
       clearTimeout(misreadTimer);
       misreadTimer = null;
       scanFrame = null;
@@ -6304,7 +6375,7 @@ export default {
               padOnScan = false;
               dropHeld();
               scanThumb = captureThumb(video, cam.dataset.camera === 'live');
-              void askWords(lines, { result, code: about?.code ?? null, cents: about?.cents ?? null });
+              void askWords(lines, { result, code: about?.code ?? null, cents: about?.cents ?? null, fault: frameFault(video) });
               return;
             }
             if (gone < (reading && seen === undefined ? READ_MAX_MS + 500 : BARCODE_LOOK_MS)) return;
@@ -7137,7 +7208,7 @@ export default {
           shopperReport: id.shopperReport ?? null,
           sold: id.words?.range?.per === 'lb' ? 'lb' : id.identity?.unit ?? null,
           rowId: id.rowId ?? null, // a name put right rewrites the entry it was wrong in
-          words: id.words ? { unit: id.words.range?.unit ?? null, per: id.words.range?.per ?? null, tag: id.words.tag ?? null, own: cents ?? null, text: id.label, scanId: id.scanId ?? null, code: id.wordsCode ?? null } : null,
+          words: id.words ? { unit: id.words.range?.unit ?? null, per: id.words.range?.per ?? null, tag: id.words.tag ?? null, own: cents ?? null, text: id.label, scanId: id.scanId ?? null, code: id.wordsCode ?? null, brandUnknown: id.words.brandUnknown === true } : null,
         });
         return;
       }
@@ -7428,6 +7499,7 @@ export default {
     let busyTimer = null;
     let busyRetriesUsed = 0;
     function showDistribution(raw, { name = '', key = null, cents = null, scenario = null, shopperReport = null, historyId = null, rowId = null, sold = null, words = null } = {}) {
+      missRun.priced();
       const v = usableVerdict(raw);
       dist = { raw, name, words, key: key ?? (name ? `name:${name}` : null), typedCents: !v?.shopper && cents ? cents : null, shopperReport, historyId, ownRow: false, sold, amount: { ...AMOUNT_DEFAULT } };
       /* D07: every answer is written to Past scans, the catalogue-first and
@@ -7756,7 +7828,7 @@ export default {
     tmHost.className = 'tm-slot';
     textMatch = mountTextMatch({
       host: tmHost,
-      send: (lines) => ctx.api.matchText(lines),
+      send: async (lines) => (privateCard(lines) !== null ? { kind: 'text_match', candidates: [], shelfPrice: null } : ctx.api.matchText(lines)),
       onPick: (code) => {
         if (dead || cam.dataset.state !== 'idle') return;
         track('text_match_pick', { code });

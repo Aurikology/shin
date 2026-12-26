@@ -141,7 +141,7 @@ export function normalRoutes() {
     '/api/identify/photo': { kind: 'catalogue', outcome: 'not_in_catalogue', offerManualEntry: true, catalogueUp: true, barcode: '', identity: null, range: null, verdict: null, scanId: 43 },
     '/api/identify/demo': { items: [] },
     '/api/match-text': { kind: 'text_match', candidates: [], shelfPrice: null },
-    '/api/words': { outcome: 'unclear', words: { what: 'unclear', name: null, brand: null, size: null, tag: null, range: null }, prefill: '' },
+    '/api/words': { outcome: 'unclear', why: 'unknown', words: { what: 'unclear', name: null, brand: null, size: null, tag: null, range: null }, prefill: '' },
     '/api/search': (call) => ({ candidates: String(call.query.q ?? '').trim().length >= 3 ? SEARCH_ROWS : [] }),
     '/api/price': priceAnswer(),
     '/api/scans': { thisDevice: { deviceId: 'crawler', scansThisWeek: 2, named: 2 }, rated: { up: 0, down: 0 } },

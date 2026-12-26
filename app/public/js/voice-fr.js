@@ -781,9 +781,9 @@ export const LINES_FR = {
     blunt: () => "L'étiquette. Pointe-la.",
   },
   cam_aim_words: {
-    deadpan: () => "Pointe un code-barres, un nom ou une étiquette de prix.",
-    warm: () => "Pointe-moi vers un code-barres, un nom ou une étiquette de prix.",
-    blunt: () => "Code-barres, nom ou étiquette. Pointe-le.",
+    deadpan: () => "Pointe un code-barres, une étiquette de prix ou un emballage.",
+    warm: () => "Pointe-moi vers un code-barres, une étiquette de prix ou un emballage.",
+    blunt: () => "Code-barres, étiquette ou emballage. Pointe-le.",
   },
   cam_aim_barcode: {
     deadpan: () => "Pointe un code-barres, puis touche son cadre.",
@@ -832,7 +832,7 @@ export const LINES_FR = {
   },
   cam_too_dark: {
     deadpan: () => "Trop sombre pour lire ici. Il faut plus de lumière.",
-    warm: () => "Il fait assez sombre ici. Il me faut plus de lumière pour lire ça.",
+    warm: () => "Il fait sombre ici. Il me faut plus de lumière pour lire.",
     blunt: () => "Trop sombre. Plus de lumière.",
   },
   cam_no_barcode: {
@@ -888,9 +888,39 @@ export const LINES_FR = {
     blunt: () => "Code-barres. Pointe-moi dessus.",
   },
   cam_point_words: {
-    deadpan: () => "Pointe-moi vers un code-barres, ou vers le nom.",
-    warm: () => "Pointe-moi vers le code-barres ou le nom, et tiens-le là.",
-    blunt: () => "Code-barres ou nom. Pointe-moi dessus.",
+    deadpan: () => "Aucun texte ici. Essaie un code-barres, une étiquette ou un emballage.",
+    warm: () => "Pas de texte ici. Montre-moi un code-barres, une étiquette ou un emballage.",
+    blunt: () => "Aucun texte. Code-barres, étiquette ou emballage.",
+  },
+  miss_not_for_sale: {
+    deadpan: () => "Celui-là n'est pas pour moi. Essaie un emballage ou une étiquette.",
+    warm: () => "Celui-là n'est pas pour moi. Montre-moi un emballage ou une étiquette.",
+    blunt: () => "Pas pour moi. Essaie un emballage ou une étiquette.",
+  },
+  miss_several: {
+    deadpan: () => "Je vois plusieurs choses. Vise-en une seule.",
+    warm: () => "Je vois plusieurs choses. Montre-m'en une seule.",
+    blunt: () => "Plusieurs choses là. Vise-en une.",
+  },
+  miss_private_card: {
+    deadpan: () => "On dirait une carte personnelle : rien n'est envoyé. Essaie un emballage.",
+    warm: () => "On dirait une carte personnelle : je n'envoie rien. Essaie un emballage.",
+    blunt: () => "Carte personnelle : rien n'est envoyé. Essaie un emballage.",
+  },
+  miss_blurry: {
+    deadpan: () => "Trop flou. Approche un peu.",
+    warm: () => "C'est un peu flou pour moi. Approche un peu.",
+    blunt: () => "Trop flou. Approche.",
+  },
+  miss_far: {
+    deadpan: () => "Trop loin pour lire. Approche un peu.",
+    warm: () => "Le texte est tout petit d'ici. Approche un peu.",
+    blunt: () => "Trop loin. Approche.",
+  },
+  miss_unreadable: {
+    deadpan: () => "Je n'ai pas pu lire ça. Approche un peu.",
+    warm: () => "Je n'ai pas bien pu lire ça. Approche un peu.",
+    blunt: () => "Pas pu lire ça. Approche.",
   },
   cam_point_name: {
     deadpan: () => "Pointe-moi vers le nom, puis touche Vérifier le prix.",

@@ -108,6 +108,6 @@ test('the first-run tip is one line over the feed, in English and French, shown 
   assert.match(TABLES.fr.note_first_tip, /Loblaws, No Frills, Metro, Walmart/);
   assert.match(CAMERA, /if \(!firstTipShown && firstRunTipPending\(\) && !earlyAccessOpen\(\)\) \{\s+firstTipShown = true;\s+showScanNote\(t\(packTextReader\(\) \? 'note_first_tip_words' : 'note_first_tip'\), 9000\);/);
   // A phone that reads words is told so before the first press (2026-12-26).
-  assert.match(t('note_first_tip_words'), /Barcode, brand name or price tag/);
-  assert.match(TABLES.fr.note_first_tip_words, /Code-barres, marque ou étiquette de prix/);
+  assert.match(t('note_first_tip_words'), /Point at a barcode, a price tag or a package/);
+  assert.match(TABLES.fr.note_first_tip_words, /Vise un code-barres, une étiquette de prix ou un emballage/);
 });

@@ -8,7 +8,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { askWords, cleanLines, packCount, priceWasRead, readWordsAnswer, sizeWasRead, weightOf, withoutKiloTwin } from '../src/words-ask.ts';
+import { askWords, cleanLines, looksLikeReceipt, packCount, priceWasRead, readWordsAnswer, sizeWasRead, weightOf, withoutKiloTwin } from '../src/words-ask.ts';
 import { monthlyRangeCalls } from '../src/range-ask-store.ts';
 import type { Provider } from '../src/provider.ts';
 
@@ -194,4 +194,44 @@ test('a size nobody read is said to be the usual one', () => {
   assert.equal(readWordsAnswer(water, ['CHI FOREST', 'ZERO'], 'CAD', 1e6, true)?.range?.unit, 'one 500 mL bottle, le format habituel');
   assert.equal(readWordsAnswer(water, ['CHI FOREST', '500 mL'], 'CAD', 1e6)?.range?.unit, 'one 500 mL bottle');
   assert.equal(readWordsAnswer({ ...water, unit: 'one pair' }, ['SHOES'], 'CAD', 1e6)?.range?.unit, 'one pair');
+});
+
+test('nothing priced always says why, and never invents a reason', async () => {
+  const none = { ...CARTON, what: 'unclear', name: null, brand: null, low_cents: null, high_cents: null };
+  for (const why of ['not_for_sale', 'several', 'unreadable', 'unknown']) {
+    assert.equal(readWordsAnswer({ ...none, why_unclear: why }, ['EXIT'], 'CAD', 1e6)?.why, why);
+  }
+  for (const odd of ['none', 'because', undefined, 7]) assert.equal(readWordsAnswer({ ...none, why_unclear: odd }, ['EXIT'], 'CAD', 1e6)?.why, 'unknown', String(odd));
+  const named = readWordsAnswer({ ...CARTON, low_cents: null, high_cents: null }, ['NATREL'], 'CAD', 1e6);
+  assert.deepEqual([named?.name, named?.why], ['2% milk', 'unknown'], 'named, but nobody can say its price');
+  assert.equal(readWordsAnswer({ ...CARTON, why_unclear: 'not_for_sale' }, ['NATREL'], 'CAD', 1e6)?.why, null, 'a priced thing has no reason');
+  const { provider, sent } = fake({ ...none, why_unclear: 'not_for_sale' });
+  const got = await askWords(['EXIT', 'SORTIE'], 'CA', { provider, storePath: store() });
+  assert.ok(got.ok && got.reading.why === 'not_for_sale');
+  assert.match(sent[0].system, /why_unclear says why/);
+});
+
+test('a brand Claude has never heard of is said, only when a brand was read', () => {
+  assert.equal(readWordsAnswer({ ...CARTON, brand: 'Zorvella', brand_unknown: true }, ['ZORVELLA'], 'CAD', 1e6)?.brandUnknown, true);
+  assert.equal(readWordsAnswer({ ...CARTON, brand: null, brand_unknown: true }, ['lip oil'], 'CAD', 1e6)?.brandUnknown, false);
+  assert.equal(readWordsAnswer(CARTON, ['NATREL'], 'CAD', 1e6)?.brandUnknown, false);
+});
+
+test('a receipt is several things, known without asking Claude', async () => {
+  const receipts = [
+    ['COSTCO WHOLESALE', 'MEMBER 1118', 'BANANAS 1.99', 'EGGS 24CT 7.49', 'SUBTOTAL 9.48', 'TOTAL 9.48'],
+    ['MAXI', 'LAIT 2% 4,99', 'PAIN 3,49', 'SOUS-TOTAL 8,48', 'TPS 0,00'],
+    ['LAIT 4,99', 'PAIN 3,49', 'TOTAL 8,48 $', 'INTERAC'],
+    ['MILK 4.99', 'BREAD 3.49', 'TOTAL', '8.48', 'VISA'],
+  ];
+  for (const lines of receipts) assert.equal(looksLikeReceipt(lines), true, lines.join('|'));
+  const things = [
+    ['Total', 'Whole Grain Cereal', '4.99', '453 g'], ['TOTAL 0%', 'Greek yogurt', '5.49', 'was 6.49'], ['Colgate Total', '3.99', 'tax incl. 4.51'],
+    ['Natrel', '4.99', '0.25 / 100 mL'], ['VISA', 'Gift card', '$50.00'], ['Total fat 3 g', 'Sodium 12 mg', '4.99', '3.99'],
+  ];
+  for (const lines of things) assert.equal(looksLikeReceipt(lines), false, lines.join('|'));
+  const { provider, sent } = fake(CARTON);
+  const got = await askWords(receipts[0], 'CA', { provider, storePath: store() });
+  assert.ok(got.ok);
+  assert.deepEqual([got.reading.what, got.reading.why, got.reading.range, sent.length], ['unclear', 'several', null, 0]);
 });

@@ -27,10 +27,10 @@ export function printedCode(lines) {
   return null;
 }
 
-/** Digits that look like part of a barcode: the shopper is aiming at one, so the bars get their full time. */
 /** Words worth a question about a package whose barcode nobody knows: not only digits, a "best before" or a lone word. */
 export const namesSomething = (lines) => (lines ?? []).filter((l) => letters([l]) >= 3).length >= 2;
 
+/** Digits that look like part of a barcode: the shopper is aiming at one, so the bars get their full time. */
 export const aimsAtCode = (lines) => (lines ?? []).some((l) => /\d{5,}/.test(String(l).replace(/[\s-]/g, '')) && letters([l]) === 0);
 
 /**
