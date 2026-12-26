@@ -88,3 +88,11 @@ test('every pill string has a French twin', () => {
     assert.equal(s.split(`  ${k}:`).length - 1, 2, `${k} in English and French`);
   }
 });
+
+test('French says one scan left in the singular (2026-12-26)', async () => {
+  const { fr } = (await import('../public/js/ui-strings.js')).TABLES;
+  assert.equal(fr.meter_free_left({ n: 1, limit: 7 }), '1 scan gratuit sur 7 restant');
+  assert.equal(fr.meter_free_left({ n: 2, limit: 7 }), '2 scans gratuits sur 7 restants');
+  assert.match(fr.you_scans_left({ remaining: 1, limit: 7 }), /^1 scan gratuit sur 7 restant cette/);
+  assert.match(fr.you_plus_scans_left({ remaining: 1, limit: 100 }), /^1 scan Pexi Plus sur 100 restant cette/);
+});
