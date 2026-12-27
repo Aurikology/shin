@@ -60,7 +60,7 @@ const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--us
 const scheme = process.env.A11Y_SCHEME === 'light' || process.env.A11Y_SCHEME === 'dark' ? process.env.A11Y_SCHEME : undefined;
 if (scheme) console.log(`phone colour scheme: ${scheme}`);
 const ctx = await b.newContext({ ...devices['iPhone 13'], permissions: ['camera'], bypassCSP: true, colorScheme: scheme });
-const p = await ctx.newPage();
+let p = await ctx.newPage();
 let px; // a second page that decodes screenshots on a canvas
 
 const sig = () => p.evaluate(() => {
@@ -175,7 +175,10 @@ try {
     await el.click({ timeout: 2000 }).catch(() => {}); await p.waitForTimeout(900);
     return true;
   };
+  let loads = 0;
   const replay = async (path) => {
+    // One tab kept through every reload runs out of memory partway ("Page crashed", 2026-12-27); a shopper's never reloads this much.
+    if (++loads % 15 === 0) { const old = p; p = await ctx.newPage(); await old.close(); }
     await p.goto(BASE); await p.waitForTimeout(1500);
     for (const l of path) if (!(await tap(l))) return false;
     return true;
