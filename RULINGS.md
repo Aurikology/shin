@@ -875,6 +875,12 @@ keeps the two newest nightly copies of the price file, not seven; every other fi
 price file instead of seven?") · log: docs/decisions.md#A start reads the prices that still matter, and the price file is kept for two nights
 Retired wording: none
 Governs: price/src/standing.ts, mac/kroger-refresh.sh, mac/07-backup.sh (KEEP, KEEP_PRICES)
+### Testing gets faster, and the quality of the output does not drop
+Testing is sped up without undermining the quality of what comes out: waiting, repeats and queues are cut, and no check is
+dropped or made weaker to save time. · 2026-12-26 · *"can you speed up how you test without undermining quality of
+output"* · log: none
+Retired wording: none
+Governs: how a session runs the suites, the phone sweeps and the live lists
 ### An App Store Connect key signs and uploads builds, and the worker Mac may hold it
 An App Store Connect API key is set up and used on the worker Mac so that machine creates signing
 certificates, signs archives and uploads builds to App Store Connect unattended, every time, instead
