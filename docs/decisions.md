@@ -3642,6 +3642,16 @@ live lists are still run once after the push.
 
 **Reverses if:** Jamin withdraws it, or a round is ever seen to slow the live server or reach its data.
 
+## 2026-12-27: Claude's range leans toward the price it sees, a little, and it is left alone
+
+Tested privately on photos of real price tags: the same words with the tag price as it was, doubled, and hidden (52 things all three
+ways). Doubling the price moved the middle of the range up 10% at the median; hiding it moved it 0%. A doubled price was still called too
+high on 37 of 48, against 40 with the price hidden. Telling Claude in the instructions never to move toward the price read changed 10% to
+9%, which is no difference, so the line was not added. Taking the price out of the words before asking was not built: it would also lose
+"per lb" and the tag price Claude reads, for a lean this small.
+
+**What reverses it:** a real scan where a price at least a quarter too high is called fair and the range sits on that price, or a new model.
+
 ## The thing says what it is, the tag says what it costs
 **Date:** 2026-12-27 · **Status:** active, not yet seen on a real iPhone
 
