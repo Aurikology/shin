@@ -152,6 +152,8 @@ test('8. before the first buy: no chart, no range buttons, a quiet zero; after i
   assert.doesNotMatch(html, /class="prog-chart"/, 'an empty chart repeats the comparison line');
   assert.doesNotMatch(html, /data-range=/, 'range buttons with no buys change nothing');
   assert.match(html, /prog-sum prog-none/, 'the zero total is not drawn quiet');
+  // Amended 2026-12-26 (Aurik: "show only $0.00 until the first purchase").
+  assert.doesNotMatch(html, /prog-under-h|prog-under-sub/, 'zero buys are compared with the typical shopper');
   stop();
   const id = store.recordVerdict(ans(400, 500), {});
   store.setBought(id, true);
@@ -160,6 +162,15 @@ test('8. before the first buy: no chart, no range buttons, a quiet zero; after i
   assert.match(html, /class="prog-chart"/);
   assert.match(html, /data-range="30d"/);
   assert.doesNotMatch(html, /prog-none/);
+  assert.match(html, /prog-under-h/, 'the first buy does not say what the total is');
+  assert.match(html, /prog-under-sub[^>]*>on 1 buy</);
+  stop();
+  // A buy from last year only: "30 days" holds none, so it makes no claim, and still says it is on 0 buys.
+  const old = new Date(Date.now() - 400 * 86_400_000).toISOString();
+  store.update((x) => ({ ...x, history: x.history.map((h) => ({ ...h, at: old, boughtAt: old })) }));
+  stop = screen.render(root, { go() {}, params: {} });
+  assert.doesNotMatch(root.innerHTML, /prog-under-h/, 'a period with no buy is called less than the typical shopper');
+  assert.match(root.innerHTML, /prog-under-sub[^>]*>on 0 buys</);
   stop();
 });
 

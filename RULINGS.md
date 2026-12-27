@@ -1059,6 +1059,11 @@ changed against that design (today the price system build plan of 2026-09-28 and
 against the current code. · 2026-09-27 · *"yes to all four defaults, start the Shin pilot without auriks agrement"* · 2026-09-30 · *"you are wrong, a lot of the calls you've made and the current design of the app is wrong. Consider the newest version of the app that i designed recently and all the decisions made."* · log: docs/decisions.md#One list of current rulings outranks every other file
 Retired wording: none
 Governs: RULINGS.md (this file), docs/jamin-gemini-rules.md, docs/walkthrough/jamin-notes-2026-09-17.md
+### Progress compares only what was bought
+Until the first Bought mark, Progress shows only $0.00; the line under it says how to start. A period with no buy in it
+makes no claim against the typical shopper. · 2026-12-26 · Aurik: *"yes show only $0.00 until the first purchase"*
+Retired wording: none
+Governs: app/public/js/screens/progress.js
 ### One founder's word decides; nothing waits for both
 No decision needs both Jamin's and Aurik's approval. Either founder's word decides, and the other
 is told through comms/, not asked. Neither founder ever made a rule that a decision needs both of

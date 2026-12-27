@@ -141,8 +141,10 @@ export default {
           </div>` : ''}
           <div class="prog-sum${s.buys ? '' : ' prog-none'}">
             <p class="prog-under" data-prog-under>${escapeHtml(money(shown.underCents, cur))}</p>
-            <p class="prog-under-h">${escapeHtml(t('prog_under_h'))}</p>
-            <p class="prog-under-sub">${escapeHtml(picked === null ? t('prog_under_sub', { n: String(shown.buys) }) : `${barSpan(shown)}, ${t('prog_under_sub', { n: String(shown.buys) })}`)}</p>
+            ${/* 2026-12-26 (Aurik: "show only $0.00 until the first purchase"): "Less than the typical shopper, on 0 buys" compared
+                 nothing. A later period with no buy in it drops the claim too, and says it is on 0 buys. */
+              shown.buys ? `<p class="prog-under-h">${escapeHtml(t('prog_under_h'))}</p>` : ''}
+            ${s.buys ? `<p class="prog-under-sub">${escapeHtml(picked === null ? t('prog_under_sub', { n: String(shown.buys) }) : `${barSpan(shown)}, ${t('prog_under_sub', { n: String(shown.buys) })}`)}</p>` : ''}
             ${poseHtml('coin', 'prog-who')}
           </div>
           ${s.buys ? chartHtml(period.bars, cur, picked) : '' /* 2026-12-09: before the first buy there is nothing to chart */}
