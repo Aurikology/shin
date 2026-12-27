@@ -18,6 +18,23 @@
  * teardown fixes it for about forty lines.
  */
 
+/**
+ * The rows that can be drawn. One damaged entry used to put the whole list in its error state, the good rows with it, at
+ * every visit (D-407). It is left out and logged, still stored; when nothing can be drawn the error is thrown on, as before.
+ */
+export function drawable(list, draw, screen) {
+  let bad = null;
+  const good = list.filter((item) => {
+    try { draw(item); return true; } catch (err) {
+      bad = err;
+      console.error(`${screen}: a stored row cannot be drawn and is left out`, err);
+      return false;
+    }
+  });
+  if (bad && good.length === 0) throw bad;
+  return good;
+}
+
 /** Everything that can hold focus inside a modal card. Order is DOM order. */
 const FOCUSABLE =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';

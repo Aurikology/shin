@@ -563,5 +563,8 @@ export function chainKey(name: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9一-鿿]+/g, '');
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    // The same rule as the phone's `fold` (public/js/shops.js): any alphabet (D-394, D-409).
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, '');
 }

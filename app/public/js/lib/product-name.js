@@ -17,7 +17,7 @@ const FLAG_EMOJI = /[\u{1F1E6}-\u{1F1FF}]{1,2}️?/gu;
 const TAG_PREFIX = /^\s*[A-Za-z]{1,4}\s*[•·●]\s*/;
 
 function squash(s) {
-  return String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim(); // any alphabet (D-409)
 }
 
 /**
