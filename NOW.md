@@ -31,14 +31,12 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
   (seeded, in the polish-loop skill). Gate ux 595/0, app 3000 with one load timeout (10/10 alone), catalogue 625/0. Not seen on a phone;
   for build 22. Aurik does the phone run tonight. Open for him: the French line `paywall_pending`, and the Progress $0.00 question below.
 - **2026-12-26 (Jamin's PC and the Mac):** build 21 (1.0.1, b7ccef27) is on TestFlight, VALID, internal only; 18 is still the one
-  attached. Word reading has been on no real iPhone. Next is build 22: what Pexi says when it can't give a price (six endings,
+  attached. Word reading has been on no real iPhone. Build 22 is next (newest main, asked once its checks are green): what Pexi says when it can't give a price (six endings,
   docs/decisions.md) and the fix for iPhones on iOS 16.0 to 16.3 (D-372). Build 19 (44fa3c61) added
   Jamin's six phone fixes (D-355 to D-358, automatic flash in setup, package text scan) to 18. 18 is still attached; nothing
   submitted. Waits on the real-iPhone check and Jamin's word on which build replaces 18. The price-range fix is live (431384ad).
 - **2026-12-23 (Aurik's PC):** polish-loop while build 18 waits on Jamin (Aurik does the phone run tonight). Live server health 200; gate typecheck 0, 2914 pass with one load flake in Jamin's answer-key test (10/10 alone), ux 581/0. Walk EN 0 problems on 110 screens; FR on the two narrowest phones 0 (the five-phone FR walk was stopped by the PC running low on memory). Read by eye: D-348 the Claude line above Accept had the switch row showing through it (4a8f1a2), D-349 the asleep zZ vanished in dark (f757484); ledger A5 How Pexi works' back is the round chevron (04192825). Build 18 from 04192825 or later. **Open for Aurik:** Progress before any Bought mark says "$0.00 · Less than the typical shopper · on 0 buys" (his 11-25 ruling shows the comparison from the first visit); on zero buys that line is a comparison with nothing behind it. Proposed: until the first Bought mark the hero shows only the quiet $0.00 and the line under the tear says what to do. Not built until he rules. Not seen on a phone.
 - **2026-12-22 (Aurik's PC):** Jamin's receipt redesign merged to main on Aurik's word (he tried build 17 on his phone; 296912d6, both remotes). His C10/C6/C8/C2 polish is replaced by it. Aurik's ask: the terms screen laid out as Apple's Terms and Conditions sheet (dd1bfc96): one card, lettered rows that jump to each part, Agree with Disagree under it. Disagree records nothing; agreement version unchanged. Gate typecheck 0, 2914/0, ux 580/0. Walk EN 0 problems on 110 screens. The walk now measures tap areas, not drawn boxes, so its 40 standing false notes (switches, setup toggles, the search arrow, all with invisible hit areas) are gone. Aurik's ruling on the 12-19 open item: the terms said twice that typed words go to Claude; the document intro's sentence is cut, the line above the button stays (RULINGS), Part A still carries it. Then Aurik's "complete all of these in order": four launch calls made (decisions.md: referrals as built, Quebec in, text scan off, better-buy hidden); referrals on the no-build switch (284309e0); build 18 asked of Jamin with his Apple/account items (comms 2330). Aurik does the phone run (checklist page https://claude.ai/artifact/VQQkMndjtANUtWDw8xzBnE) and the age rating. App Review notes made true to build 18 (70317eab). Waiting on Jamin: the live server has not deployed main since 17:23Z; App Store screenshots retaken anyway from today's app files with live answers, EN and FR, captioned in the new brand (8c7533ca); that found D-347, the grey strip beside Saved rows (fixed 4e37e6b7). Build 18 from 8c7533ca or later. Not seen on a phone; the terms screen reaches phones with the next build (Jamin's call).
-- **2026-12-19 (Aurik's PC):** polish-loop. GitLab sign-in on this PC has expired (Git Credential Manager needs a window the session can't show), so Jamin's work could not be pulled and pushes reach GitHub only until Aurik signs in again. Live server health 200. Gate 2877/0, ux 576/0; `scan-scale` green this run. Walk EN 0 problems on five phones. A4 built: the welcome's back control is pagebar's chevron, not an arrow (374328a). Open for Aurik: the first screen says twice that typed words go to Claude (consent text, not trimmed without his word). Not seen on a phone.
-- **2026-12-10 (Aurik's PC): the Apple rule.** Aurik: when unsure, do what Apple would do (decisions.md, polish-loop 4b). C2 built: the price leads the verdict sheet (362acba). First screen's footer fixed (79d2245), step dots, chevrons, titles said once. C3, C4, C11 dropped. Open: `test/scan-scale.test.ts` red on Aurik's PC, alone too (a scan 33 ms with 400,000 prices against 6 ms with 2,000): Jamin's lane. Not seen on a phone.
 - **2026-12-09 later (Aurik's PC): the Cal AI pass.** Aurik: "create a workflow that loops and improves the UI ... based on CAL AI".
   polish-loop gained §4b, a ledger of Cal AI patterns built one per commit inside the rulings (94acb95). Built and pushed:
   C6 Progress with no scans is one card, face, line, Scan (6021351, c590255); C8 Progress's big numbers roll up (e9b2970, 6fdb683);
@@ -91,20 +89,8 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
   (D-325, 8cb5e17; the server half is Jamin's, comms note). Text scan (D-326) was off in store builds on
   purpose; Jamin brought it back on 2026-12-25 as a button on the name step (c6f0b45), for the build after 18. App Store screenshot concepts (6 frames, Cal AI pattern):
   https://claude.ai/artifact/KCrfxUSzi7C1UJ24dsNthq
-- **2026-12-01 (Aurik's PC):** no Jamin messages waiting. Play phone set retaken at 360 x 720 from the live
-  app (AND-5, 9b80d47; five frames in the iPhone order, uploading to Play Console is Jamin's). The run found
-  D-294 (Saved name split mid-word at 360 px), fixed in 2275c6f after build 15's commit: the next build carries it.
-- **2026-11-30 (Aurik's PC): build 15 asked of the Mac from e595db2** after a pre-build sweep (gate,
-  Safari-engine, fake camera, accessibility in light and dark: 0 problems); one fix pushed on the way
-  (D-293, Settings mail rows underlined). Same two Windows reds, Jamin's. Not seen on a phone.
-- **2026-11-29 (Aurik's PC):** the server runs on Oracle Cloud since the 11-28 cutover (Jamin; the Mac
-  keeps building). Main at b6dc72f carries the status bar icon fix (8666639, AND-8) on top of build 14's
-  content and the depth pass: the next build comes from here (asked in notes/catch-up.md). Aurik's
-  PC-buildable list is empty; what is left of his needs a phone (D-250 crashes, D-237 torch, VoiceOver,
-  a sandbox purchase, D-268 items 18 and 27) or Jamin. On Windows `npm test` has 2 reds that are Jamin's
-  (scenario check EBUSY, D-262 preview test), both red on clean main.
 - The November entries (builds 11 to 14, the launch review, the bug sweep, early access) are in
-  `docs/archive/now-history-2026-12-20.md`.
+  `docs/archive/now-history-2026-12-20.md`; 11-29 to 12-01, 12-10 and 12-19 in `now-history-2026-12-26.md` beside it.
 
 What stands between the MVP and 10-20 testers is one list: `QUEUE.md` bands 7 (launch) and 7B (the
 cheaper lookup, `docs/cheap-lookup-logistics-2026-09-23.md`). Settled in code: a typed name

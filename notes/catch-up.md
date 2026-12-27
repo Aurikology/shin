@@ -17,7 +17,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ## 2026-12-26 evening (Jamin's PC): what Pexi says when it can't give a price
 
 ### To do
-- **Jamin or Aurik, on a real iPhone, build 22 (not made yet):** press Check price at (1) a sign, (2) a receipt, (3) a package from
+- **Jamin or Aurik, on a real iPhone, build 22 (being asked for tonight):** press Check price at (1) a sign, (2) a receipt, (3) a package from
   across the aisle, (4) the same package while moving the phone, (5) a bank card. Each should give one line about that very
   problem and leave the camera open, and none should use a scan. The blurry line is the one to watch: on test photos it catches
   about half of the blurry ones.
@@ -26,7 +26,11 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ### What changed
 - Every miss used to open "What is it exactly?" with a box to type in, a road sign included. Now a sign, a receipt, a blurry or
   far picture and a personal card each get their own line and the camera stays open. Two in a row show three things that work.
-- A brand Pexi has never heard of still gets a price for that kind of thing, and the answer says so.
+- A brand Pexi has never heard of still gets a price for that kind of thing, and the answer usually says so. When Claude insists it
+  knows the brand, the line is left out: the other way round, Pexi told people nobody had heard of Nutella.
+- An invented brand is never shown as a famous one, a thing named without a price is asked about once more, and a blank price is
+  never kept.
+- One shared limit had stopped every shopper on the live address together at 200 presses in ten minutes and 1,500 a day (D-373). Fixed.
 - Something for sale it can't name says "I don't know this one yet" with the name to fix. That is now the only one that asks for typing.
 - A bank card or an ID card is spotted on the phone. Its words are not sent and its picture is not kept.
 - The camera line, the first walkthrough card and the store listing all say "a barcode, a price tag or a package".
