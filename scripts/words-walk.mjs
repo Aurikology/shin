@@ -75,6 +75,11 @@ try {
   const ctx = await b.newContext({ ...devices[process.env.DEVICE ?? 'iPhone 13'], permissions: ['camera'], locale: lang === 'fr' ? 'fr-CA' : 'en-CA', colorScheme: process.env.SCHEME ?? 'light' });
   await ctx.addInitScript(() => {
     window.__words = [];
+    // Every line the camera says, from its first moment; the picture comes up slowly, as on a phone asking permission.
+    window.__said = new Set();
+    new MutationObserver(() => { const l = document.querySelector('.cam-shin')?.textContent.trim(); if (l) window.__said.add(l); }).observe(document, { childList: true, subtree: true, characterData: true });
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => setTimeout(r, 900)); return open(c); };
     window.__tall = 50; // how tall the letters are in the picture
     const lines = () => window.__words.map((text, i) => ({ text, boundingBox: { left: 10, right: 300, top: 40 + i * 60, bottom: 40 + window.__tall + i * 60 } }));
     window.Capacitor = {
@@ -114,6 +119,8 @@ try {
   const used = () => p.evaluate(async () => (await (await import('/js/api.js')).quota())?.used);
   await p.waitForTimeout(2500);
   check('camera is live', await state() === 'idle', await state());
+  const said = await p.evaluate(() => [...window.__said]);
+  check('no line, not even the first, says barcodes only', said.length > 0 && !said.some((l) => /tap its box|touche son cadre/i.test(l)), said);
   await shot('0-idle'); console.log('     dock:', await dock());
 
   await press();

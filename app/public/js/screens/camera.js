@@ -2621,6 +2621,9 @@ function workingSheet(itemLabel, step = 0, opts = {}) {
     </section>`;
 }
 
+/** What the camera says it takes: the first line, before the picture is up, says the same as the one after it. */
+const aimLine = () => (FLAGS.photoId ? 'cam_aim_hint' : packTextReader() ? 'cam_aim_words' : 'cam_aim_barcode');
+
 /**
  * Type it instead, the text route out of a refusal. AVATAR.md row 41, OLMA
  * audit rows 17, 88, 89, take: the field rises over a still-visible, blurred
@@ -3847,7 +3850,7 @@ export default {
       // to do, and the generic hint would be talking over it.
       if (coachKey) return;
       if (hintEscalated) dockSay('asking', FLAGS.photoId ? 'hint_escalated' : packTextReader() ? 'hint_escalated_words' : 'hint_escalated_barcode', {}, anim ?? 'nudge-arrive');
-      else dockSay('idle', FLAGS.photoId ? 'cam_aim_hint' : packTextReader() ? 'cam_aim_words' : 'cam_aim_barcode', {}, anim);
+      else dockSay('idle', aimLine(), {}, anim);
       /* 2026-11-14: until a first barcode has been read on this phone, one line over the feed says where Pexi is strongest. */
       if (!firstTipShown && firstRunTipPending() && !earlyAccessOpen()) {
         firstTipShown = true;
@@ -3956,7 +3959,7 @@ export default {
     // lives only in the Terms, Privacy and Data document (Jamin: one place),
     // so the camera says how to scan instead.
     if (camShin) {
-      camShin.innerHTML = shinSay('idle', FLAGS.photoId ? 'cam_aim_hint' : 'cam_aim_barcode', {}, { size: 64 });
+      camShin.innerHTML = shinSay('idle', aimLine(), {}, { size: 64 });
       camShinEl = camShin.querySelector('.shin-say');
     }
 

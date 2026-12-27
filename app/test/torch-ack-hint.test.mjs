@@ -28,6 +28,7 @@ function between(from, to) {
 
 // showAimHint, the escalation and its arming; the torch tap; the no-torch line.
 const HINTS = between('function showAimHint(anim) {', 'function showInitialIdleContent() {');
+const AIM = between('const aimLine = ', '\n');
 const TORCH = between('function setTorch(on) {', 'let gen = 0;');
 const NO_TORCH = between('function noTorchLine() {', 'function wantTorchOnStart(applyFn) {');
 
@@ -50,6 +51,7 @@ function rig({ state = 'idle', canInterrupt = true } = {}) {
     const store = { canInterrupt: () => ${canInterrupt}, recordInterruption: () => { env.budget.interruptions += 1; } };
     const track = () => {};
     const dockSay = (stateWord, key) => { env.said.push(key); };
+    ${AIM}
     ${HINTS}
     ${TORCH}
     ${NO_TORCH}

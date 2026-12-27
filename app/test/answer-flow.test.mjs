@@ -212,7 +212,10 @@ test('D18: with photo ID off the camera lines are about barcodes', () => {
   } finally {
     setPersonality(was);
   }
-  assert.match(CAMERA, /FLAGS\.photoId \? 'cam_aim_hint' : 'cam_aim_barcode'/);
+  assert.match(CAMERA, /FLAGS\.photoId \? 'cam_aim_hint' : packTextReader\(\) \? 'cam_aim_words' : 'cam_aim_barcode'/);
+  // The line while the camera starts said barcodes only on a phone that reads words (2026-12-26): one choice, used by both.
+  assert.equal(CAMERA.split("'cam_aim_barcode'").length - 1, 1, 'the aim line is chosen in one place');
+  assert.equal(CAMERA.split(/'idle', aimLine\(\)/).length - 1, 2, 'the line while the camera starts and the one after it');
   assert.match(CAMERA, /FLAGS\.photoId \? 'hint_escalated' : packTextReader\(\) \? 'hint_escalated_words' : 'hint_escalated_barcode'/);
   assert.match(CAMERA, /FLAGS\.photoId \? 'reading' : 'reading_barcode'/);
 });
