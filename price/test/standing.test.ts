@@ -5,7 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { openPrices } from '../src/store.ts';
+import { openPrices, recordObservation } from '../src/store.ts';
 import { ALIKE, standingNames, standingRows, updateStanding } from '../src/standing.ts';
 import { DECIDING, estimate, clearEstimateCache } from '../src/estimate.ts';
 import { priceRangeFor, clearRangeCache } from '../src/range.ts';
@@ -198,4 +198,27 @@ test('a list that cannot be trusted is not used, and the next run makes it again
   } finally {
     f.close();
   }
+});
+
+/** The weekly price load of 2026-12-27 stopped here: a day already on the list came round again (D-400). */
+test('a price loaded again for a day already on the list replaces it, also on a file made before the fix', () => {
+  const f = files();
+  try {
+    const again = (cents: number) => recordObservation(f.db, {
+      code: null, seller: 'Loblaws', sellerSku: 'a1', sellerName: 'bread', sellerBrand: null, priceCents: cents, kind: 'regular', unitPriceCents: null, unitLabel: null,
+      currency: 'CAD', country: 'CA', region: null, joinMethod: 'name', seenOn: day(1), url: null, imageUrl: null, inStock: null,
+    } as never);
+    const listedCents = () => [...standingRows(f.db, 'price_cents', 'CAD', TODAY)!].map((r) => r[0]);
+    again(399);
+    updateStanding(f.db, TODAY);
+    again(449);
+    assert.deepEqual(listedCents(), [449]);
+
+    f.db.exec(`DROP TRIGGER standing_put_update; CREATE TRIGGER standing_on_update AFTER UPDATE ON observation BEGIN
+      INSERT OR IGNORE INTO standing (cur, rid, sold_by, item) SELECT currency, rowid, seller, seller_sku FROM observation WHERE seller = NEW.seller; END;`);
+    assert.throws(() => again(459), /UNIQUE constraint failed: standing/, 'the old rule is what stopped the load');
+    openPrices(join(f.dir, 'prices.db')).close(); // any job that opens the file repairs it, as the weekly loads do
+    again(469);
+    assert.deepEqual(listedCents(), [469]);
+  } finally { f.close(); }
 });

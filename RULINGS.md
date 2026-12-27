@@ -901,6 +901,14 @@ scratch file or a run report (HARD RULE 5). · 2026-10-21 · *"go ahead and set 
 Retired wording: none
 Governs: ~/.appstoreconnect/private_keys, xcodebuild -allowProvisioningUpdates, xcrun altool upload
 ## Anything else
+### Agents do the separate parts of the work, and the work covers all of Pexi
+Agents are used: work with parts that do not depend on each other is handed out at the start, and the main session plans, decides,
+reviews and commits. · 2026-12-27 · *"why are you not using agents. this is a problem, fix it so that it doesn't occur in the
+futur"*. The scope of the work is all of Pexi, not only the task in front of it: finding ways to expand the catalogue "and so much
+more". · 2026-12-27 · *"you know the scope of your work is all encompassing right? this includes finding way to expand our catalogue
+and so much more"* · log: none
+Retired wording: none
+Governs: how a session works
 ### Nothing is reported to Jamin before it is thoroughly checked
 Build it, run the checks, and make sure everything works before reporting. A report on something not very
 thoroughly checked wastes Jamin's time. This holds most for work that is prone to failure, complex to build or

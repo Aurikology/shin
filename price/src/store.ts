@@ -36,6 +36,7 @@
  */
 
 import * as settings from '../../settings/src/index.ts';
+import { repairStanding } from './standing.ts';
 import { DatabaseSync } from 'node:sqlite';
 
 /** How the row was tied to a catalogue product, stored so a number can be argued with later. */
@@ -541,6 +542,7 @@ export function openPrices(path: string = PRICES_DB_PATH, opts: { enforceSources
   db.exec(REJOIN_INDEX);
   installKeepEverything(db);
   installSourceRegistry(db, { enforce: opts.enforceSources === true });
+  repairStanding(db);
   return db;
 }
 
