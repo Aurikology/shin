@@ -25,6 +25,11 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-26 evening (Aurik's PC):** edge cases, what shoppers do that nobody planned. D-374 to D-380 fixed, each red first: a closed search
+  no longer files the next item's price or opens the subscription screen, a junk name does not stick to a barcode, a full phone still
+  saves, typed barcode digits are scanned, Ask to Buy is not "failed", "constructor set" searches. New `scripts/chaos-walk.mjs`
+  (seeded, in the polish-loop skill). Gate ux 595/0, app 3000 with one load timeout (10/10 alone), catalogue 625/0. Not seen on a phone;
+  for build 22. Aurik does the phone run tonight. Open for him: the French line `paywall_pending`, and the Progress $0.00 question below.
 - **2026-12-26 (Jamin's PC and the Mac):** build 21 (1.0.1, b7ccef27) is on TestFlight, VALID, internal only; 18 is still the one
   attached. Word reading has been on no real iPhone. Next is build 22: what Pexi says when it can't give a price (six endings,
   docs/decisions.md) and the fix for iPhones on iOS 16.0 to 16.3 (D-372). Build 19 (44fa3c61) added
