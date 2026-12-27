@@ -379,13 +379,40 @@ function load() {
 let state = load();
 const listeners = new Set();
 
+/**
+ * The state with less in it, for a phone whose storage is full (2026-12-26): the little photos of old rows go first,
+ * then all of them, then the oldest of Recently removed. No scan, saved item, Bought mark or setting is ever dropped.
+ */
+export function lighter(s, step) {
+  const plain = (rows, keep) => (rows ?? []).map((r, i) => (i < keep || !r?.thumb ? r : { ...r, thumb: null }));
+  const keep = step === 0 ? 20 : 0;
+  return {
+    ...s,
+    history: plain(s.history, keep),
+    watchlist: plain(s.watchlist, step === 0 ? 100 : 0),
+    removed: plain(step < 2 ? s.removed : (s.removed ?? []).slice(0, 20), 0),
+  };
+}
+
 function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {
+    return;
+  } catch (err) {
     // A private window with storage blocked still has to work. Losing the
     // watchlist is survivable; refusing to run is not.
+    if (err?.name !== 'QuotaExceededError') return;
   }
+  /* Full: every save after this one was lost at the next launch, with nothing said. Made lighter until it fits. */
+  for (let step = 0; step < 3; step += 1) {
+    const less = lighter(state, step);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(less));
+      state = less;
+      return;
+    } catch { /* still too big: the next step takes more away */ }
+  }
+  console.error('the phone has no room left: this change is kept only until Pexi is closed');
 }
 
 /**
@@ -703,6 +730,17 @@ export function rememberName(code, name) {
     pairs.push([key, { name: text, at: new Date().toISOString() }]);
     return { ...s, named: Object.fromEntries(pairs.slice(-NAMED_KEPT)) };
   });
+}
+
+/**
+ * A name that found no price is not kept for any barcode (2026-12-26): a slip like "asdf" used to answer for that
+ * barcode on every later scan, with no way to be asked again.
+ */
+export function forgetName(name) {
+  const text = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+  const pairs = Object.entries(state.named ?? {});
+  const kept = pairs.filter(([, v]) => v?.name !== text);
+  if (kept.length !== pairs.length) update((s) => ({ ...s, named: Object.fromEntries(kept) }));
 }
 
 /** The name this shopper gave a barcode, or null. */

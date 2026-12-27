@@ -6928,8 +6928,23 @@ export default {
       const form = e.target.closest('[data-form="textroute"]');
       if (!form) return;
       e.preventDefault();
-      const text = (form.querySelector('[data-textroute-input]')?.value ?? '').trim();
-      if (!text) return;
+      const field = form.querySelector('[data-textroute-input]');
+      const text = (field?.value ?? '').trim();
+      if (!text) { field?.focus(); return; } // the tap took the keyboard away and did nothing else (2026-12-26)
+      /* The digits under the bars, typed because the camera would not read them: a barcode, scanned as one, not a name
+         to search for (2026-12-26). The one Pexi just said it does not know is still asked its name. */
+      const digits = /^[\d\s-]+$/.test(text) ? text.replace(/\D/g, '') : '';
+      if (!fixing && [8, 12, 13, 14].includes(digits.length) && hasValidCheckDigit(digits) && !(unknownCode && sameCode(unknownCode, digits))) {
+        const after = typedAfterPad;
+        typedSearchPending = false;
+        cancelSuggest();
+        manualSearch = false;
+        typedAfterPad = null;
+        unknownCode = null;
+        track('barcode_typed', { length: digits.length });
+        if (after?.cents) { scanShelfCents = after.cents; void resolveBarcode(digits, after.cents); } else askPriceFirst({ kind: 'barcode', code: digits });
+        return;
+      }
       // Typed search text, submitted. Kept whole: events.ts's own header now
       // allows free text a person typed, on the founder's word that
       // everything collected trains Pexi's models and answers other
@@ -6981,12 +6996,12 @@ export default {
      * refusal, which identifies first and opens the pad after, as before.
      */
     async function runTypedSearch(text, cents, asked, { skipPicks = false } = {}) {
-      const myGen = asked ? ++gen : gen;
-      if (asked) {
-        setState('reading');
-        slot.innerHTML = workingSheet(text, 0);
-        mounted();
-      }
+      /* 2026-12-26: every search is a wait of its own, on screen and closable, asked or not. Unasked it kept the name
+         field up with no sign of work, and closing it did not stop the answer landing over the camera. */
+      const myGen = ++gen;
+      setState('reading');
+      slot.innerHTML = workingSheet(text, 0);
+      mounted();
 
       /*
        * D04: the catalogue's top three matches for the typed words, offered to
@@ -7004,7 +7019,7 @@ export default {
         } catch {
           found = null;
         }
-        if (dead || (asked && myGen !== gen)) return;
+        if (dead || myGen !== gen) return;
         /* Aurik, 2026-12-03: "If i search up water, it just loads forever and returns nothing." The server
            answers `error` when the catalogue could not finish the name in its 5 s (too many matches). The
            identify call below would wait on the same stuck search for up to 45 s and end on "no
@@ -7056,6 +7071,9 @@ export default {
       if (!typed) {
         try {
           const id = await ctx.api.identify({ text, shelfPriceCents: cents ?? undefined });
+          /* Closed, or another scan started: nothing below may run. The price typed for the next item was filed against
+             this scan, and the subscription screen opened over the live camera (2026-12-26). */
+          if (dead || myGen !== gen) return;
           // The row the server just wrote for this scan. Kept whatever the
           // answer was: a refused identification is exactly the case the
           // price route below exists for.
@@ -7117,7 +7135,7 @@ export default {
           typedOffline = !typedBusy && !typedFault;
         }
       }
-      if (dead || (asked && myGen !== gen)) return;
+      if (dead || myGen !== gen) return;
       if (own) {
         showOwnData(own, text, cents);
         return;
@@ -7170,6 +7188,7 @@ export default {
         mounted();
         return;
       }
+      store.forgetName(text);
       // No match: the unsure refusal, the engine's own shape, never a fake
       // "not found" screen. It carries the second route again.
       last = null;
@@ -7254,6 +7273,7 @@ export default {
         return;
       }
       last = null;
+      store.forgetName(text);
       reviewPrompter.noteScan(true); // no price of Pexi's own for what was typed: a miss (review-prompt.js)
       slot.innerHTML = refusalSheet(
         {
