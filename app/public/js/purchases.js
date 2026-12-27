@@ -204,7 +204,11 @@ function cancelled(err) {
   return err?.userCancelled === true || err?.code === '1' || err?.code === 1;
 }
 
-/** Buys one plan. `{ plus, cancelled }`; any other failure throws. */
+/** RevenueCat's own codes (PURCHASES_ERROR_CODE). Neither is a failed purchase, and "it did not go through" had people buy again. */
+const ALREADY_BOUGHT = '6';
+const WAITING_FOR_APPROVAL = '20'; // Ask to Buy, or a card check the bank still has to pass
+
+/** Buys one plan. `{ plus, cancelled }`, with `pending` when somebody else must approve it first; any other failure throws. */
 export async function subscribe(pkg, win = globalThis.window) {
   const plugin = await ensureConfigured(win);
   if (!plugin) return { plus: false, cancelled: false, store: false };
@@ -213,6 +217,13 @@ export async function subscribe(pkg, win = globalThis.window) {
     return { plus: rememberPlus(entitlementActive(out?.customerInfo)), cancelled: false, store: true };
   } catch (err) {
     if (cancelled(err)) return { plus: plusActive(), cancelled: true, store: true };
+    const code = String(err?.code ?? '');
+    if (code === WAITING_FOR_APPROVAL) return { plus: plusActive(), cancelled: false, pending: true, store: true };
+    if (code === ALREADY_BOUGHT) {
+      const out = await plugin.restorePurchases();
+      const plus = rememberPlus(entitlementActive(out?.customerInfo));
+      if (plus) return { plus, cancelled: false, store: true };
+    }
     throw err;
   }
 }

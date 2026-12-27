@@ -57,9 +57,9 @@ export function canShareCard(win = globalThis) {
   }
 }
 
-/** True for the shopper closing the sheet, from either route. */
+/** True for the shopper closing the sheet, from either route, and for a second tap while the sheet is already opening. */
 export function isDismissal(err) {
-  return err?.name === 'AbortError' || /cancel/i.test(String(err?.message ?? ''));
+  return err?.name === 'AbortError' || err?.name === 'InvalidStateError' || /cancel|in progress/i.test(String(err?.message ?? ''));
 }
 
 async function base64Of(blob) {

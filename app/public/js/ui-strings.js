@@ -132,6 +132,7 @@ const EN = {
   paywall_done: 'Pexi Plus is on. You get 100 scans a week.',
   paywall_restore_none: 'No Pexi Plus subscription was found for this store account.',
   paywall_buy_failed: 'The purchase did not go through.',
+  paywall_pending: 'Your purchase is waiting for approval. Pexi Plus turns on once it is approved.',
   // 2026-11-11, the Cal AI-style paywall: the steps, the trial (only one the store reports), the tab.
   paywall_step_free: 'Free',
   /* Typed searches stay free and uncounted (RULINGS, Plus pricing and free scans); the limit-spent
@@ -1104,6 +1105,7 @@ const FR = {
   paywall_done: 'Pexi Plus est actif. Tu as 100 scans par semaine.',
   paywall_restore_none: 'Aucun abonnement Pexi Plus trouvé pour ce compte de boutique.',
   paywall_buy_failed: 'L’achat n’a pas abouti.',
+  paywall_pending: 'Ton achat attend une approbation. Pexi Plus s’activera une fois l’achat approuvé.',
   paywall_step_free: 'Gratuit',
   paywall_step_free_d: '10 scans chaque semaine.',
   paywall_step_plus: 'Pexi Plus',

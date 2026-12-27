@@ -449,8 +449,8 @@ export default {
         const out = await purchases.subscribe(plan.pkg, win);
         if (gone()) return;
         if (out.plus) { track('paywall_buy', { plan: plan.id, outcome: 'done' }); paint('done'); return; }
-        track('paywall_buy', { plan: plan.id, outcome: out.cancelled ? 'cancelled' : 'failed' });
-        paint('plans', { message: out.cancelled ? '' : t('paywall_buy_failed') });
+        track('paywall_buy', { plan: plan.id, outcome: out.cancelled ? 'cancelled' : out.pending ? 'pending' : 'failed' });
+        paint('plans', { message: out.cancelled ? '' : t(out.pending ? 'paywall_pending' : 'paywall_buy_failed') });
       } catch (err) {
         reportFault('subscribe', err, { plan: plan.id });
         track('paywall_buy', { plan: plan.id, outcome: 'failed' });
