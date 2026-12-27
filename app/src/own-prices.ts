@@ -42,6 +42,7 @@ import { upcAOf, upcEOf } from '../../catalogue/src/upc.ts';
 import { isValidGtin } from './barcode.ts';
 import { shopperVoiceOff } from './shopper-voice.ts';
 import { notPrintout, scanPriceNames, type PriceNameRow } from './own-prices-scan.ts';
+import { packageKey, sameProduct, saysOtherVariety, searchWords, type Listing, type ReadPackage } from './package-match.ts';
 import { Worker } from 'node:worker_threads';
 
 export const OWN_DATA_SOURCE = 'shin_own_data' as const;
@@ -549,6 +550,65 @@ export function warmPriceNames(path: string): Promise<boolean> {
       resolve(false);
     }
   });
+}
+
+/** A listing search a scan waits for: past this the scan is answered without it. The thread is left alone. */
+const PACKAGE_WAIT_MS = 400;
+
+/** The listings with both words in them, from the name index alone: none while it is being built, never a read of the whole file. */
+function indexedListings(path: string, like: string, also: string | null): Promise<PriceNameRow[]> {
+  return new Promise((resolve, reject) => {
+    scanWorker ??= startScanWorker();
+    const id = (scanSeq += 1);
+    const timer = setTimeout(() => { scanWaiting.delete(id); resolve([]); }, PACKAGE_WAIT_MS);
+    timer.unref();
+    scanWaiting.set(id, { resolve, reject, timer });
+    scanWorker.postMessage({ id, path, like, also, indexOnly: true });
+    holdWorker(scanWorker);
+  });
+}
+
+/** Two barcodes of one package may differ this much in price; further apart, one of them is something else. */
+const SAME_PACKAGE_SPREAD = 1.25;
+/** Older than this and the answer would be marked as old prices (price/src/estimate.ts OLD_DAYS): Claude's range is used. */
+const PACKAGE_MAX_DAYS = 365;
+
+/**
+ * The barcode whose Canadian store prices stand behind a package Claude read (package-match.ts), or null. When
+ * several barcodes are the same package it is the one the most stores price. The caller prices it; it does not
+ * say the package IS that barcode.
+ */
+export async function pricedPackage(read: ReadPackage, path: string = defaultPricesPath()): Promise<string | null> {
+  const key = packageKey(read);
+  const search = key ? searchWords(key) : null;
+  if (!key || !search || !existsSync(path)) return null;
+  const rows = await indexedListings(path, `%${search[0]}%`, search[1] ? `%${search[1]}%` : null);
+  const matched = new Map<string, Listing>();
+  for (const r of rows) {
+    const l = { name: r.seller_name, brand: r.seller_brand };
+    if (r.code && !matched.has(r.code) && sameProduct(key, l)) matched.set(r.code, l);
+  }
+  if (matched.size === 0) return null;
+  const db = openReadOnly(path);
+  if (!db) return null;
+  try {
+    const since = new Date(Date.now() - PACKAGE_MAX_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const priced: { code: string; shops: number; mid: number }[] = [];
+    for (const [code, l] of matched) {
+      const forms = padForms(code);
+      const where = `code IN (${forms.map(() => '?').join(',')})`;
+      const names = db.prepare(`SELECT DISTINCT seller_name AS name, seller_brand AS brand FROM observation WHERE ${where} AND currency = 'CAD'${notPrintout(db)}`).all(...forms) as unknown as Listing[];
+      if (names.some((o) => saysOtherVariety(key, l, o))) continue;
+      const shops = latestPerStore(pricesRows(db, `${where} AND currency = 'CAD' AND kind = 'regular' AND seen_on >= ?`, [...forms, since]));
+      if (shops.length > 0) priced.push({ code, shops: shops.length, mid: shops[Math.floor(shops.length / 2)]!.amount });
+    }
+    if (priced.length === 0) return null;
+    const mids = priced.map((p) => p.mid);
+    if (Math.max(...mids) > Math.min(...mids) * SAME_PACKAGE_SPREAD) return null;
+    return priced.sort((a, b) => b.shops - a.shops)[0]!.code;
+  } finally {
+    db.close();
+  }
 }
 
 /** Runs `scanPriceNames` on a worker thread. Rejects on a worker fault or after SCAN_TIMEOUT_MS. */

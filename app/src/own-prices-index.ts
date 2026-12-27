@@ -89,8 +89,8 @@ export class PriceNameIndex {
     }
   }
 
-  /** The scan's answer for `%word%`, or null when the file has to be read instead. */
-  lookup(like: string | null): PriceNameRow[] | null {
+  /** The scan's answer for `%word%` (and `%also%` with it), or null when the file has to be read instead. */
+  lookup(like: string | null, also: string | null = null): PriceNameRow[] | null {
     if (!this.#ready || !this.#mem || like === null || like.length < 5) return null;
     const db = new DatabaseSync(this.path, { readOnly: true });
     let last = 0;
@@ -107,9 +107,9 @@ export class PriceNameIndex {
     return this.#mem
       .prepare(
         `SELECT l.code, l.seller, l.seller_sku, l.seller_name, l.seller_brand FROM word JOIN listing l ON l.id = word.rowid
-          WHERE word.name LIKE ? ORDER BY l.code IS NULL, l.id`,
+          WHERE word.name LIKE ?${also ? ' AND word.name LIKE ?' : ''} ORDER BY l.code IS NULL, l.id`,
       )
-      .all(like) as unknown as PriceNameRow[];
+      .all(...(also ? [like, also] : [like])) as unknown as PriceNameRow[];
   }
 
   close(): void {

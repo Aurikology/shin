@@ -35,7 +35,7 @@ function build(): void {
   setImmediate(next);
 }
 
-port.on('message', (msg: { id: number; path: string; like: string | null } | { warm: string }) => {
+port.on('message', (msg: { id: number; path: string; like: string | null; also?: string | null; indexOnly?: boolean } | { warm: string }) => {
   if ('warm' in msg) {
     if (index?.path !== msg.warm) { index?.close(); index = new PriceNameIndex(msg.warm); }
     build();
@@ -43,15 +43,16 @@ port.on('message', (msg: { id: number; path: string; like: string | null } | { w
   }
   let db: DatabaseSync | null = null;
   try {
-    let rows = null;
+    let rows: ReturnType<typeof scanPriceNames> | null = null;
     if (index?.path === msg.path) {
       try {
-        rows = index.lookup(msg.like);
+        rows = index.lookup(msg.like, msg.also ?? null);
       } catch (err) {
         port.postMessage({ indexFault: err instanceof Error ? err.message : String(err) });
       }
       if (!index.ready) build(); // the file moved on further than a shopper should wait for
     }
+    if (rows === null && msg.indexOnly) rows = [];
     if (rows === null) {
       db = new DatabaseSync(msg.path, { readOnly: true });
       rows = scanPriceNames(db, msg.like);

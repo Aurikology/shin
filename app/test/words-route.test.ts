@@ -30,8 +30,23 @@ process.env.GEMINI_API_KEY = 'test-key-never-sent';
 const { openCatalogue, rebuildFts } = await import('../../catalogue/src/schema.ts');
 const { rebuildCategoriesFromPaths } = await import('../../catalogue/test/helpers/path-taxonomy.ts');
 const { Catalogue } = await import('../../catalogue/src/search.ts');
-const { openPrices } = await import('../../price/src/store.ts');
-openPrices(process.env.SHIN_PRICES!).close();
+const { openPrices, recordObservation } = await import('../../price/src/store.ts');
+{
+  const db = openPrices(process.env.SHIN_PRICES!);
+  const today = new Date().toISOString().slice(0, 10);
+  const put = (code: string, name: string, cents: number, shop: string, seenOn = today) =>
+    recordObservation(db, {
+      code, seller: 'openprices', sellerSku: `${code}-${shop}`, sellerName: name, sellerBrand: null, priceCents: cents, kind: 'regular', unitPriceCents: null, unitLabel: null,
+      currency: 'CAD', country: 'CA', region: 'Ontario', joinMethod: 'gtin', seenOn, url: null, imageUrl: null, inStock: null, storeName: shop, storeCity: null, storeOsm: null, pageGtin: code,
+    } as never);
+  for (const [i, shop] of ['Loblaws', 'Metro', 'Voila', 'No Frills'].entries()) {
+    put('0057000013165', 'Heinz Tomato Ketchup, 750 mL Squeeze Bottle', 629 + i * 20, shop);
+    put('0057000013172', 'Heinz Hot Mustard 750 mL', 629 + i * 20, shop);
+    put('0057000013189', 'Heinz Garlic Mayonnaise 400 mL', 2900 + i * 20, shop);
+    put('0057000013196', 'Heinz Sweet Relish 375 mL', 499, shop, '2025-01-02');
+  }
+  db.close();
+}
 
 const COLA = '0627990010019';
 const catDb = openCatalogue(':memory:');
@@ -47,6 +62,10 @@ const catalogue = new Catalogue(catDb, { id: 'test:none', dim: 384, embedPassage
 
 const base0 = { tag_price_cents: null, tag_was_cents: null, tag_unit: null, size: null, brand: null, grocery: false, confidence: 'medium' };
 const ANSWERS: [RegExp, Record<string, unknown> | Error][] = [
+  [/KETCHUP/, { ...base0, what: 'product', name: 'Tomato Ketchup', brand: 'Heinz', grocery: true, size: '750 mL', low_cents: 349, high_cents: 499, unit: '750 mL bottle' }],
+  [/YELLOW MUSTARD/, { ...base0, what: 'product', name: 'Yellow Mustard', brand: 'Heinz', grocery: true, size: '750 mL', low_cents: 349, high_cents: 499, unit: '750 mL bottle' }],
+  [/GARLIC MAYO/, { ...base0, what: 'product', name: 'Garlic Mayonnaise', brand: 'Heinz', grocery: true, size: '400 mL', low_cents: 499, high_cents: 699, unit: '400 mL jar' }],
+  [/RELISH/, { ...base0, what: 'product', name: 'Sweet Relish', brand: 'Heinz', grocery: true, size: '375 mL', low_cents: 349, high_cents: 499, unit: '375 mL jar' }],
   [/SHOE/, { ...base0, what: 'product', name: 'Air Max 90 shoes', brand: 'Nike', low_cents: 15000, high_cents: 19000, unit: 'one pair' }],
   [/ORANGE/, { ...base0, what: 'kind', name: 'cara cara oranges', tag_price_cents: 158, tag_was_cents: 299, tag_unit: 'lb', low_cents: 249, high_cents: 399, unit: 'per lb' }],
   [/PLAIN COLA/, { ...base0, what: 'product', name: 'Maple Cola', brand: 'Fizzco', grocery: true, size: '2 L', low_cents: 199, high_cents: 349, unit: '2 L bottle' }],
@@ -76,6 +95,7 @@ const rangeAskProvider = {
 };
 
 const { server, setCatalogueForTests, setCatalogueFirstForTests, resetPaidCallLimitersForTests } = await import('../server.ts');
+const { warmPriceNames } = await import('../src/own-prices.ts');
 const { getScan } = await import('../src/scans.ts');
 const { usageFor } = await import('../src/scan-quota.ts');
 let base = '';
@@ -154,6 +174,29 @@ test('a product whose name says more than the package did is not named as that p
   assert.equal(body.label, 'Fizzco Maple Cola 2 L');
   assert.equal(body.ownMatch ?? null, null);
   assert.ok(body.verdict);
+});
+
+test('a package the stores price is answered from those prices, without saying it is that barcode', async () => {
+  const cold = await words(newPhone(), ['HEINZ', 'TOMATO KETCHUP', '750 mL']);
+  assert.notEqual(cold.body.verdict.basis, 'own_prices'); // the names are not indexed yet: nobody waits for them
+  assert.equal(await warmPriceNames(process.env.SHIN_PRICES!), true);
+  const { body } = await words(newPhone(), ['HEINZ', 'TOMATO KETCHUP', '750 mL']);
+  assert.equal(body.verdict.basis, 'own_prices');
+  assert.ok(body.verdict.centreCents >= 629 && body.verdict.centreCents <= 689, `centre ${body.verdict.centreCents}`);
+  assert.equal(body.verdict.currency, 'CAD');
+  assert.notEqual(body.verdict.confidence, 'high');
+  assert.equal(body.label, 'Heinz Tomato Ketchup 750 mL');
+  assert.equal(body.ownMatch ?? null, null);
+  assert.equal((getScan(body.scanId) as unknown as Record<string, unknown>).range_source, 'shin_prices');
+  assert.equal(getScan(body.scanId)?.resolved_code, null);
+});
+
+test('no store price for another variety, a price far from what it should cost, old prices, or a U.S. shopper', async () => {
+  const basis = async (lines: string[], more = {}) => (await words(newPhone(), lines, more)).body.verdict.basis;
+  assert.notEqual(await basis(['HEINZ', 'YELLOW MUSTARD', '750 mL']), 'own_prices');
+  assert.notEqual(await basis(['HEINZ', 'GARLIC MAYO', '400 mL']), 'own_prices');
+  assert.notEqual(await basis(['HEINZ', 'SWEET RELISH', '375 mL']), 'own_prices');
+  assert.notEqual(await basis(['HEINZ', 'TOMATO KETCHUP', '750 mL'], { countryCode: 'US', region: 'Ohio' }), 'own_prices');
 });
 
 test('Claude is asked once for an answer, never twice', async () => {

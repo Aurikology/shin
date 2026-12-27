@@ -122,7 +122,7 @@ import {
   sweepGrounded,
 } from './src/grounded-record.ts';
 import { dailyLatency } from './src/latency.ts';
-import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, warmPriceNames, type OwnMatch } from './src/own-prices.ts';
+import { defaultPricesPath, lookupOwnPricesAsync, lookupOwnPricesByBarcode, OWN_DATA_SOURCE, pricedPackage, warmPriceNames, type OwnMatch } from './src/own-prices.ts';
 import { checkPricesAtStart, notePricesOpened, pricesHealth } from './src/prices-health.ts';
 import { startFreezeWatch } from './src/freeze-watch.ts';
 import { startFolding } from './src/checkpoints.ts';
@@ -1915,16 +1915,32 @@ async function wordsAnswer(
   const hit = own !== null && own.answer.outcome === 'catalogue_hit' && own.answer.verdict ? own : null;
 
   let verdict: Verdict | null = hit?.answer.verdict ?? null;
+  const nearClaude = (cents: number) => cents * 2 >= range.lowCents && cents <= range.highCents * 2;
+  /*
+   * The package's own store prices, when a listing has its brand, words, size and pack count (package-match.ts).
+   * Priced as that barcode and never named as it; found by its words, so it is not called certain. Canada only.
+   */
+  if (!hit && words.what === 'product' && range.per === null && words.brand && !words.brandUnknown && words.name && words.size && market.country === 'CA' && (market.currency ?? 'CAD') === 'CAD') {
+    try {
+      const code = await pricedPackage({ brand: words.brand, name: words.name, size: words.size, lines });
+      if (code) {
+        const same: OwnMatch = { name: label, brand: words.brand, size: words.size, code, score: 1, prices: [] };
+        const v = (await typedVerdict(named, same, { shopper, market }, device, false, { grade: 'sure' })).verdict;
+        if (v?.basis === 'own_prices' && !v.notes.includes('old_prices') && nearClaude(v.centreCents)) verdict = v.confidence === 'high' ? { ...v, confidence: 'medium' } : v;
+      }
+    } catch (err) {
+      logError({ where: 'words.package_prices', deviceId: device, scanId: null, err });
+    }
+  }
   /*
    * A grocery Pexi cannot pin to one product is priced as its typed name is: Pexi's own prices for such things
    * first, Claude's range after (RULINGS "Catalogue first"). Claude read the whole label, so an answer that lands
    * at less than half its low end or more than twice its high end was filed with the wrong things, and is dropped.
    */
-  if (!hit && words.grocery && range.per === null) {
+  if (!verdict && !hit && words.grocery && range.per === null) {
     try {
       const est = await typedVerdict(named, null, { shopper, market, askRange: ready }, device);
-      const c = est.verdict?.centreCents ?? 0;
-      if (est.verdict && est.verdict.basis !== 'claude_typical' && c * 2 >= range.lowCents && c <= range.highCents * 2) verdict = est.verdict;
+      if (est.verdict && est.verdict.basis !== 'claude_typical' && nearClaude(est.verdict.centreCents)) verdict = est.verdict;
     } catch (err) {
       logError({ where: 'words.own_prices', deviceId: device, scanId: null, err });
     }
