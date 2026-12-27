@@ -170,6 +170,8 @@ try {
   await see('YAMAHA'); await press();
   check('a brand alone ends at the name field', await until('texting', 9000), await state());
   await p.waitForTimeout(500); await shot('5-unclear');
+  const gap = await p.evaluate(() => { const h = document.querySelector('.textroute .head-row')?.getBoundingClientRect(); const f = document.querySelector('.textroute-form')?.getBoundingClientRect(); return h && f ? Math.round(f.top - h.bottom) : null; });
+  check('the heading stands clear of the field and its focus ring', gap !== null && gap >= 16, `${gap}px`);
   check('with what was read in it', await p.locator('[data-textroute-input]').inputValue() === 'Yamaha', await p.locator('[data-textroute-input]').inputValue());
   check('and is free', await used() === 2, await used());
   await home();
@@ -274,6 +276,7 @@ try {
   await see('NIKE', 'AIR MAX 90'); await press();
   check('no signal says so, with Try again', await p.locator('[data-act="lookup-retry"]').waitFor({ timeout: 20000 }).then(() => true, () => false), await state());
   await shot('10-offline');
+  check('the no-connection notice does not lie on the scan count', await p.evaluate(() => { const m = document.querySelector('.cam-meter'); return !document.querySelector('.connection-notice') || !m || getComputedStyle(m).visibility === 'hidden'; }));
   await ctx.setOffline(false);
   const before = await used();
   await p.locator('[data-act="lookup-retry"]').click();

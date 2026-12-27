@@ -232,6 +232,8 @@
   cursor: pointer;
 }
 .cam-meter[hidden] { display: none; }
+/* The no-connection notice takes this place; the count's edges stuck out behind it (2026-12-26). It keeps its room. */
+body:has(.connection-notice) .cam-meter { visibility: hidden; }
 .cam-meter[data-level="low"] { border-color: var(--tone-fair); color: var(--tone-fair); }
 .cam-meter[data-level="none"] { border-color: var(--tone-pricey); color: var(--tone-pricey); }
 .cam-meter:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
@@ -1842,6 +1844,8 @@
 /* A heading that carries the mascot beside it (shin.js `headingWithFace`) can be
    the sheet's first line, level with the close: the same clearance. */
 .sheet .head-row { padding-right: 52px; }
+/* The field's focus ring stands 5px out of it: a two-line heading touched it at 320 px, a four-line French one ran into it (2026-12-26). */
+.sheet .head-row + .textroute-form { margin-top: 12px; }
 
 /* -------------------------------------------------------------- text route */
 
