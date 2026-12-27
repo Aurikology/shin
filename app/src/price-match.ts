@@ -426,7 +426,7 @@ export function normaliseBanner(name: string | null | undefined): string | null 
   if (typeof name !== 'string') return null;
   const k = key(name);
   if (!k) return null;
-  return ALIASES[k] ?? (BY_BANNER.has(k) ? k : null);
+  return (Object.hasOwn(ALIASES, k) ? ALIASES[k] : undefined) ?? (BY_BANNER.has(k) ? k : null);
 }
 
 /** The policy row for a banner id or a written name, or `null`. */

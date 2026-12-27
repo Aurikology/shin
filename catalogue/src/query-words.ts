@@ -45,12 +45,15 @@ const ALTERNATIVES: Readonly<Record<string, readonly string[]>> = {
 /** A lone fat percentage: "2%", "1 %", "3.25%", "0%". */
 const LONE_PERCENT = /^\s*(\d{1,2}(?:\.\d{1,2})?)\s*%\s*$/u;
 
+/** A typed word's own entry: "constructor" is on every object, and a toy named one ended the search (D-371). */
+const entry = <T>(table: Readonly<Record<string, T>>, word: string): T | undefined => (Object.hasOwn(table, word) ? table[word] : undefined);
+
 /** The typed text with shorthand spelled out, or the text unchanged. */
 export function shorthand(text: string): string {
   const lone = LONE_PERCENT.exec(text);
   if (lone) return `${lone[1]}% milk`;
   // Space-separated words only: "tp-link", "pb&j" and "pb2" are names, not shorthand.
-  return text.replace(/(?<!\S)[^\s]+(?!\S)/gu, (w) => SHORTHAND[w.toLowerCase()] ?? w);
+  return text.replace(/(?<!\S)[^\s]+(?!\S)/gu, (w) => entry(SHORTHAND, w.toLowerCase()) ?? w);
 }
 
 /**
@@ -101,7 +104,7 @@ export function ftsTerms(text: string): Term[] {
    * flakes", "natures path") sit before the last word.
    */
   const terms: Term[] = words.map((w, i) => {
-    const other = ALTERNATIVES[w] ?? (i < words.length - 1 && singularOf(w) ? [singularOf(w)!] : []);
+    const other = entry(ALTERNATIVES, w) ?? (i < words.length - 1 && singularOf(w) ? [singularOf(w)!] : []);
     return { alts: [w, ...other], typed: w };
   });
   return [...pairs, ...terms];

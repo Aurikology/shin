@@ -332,7 +332,7 @@ export function findCountry(value) {
   const key = normalize(text);
   const named = byName.get(key);
   if (named) return named;
-  const aliased = ALIASES[key];
+  const aliased = Object.hasOwn(ALIASES, key) ? ALIASES[key] : null; // not "constructor", which every object has
   return aliased ? countryByCode(aliased) : null;
 }
 
