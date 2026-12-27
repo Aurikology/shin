@@ -86,6 +86,10 @@ It fails on page and console errors, sideways scroll, a control cut off at the e
 under 24 px (inline text links exempt), the tab bar outside its page or not at the bottom, and
 setup that never reaches the camera. Controls under 44 px are notes, not failures.
 
+**Then misbehave.** `node scripts/chaos-walk.mjs --seed N [--device "iPhone SE"] [--lang fr]` (2026-12-26): a seeded shopper who
+double-taps, backs out mid-scan, loses signal, types junk and turns the phone. New seeds each session, two at a time at most;
+`CHROME_PATH` names a cached browser. On this PC run the gate with `--test-concurrency=4`: the default ran it out of memory.
+
 **Then look.** Open the screenshots (Read the PNGs) for at least the 320 and 430 phones in both
 themes, and the Chromium phones for anything about weight or contrast (WebKit on Windows draws
 every face hairline-thin, so its shots understate both). Read them as a shopper: text over text, a row styled unlike its neighbours, a word
