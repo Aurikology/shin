@@ -3566,7 +3566,7 @@ export default {
       // A price per pound is not a price for a pack, and is not filed as one.
       if (answer?.words?.range?.per) scanShelfCents = null;
       if (Number.isInteger(answer?.scanId)) { lastScanId = answer.scanId; fileShelfPrice(answer); }
-      track('words_answer', { outcome: answer?.outcome ?? null, reason: answer?.reason ?? null, typed, code });
+      track('words_answer', { outcome: answer?.outcome ?? null, reason: answer?.reason ?? null, typed, code, scanId: answer?.scanId ?? null });
       if (answer?.outcome === 'answered') {
         if (code) store.rememberName(code, answer.label);
         showOwnData({ ...answer, wordsCode: code, rowId }, answer.label, cents);

@@ -56,3 +56,18 @@ test('a non-2xx status, a thrown fetch, and an aborted request are all a null, n
   assert.equal(await lookupOpenFoodFacts('0000000000031'), null);
   setOffFetchForTests(null);
 });
+
+test('D-404: beauty, pet and household barcodes are asked for too, and the English name comes first', async () => {
+  clearOffCacheForTests();
+  let url = '';
+  setOffFetchForTests(async (u) => {
+    url = u;
+    return { ok: true, status: 200, json: async () => ({ code: '3337875597197', product: { product_name: 'CeraVe Schuimende Reinigingsgel', product_name_en: 'Foaming Cleanser', product_name_fr: 'Gel Moussant', brands: 'CeraVe', quantity: '236ml' } }) };
+  });
+  const p = await lookupOpenFoodFacts('3337875597197');
+  setOffFetchForTests(null);
+  assert.equal(new URL(url).searchParams.get('product_type'), 'all');
+  for (const f of ['code', 'product_name', 'product_name_en', 'product_name_fr', 'brands', 'quantity']) assert.ok(new URL(url).searchParams.get('fields')!.split(',').includes(f), `${f} is read but not asked for`);
+  assert.equal(p?.name, 'Foaming Cleanser');
+  assert.equal(normalizeOffResponse({ product: { product_name: '', product_name_en: '', product_name_fr: 'Gel Moussant' } })?.name, 'Gel Moussant');
+});

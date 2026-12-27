@@ -77,6 +77,9 @@ async function takeSlot(): Promise<boolean> {
   return true;
 }
 
+/** Every kind of product (beauty, pet and household too, D-404), and only the fields read here. */
+const OFF_QUERY = 'product_type=all&fields=code,product_name,product_name_en,product_name_fr,brands,quantity';
+
 const cache = new Map<string, OffProduct | null>();
 
 /** TEST ONLY. */
@@ -109,7 +112,8 @@ export function normalizeOffResponse(raw: unknown): OffProduct | null {
   const product = body.product;
   if (!product || typeof product !== 'object') return null;
   const p = product as Record<string, unknown>;
-  const name = typeof p.product_name === 'string' ? p.product_name.trim() : '';
+  // The English name, then the one in the product's own language, then the French: a CeraVe gel's own was Dutch.
+  const name = [p.product_name_en, p.product_name, p.product_name_fr].map((n) => (typeof n === 'string' ? n.trim() : '')).find((n) => n !== '') ?? '';
   if (!name) return null;
   const brandsField = typeof p.brands === 'string' ? p.brands.trim() : '';
   const brand = brandsField ? (brandsField.split(',')[0]?.trim() ?? null) : null;
@@ -159,7 +163,7 @@ export async function lookupOpenFoodFactsWithReason(gtin: string): Promise<OffLo
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), OFF_TIMEOUT_MS);
   try {
-    const res = await doFetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(gtin)}.json`, {
+    const res = await doFetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(gtin)}.json?${OFF_QUERY}`, {
       signal: controller.signal,
       headers: { 'user-agent': OFF_USER_AGENT, accept: 'application/json' },
     });
