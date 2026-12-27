@@ -31,7 +31,7 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 - **2026-12-27 (Aurik's PC):** fourteen more edge cases, D-386 to D-397, D-403 and D-404: the share card, yesterday's shop is not today's, a shop in any alphabet can be picked, a closed pad no longer brings the last product back for the next
   thing, a paid purchase is never called failed, typed prices survive a busy server and keep their place, Removed works for items saved by
   name. French: "tu" on the price screens, grammar in the terms. Not seen on a phone; build 22 (from 9810fc8c) has none of it.
-  **Server:** deploying again since 20:49Z, seen from outside: the live app has the shop and share card fixes (up to 8ebf1e3b). What had stopped it is Jamin's to say.
+  **Server:** it follows Jamin's GitHub, not GitLab, so Aurik's pushes go live when Jamin's PC next pushes (Jamin's note, 12-27). D-386 to D-403 are live on the web; phones get them only with build 23.
   **For Aurik:** the phone run, the French read, the age-rating form by 2027-01-12, the rating-prompt ruling (12-06 entry below).
 - **2026-12-26 evening (Aurik's PC):** edge cases, what shoppers do that nobody planned. D-374 to D-380 fixed, each red first: a closed search
   no longer files the next item's price or opens the subscription screen, a junk name does not stick to a barcode, a full phone still
