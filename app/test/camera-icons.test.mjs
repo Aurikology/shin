@@ -248,7 +248,7 @@ test('one press, no barcode, words in view: the words are priced (Jamin, 2026-12
   assert.deepEqual(press('scan-barcode', { sent: false, read: ['NIKE', 'AIR MAX 90'] }).log.slice(-3), ['stopLook', 'tick', 'askWords:NIKE/AIR MAX 90']);
 });
 
-test('"Read the package" prices the words for its barcode, and lets it go once the shopper has walked on (D-401)', () => {
+test('"Read the package" prices the words for its barcode, and lets it go once the shopper has walked on (D-403)', () => {
   const at = (ago) => press('scan-barcode', { sent: false, read: ['NIKE', 'AIR MAX 90'], about: { code: '0068100084245', cents: 499, at: Date.now() - ago } }).log.at(-1);
   assert.equal(at(5_000), 'askWords:NIKE/AIR MAX 90:0068100084245:499');
   assert.equal(at(600_000), 'askWords:NIKE/AIR MAX 90:null:null', 'a shoe box took the last package\'s barcode and price');

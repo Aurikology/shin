@@ -347,3 +347,22 @@ test('the range card reads shop sizes the same way: one 6-pack listing is not a 
   assert.equal(r.n, 3);
   assert.ok(r.basis === 'this_product' && r.highCents < 500, `high ${r.basis === 'this_product' ? r.highCents : '-'}`);
 });
+
+test('D-402: a price Claude gives for a whole pack is never multiplied by the pack again', async () => {
+  const w = lone('12 x 355 ml', 'Zorbo Cola');
+  for (const unit of ['12-pack of 355 mL cans', 'case of 12 cans, 355 mL each', '12-can pack, 355 mL each', '12-pack case, 355 mL cans', '12 x 355 mL', '12-pack, 4.26 L', '12-pack, 355 mL', 'caisse de 12 canettes de 355 mL', '12 canettes, 355 mL chacune']) {
+    const { verdict } = await estimate(item(), { cents: 1200 }, { ...w, askClaude: claudeSays({ lowCents: 1000, highCents: 1500, unit, confidence: 'medium' }) });
+    assert.equal(verdict.basis, 'claude_typical');
+    near(verdict.p10Cents, 1000, 2, `${unit}: low`);
+    near(verdict.p90Cents, 1500, 2, `${unit}: high`);
+  }
+});
+
+test('D-402: what a pack price means for one can, and one can for a pack, is still worked out; a whole box keeps its size', async () => {
+  const of = async (size: string, unit: string) => (await estimate(item(), { cents: 500 }, { ...lone(size), askClaude: claudeSays({ lowCents: 1200, highCents: 2400, unit, confidence: 'medium' }) })).verdict.p10Cents;
+  near(await of('355 ml', '12-pack of 355 mL cans'), 100, 2, 'one can out of a 12-pack');
+  near(await of('12 x 355 ml', 'one 355 mL can'), 14400, 20, 'a case from the price of one can');
+  near(await of('5.1 oz', 'one 5.1 oz box of 5 bars'), 1200, 2, 'the box is 5.1 oz, not 25.5');
+  near(await of('816 g', 'one 816 g 18 bar variety pack'), 1200, 2, 'the pack is 816 g');
+  near(await of('12 oz', '12 oz can'), 1200, 2, 'the 12 of 12 oz is not a count');
+});

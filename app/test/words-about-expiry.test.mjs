@@ -1,4 +1,4 @@
-/** "Read the package" is about the package in hand, not whatever is held up later (D-401, 2026-12-27). */
+/** "Read the package" is about the package in hand, not whatever is held up later (D-403, 2026-12-27). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cameraSource } from './camera-source.mjs';

@@ -17,7 +17,7 @@ export const READ_MAX_MS = 3500;
 export const WORDS_FOR_MS = 60 * 1000;
 /**
  * The barcode the next words are about, or null once the shopper has had time to walk away: a shoe box read ten minutes
- * later took the price typed for the first package, and was saved as that barcode's name (D-401).
+ * later took the price typed for the first package, and was saved as that barcode's name (D-403).
  */
 export const wordsAbout = (about, now = Date.now()) => (about && now - about.at >= 0 && now - about.at <= WORDS_FOR_MS ? about : null);
 

@@ -243,6 +243,29 @@ test('never more than one recognition in flight: a tick that finds one running i
   reader.stop();
 });
 
+test('two readers take turns: one started while another is still reading waits, and keeps its frame', async () => {
+  const held = [];
+  const a = makeReader({ recognise: () => new Promise((resolve) => held.push(resolve)) });
+  const time = fakeTimers();
+  const second = createNativeTextReader({ win: a.win, doc: a.doc, setTimer: time.setTimer, clearTimer: time.clearTimer, getVideo: () => VIDEO });
+  const got = [];
+  a.reader.start(() => got.push('first'));
+  a.time.fire(); await flush();
+  a.reader.stop();
+  second.start((lines) => got.push(lines));
+  time.fire(); await flush();
+  assert.equal(a.calls.write.length, 1, 'the second wrote its frame over the one still being read');
+  held[0]({ blocks: [B([L('$3.99 tag', 0, 0, 100, 40)])] });
+  await flush(); await flush();
+  assert.equal(a.calls.process.length, 2, 'the second read once the first was done');
+  assert.equal(a.calls.del.length, 0, 'and its frame was not deleted under it');
+  held[1]({ blocks: [B([L('$3.99 tag', 0, 0, 100, 40)])] });
+  await flush();
+  assert.deepEqual(got, [['$3.99 tag']]);
+  second.stop(); await flush();
+  assert.equal(a.calls.del.length, 1, 'the frame goes when the last one stops');
+});
+
 test('stop() halts the ticks, drops a read that finishes afterwards, and removes the cached frame', async () => {
   const held = [];
   const { reader, time, calls, doc } = makeReader({ recognise: () => new Promise((resolve) => held.push(resolve)) });

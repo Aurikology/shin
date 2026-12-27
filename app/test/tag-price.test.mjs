@@ -1,0 +1,68 @@
+/** The price a phone reads off a shelf tag, and the watch that offers it (docs/decisions.md, "The thing says what it is, the tag says what it costs"). */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { sizedLines, tagPrice, watchTag } from '../public/js/tag-price.js';
+
+/** One line of a tag: its words, how tall, how far down and how far in. */
+const L = (text, h, y, x = 0) => ({ text, h, y, x, r: x + text.length * h * 0.5 });
+
+test('the biggest price on a tag is the price', () => {
+  for (const [lines, want, what] of [
+    [[L('Sunkist Navel Orange', 20, 10), L('$2.59', 60, 60), L('($5.71 Kg)', 20, 110)], 259, 'the orange tag of 2026-12-27'],
+    [[L('RITZ CRACKERS', 20, 10), L('4', 90, 80), L('99', 45, 65, 50), L('$1.25 / 100g', 14, 140)], 499, 'small raised cents'],
+    [[L('PORK CUTLETS', 20, 10), L('$3.97', 80, 80), L('WAS $5.49', 25, 140)], 397, 'on sale'],
+    [[L('Dollar shop', 20, 10), L('99¢', 70, 80)], 99, 'cents only'],
+    [[L('Yogurt', 20, 10), L('3/5.00', 70, 80), L('31.45', 22, 140), L('PER OZ', 14, 141, 70)], 167, 'three for five dollars'],
+    [[L('TIDE', 20, 10), L('$1299', 70, 80)], 1299, 'the point was not read'],
+    [[L('Lait 2 L', 20, 10), L('6,49 $', 70, 80)], 649, 'French'],
+    [[L('2 FOR', 40, 10), L('$5.00', 80, 80), L('$2.99 EA', 25, 150)], 250, 'two for five, on two lines'],
+    [[L('2 POUR', 40, 80), L('5,00 $', 80, 80, 130)], 250, 'the same side by side'],
+    [[L('3/$5', 80, 60)], 167, 'a slash and a dollar sign'], [[L('2 for 5', 80, 60)], 250, 'no dollar sign'],
+  ]) assert.equal(tagPrice(lines), want, what);
+});
+
+test('no price is offered when the tag does not make one clear', () => {
+  for (const [lines, what] of [
+    [[L('Ataulfo Mango', 20, 10), L('$5.9', 60, 60), L('[$1', 20, 110)], 'the mango tag of 2026-12-27, cut off'],
+    [[L('$3.49', 60, 60), L('$4.29', 58, 200)], 'two tags in view'],
+    [[L('SAVE $2.00', 80, 60), L('$7.99', 40, 140)], 'the saving is the biggest'],
+    [[L('$1.43', 46, 60), L('PerOUNCE', 31, 61, 130)], 'only a price by weight was read'],
+    [[L('NET WT', 40, 10), L('450', 38, 60)], 'a weight is not a price'],
+    [[1.99, 2.49, 3.29, 4.99, 5.49, 6.79, 8.88].map((p, i) => L(String(p), 20 + i * 8, i * 60)), 'a receipt'],
+    [[L('SAVE', 40, 10), L('$2.00', 80, 80), L('$7.99', 40, 160)], 'the saving, its word above it'],
+    [[L('ÉCONOMISEZ', 30, 10), L('2,00 $', 80, 80)], 'the same in French'],
+    [[L('$0.69', 80, 60), L('lb', 25, 115), L('$1.52/kg', 20, 150)], 'by the pound, said under it'],
+    [[L('$1.99', 80, 60), L('per 100 g', 25, 115)], 'by 100 g, said under it'], [[L('8,80 $', 80, 60), L('le kg', 25, 115)], 'by the kilo in French'],
+    [[L('1 299,99 $', 80, 60)], 'over a thousand'], [[L('3,25 %', 80, 60)], 'fat in milk'], [[L('6/33 cL', 80, 60)], 'a pack of six'],
+    [[L('12/27/26', 80, 60)], 'a date'], [[L('10/25', 80, 60)], 'a short date'], [[L('5/8"', 80, 60)], 'a size in inches'], [[L('Calories', 40, 10), L('200', 80, 80)], 'calories'],
+    [[], 'nothing'],
+  ]) assert.equal(tagPrice(lines), null, what);
+});
+
+test('the lines keep their size from the phone, and one with no box is left out', () => {
+  assert.deepEqual(sizedLines({ blocks: [{ lines: [{ text: ' $3.99 ', boundingBox: { left: 5, right: 65, top: 10, bottom: 40 } }, { text: 'x' }] }] }), [{ text: '$3.99', h: 30, y: 25, x: 5, r: 65 }]);
+  assert.deepEqual(sizedLines(null), []);
+});
+
+const seen = (text) => ({ blocks: [{ lines: [{ text, boundingBox: { left: 0, right: 100, top: 0, bottom: 40 } }] }] });
+function watching(looks) {
+  const log = [];
+  let give;
+  const reader = { start: (f) => { give = f; }, stop: () => log.push('stop') };
+  const stop = watchTag({ reader, onPrice: (c) => log.push(c), setTimer: () => 1, clearTimer: () => {} });
+  for (const l of looks) give([l], seen(l));
+  return { log, stop };
+}
+
+test('two looks in a row have to agree, and it is said once', () => {
+  assert.deepEqual(watching(['$3.99']).log, []);
+  assert.deepEqual(watching(['$3.99', '$8.99', '$3.99']).log, []);
+  assert.deepEqual(watching(['$8.99', '$3.99', '$3.99', '$3.99']).log, ['stop', 399]);
+});
+
+test('a stopped watch stays quiet, and a browser has nothing to look with', () => {
+  const { log, stop } = watching(['$3.99']);
+  stop(); stop();
+  assert.deepEqual(log, ['stop']);
+  assert.equal(watchTag({ reader: null, onPrice: () => {} }), null);
+});

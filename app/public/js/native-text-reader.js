@@ -159,6 +159,16 @@ export function grabFrame(video, doc) {
 
 /* ------------------------------------------------------------- the reader */
 
+/** Per phone, what to wait for while any reader has the frame file, writing, reading or deleting: they all use the one file, so they take turns. */
+const holding = new WeakMap();
+const HELD_MS = 1500;
+function hold(win) {
+  let done;
+  const mine = new Promise((r) => { done = r; });
+  holding.set(win, mine);
+  return () => { if (holding.get(win) === mine) holding.delete(win); done(); };
+}
+
 /**
  * The reader, or null when this is not the wrapper or a plugin it needs is
  * missing. Everything it touches is passed in so a test can fake it.
@@ -209,25 +219,36 @@ export function createNativeTextReader({
   }
 
   async function readOnce(gen) {
-    const data = grabFrame(getVideo(), doc);
-    if (!data) return;
-    const written = await files.writeFile({ path: FRAME_FILE, data, directory: CACHE_DIR });
-    wroteFile = true;
-    if (gen !== generation || !written?.uri) return;
-    const result = await recogniser.processImage({ path: written.uri });
-    if (gen !== generation || !onLines) return;
-    const lines = linesFromResult(result);
-    // The raw result goes along for a reader that needs the lines' sizes (pack-name.js).
-    if (lines.length > 0 && (digits || hasLetter(lines))) onLines(lines, result);
+    // A read that never comes back must not stop every later one.
+    if (holding.has(win)) await Promise.race([holding.get(win), new Promise((r) => { setTimeout(r, HELD_MS); })]);
+    if (gen !== generation) return;
+    const letGo = hold(win);
+    try {
+      const data = grabFrame(getVideo(), doc);
+      if (!data) return;
+      const written = await files.writeFile({ path: FRAME_FILE, data, directory: CACHE_DIR });
+      wroteFile = true;
+      if (gen !== generation || !written?.uri) return;
+      const result = await recogniser.processImage({ path: written.uri });
+      if (gen !== generation || !onLines) return;
+      const lines = linesFromResult(result);
+      // The raw result goes along for a reader that needs the lines' sizes (pack-name.js).
+      if (lines.length > 0 && (digits || hasLetter(lines))) onLines(lines, result);
+    } finally {
+      letGo();
+    }
   }
 
   /** The cached frame is removed once nothing is reading it. */
   function removeFrame() {
     if (!wroteFile || typeof files.deleteFile !== 'function') return;
     wroteFile = false;
+    if (holding.has(win)) return; // another reader has the file now, and removes it when it stops
+    const letGo = hold(win);
     Promise.resolve()
       .then(() => files.deleteFile({ path: FRAME_FILE, directory: CACHE_DIR }))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(letGo);
   }
 
   function tick() {

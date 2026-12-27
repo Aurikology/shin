@@ -1492,7 +1492,25 @@ function perUnitLabel(q: ComparisonQuantity): PerUnitLabel {
  * that quantity; a pack ("one 500 mL bottle", "6 x 355 mL cans") is a price for that size; "each" and
  * anything unread is neither, and the range is read as the item's own price, as before.
  */
-export function claudeUnit(unit: string | null | undefined): { rate: ComparisonQuantity } | { pack: ComparisonQuantity } | null {
+const MANY = 'cans|bottles|packets|packs|pouches|bars|cups|bags|boxes|sachets|cartons|jars|tubs|tubes|rolls|tins|pods|canettes|bouteilles|barres|sacs|bo[iî]tes|pots|berlingots|rouleaux';
+const SIZE = String.raw`\d+(?:\.\d+)?\s*(?:fl\.?\s*oz|oz|ml|cl|kg|mg|lbs?|g|l)\b`;
+const COUNT = new RegExp(String.raw`(?:^|[^\d.])(\d{1,3})[\s-]*(?:[a-z]+[\s-]+)?(?:pack|pk|case|count|ct|can|bottle|packet|bar|${MANY})\b|\b(?:pack|case|box|carton|bag|set|caisse|bo[iî]te|paquet|lot|sac)\s+(?:of|de)\s+(\d{1,3})\b`);
+/** The size is the size of one: "355 mL each", "355 mL cans", "canettes de 355 mL". */
+const OF_ONE = new RegExp(String.raw`\beach\b|\bchacun|${SIZE}\s+(?:[a-z]+\s+)?(?:${MANY})\b|\b(?:${MANY})\s+(?:of|de)\s+${SIZE}`);
+
+/**
+ * How many of the size are in what Claude priced (D-402). "12-pack of 355 mL cans" is 4.26 L, "one 5.1 oz box of 5 bars"
+ * is 5.1 oz. Where the words leave it open ("12-pack, 4.26 L") the item's own size settles it.
+ */
+function packOf(t: string, size: ComparisonQuantity, target: ComparisonQuantity | null): number {
+  const m = COUNT.exec(t.replace(new RegExp(SIZE, 'g'), ' | '));
+  const n = Number(m?.[1] ?? m?.[2] ?? 1);
+  if (n < 2 || /\btotal\b|\bau total\b/.test(t)) return 1;
+  if (OF_ONE.test(t)) return n;
+  return target && target.family === size.family && Math.abs(target.baseValue / (size.baseValue * n) - 1) < 0.1 ? n : 1;
+}
+
+export function claudeUnit(unit: string | null | undefined, target: ComparisonQuantity | null = null): { rate: ComparisonQuantity } | { pack: ComparisonQuantity } | null {
   if (!unit) return null;
   const t = unit.toLowerCase().replace(/(\d),(\d)/g, '$1.$2');
   const rate = /(?:\bper\b|\/)\s*(\d+(?:\.\d+)?)?\s*(fl\.?\s*oz|[a-z]+)\b/.exec(t);
@@ -1503,7 +1521,9 @@ export function claudeUnit(unit: string | null | undefined): { rate: ComparisonQ
   const p = parseQuantity(t);
   if (p) {
     const q = toComparison(p.value, p.unit);
-    if (q && q.family !== 'count') return { pack: q };
+    const n = q && q.family !== 'count' && p.packCount === null ? packOf(t, q, target) : 1;
+    const whole = n > 1 ? toComparison(p.value * n, p.unit) : q;
+    if (whole && whole.family !== 'count') return { pack: whole };
   }
   return null;
 }
@@ -2173,7 +2193,7 @@ export async function estimate(item: EstimateItem, shopper: ShopperInput | null,
       } else {
         // D-270 A7: Claude's unit is carried. A rate is scaled to this size, and with no size it is not a shelf
         // price, so the next rung answers; a pack is scaled to this size, and with no size the size is assumed.
-        const u = claudeUnit(got.unit);
+        const u = claudeUnit(got.unit, target);
         let factor = 1;
         let unusable: string | null = null;
         let assumed = false;
