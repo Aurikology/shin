@@ -118,6 +118,21 @@
 .pad-live b { color: var(--ink); font-weight: 700; }
 .pad-live [data-pad-no-price] { display: block; font-size: 14px; line-height: 1.3; }
 
+/* The price tag: first the line that says to point at it, then its price as a button in the same place. The sheet
+   stands on its bottom edge, so this row lifts what is above it and no key moves. */
+.pad-tag:not(:empty) { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 8px; }
+.pad-tag-look { color: var(--ink-muted); font-size: 16px; letter-spacing: -.02em; }
+.pad-tag-use {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font: 700 16px/1.1 var(--f-ui);
+  letter-spacing: -.01em;
+}
+
 /* --------------------------------------------------------------- the deals */
 
 .pad-mods {
@@ -234,10 +249,19 @@
   .padsheet { max-height: 100%; padding-top: 4px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .padsheet .amount { font-size: 40px; margin: 0; }
   .pad-live { min-height: 22px; line-height: 22px; font-size: 15px; }
+  .pad-tag:not(:empty) { margin-top: 2px; }
   .pad-mods { padding: 4px 0; }
   .padsheet .key-confirm { margin-top: 8px; min-height: 48px; }
 }
 @media (max-width: 339px) {
   .padsheet { padding-left: 16px; padding-right: 16px; }
   .padsheet .modbtn { padding: 0 10px; font-size: 13px; }
+}
+
+/* Only the smallest screen (320 by 568, a zoomed iPhone SE): the tag's row takes its room from the price line, never from the keys. */
+@media (max-height: 570px) {
+  .padsheet .amount { font-size: 30px; line-height: 1; }
+  .pad-mods { padding: 0; }
+  .padsheet .key-confirm { margin-top: 4px; }
+  .padsheet { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
 }

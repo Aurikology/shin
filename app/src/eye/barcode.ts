@@ -419,17 +419,21 @@ function toSightings(results: ReadResult[]): Sighting[] {
   return out;
 }
 
-/** D-232: the barcodes on the frame zxing located and could not read, digits as it read them (possibly empty). */
-function toUnreadable(results: ReadResult[]): Sighting[] {
+/**
+ * D-232: the barcodes on the frame zxing located and could not read, digits as it read them (possibly empty).
+ * D-401: square codes are left out. zxing sees a failed DataMatrix in fabric, tiles and small print, and 43 of the 48
+ * times a phone said "I see a barcode I can't read" it was one of those, with nothing read from it.
+ */
+export function toUnreadable(results: Pick<ReadResult, 'isValid' | 'text' | 'format' | 'position'>[]): Sighting[] {
   const out: Sighting[] = [];
   for (const r of results) {
-    if (r.isValid !== false) continue;
+    if (r.isValid !== false || /matrix|qr|aztec|maxi/i.test(String(r.format))) continue;
     out.push({ value: extractGtin(r.text ?? '', String(r.format)), format: String(r.format), box: boxOf(r) });
   }
   return out;
 }
 
-function boxOf(r: ReadResult): Reading['box'] {
+function boxOf(r: Pick<ReadResult, 'position'>): Reading['box'] {
   const p = r.position;
   if (!p) return null;
   const xs = [p.topLeft.x, p.topRight.x, p.bottomLeft.x, p.bottomRight.x];

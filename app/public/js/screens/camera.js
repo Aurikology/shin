@@ -43,6 +43,7 @@ import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
 import { packName, packTextReader } from '../pack-name.js';
 import { readWords, printedCode, aimsAtCode, namesSomething, READ_MAX_MS } from '../words-read.js';
+import { watchTag, TAG_LOOK_MS } from '../tag-price.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
 import { render as renderProse, renderLines } from '../prose.js';
@@ -2392,7 +2393,13 @@ function padCaptionHtml(item) {
  * says what a good price is and follows the digits, the deal pills, twelve keys and one lime button.
  * `live` is that line, already built (camera/held.js `padLiveHtml`).
  */
-function pricePadSheet(item, typed = '', modifier = null, thumb = null, shop = null, shopAllowed = false, typedLabel = '', altMode = null, centsFirst = false, live = null) {
+/** The price the phone read off the tag, as one press; while it is still looking, that it is. Nothing is filled in until it is pressed. */
+function tagOfferHtml(cents, looking = false) {
+  if (cents === null) return looking ? `<span class="pad-tag-look">${escapeHtml(t('pad_tag_look'))}</span>` : '';
+  return `<button type="button" class="pad-tag-use" data-act="pad-tag">${escapeHtml(t('pad_tag_use', { price: money(cents) }))}</button>`;
+}
+
+function pricePadSheet(item, typed = '', modifier = null, thumb = null, shop = null, shopAllowed = false, typedLabel = '', altMode = null, centsFirst = false, live = null, tagOffer = '') {
   const typedCents = centsFirst ? centsOfDigits(typed) : parsePadPrice(typed);
   const effCents = effectivePriceCents(typedCents, modifier);
   const canConfirm = (effCents ?? 0) > 0;
@@ -2420,6 +2427,7 @@ function pricePadSheet(item, typed = '', modifier = null, thumb = null, shop = n
         ${padAltChoice(altMode)}
         <div class="amount pad-amount${typed ? '' : ' is-empty'}">${padAmountHtml(typed, centsFirst)}</div>
         <p class="pad-live" aria-live="polite" data-pad-effective>${live ?? escapeHtml(effLabel)}</p>
+        <div class="pad-tag" data-pad-tag aria-live="polite">${tagOffer}</div>
         <div class="pad-mods" role="group" aria-label="${escapeHtml(t('cam_price_modifiers'))}">
           <button type="button" class="modbtn${modifier?.kind === 'percent' ? ' on' : ''}" data-modtoggle="percent" aria-pressed="${modifier?.kind === 'percent'}">${escapeHtml(t('cam_percent_off_suffix'))}</button>
           ${modifier?.kind === 'percent' ? `<label class="pad-mod-field"><span class="sr-only">${escapeHtml(t('cam_percent_off'))}</span><input type="number" inputmode="numeric" min="1" max="95" data-mod-value value="${modifier.pct ?? ''}" placeholder="20"></label>` : ''}
@@ -3025,6 +3033,8 @@ export default {
     let typedAhead = null;
     /** The package text reading under way on the name sheet, if any (togglePackText). */
     let wordsRead = null; // the reading under way for this press
+    let tagCents = null; // the price the phone read off a tag while the pad is open
+    let stopTag = null;
     let packWords = null; // { code, done, stop }: the words around a barcode just read, for when nobody knows it
     let wordsFor = null; // { code, cents }: the barcode whose package the next press reads
     let fixing = null; // { scanId, code, cents }: the answer whose name is being put right
@@ -3745,6 +3755,7 @@ export default {
     function setState(next) {
       if (cam.dataset.state !== next) stateEnteredAt = Date.now();
       cam.dataset.state = next;
+      if (next !== 'asking') stopTagWatch();
       syncBars();
       const sheetUp = next === 'result' || next === 'choosing' || next === 'asking' || next === 'texting';
       if (camBar) camBar.inert = sheetUp;
@@ -4958,7 +4969,45 @@ export default {
        shop object that built it rather than to the row's own text. */
     let shopList = [];
 
+    /*
+     * The thing says what it is, the tag says what it costs (docs/decisions.md): while the pad waits for a price and
+     * nothing is typed, the phone looks for a price tag and offers what it reads. The first key ends it, so a price
+     * is never changed or offered under a shopper who is typing.
+     */
+    function stopTagWatch() {
+      stopTag?.();
+      stopTag = null;
+      tagCents = null;
+      paintTagOffer();
+    }
+    function paintTagOffer() {
+      const el = slot.querySelector('[data-pad-tag]');
+      // A tag's "3 for $5" is offered as the price of one, so with a multi-buy on it would be shared out twice.
+      const html = padModifier?.kind === 'nfor' ? '' : tagOfferHtml(tagCents, stopTag !== null);
+      if (el && el.innerHTML !== html) el.innerHTML = html;
+    }
+    async function startTagWatch() {
+      stopTagWatch();
+      const mine = padItem;
+      // One picture is read at a time: the words around an unknown barcode finish first.
+      await packWords?.done;
+      if (dead || padItem !== mine || padBuffer || stopTag || cam.dataset.state !== 'asking' || cam.dataset.camera !== 'live') return;
+      stopTag = watchTag({
+        reader: packTextReader({ tickMs: TAG_LOOK_MS, firstMs: TAG_LOOK_MS, digits: true }),
+        onPrice: (cents) => {
+          if (dead || padItem !== mine || padBuffer || cam.dataset.state !== 'asking') return;
+          tagCents = cents;
+          stopTag = null;
+          track('tag_price_offered', { cents, kind: mine?.pendingScan?.kind ?? (mine?.distPrice ? 'answer' : 'other') });
+          paintTagOffer();
+        },
+        onEnd: () => { stopTag = null; paintTagOffer(); },
+      });
+      paintTagOffer();
+    }
+
     function paintPad() {
+      if (padBuffer) stopTagWatch();
       const amountEl = slot.querySelector('.pad-amount');
       if (amountEl) {
         amountEl.innerHTML = padAmountHtml(padBuffer, FLAGS.centsFirstPad);
@@ -5102,6 +5151,7 @@ export default {
         padItem?.pendingScan ? effectiveAlt(effectivePriceCents(padCents(padBuffer), padModifier)) : null,
         FLAGS.centsFirstPad,
         padLive(),
+        padModifier?.kind === 'nfor' ? '' : tagOfferHtml(tagCents, stopTag !== null),
       );
     }
 
@@ -5118,6 +5168,7 @@ export default {
         proceed(item, scanShelfCents);
         return;
       }
+      stopTagWatch();
       padItem = item;
       padBuffer = '';
       padModifier = null;
@@ -5126,6 +5177,7 @@ export default {
       setState('asking');
       slot.innerHTML = padHtml();
       mounted();
+      void startTagWatch();
     }
 
     /**
@@ -6318,7 +6370,7 @@ export default {
 
       const btn = e.target.closest('[data-act]');
       if (!btn) return;
-      const act = btn.dataset.act;
+      let act = btn.dataset.act;
 
       /*
        * The grabber, pressed. Keyboard only, and the guard is the reason.
@@ -6450,6 +6502,14 @@ export default {
       // this is pressed. No debounce, no auto-submit on a pause. Row 43:
       // sends the effective price under any active modifier, not the typed
       // sticker number.
+      // The tag's price goes in as if it had been typed, and with nothing else to set it is checked at once.
+      if (act === 'pad-tag' && tagCents !== null && padModifier?.kind !== 'nfor') {
+        track('tag_price_used', { cents: tagCents });
+        padBuffer = FLAGS.centsFirstPad ? String(tagCents) : (tagCents / 100).toFixed(2);
+        paintPad();
+        if (padModifier) return;
+        act = 'pad-confirm';
+      }
       if (act === 'pad-confirm') {
         const typedCents = padCents(padBuffer);
         const cents = effectivePriceCents(typedCents, padModifier);
@@ -7924,6 +7984,7 @@ export default {
       listeners.abort();
       textMatch?.stop();
       unsub();
+      stopTagWatch();
       eye?.stop();
       stopCamera(stream);
       stopWords();

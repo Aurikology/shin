@@ -137,3 +137,12 @@ test('the eye is wired: the reader asks zxing for errors, and the camera and eye
   assert.match(camera, /onUnreadable/, 'the camera never tells the screen about an unreadable barcode');
   assert.match(attach, /onUnreadable/, 'eye-attach.js drops the unreadable signal before the screen hears it');
 });
+
+test('a square code nobody could read is not a barcode to tell the shopper about (D-401)', async () => {
+  const { toUnreadable } = await import('../src/eye/barcode.ts');
+  const at = (x: number) => ({ x, y: x });
+  const position = { topLeft: at(0), topRight: at(9), bottomLeft: at(0), bottomRight: at(9) } as never;
+  const failed = (format: string, text: string) => ({ isValid: false, format, text, position }) as never;
+  assert.deepEqual(toUnreadable([failed('DataMatrix', ''), failed('QRCode', 'x'), failed('MicroQRCode', '12')]), []);
+  assert.deepEqual(toUnreadable([failed('DataMatrix', ''), failed('EAN13', DAMAGED)]).map((s) => s.value), [DAMAGED], 'a damaged shop barcode must still be told');
+});

@@ -4,6 +4,9 @@
  * camera, a fake on-phone text reader (window.__words is what it "reads") and a fake Claude behind the real server.
  * Prints one line per step and exits 1 if any is wrong. Screenshots to OUT.
  *
+ *   UNTIL=tag stops after the price pad and the tag, for a quick look at one more phone size.
+ *   TALL=844 gives the app's own height; without it the page is as short as in Safari.
+ *
  *   PLAYWRIGHT_DIR=<folder holding node_modules/playwright> [LANG_=fr] [SCHEME=dark] OUT=<dir> node scripts/words-walk.mjs
  *
  * NOT a phone: how well a real phone reads a real shelf only a build can show.
@@ -72,7 +75,7 @@ const check = (name, ok, got = '') => { if (!ok) bad += 1; console.log(`${ok ? '
 const errs = [];
 const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
 try {
-  const ctx = await b.newContext({ ...devices[process.env.DEVICE ?? 'iPhone 13'], permissions: ['camera'], locale: lang === 'fr' ? 'fr-CA' : 'en-CA', colorScheme: process.env.SCHEME ?? 'light' });
+  const ctx = await b.newContext({ ...devices[process.env.DEVICE ?? 'iPhone 13'], ...(process.env.TALL ? { viewport: { width: Number(process.env.WIDE ?? 390), height: Number(process.env.TALL) } } : {}), permissions: ['camera'], locale: lang === 'fr' ? 'fr-CA' : 'en-CA', colorScheme: process.env.SCHEME ?? 'light' });
   await ctx.addInitScript(() => {
     window.__words = [];
     // Every line the camera says, from its first moment; the picture comes up slowly, as on a phone asking permission.
@@ -81,7 +84,8 @@ try {
     const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => setTimeout(r, 900)); return open(c); };
     window.__tall = 50; // how tall the letters are in the picture
-    const lines = () => window.__words.map((text, i) => ({ text, boundingBox: { left: 10, right: 300, top: 40 + i * 60, bottom: 40 + window.__tall + i * 60 } }));
+    // A line written `[words, height]` is that tall: the price on a tag is bigger than the rest of it.
+    const lines = () => { let top = 40; return window.__words.map((w) => { const [text, tall] = Array.isArray(w) ? w : [w, window.__tall]; const b = { left: 10, right: 300, top, bottom: top + tall }; top += Math.max(60, tall + 20); return { text, boundingBox: b }; }); };
     window.Capacitor = {
       getPlatform: () => 'ios',
       isPluginAvailable: (n) => ['TextRecognition', 'Filesystem', 'Haptics'].includes(n),
@@ -150,6 +154,36 @@ try {
   check('the fixed name is priced', /Air Max 95/.test(await text('[data-dist-name]') ?? ''), await text('[data-dist-name]'));
   check('the fix is free', await used() === 1, await used());
   check('Past scans has the item once, under the right name', JSON.stringify(await p.evaluate(async () => (await import('/js/store.js')).get().history.map((h) => h.query?.text))) === '["Nike Air Max 95 shoes"]', await p.evaluate(async () => (await import('/js/store.js')).get().history.map((h) => h.query?.text)));
+  // The thing says what it is, the tag says what it costs: the pad offers the price the phone reads off the tag.
+  const asked = asks;
+  const addPrice = async () => { await p.locator('[data-act="dist-price"]:visible').first().click(); return until('asking'); };
+  const tag = () => see(['AIR MAX 95', 40], ['$159.99', 120], ['REG $189.99', 40]);
+  await addPrice(); await p.waitForTimeout(1500);
+  check('the shoe box itself offers no price, and the pad says to point at the tag', await p.locator('.pad-tag-use').count() === 0 && await p.locator('.pad-tag-look').count() === 1);
+  const top = () => p.evaluate(() => Math.round(document.querySelector('.padsheet').getBoundingClientRect().top));
+  const sheetAt = await top();
+  await shot('4c-pad');
+  const keyTop = () => p.evaluate(() => Math.round(document.querySelector('.padsheet [data-pad="1"]').getBoundingClientRect().top));
+  const keysAt = await keyTop();
+  await tag();
+  check('the tag in view offers its price', /159[.,]99/.test(await text('.pad-tag-use') ?? ''), await text('.pad-tag-use'));
+  check('nothing moves when it does', await keyTop() === keysAt && await top() === sheetAt, [keysAt, await keyTop(), sheetAt, await top()]);
+  check('and the whole pad is still on the screen', await p.evaluate(() => { const s = document.querySelector('.padsheet').getBoundingClientRect(); const b = document.querySelector('.padsheet .key-confirm').getBoundingClientRect(); return s.top >= 0 && b.bottom <= innerHeight; }), await p.evaluate(() => [innerHeight, document.querySelector('.padsheet .key-confirm').getBoundingClientRect().bottom]));
+  check('nothing is filled in before it is pressed', await p.locator('.pad-amount.is-empty').count() === 1);
+  await shot('4d-pad-tag');
+  await p.locator('.padsheet [data-pad="1"]').click(); await p.waitForTimeout(1500);
+  check('typing takes the offer away for good', await p.locator('.pad-tag-use').count() === 0);
+  await p.locator('[data-act="pad-skip"]').click(); await until('result');
+  await addPrice();
+  await p.locator('.pad-tag-use').click({ timeout: 5000 }).catch(() => {});
+  check('one press judges the price', await until('result', 5000), await state());
+  await p.waitForTimeout(900);
+  check('against the tag', /159[.,]99/.test(await text('.v-price') ?? ''), await text('.v-price'));
+  check('reading a tag asks Claude nothing', asks === asked, asks - asked);
+  await shot('4e-judged');
+  if (process.env.UNTIL === 'tag') { check('no page errors', errs.length === 0, errs); throw new Error('stopped here on purpose'); }
+  filed.length = 0; // pressed by the shopper, so filed as theirs; the next check is about a price nobody pressed
+
   await home();
 
   await see('CARA CARA ORANGES', '$1.58 LB', 'Reg $2.99'); await press();
@@ -290,7 +324,7 @@ try {
   await shot('11-paywall');
   check('no page errors', errs.length === 0, errs);
 } catch (e) {
-  bad += 1; console.log('FAIL walk stopped:', e.message.slice(0, 400), errs);
+  if (e.message !== 'stopped here on purpose') { bad += 1; console.log('FAIL walk stopped:', e.message.slice(0, 400), errs); }
 } finally { await b.close(); server.close(); }
 console.log(bad ? `${bad} wrong` : 'all right');
 process.exit(bad ? 1 : 0);

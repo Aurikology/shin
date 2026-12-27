@@ -3641,3 +3641,25 @@ It holds the deploy lock, so a round and the test of a push never overlap: a pus
 live lists are still run once after the push.
 
 **Reverses if:** Jamin withdraws it, or a round is ever seen to slow the live server or reach its data.
+
+## The thing says what it is, the tag says what it costs
+**Date:** 2026-12-27 · **Status:** active, not yet seen on a real iPhone
+
+It needs both the product and its price in as few touches as possible, because an answer without the price in front of the
+shopper is no verdict. Jamin asked whether people should scan the price tag instead of the barcode ("just a suggestion ... could be
+completely wrong"), and gave the freedom to design.
+
+**Tried:** 166 real shelf tag photos from Open Prices. The product's own barcode can be read on 15% of tags (most carry the store's
+own number). The words name the product on 64% and hold the right price on 67%. So a tag is a good place to read the price and a poor
+place to learn the product. **Picked:** scan or read the thing as now; while the price pad is open the phone looks for a price in view
+and offers it as one button, "Use $4.99 from the tag". Nothing is filled in by itself and nothing leaves the phone. When it speaks
+it is right about 9 times in 10 (35 of 39 on tags held back from tuning), and it stays silent on about half. A different text reader
+was used for that test than the one on the phone.
+
+**Not picked:** tag instead of barcode (loses the product on most tags), one picture holding both (they are rarely in one frame),
+filling the price in without a press (1 in 10 would be a wrong price judged), sending the picture (ruled out).
+
+**Cost and growth:** none per scan; it runs on the phone for at most 30 seconds.
+
+**Reverses if:** on real phones the offered price is changed after being used more than about 1 time in 10, or fewer than 1 in 10 pads
+that show an offer use it (`tag_price_offered`, `tag_price_used`).
