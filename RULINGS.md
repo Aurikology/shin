@@ -909,6 +909,11 @@ more". · 2026-12-27 · *"you know the scope of your work is all encompassing ri
 and so much more"* · log: none
 Retired wording: none
 Governs: how a session works
+### One mistake means looking for the others
+When something turns out to be wrong, the question is what else could be wrong the same way, and all of it is checked, not only the
+one that was caught. · 2026-12-27 · *"if you got this wrong, what else could you have gotten wrong"* · log: none
+Retired wording: none
+Governs: how a session works
 ### Nothing is reported to Jamin before it is thoroughly checked
 Build it, run the checks, and make sure everything works before reporting. A report on something not very
 thoroughly checked wastes Jamin's time. This holds most for work that is prone to failure, complex to build or

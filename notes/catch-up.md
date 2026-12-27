@@ -18,8 +18,9 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### To do
 - **Jamin, a build 23 from main:** shoppers still have the first store version, and build 22 has none of the phone-side fixes since. The server-side fixes below reach everyone without a build.
-- **Jamin, your word on three things:** (1) may a price typed by one shopper help the next one before three phones agree? (2) should the server follow
-  GitLab as well, so Aurik's pushes go live when Jamin's PC is off (it needs a read-only key made in your account)? (3) Kroger's terms for commercial use.
+- **Jamin, your word on these:** (1) may a price typed by one shopper help the next one before three phones agree? (2) should the server follow
+  GitLab as well, so Aurik's pushes go live when Jamin's PC is off (it needs a read-only key made in your account)? (3) Kroger's terms for commercial use. And from Aurik: when a
+  member price is printed bigger than the regular one, should the pad still offer it?
 - **Aurik, two screen ideas, yours to take or leave:** a first visit with nothing to scan could offer "Nothing handy? Try one", and a saved item could come
   back with its price on the next open. Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
 - **On a real iPhone, next build:** press Check price on something with a paper price tag in view. The pad should offer "Use $4.99 from the tag".
