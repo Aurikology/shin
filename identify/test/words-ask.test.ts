@@ -241,6 +241,7 @@ test('the answers that called an unheard-of brand Pop Mart, as Claude gave them 
   assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Moobin Series 3 blind box' }, box), ['Mooblins', 'Series 3 blind box', true]);
   assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Blind Box figure' }, box), ['Mooblins', 'Blind Box figure', true]);
   assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Labubu Monsters blind box' }, box), ['Mooblins', 'blind box', true]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Moobin' }, ['MOOBLINS', 'Series 3', 'Collectible blind box']), ['Mooblins', 'Collectible blind box', true], 'a name made up whole');
   assert.deepEqual(called({ brand: 'POP MART', brand_as_read: 'POP MART', name: 'Molly Moobubbles Blind Box' }, box), [null, 'Blind Box', false], 'it said it read a brand that is not there');
   // What must not change: a misread letter, a short form, a line of a maker it knows, a brand told from a model number.
   assert.deepEqual(called({ brand: 'Quaker', brand_as_read: 'OUAKER', name: 'Instant Oatmeal' }, ['OUAKER', 'INSTAN OATMEA']), ['Quaker', 'Instant Oatmeal', false]);

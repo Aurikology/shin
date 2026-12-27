@@ -1886,7 +1886,10 @@ async function wordsAnswer(
     const scanId = recordScan({ ...row, source: 'claude_words', outcome: 'refused', failureClass: words.name !== null && why === 'unknown' ? 'no_price' : MISS_CLASS[why], latencyMs: Date.now() - startedAt });
     return { status: 200, body: { outcome: 'unclear', why, words, prefill: label || words.brand || '', ...(scanId === null ? {} : { scanId }) } };
   }
-  const named = [label, words.size].filter(Boolean).join(' ');
+  // "iPhone 17 256GB" already says its size.
+  const sizeInName = [...(words.size ?? '').replace(/\s/g, '')].map((c) => c.replace(/[\\^$.*+?()[\]{}|\/]/, '\\$&')).join('\\s*');
+  const saysSize = sizeInName !== '' && new RegExp(`(?<![\\d.,])${sizeInName}(?![\\p{L}\\p{N}])`, 'iu').test(label);
+  const named = words.size && !saysSize ? `${label} ${words.size}`.trim() : label;
   // A price typed for the thing itself is never set against a price for one pound: "Great price!" on $1.58 a pound beside a bag.
   const typedCents = range.per === null || posted.shelfPriceCents === words.tag?.cents ? posted.shelfPriceCents : undefined;
   const shopper = shopperFrom(typedCents ?? words.tag?.cents, posted.thresholds);

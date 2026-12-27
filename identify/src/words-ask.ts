@@ -98,13 +98,13 @@ export const WORDS_SYSTEM =
   'Several kinds of goods with no brand, size or price ("CEREAL", "BREAKFAST", "GRANOLA BARS") are an aisle sign: "unclear", "not_for_sale". ' +
   'One name with one size ("HONEY PUFFS", "CEREAL", "400 g") is one package, never a sign and never "several", even when you do not know the name: price that kind of thing. ' +
   'A package with a few words from its neighbours mixed in is still that one package, and a price tag is for its one product. ' +
-  'brand_as_read is the brand or maker name exactly as the camera read it, letter for letter, or null when none was read: never a brand that is not in the text. ' +
+  'brand_as_read is the brand or maker name exactly as the camera read it, letter for letter, or null when none was read. ' +
   'A brand you have never heard of stays that brand: never swap it for a famous one that sells the same kind of thing. Correct a brand only when a letter or two were misread ("HE1NZ" is Heinz). ' +
   'brand_unknown is true only when a brand or maker name was clearly read and you have never heard of it; false for a brand you know, a store brand, and when no brand was read. ' +
-  'With an unknown brand, still name the kind of thing and price what such things usually sell for. ' +
+  'With an unknown brand, still name the kind of thing in the words that were read ("Blind box", "Mystery figure") and price what such things usually sell for: "unclear" is only for when no word says what it is. ' +
   'A set, model or item number is not a name: unless you are certain which product carries that number, never name one from it; use the words that were read ("City set") and what is "kind". ' +
   'name is the short name a shopper would use for the thing, spelled correctly, without the brand and without the size. ' +
-  'brand is the brand, or null when the text does not support one. When what is "unclear" because only a brand is clear, still give the brand. ' +
+  'brand is the brand, also when only its product line or model number was read ("IPHONE" is Apple), or null when the text does not support one. When what is "unclear" because only a brand is clear, still give the brand. ' +
   'grocery is true for food, drink, and the cleaning, paper, pet and personal care things a grocery store sells. ' +
   'size is a size or count that was read, with its unit, or null. Never guess a size. ' +
   'When the text gives how many are in the pack or case ("12 cans", "24 x 330 mL", "6 pack"), the shopper is buying the whole pack: ' +
@@ -321,9 +321,16 @@ function wasRead(said: string, lines: readonly string[]): boolean {
   return off > 0 && pieces.some((p) => p.length >= 4 && lettersApart(p, want) <= off);
 }
 
-/** A name without the proper words nobody read: "Molly Moobubbles Blind Box" off a box that says "BLIND BOX". */
-const onlyRead = (name: string, lines: readonly string[]): string | null =>
-  name.split(' ').filter((w) => !/^[^\p{L}]*\p{Lu}/u.test(w) || wasRead(w, lines)).join(' ').trim() || null;
+/**
+ * A name without the proper words nobody read: "Molly Moobubbles Blind Box" off a box that says "BLIND BOX". When none is
+ * left ("Moobin"), the longest line that is not the brand says what the thing is ("Collectible blind box").
+ */
+function onlyRead(name: string, brand: string | null, lines: readonly string[]): string | null {
+  const kept = name.split(' ').filter((w) => !/^[^\p{L}]*\p{Lu}/u.test(w) || wasRead(w, lines)).join(' ').trim();
+  if (/\p{L}{3}/u.test(kept)) return kept;
+  const line = lines.filter((l) => !/\d/.test(l) && /\p{L}{3}/u.test(l) && !(brand !== null && plain(l).includes(plain(brand)))).sort((a, b) => b.length - a.length)[0];
+  return line ? line.charAt(0).toUpperCase() + line.slice(1).toLowerCase() : null;
+}
 
 /**
  * The brand and name to show. Claude may correct a misread letter ("HE1NZ"), spell out a short form ("COKE") or tell a
@@ -334,7 +341,7 @@ function whatToCall(name: string | null, brand: string | null, asRead: string | 
   const readIt = asRead !== null && wasRead(asRead, lines);
   if (brand === null) return { name, brand: unknown && readIt ? tidyBrand(asRead) : null, unknown };
   if (asRead === null || wasRead(brand, lines)) return { name, brand: unknown ? tidyBrand(brand) : brand, unknown };
-  if (!readIt) return { name: name && onlyRead(name, lines), brand: null, unknown: false };
+  if (!readIt) return { name: name && onlyRead(name, null, lines), brand: null, unknown: false };
   const said = plain(brand);
   const read = plain(asRead);
   // "PLAYSTATION", by Sony: the name says it too, so it is a line Claude knows. "MOOBLINS" was in no word of the name.
@@ -342,7 +349,7 @@ function whatToCall(name: string | null, brand: string | null, asRead: string | 
   if (knows) return { name, brand: unknown ? tidyBrand(brand) : brand, unknown };
   // "WH-1000XM5", "501": a model number, not a brand. The maker Claude knows it by stays, and the number goes in the name.
   if (/\d/.test(asRead)) return { name: name && `${asRead} ${name}`, brand, unknown };
-  return { name: name && onlyRead(name, lines), brand: tidyBrand(asRead), unknown: true };
+  return { name: name && onlyRead(name, asRead, lines), brand: tidyBrand(asRead), unknown: true };
 }
 
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
@@ -388,7 +395,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words7-fr' : 'words7', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words8-fr' : 'words8', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */
