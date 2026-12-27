@@ -229,7 +229,41 @@ test('a brand is one that was read, never a famous one Claude thought of', () =>
   assert.equal(brand({ brand: 'LG', brand_as_read: 'LG', brand_unknown: false }, ['LG', 'TV']), 'LG', 'a brand it knows keeps its own spelling');
   assert.equal(brand({ brand: 'DEWALT', brand_as_read: 'DEWALT', brand_unknown: false }, ['DEWALT']), 'DEWALT');
   assert.equal(brand({ brand: 'Sony', brand_as_read: null, brand_unknown: false }, ['WH-1000XM5']), 'Sony', 'a brand told from a model number stays');
-  assert.equal(brand({ brand: 'Zorvella', brand_as_read: 'NOT THERE', brand_unknown: true }, ['LIP OIL']), 'Zorvella', 'words that were not read replace nothing');
+  assert.equal(brand({ brand: 'Zorvella', brand_as_read: 'NOT THERE', brand_unknown: true }, ['LIP OIL']), null, 'a brand said to be read that was not');
+});
+
+test('the answers that called an unheard-of brand Pop Mart, as Claude gave them live', () => {
+  const called = (over: object, lines: string[]) => {
+    const got = readWordsAnswer({ ...CARTON, size: null, unit: 'one', brand_unknown: false, ...over }, lines, 'CAD', 1e6);
+    return [got?.brand, got?.name, got?.brandUnknown];
+  };
+  const box = ['MOOBLINS', 'BLIND BOX', 'SERIES 3'];
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Moobin Series 3 blind box' }, box), ['Mooblins', 'Series 3 blind box', true]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Blind Box figure' }, box), ['Mooblins', 'Blind Box figure', true]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Labubu Monsters blind box' }, box), ['Mooblins', 'blind box', true]);
+  assert.deepEqual(called({ brand: 'POP MART', brand_as_read: 'POP MART', name: 'Molly Moobubbles Blind Box' }, box), [null, 'Blind Box', false], 'it said it read a brand that is not there');
+  // What must not change: a misread letter, a short form, a line of a maker it knows, a brand told from a model number.
+  assert.deepEqual(called({ brand: 'Quaker', brand_as_read: 'OUAKER', name: 'Instant Oatmeal' }, ['OUAKER', 'INSTAN OATMEA']), ['Quaker', 'Instant Oatmeal', false]);
+  assert.deepEqual(called({ brand: 'Quaker', brand_as_read: 'QUAKER', name: 'Instant Oatmeal' }, ['OUAKER', 'INSTAN OATMEA']), ['Quaker', 'Instant Oatmeal', false]);
+  assert.deepEqual(called({ brand: 'Heinz', brand_as_read: 'HEINZ', name: 'Tomato Ketchup' }, ['HE1NZ', 'TOMATO KETCHUP']), ['Heinz', 'Tomato Ketchup', false]);
+  assert.deepEqual(called({ brand: 'Coca-Cola', brand_as_read: 'C0CA-C0LA', name: 'Cola' }, ['C0CA-C0LA']), ['Coca-Cola', 'Cola', false]);
+  assert.deepEqual(called({ brand: 'Coca-Cola', brand_as_read: 'COKE', name: 'Cola' }, ['COKE']), ['Coca-Cola', 'Cola', false]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'LABUBU', name: 'Labubu The Monsters blind box' }, ['LABUBU', 'BLIND BOX']), ['Pop Mart', 'Labubu The Monsters blind box', false]);
+  assert.deepEqual(called({ brand: 'Sony', brand_as_read: 'WH-1000XM5', name: 'Wireless noise-cancelling headphones' }, ['WH-1000XM5', 'WIRELESS HEADPHONES']), ['Sony', 'WH-1000XM5 Wireless noise-cancelling headphones', false]);
+  assert.deepEqual(called({ brand: "Levi's", brand_as_read: '501', name: 'Original jeans' }, ['501 ORIGINAL', 'W32 L32']), ["Levi's", '501 Original jeans', false]);
+  assert.deepEqual(called({ brand: 'Apple', brand_as_read: 'IPHONE', name: 'iPhone 17' }, ['IPHONE 17', '256GB']), ['Apple', 'iPhone 17', false]);
+  assert.deepEqual(called({ brand: 'Amazon Kindle', brand_as_read: 'KINDLE', name: 'Paperwhite e-reader' }, ['KINDLE', 'PAPERWHITE']), ['Amazon Kindle', 'Paperwhite e-reader', false]);
+  assert.deepEqual(called({ brand: 'Nike', brand_as_read: 'AIR FORCE 1', name: "Air Force 1 '07 sneakers" }, ["AIR FORCE 1 '07"]), ['Nike', "Air Force 1 '07 sneakers", false]);
+  assert.deepEqual(called({ brand: 'Nike', brand_as_read: null, name: 'Air Max 90 Shoes' }, ['AIR MAX 90']), ['Nike', 'Air Max 90 Shoes', false]);
+});
+
+test('one name with one size is never called a shelf or a sign', () => {
+  const why = (over: object, lines: string[]) => readWordsAnswer({ ...CARTON, what: 'unclear', name: null, brand: null, low_cents: null, high_cents: null, ...over }, lines, 'CAD', 1e6)?.why;
+  assert.equal(why({ why_unclear: 'several', size: '400 g' }, ['HONEY ZORBS', 'CEREAL', '400 g']), 'unknown');
+  assert.equal(why({ why_unclear: 'several', size: null }, ['CEREAL', 'GRANOLA BARS']), 'several');
+  assert.equal(why({ why_unclear: 'not_for_sale', size: null }, ['EXIT 42']), 'not_for_sale');
+  assert.equal(why({ why_unclear: 'several', size: '24ct' }, ['BANANAS 1.99', 'EGGS 24CT 7.49', 'MILK 2% 5.89', 'BREAD 3.49']), 'several', 'a flyer');
+  assert.equal(why({ why_unclear: 'several', size: '12 oz' }, ['COFFEE 12 oz', 'TEA', 'SOUP', 'BAGEL', 'WRAP']), 'several');
 });
 
 test('a receipt is several things, known without asking Claude', async () => {

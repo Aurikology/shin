@@ -96,8 +96,9 @@ export const WORDS_SYSTEM =
   '"unreadable" when the letters are too scrambled or too few to make out what they say; "unknown" when it is something for sale, or a brand, but you cannot tell what. ' +
   'It is "none" when what is "product" or "kind". A receipt or a menu is always "unclear" and "several", even when its items are easy to name. ' +
   'Several kinds of goods with no brand, size or price ("CEREAL", "BREAKFAST", "GRANOLA BARS") are an aisle sign: "unclear", "not_for_sale". ' +
+  'One name with one size ("HONEY PUFFS", "CEREAL", "400 g") is one package, never a sign and never "several", even when you do not know the name: price that kind of thing. ' +
   'A package with a few words from its neighbours mixed in is still that one package, and a price tag is for its one product. ' +
-  'brand_as_read is the brand or maker name exactly as the camera read it, letter for letter, or null when none was read. ' +
+  'brand_as_read is the brand or maker name exactly as the camera read it, letter for letter, or null when none was read: never a brand that is not in the text. ' +
   'A brand you have never heard of stays that brand: never swap it for a famous one that sells the same kind of thing. Correct a brand only when a letter or two were misread ("HE1NZ" is Heinz). ' +
   'brand_unknown is true only when a brand or maker name was clearly read and you have never heard of it; false for a brand you know, a store brand, and when no brand was read. ' +
   'With an unknown brand, still name the kind of thing and price what such things usually sell for. ' +
@@ -302,24 +303,46 @@ function lettersApart(a: string, b: string): number {
   return row[b.length]!;
 }
 
-/** "TRUNKLEBY'S" as "Trunkleby's". Short names stay as printed ("LG", "HP"). */
+/** "TRUNKLEBY'S" as "Trunkleby's". Short names and numbers stay as printed ("LG", "RTX 5090"). */
 const tidyBrand = (s: string): string =>
-  s.length > 3 && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, gap: string, c: string) => gap + c.toUpperCase()) : s;
+  s.length > 3 && !/\d/.test(s) && s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, gap: string, c: string) => gap + c.toUpperCase()) : s;
+
+/** Letters and digits only, with the digits a camera reads for letters ("HE1NZ") put back. */
+const LOOKALIKE: Readonly<Record<string, string>> = { '0': 'o', '1': 'i', '3': 'e', '5': 's', '8': 'b' };
+const plain = (s: string): string => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase().replace(/[01358]/g, (c) => LOOKALIKE[c]!);
+
+/** Was this word or name in what the camera read, give or take a misread letter? */
+function wasRead(said: string, lines: readonly string[]): boolean {
+  const want = plain(said);
+  if (want === '') return false;
+  const pieces = lines.flatMap((l) => [l, ...l.split(/[^\p{L}\p{N}]+/u)]).map(plain);
+  if (pieces.includes(want) || (want.length >= 4 && plain(lines.join('')).includes(want))) return true;
+  const off = want.length >= 8 ? 2 : want.length >= 4 ? 1 : 0;
+  return off > 0 && pieces.some((p) => p.length >= 4 && lettersApart(p, want) <= off);
+}
+
+/** A name without the proper words nobody read: "Molly Moobubbles Blind Box" off a box that says "BLIND BOX". */
+const onlyRead = (name: string, lines: readonly string[]): string | null =>
+  name.split(' ').filter((w) => !/^[^\p{L}]*\p{Lu}/u.test(w) || wasRead(w, lines)).join(' ').trim() || null;
 
 /**
- * The brand to show. One Claude brought to mind but nobody read is replaced by what was read: "MOOBLINS" came back as
- * Pop Mart, twice, and called a brand it knew (live, 2026-12-26). A misread letter ("HE1NZ") and a longer form of what
- * was read ("COKE", Coca-Cola) keep Claude's spelling.
+ * The brand and name to show. Claude may correct a misread letter ("HE1NZ"), spell out a short form ("COKE") or tell a
+ * brand from a model number. It may not put a famous brand in the place of one it has not heard of: "MOOBLINS" came back
+ * as Pop Mart, called a brand it knew, and once as a "Pop Mart" it said it had read (live, 2026-12-26).
  */
-function brandToShow(brand: string | null, asRead: string | null, unknown: boolean, lines: readonly string[]): string | null {
-  const plain = (s: string): string => s.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
-  const all = plain(lines.join(''));
-  const read = asRead === null ? '' : plain(asRead);
-  if (read === '' || !all.includes(read)) return unknown && brand !== null ? tidyBrand(brand) : brand;
-  if (brand === null) return unknown ? tidyBrand(asRead!) : null;
+function whatToCall(name: string | null, brand: string | null, asRead: string | null, unknown: boolean, lines: readonly string[]): { name: string | null; brand: string | null; unknown: boolean } {
+  const readIt = asRead !== null && wasRead(asRead, lines);
+  if (brand === null) return { name, brand: unknown && readIt ? tidyBrand(asRead) : null, unknown };
+  if (asRead === null || wasRead(brand, lines)) return { name, brand: unknown ? tidyBrand(brand) : brand, unknown };
+  if (!readIt) return { name: name && onlyRead(name, lines), brand: null, unknown: false };
   const said = plain(brand);
-  const same = all.includes(said) || said[0] === read[0] || lettersApart(said, read) <= 2;
-  return same ? (unknown ? tidyBrand(brand) : brand) : tidyBrand(asRead!);
+  const read = plain(asRead);
+  // "PLAYSTATION", by Sony: the name says it too, so it is a line Claude knows. "MOOBLINS" was in no word of the name.
+  const knows = said.slice(0, 2) === read.slice(0, 2) || said.includes(read) || lettersApart(said, read) <= 2 || (name !== null && plain(name).includes(read));
+  if (knows) return { name, brand: unknown ? tidyBrand(brand) : brand, unknown };
+  // "WH-1000XM5", "501": a model number, not a brand. The maker Claude knows it by stays, and the number goes in the name.
+  if (/\d/.test(asRead)) return { name: name && `${asRead} ${name}`, brand, unknown };
+  return { name: name && onlyRead(name, lines), brand: tidyBrand(asRead), unknown: true };
 }
 
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
@@ -328,11 +351,12 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   const o = raw as Record<string, unknown>;
   if (o.what !== 'product' && o.what !== 'kind' && o.what !== 'unclear') return null;
   if (o.confidence !== 'low' && o.confidence !== 'medium' && o.confidence !== 'high') return null;
-  const name = text(o.name, 80);
-  const brand = brandToShow(text(o.brand, 40), text(o.brand_as_read, 40), o.brand_unknown === true, lines);
+  const { name, brand, unknown } = whatToCall(text(o.name, 80), text(o.brand, 40), text(o.brand_as_read, 40), o.brand_unknown === true, lines);
   if (o.what === 'unclear' || name === null) {
     const why = typeof o.why_unclear === 'string' && WHYS.has(o.why_unclear) ? (o.why_unclear as MissWhy) : 'unknown';
-    return nothingPriced(why, brand);
+    // A few words with one size and no list of prices are one package, never a shelf or a sign: "HONEY ZORBS, CEREAL, 400 g" (2026-12-26).
+    const packed = (why === 'several' || why === 'not_for_sale') && lines.length <= 4 && (lines.join(' ').match(/\d[.,]\d{2}(?!\d)/g) ?? []).length < 2 && sizeWasRead(text(o.size, 40) ?? '', lines);
+    return nothingPriced(packed ? 'unknown' : why, brand);
   }
   const readSize = text(o.size, 40);
   const size = readSize !== null && sizeWasRead(readSize, lines) ? readSize : null;
@@ -360,11 +384,11 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   const range = low !== null && high !== null && low <= high
     ? { lowCents: Math.max(1, Math.round(low * scale)), highCents: Math.max(1, Math.round(high * scale)), currency, unit: scale !== 1 ? (per === '100g' ? '100 g' : `1 ${per}`) : rangeUnit, per, confidence: o.confidence as RangeConfidence }
     : null;
-  return { what: o.what, why: range === null ? 'unknown' : null, brandUnknown: o.brand_unknown === true && brand !== null, name, brand, grocery: o.grocery === true, size, tag, range };
+  return { what: o.what, why: range === null ? 'unknown' : null, brandUnknown: unknown && brand !== null, name, brand, grocery: o.grocery === true, size, tag, range };
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words6-fr' : 'words6', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words7-fr' : 'words7', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */
