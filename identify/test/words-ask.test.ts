@@ -57,6 +57,49 @@ test('the same words are paid for once', async () => {
   assert.equal(monthlyRangeCalls(storePath, now()).calls, 1);
 });
 
+test('a thing named with its price left out is asked once more, and a blank is never kept', async () => {
+  // "LEGO, STAR WARS, 75375, 921 pcs", live 2026-12-26: named, "high", both prices null, and kept that way for every later press.
+  const blank = { ...CARTON, low_cents: null, high_cents: null };
+  const inTurn = (...values: unknown[]) => {
+    const f = fake(CARTON);
+    const send = f.provider.send.bind(f.provider);
+    f.provider.send = (async (req: never) => ({ ...(await send(req)), value: await Promise.resolve(values[Math.min(f.sent.length, values.length) - 1]).then((v) => { if (v instanceof Error) throw v; return v; }) })) as never;
+    return f;
+  };
+  const ask = (f: ReturnType<typeof fake>, storePath: string, more: object = {}) => askWords(['NATREL', '1 L'], 'CA', { provider: f.provider, storePath, ...more });
+
+  const mended = inTurn(blank, CARTON);
+  const kept = store();
+  const got = await ask(mended, kept);
+  assert.ok(got.ok);
+  assert.deepEqual([got.reading.range?.lowCents, mended.sent.length, monthlyRangeCalls(kept, Date.now()).calls], [299, 2, 2], 'both asks are counted');
+  assert.ok((await ask(mended, kept)).ok);
+  assert.equal(mended.sent.length, 2, 'the priced answer is kept');
+
+  const never = inTurn(blank);
+  const empty = store();
+  const none = await ask(never, empty);
+  assert.ok(none.ok);
+  assert.deepEqual([none.reading.name, none.reading.range, none.reading.why, never.sent.length], ['2% milk', null, 'unknown', 2], 'twice at most, and the name is still given');
+  await ask(never, empty);
+  assert.equal(never.sent.length, 4, 'the next press asks again');
+
+  const broke = await ask(inTurn(blank, new Error('socket')), store());
+  assert.ok(broke.ok, 'a second ask that fails leaves the first answer');
+  assert.equal(broke.reading.name, '2% milk');
+
+  let at = Date.parse('2026-12-26T12:00:00Z');
+  const slow = inTurn(blank, CARTON);
+  await ask(slow, store(), { now: () => (at += 6_000) });
+  assert.equal(slow.sent.length, 1, 'no second ask when the first used up the time');
+
+  const sign = inTurn({ ...blank, what: 'unclear', why_unclear: 'not_for_sale', name: null });
+  const signs = store();
+  await ask(sign, signs);
+  await ask(sign, signs);
+  assert.equal(sign.sent.length, 1, 'a sign is an answer, and is kept');
+});
+
 test('no words, no market and a used-up month never call Claude', async () => {
   const { provider, sent } = fake(CARTON);
   assert.deepEqual(await askWords(['12345', '--'], 'CA', { provider, storePath: store() }), { ok: false, reason: 'no_name' });

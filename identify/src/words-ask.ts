@@ -404,8 +404,26 @@ export function wordsCacheKey(lines: readonly string[], market: string, french =
   return JSON.stringify([french ? 'words9-fr' : 'words9', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
-/** One ask. Never throws: every failure is `{ ok: false, reason }`. */
+/** Named, but with no price: "LEGO, STAR WARS, 75375, 921 pcs" was named with high confidence and priced null, about 1 answer in 100 (2026-12-26). */
+const leftBlank = (r: Pick<WordsReading, 'what' | 'range'>): boolean => r.what !== 'unclear' && r.range === null;
+
+/**
+ * One ask, and a second only when the first named the thing and left the price out. Never throws: every failure is
+ * `{ ok: false, reason }`.
+ */
 export async function askWords(rawLines: readonly unknown[], marketCode: string, deps: RangeAskDeps & { french?: boolean } = {}): Promise<WordsAskResult> {
+  const clock = deps.now ?? Date.now;
+  const startedAt = clock();
+  const limit = deps.timeoutMs && deps.timeoutMs > 0 ? deps.timeoutMs : WORDS_TIMEOUT_MS;
+  const first = await askOnce(rawLines, marketCode, deps);
+  const left = limit - (clock() - startedAt);
+  // Both asks share one time limit, so the shopper never waits longer than for one.
+  if (!first.ok || !leftBlank(first.reading) || left < limit / 2) return first;
+  const second = await askOnce(rawLines, marketCode, { ...deps, timeoutMs: left });
+  return second.ok && second.reading.range !== null ? second : first;
+}
+
+async function askOnce(rawLines: readonly unknown[], marketCode: string, deps: RangeAskDeps & { french?: boolean }): Promise<WordsAskResult> {
   const clock = deps.now ?? Date.now;
   const storePath = deps.storePath ?? DEFAULT_RANGE_STORE_PATH;
   const ttl = deps.cacheTtlMs ?? CACHE_TTL_MS;
@@ -424,7 +442,8 @@ export async function askWords(rawLines: readonly unknown[], marketCode: string,
   const key = wordsCacheKey(lines, code, deps.french);
   try {
     const hit = readCachedRange(storePath, key, clock(), ttl);
-    if (hit) return { ok: true, reading: hit.range as unknown as WordsReading, cached: true };
+    const kept = hit ? (hit.range as unknown as WordsReading) : null;
+    if (kept && !leftBlank(kept)) return { ok: true, reading: kept, cached: true };
   } catch {
     // An unreadable cache is a miss.
   }
@@ -490,6 +509,8 @@ export async function askWords(rawLines: readonly unknown[], marketCode: string,
   recordRangeAnswer(storePath, { ...row, model: answeredBy, outcome: checked ? checked.what : 'invalid_json', raw: value ?? null });
   if (!checked) return { ok: false, reason: 'invalid_json' };
   const reading: WordsReading = { ...checked, askedAt, model: answeredBy };
+  // A blank price is never kept: every later press would get the same nothing.
+  if (leftBlank(reading)) return { ok: true, reading, cached: false };
   try {
     writeCachedRange(storePath, key, { askedAt, range: { ...reading } }, clock(), ttl);
   } catch {
