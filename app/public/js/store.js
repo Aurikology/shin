@@ -245,7 +245,9 @@ function migrate(s) {
      `removed` threw in purgeExpired and the whole save read as corrupt; a null in `watchlist` threw on Save. */
   const entries = (list) => (Array.isArray(list) ? list.filter((e) => e && typeof e === 'object' && !Array.isArray(e)) : []);
   const history = entries(s.history).map((h) => (typeof h.id === 'string' ? h : { ...h, id: newId() }));
-  const watchlist = entries(s.watchlist);
+  /* One row per item (2026-12-27): an item removed, saved again and then restored used to be here twice. The first is the newer save. */
+  const held = new Set();
+  const watchlist = entries(s.watchlist).filter((w) => w.id === undefined || (!held.has(w.id) && held.add(w.id)));
   const removed = entries(s.removed);
   const market = s.market && typeof s.market === 'object'
     && typeof s.market.country === 'string' && typeof s.market.currency === 'string'
@@ -543,7 +545,12 @@ export function toggleWatch(entry) {
         ].slice(0, 200),
       };
     }
-    return { ...s, watchlist: [{ ...entry, savedAt: new Date().toISOString() }, ...s.watchlist] };
+    return {
+      ...s,
+      watchlist: [{ ...entry, savedAt: new Date().toISOString() }, ...s.watchlist],
+      // Saved again: it is not a removed item any more, and a Restore must not put a second one in Saved.
+      removed: s.removed.filter((r) => !(r.kind === 'watch' && r.id === entry.id)),
+    };
   });
 }
 
@@ -573,6 +580,7 @@ export function restoreRemoved(kind, id) {
     /* Build 7 R-96: the list is newest-SAVED first, so an old item that comes back goes where its own
        date puts it, not on top. A stored item with no readable date throws and names itself: placing it
        by guess would be the silent failure. */
+    if (s[kind === 'watch' ? 'watchlist' : 'history'].some((x) => x.id === id)) return { ...s, removed }; // already back: never twice
     if (kind === 'watch') return { ...s, removed, watchlist: insertNewestFirst(s.watchlist, clean, 'savedAt', id) };
     return { ...s, removed, history: insertNewestFirst(s.history, clean, 'at', id) };
   });
@@ -1001,7 +1009,7 @@ export function ratedCounts() {
  * day, and stamping it on arrival would silently refresh a stale price every
  * time a phone came back online.
  */
-export function recordCorrection({ code, productId, label, category, amountCents, seller, storeId, kind, scanId }) {
+export function recordCorrection({ code, productId, label, category, amountCents, seller, storeId, kind, scanId, cell = null }) {
   const entry = {
     clientId: newId(),
     at: new Date().toISOString(),
@@ -1024,6 +1032,8 @@ export function recordCorrection({ code, productId, label, category, amountCents
     label: label ?? null,
     category: category ?? null,
     amountCents,
+    /* The coarse square it was typed in (null with location off). Kept, because it can be sent hours later from somewhere else. */
+    cell: typeof cell === 'string' && cell !== '' ? cell : null,
     // Never the string "given". A correction with no real seller is not usable
     // as a comparison point later, and the engine uses that literal word when
     // no store was named.

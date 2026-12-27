@@ -106,6 +106,12 @@ export function row(r, confirmKey) {
     </div>`;
 }
 
+/** A row's key, "kind:id", taken apart at the first colon only: a thing saved by its name has one in its id ("name:kraft dinner"). */
+function keyParts(key) {
+  const at = key.indexOf(':');
+  return [key.slice(0, at), key.slice(at + 1)];
+}
+
 export default {
   id: 'removed',
   title: 'Recently removed',
@@ -248,7 +254,7 @@ export default {
 
       const restore = e.target.closest('[data-restore]');
       if (restore) {
-        const [kind, id] = restore.dataset.restore.split(':');
+        const [kind, id] = keyParts(restore.dataset.restore);
         confirmKey = null;
         store.restoreRemoved(kind, id);
         return;
@@ -258,7 +264,7 @@ export default {
       if (del) {
         const key = del.dataset.del;
         if (confirmKey === key) {
-          const [kind, id] = key.split(':');
+          const [kind, id] = keyParts(key);
           confirmKey = null;
           store.permanentlyRemove(kind, id);
         } else {
