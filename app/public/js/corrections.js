@@ -50,6 +50,11 @@ function cellNow() {
   }
 }
 
+/** Where the price was typed, kept with it (2026-12-27): sent hours later from home it named the home. Location off since then sends none. */
+function cellOf(entry) {
+  try { return store.consent().location ? entry.cell ?? null : null; } catch { return null; }
+}
+
 function wireFor(entry) {
   return {
     clientId: entry.clientId,
@@ -58,7 +63,7 @@ function wireFor(entry) {
        corrections screen, which is reached from a list and not from a live
        scan. The server falls back to its own lookup in exactly that case. */
     scanId: entry.scanId ?? null,
-    cell: cellNow(),
+    cell: cellOf(entry),
     code: entry.code,
     productId: entry.productId,
     label: entry.label,
@@ -131,7 +136,7 @@ export async function flushCorrections() {
  * not wait for the network.
  */
 export function submitCorrection(fields) {
-  const entry = store.recordCorrection(fields);
+  const entry = store.recordCorrection({ ...fields, cell: cellNow() });
   // Deliberately not awaited. The screen's thank-you is about the local write,
   // which has already happened by this line.
   void flushCorrections();

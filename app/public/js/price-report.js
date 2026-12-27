@@ -75,6 +75,11 @@ function cellNow() {
   }
 }
 
+/** Where the price was typed, kept with it (2026-12-27): sent hours later from home it named the home. Location off since then sends none. */
+function cellOf(entry) {
+  try { return store.consent().location ? entry.cell ?? null : null; } catch { return null; }
+}
+
 /**
  * The wire shape of one queued correction. Same fields, same names as
  * `corrections.js`'s `wireFor`, with `scanId` and `code` carried, which is the
@@ -85,7 +90,7 @@ export function wireForReport(entry) {
     clientId: entry.clientId,
     deviceId: getDeviceId().id,
     scanId: entry.scanId ?? null,
-    cell: cellNow(),
+    cell: cellOf(entry),
     code: entry.code ?? null,
     productId: entry.productId ?? null,
     label: entry.label ?? null,
@@ -108,8 +113,10 @@ export async function sendReport(entry) {
   let res;
   try {
     res = await api.sendCorrection(wireForReport(entry));
-  } catch {
-    return { stored: false, network: true, why: null };
+  } catch (err) {
+    // Kept and sent later either way; when the server said why ("a lot of prices for one day"), so does the screen.
+    const said = typeof err?.why === 'string' && err.why.trim() !== '' ? err.why.trim() : null;
+    return { stored: false, network: said === null, why: said };
   }
   if (res && res.stored === true) {
     store.markCorrectionSent(entry.clientId);
@@ -126,7 +133,7 @@ export async function sendReport(entry) {
  * @returns {Promise<{entry: object} & Awaited<ReturnType<typeof sendReport>>>}
  */
 export async function fileReport(fields) {
-  const entry = store.recordCorrection(fields);
+  const entry = store.recordCorrection({ ...fields, cell: cellNow() });
   return { entry, ...(await sendReport(entry)) };
 }
 

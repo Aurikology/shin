@@ -32,6 +32,7 @@
  * than as three pieces of dead furniture.
  */
 
+import { inviteCodeIn } from '../lib/invite-code.js';
 import { PERSONALITIES, personalityCopy, setPersonality, personality, say } from '../voice.js';
 import { faceSvg, shinSay } from '../shin.js';
 import * as store from '../store.js';
@@ -677,6 +678,14 @@ export default {
       const el = root.querySelector('[data-ref-status]');
       if (el) el.textContent = text;
     };
+    /* A friend's whole message pasted in: the box holds eight letters, so the code is taken out of it first. */
+    root.querySelector('[data-ref-form]')?.addEventListener('paste', (e) => {
+      const code = inviteCodeIn(e.clipboardData?.getData('text'));
+      const input = root.querySelector('#you-ref-input');
+      if (!code || !input) return;
+      e.preventDefault();
+      input.value = code;
+    }, { signal: ac.signal });
     root.querySelector('[data-ref-form]')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = root.querySelector('#you-ref-input');

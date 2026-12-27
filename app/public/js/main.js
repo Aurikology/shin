@@ -65,6 +65,7 @@ import { restoreSetupIfWiped, startSetupBackup } from './storage-backup.js';
 import { applyFlags, followStoreCountry } from './flags-boot.js';
 import { startRemoteStatus } from './remote-status.js';
 import { lockPageZoom } from './lib/page-zoom.js';
+import { whenBack } from './lib/when-back.js';
 
 /* The phone app's page stays at scale 1 (lib/page-zoom.js). */
 lockPageZoom();
@@ -172,6 +173,14 @@ primeOfflineAisle();
    After the router and never awaited, like the three above; in a browser it
    does nothing. */
 void refreshPlus();
+
+/* The same three again on the way back into Pexi (lib/when-back.js). Not while a price is being typed or sent: its own screen has that
+   price in hand, and offers Retry for it. */
+whenBack(() => {
+  void refreshPlus();
+  void syncAgreement(api);
+  if (router.currentId() !== 'correct' && !router.sheetOpen()) void flushCorrections();
+});
 
 /* D-299: an American phone is answered with American prices. Never awaited; no answer changes nothing. */
 void followStoreCountry();

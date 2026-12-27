@@ -51,7 +51,7 @@ test('both pages say how Help improve Pexi works: on unless unticked, switch off
   // 2026-12-22: the intro no longer repeats the Claude line, so it is "it", not "either one".
   assert.match(EN, /switch it off at any time in Settings/);
   assert.match(FR, /façon dont tu utilises l’application/);
-  assert.match(FR, /activée tant que tu ne la décoches pas/);
+  assert.match(FR, /activé tant que tu ne le décoches pas/);
 });
 
 test('no em dash in the policy pages', () => {

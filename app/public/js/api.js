@@ -353,6 +353,8 @@ async function post(path, body, { refusalIsAnswer = false } = {}) {
        that fell over has not looked at anything, so the request is still live. */
     if (refusalIsAnswer && res.status >= 400 && res.status < 500) {
       const why = await res.json().then((b) => b?.error).catch(() => null);
+      /* 408 and 429 are "not now", not "no" (2026-12-27): a typed price refused for the crowd was thrown away for good. */
+      if (res.status === 408 || res.status === 429) throw Object.assign(new Error(`${path} returned ${res.status}`), { why });
       return { stored: false, why: why ?? `the server declined it (${res.status})` };
     }
     throw new Error(`${path} returned ${res.status}`);

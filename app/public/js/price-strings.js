@@ -47,7 +47,7 @@ const FR = {
   shop_required_hint: 'Choisissez un magasin pour enregistrer ce prix.',
   report_sending: 'Envoi...',
   report_failed: 'Ça n’a pas passé. Rien n’a été enregistré.',
-  report_failed_offline: 'Ça n’a pas passé. Pexi l’a gardé et l’enverra à votre retour en ligne.',
+  report_failed_offline: 'Ça n’a pas passé. Pexi l’a gardé et l’enverra à ton retour en ligne.',
   report_refused: ({ why }) => `Ça n’a pas passé : ${why}`,
   report_retry: 'Réessayer',
   rating_failed: 'Ça n’a pas passé.',
@@ -56,8 +56,8 @@ const FR = {
   rating_reason_wrong_price: 'Mauvais prix',
   rating_reason_no_price: 'Pas de prix',
   rating_reason_too_slow: 'Trop lent',
-  your_report_waiting: ({ price, store }) => `Votre signalement : ${price} chez ${store}. Pexi s’en sert dès que quelqu’un d’autre voit le même prix.`,
-  your_report_agreed: ({ price, store }) => `Votre signalement : ${price} chez ${store}. Quelqu’un d’autre a vu le même prix.`,
+  your_report_waiting: ({ price, store }) => `Ton signalement : ${price} chez ${store}. Pexi s’en sert dès que quelqu’un d’autre voit le même prix.`,
+  your_report_agreed: ({ price, store }) => `Ton signalement : ${price} chez ${store}. Quelqu’un d’autre a vu le même prix.`,
 };
 
 const TABLES = { en: EN, fr: FR };

@@ -225,7 +225,7 @@ export function defaultPlan(plans) {
 /**
  * The body of the screen for one state. Pure, so a test can render each one.
  *
- *   loading | web | failed | none | plans | working | done
+ *   loading | web | failed | none | plans | working | paid | done
  *
  * `restore` is offered wherever a store exists, including when the plans did
  * not load: somebody who already paid must never be stuck behind a list that
@@ -252,6 +252,12 @@ export function paywallBody(state, { plans = [], chosen = null, message = '', pl
         </div>`;
     case 'working':
       return `<p class="fineprint" role="status" aria-busy="true" data-pw-state="working">${escapeHtml(t('paywall_working'))}</p>`;
+    case 'paid': // the store has the money: only Restore and Close, never a second Subscribe
+      return `<div data-pw-state="paid">
+          <p class="pw-inapp" role="status">${escapeHtml(message || t('paywall_paid_waiting'))}</p>
+          ${restore}
+          <button type="button" class="cta" data-act="close">${escapeHtml(t('paywall_close'))}</button>
+        </div>`;
     case 'done':
       return `<div data-pw-state="done">
           <p class="pw-inapp" role="status">${escapeHtml(t('paywall_done'))}</p>
@@ -358,6 +364,8 @@ export default {
     }
     let plans = [];
     let chosen = null;
+    /** The store took the money and Plus has not come on: the plans are not offered again on this visit. */
+    let paidWaiting = false;
 
     // Built before anything is painted, so an unreadable reset time throws out of render().
     const spent = limitSpent(params);
@@ -449,6 +457,13 @@ export default {
         const out = await purchases.subscribe(plan.pkg, win);
         if (gone()) return;
         if (out.plus) { track('paywall_buy', { plan: plan.id, outcome: 'done' }); paint('done'); return; }
+        if (out.paid) {
+          paidWaiting = true;
+          reportFault('subscribe', new Error('paid-without-plus'), { plan: plan.id });
+          track('paywall_buy', { plan: plan.id, outcome: 'paid_waiting' });
+          paint('paid');
+          return;
+        }
         track('paywall_buy', { plan: plan.id, outcome: out.cancelled ? 'cancelled' : out.pending ? 'pending' : 'failed' });
         paint('plans', { message: out.cancelled ? '' : t(out.pending ? 'paywall_pending' : 'paywall_buy_failed') });
       } catch (err) {
@@ -459,7 +474,7 @@ export default {
     }
 
     async function restore() {
-      const back = plans.length ? 'plans' : 'none';
+      const back = paidWaiting ? 'paid' : plans.length ? 'plans' : 'none';
       track('paywall_restore', { outcome: 'tapped' });
       paint('working');
       try {
@@ -467,7 +482,7 @@ export default {
         if (gone()) return;
         if (out.plus) { track('paywall_restore', { outcome: 'done' }); paint('done'); return; }
         track('paywall_restore', { outcome: 'failed' });
-        paint(back, { message: t('paywall_restore_none') });
+        paint(back, { message: paidWaiting ? t('paywall_paid_waiting') : t('paywall_restore_none') });
       } catch (err) {
         reportFault('restore', err);
         track('paywall_restore', { outcome: 'failed' });

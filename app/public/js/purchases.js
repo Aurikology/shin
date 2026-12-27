@@ -208,13 +208,18 @@ function cancelled(err) {
 const ALREADY_BOUGHT = '6';
 const WAITING_FOR_APPROVAL = '20'; // Ask to Buy, or a card check the bank still has to pass
 
-/** Buys one plan. `{ plus, cancelled }`, with `pending` when somebody else must approve it first; any other failure throws. */
+/** Buys one plan. `{ plus, cancelled }`, with `pending` when somebody else must approve it first and `paid` when it went through but Plus is not on yet; any other failure throws. */
 export async function subscribe(pkg, win = globalThis.window) {
   const plugin = await ensureConfigured(win);
   if (!plugin) return { plus: false, cancelled: false, store: false };
   try {
     const out = await plugin.purchasePackage({ aPackage: pkg });
-    return { plus: rememberPlus(entitlementActive(out?.customerInfo)), cancelled: false, store: true };
+    if (entitlementActive(out?.customerInfo)) return { plus: rememberPlus(true), cancelled: false, store: true };
+    /* The store took the purchase and Plus is not on yet. Ask once more; if it is still behind, say so (`paid`), never "it did not
+       go through", which has people pay twice. */
+    const again = await Promise.resolve(plugin.restorePurchases()).catch(() => null);
+    const plus = rememberPlus(entitlementActive(again?.customerInfo));
+    return plus ? { plus, cancelled: false, store: true } : { plus, paid: true, cancelled: false, store: true };
   } catch (err) {
     if (cancelled(err)) return { plus: plusActive(), cancelled: true, store: true };
     const code = String(err?.code ?? '');
