@@ -87,6 +87,10 @@ export interface CameraEvents {
   onTorch?(on: boolean): void;
   /** Something the user should be told, in their words, not ours. */
   onTrouble?(message: string): void;
+  /** The phone took the camera away and refused to give it back. The next return to the app asks again. */
+  onCameraLost?(err: Error): void;
+  /** The camera is running again after the phone took it away. */
+  onCameraBack?(): void;
   /**
    * Every barcode in view right now, the focused one first. Empty when there is
    * none. Fires only on a change, so it can drive the DOM directly.
@@ -289,6 +293,8 @@ export class Camera {
   readonly #vote = new BarcodeVote();
   /** D-232: a barcode in view that zxing keeps locating and cannot read (unreadable.ts). Fed beside the vote. */
   readonly #unreadable = new UnreadableWatch();
+  /** True while a camera the phone took away is being asked for again, so two signals ask once. */
+  #reviving = false;
   /**
    * Whether frames are handed to zxing at all: true in barcode mode, false in
    * photo mode, where the decoder is never run. Not a gate on RESULTS: a code
@@ -490,15 +496,56 @@ export class Camera {
     const watch = {
       track,
       unmute: resync,
-      ended: () => this.#torch.trackEnded(),
+      ended: () => {
+        this.#torch.trackEnded();
+        void this.#revive();
+      },
       visible: () => {
-        if (typeof document !== 'undefined' && !document.hidden) resync();
+        if (typeof document === 'undefined' || document.hidden) return;
+        resync();
+        void this.#revive();
       },
     };
     track.addEventListener?.('unmute', watch.unmute);
     track.addEventListener?.('ended', watch.ended);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', watch.visible);
     this.#torchWatch = watch;
+  }
+
+  /**
+   * A track the phone ended (a call, another app that wanted the camera, a long lock) never sends a frame again, so the
+   * shopper was left on a frozen or black picture until they left the screen. Ask for a new one: at once when Pexi is in
+   * front, else on the way back, because a phone refuses a camera to an app nobody is looking at.
+   */
+  async #revive(): Promise<void> {
+    if (!this.#running || this.#reviving) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (this.#stream?.getVideoTracks()[0]?.readyState !== 'ended') return;
+    this.#reviving = true;
+    try {
+      const { stream } = await this.#source.acquire();
+      if (!this.#running) {
+        // The screen was left while the phone was answering.
+        this.#source.suspend();
+        return;
+      }
+      this.#unwatchTorch();
+      this.#stream = stream;
+      this.#video.srcObject = stream;
+      // Frames from before the interruption must not vote with the ones after it.
+      this.#vote.reset();
+      this.#unreadable.reset();
+      this.#zoomCaps = null;
+      this.#readZoomCapability();
+      this.#watchTorch();
+      void this.#requestContinuousFocus();
+      await this.#video.play();
+      this.#events.onCameraBack?.();
+    } catch (err) {
+      if (this.#running) this.#events.onCameraLost?.(err instanceof Error ? err : new Error(String(err)));
+    } finally {
+      this.#reviving = false;
+    }
   }
 
   #unwatchTorch(): void {

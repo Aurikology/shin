@@ -365,6 +365,12 @@ export async function attachEye(video, surfaces, handlers = {}) {
         onCoach: (key) => { if (!dead.value) handlers.onCoach?.(key); },
         onCapture: (crop, detection) => { if (!dead.value) handlers.onCapture?.(crop, detection); },
         onTorch: (on) => { if (!dead.value) handlers.onTorch?.(on); },
+        // The phone took the camera away while the screen was open: refused, or running again.
+        onCameraLost: (err) => {
+          report('lost', err);
+          if (!dead.value) handlers.onCameraLost?.(err);
+        },
+        onCameraBack: () => { if (!dead.value) handlers.onCameraBack?.(); },
         onTrouble: (message) => {
           report('trouble', message);
           if (!dead.value) handlers.onTrouble?.(message);

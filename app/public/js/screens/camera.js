@@ -3189,6 +3189,22 @@ export default {
         offerTypingUnreadable(read.value || null, ['unreadable', 'pack_read_developer_only']);
       },
       onTorch: (on) => { if (!dead) setTorch(on); },
+      /* The phone took the camera away with this screen open (a call, another app) and will not give it back: say so,
+         the same way a camera that never started does. Coming back to the app asks again. */
+      onCameraLost: (err) => {
+        if (dead) return;
+        cam.dataset.camera = 'drawn';
+        cameraDenied = err?.name === 'NotAllowedError';
+        track(cameraDenied ? 'camera_denied' : 'camera_drawn', { drawn: true, reason: 'taken_away' });
+        if (cam.dataset.state === 'idle') showInitialIdleContent();
+      },
+      onCameraBack: () => {
+        if (dead) return;
+        cameraDenied = false;
+        if (cam.dataset.camera === 'live') return;
+        cam.dataset.camera = 'live';
+        if (cam.dataset.state === 'idle') showInitialIdleContent();
+      },
       /*
        * The measured coaching line, which is the only kind that gets said.
        *
@@ -7849,9 +7865,21 @@ export default {
     // `{ signal: listeners.signal }` ties this to the same teardown as every
     // other listener above, so a screen change removes it along with them
     // rather than leaking one listener per camera mount.
+    /*
+     * The camera was off when this screen opened, the shopper did what the line says (Settings, Camera, on) and came
+     * back. Nothing listened, so the drawn shelf stayed until they left the screen. Only while nothing is open: a name
+     * being typed or an answer being read is worth more than the picture, and the next return asks again.
+     */
+    async function cameraAllowedSince() {
+      if (dead || !eye || eye.live || cam.dataset.camera !== 'drawn' || cam.dataset.state !== 'idle') return;
+      const state = await cameraSession.cameraPermission().catch(() => 'unsupported');
+      if (state !== 'granted' || dead || cam.dataset.state !== 'idle' || cam.querySelector('.sheet')) return;
+      ctx.replace('camera');
+    }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) trackScanAbandonedIfMidScan('backgrounded');
       else cameraSession.relayout(video);
+      if (!document.hidden) void cameraAllowedSince();
     }, { signal: listeners.signal });
 
     /*
