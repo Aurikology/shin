@@ -3647,7 +3647,7 @@ export default {
       const btn = root.querySelector('.scan-code-btn');
       if (!btn) return;
       const idle = !cam.dataset.state || cam.dataset.state === 'idle';
-      btn.classList.toggle('is-ready', idle && Boolean(barcodeReady || held));
+      btn.classList.toggle('is-ready', idle && Boolean(barcodeReady || (held && !held.closed)));
     }
 
     /**
@@ -4279,6 +4279,7 @@ export default {
     /** Closing the pad while its answer is still good goes back to the live camera with the pill up. */
     function closePadOverHeld() {
       if (dead || !held || held.priced || held.failed || cam.dataset.state !== 'asking' || padItem?.pendingScan?.code !== held.code) return false;
+      held.closed = true;
       slot.innerHTML = '';
       padItem = null;
       barcodeInFlight = false;
@@ -6358,8 +6359,9 @@ export default {
       if (act === 'held-price') { if (cam.dataset.state === 'idle') openHeldPad(); return; }
       if (act === 'scan-barcode') {
         if (cam.dataset.state !== 'idle') return;
-        // An answer is waiting for its price, and no other barcode has settled in front of the camera.
-        if (held && (!barcodeReady || barcodeReady.value === held.code)) { openHeldPad(); return; }
+        /* An answer is waiting for its price, and no other barcode has settled in front of the camera. Once its pad was closed the
+           shopper has moved on: only the same barcode, or the pill, opens it again (a shoe held up next came back as the last product). */
+        if (held && (barcodeReady ? barcodeReady.value === held.code : !held.closed)) { openHeldPad(); return; }
         if (!captureAllowed(Date.now(), lastCaptureAt)) return;
         if (barcodeLook) return; // already looking for this press
         track('barcode_scan_pressed', {});
