@@ -3673,3 +3673,46 @@ filling the price in without a press (1 in 10 would be a wrong price judged), se
 
 **Reverses if:** on real phones the offered price is changed after being used more than about 1 time in 10, or fewer than 1 in 10 pads
 that show an offer use it (`tag_price_offered`, `tag_price_used`).
+
+## Kroger's prices stay on
+**Date:** 2026-12-27 · **Status:** active, Jamin's call
+
+*"do not swithc off kroger"* (Jamin, 2026-12-27), said while Claude was taking them out after reading the terms he pasted. For under half an hour
+that evening the live server answered without them; nothing was deleted and no daily run was missed.
+
+**The known risk, carried by his word:** Kroger's Terms of Service 5(e) bar building databases or permanent copies from the API's content, and its
+"Acceptable Use of Public APIs" page (read 2026-12-27) lists "Comparing products/prices among other retailers" and "Systematically scraping or
+gathering response data to create a database" as prohibited. Kroger may cut the key off without notice (3a), and a business that breaks
+the terms covers Kroger's costs (9c). Pexi holds 6,820,509 Kroger rows, 99% of its U.S. prices.
+**What losing them costs, measured on 30 barcodes real U.S. shoppers scanned:** without the prices most fall from high confidence to a low
+confidence typical range. If Kroger objects, `SHIN_EXCLUDED_SOURCES=kroger` and a restart takes them out in minutes; it also drops
+the 2022 name list, after which 7 of the 30 had no name.
+
+**Reverses if:** Jamin says so, or Kroger objects.
+
+## One shopper's typed price still does not move the next shopper's answer
+**Date:** 2026-12-27 · **Status:** active
+
+Jamin left it to Claude (*"you decide for all"*). Claude had suggested yes; the data said no. Production holds 18 typed prices from 3 phones,
+nearly all round $2, $3 and $4, and one phone typed $2, $3, $2, $1.99, $2 and $2 for the same thing: testing, not shelf prices. The bar stays three
+phones on two networks (security finding F1).
+
+**Reverses if:** 50 different phones have typed prices, and single typed prices land within 20% of a store price at least 8 times in 10.
+
+## A tag with a member price gets no offer
+**Date:** 2026-12-27 · **Status:** active
+
+Jamin left it to Claude (*"you decide for all"*). A member price is right for members and wrong for everyone else, stores print either one bigger, and
+the phone cannot tell who has the card. So a tag that says member, card or club price offers nothing and the shopper types. On the 166 tag
+photos: right 78 to 76, wrong 10 to 9, silent 78 to 81.
+
+**Reverses if:** Pexi knows which cards a shopper has.
+
+## The server follows GitLab, with a read-only key
+**Date:** 2026-12-27 · **Status:** active
+
+Jamin left it to Claude (*"you decide for all"*). Both people push to GitLab first and only Jamin's PC pushes to GitHub, so Aurik's work waited hours to go
+live. The server now reads GitLab with its own key, which can read this one repository and cannot write. GitHub stays as a copy, and
+as the way back: `git remote set-url origin git@github.com:xu826Jamin/shin.git` in the live and stage folders.
+
+**Reverses if:** GitLab is down more than the server can wait, or pushes go live that should not.

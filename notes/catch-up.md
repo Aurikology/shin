@@ -17,13 +17,11 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ## 2026-12-27 night (Jamin's PC): what Pexi gets wrong, looked at as a whole
 
 ### To do
-- **Jamin, a build 23 from main:** shoppers still have the first store version, and build 22 has none of the phone-side fixes since. The server-side fixes below reach everyone without a build.
-- **Jamin, your word on these:** (1) may a price typed by one shopper help the next one before three phones agree? (2) should the server follow
-  GitLab as well, so Aurik's pushes go live when Jamin's PC is off (it needs a read-only key made in your account)? (3) Kroger's terms for commercial use. And from Aurik: when a
-  member price is printed bigger than the regular one, should the pad still offer it?
+- **Whoever has the iPhone, build 23** (asked of the Mac): (1) press Check price with a paper price tag in view: the pad offers "Use $4.99 from the tag".
+  (2) A tag with a member or card price: no offer, you type. (3) Close a price pad with the X, hold up something without a barcode, press Check price: it looks at the
+  new thing. Shoppers still have the first store version, so the App Store comes after this run.
 - **Aurik, two screen ideas, yours to take or leave:** a first visit with nothing to scan could offer "Nothing handy? Try one", and a saved item could come
   back with its price on the next open. Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
-- **On a real iPhone, next build:** press Check price on something with a paper price tag in view. The pad should offer "Use $4.99 from the tag".
 
 ### What changed
 - Two weekly price loads had been failing. Fixed and rerun: Canadian store prices now run to 26 December, reported ones to 24 December.
@@ -31,6 +29,9 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 - A package Pexi already has shop prices for is priced by those, not by Claude's guess, which runs about 15% low.
 - Beauty, pet and household barcodes are looked up too, and 3.9 million product names (was under 1 million) are on our own server.
 - The price pad offers the price it can see on the tag, and a texture is no longer called a barcode.
+- Aurik's pushes go live on their own now: the server reads GitLab, with a key that can only read.
+- Kroger's prices stay (Jamin, 12-27: "do not swithc off kroger"), with the risk in their terms written down.
+- A price typed by one shopper still waits for three phones: 18 typed prices so far, from 3 phones, nearly all tests.
 
 ### Read by
 - Jamin (in the session that wrote it)

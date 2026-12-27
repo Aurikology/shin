@@ -337,7 +337,7 @@ Retired wording: `no_asking_price refusal`
 Governs: to fill
 ## Catalogue and data sources
 ### Price feed sourcing: real feed, official APIs, no evasion
-Rows already collected from a seller whose terms bar copying or reuse (ANBL 6,741, Walmart 22) stay out of the live price database; only licence-basis sellers ship (bcldb, openprices), decided by Claude on his delegation · 2026-10-10 · Jamin, handing the open calls over: *"you can make these decisiosn"*.
+Rows already collected from a seller whose terms bar copying or reuse (ANBL 6,741, Walmart 22) stay out of the live price database; only licence-basis sellers ship (bcldb, openprices), with Kroger the one exception on Jamin's own word (2026-12-27, "Kroger's prices stay on"), decided by Claude on his delegation · 2026-10-10 · Jamin, handing the open calls over: *"you can make these decisiosn"*.
 Shin ships a real price feed from day one, never live search for it; sources are chosen for what
 users will scan (new products in stores, 2026-09-28), and among those an official API comes before
 a blocked direct-retailer fetch. Walmart's crawl dropped search() (robots.txt
@@ -909,6 +909,22 @@ more". · 2026-12-27 · *"you know the scope of your work is all encompassing ri
 and so much more"* · log: none
 Retired wording: none
 Governs: how a session works
+### Kroger's prices stay on
+Kroger's prices are not switched off, and the daily run keeps going. The risk in Kroger's terms is known and carried by Jamin's word
+(docs/decisions.md, "Kroger's prices stay on"). · 2026-12-27 · *"do not swithc off kroger"* · log: none
+Retired wording: none
+Governs: SHIN_EXCLUDED_SOURCES, pexi-kroger.timer, price/src/kroger-api.ts
+### Claude looks things up before asking Jamin for them
+Something that can be found, such as a company's terms, is looked for first, in a real browser when a plain fetch comes back empty. Jamin is asked
+only for what truly needs him. · 2026-12-27 · *"search up kroger's terms"* · log: none
+Retired wording: none
+Governs: how a session works
+### Five open calls, left to Claude
+Build 23 is made and tried on a real iPhone before the App Store. One shopper's typed price does not move the next shopper's answer (still three phones).
+A tag with a member price gets no offer. The server follows GitLab with a read-only key. The Home-3d server is left alone while in use.
+Reasons and what reverses each: docs/decisions.md, 2026-12-27. · 2026-12-27 · *"you decide for all"* · log: none
+Retired wording: none
+Governs: app/public/js/tag-price.js, linux/deploy.mjs
 ### One mistake means looking for the others
 When something turns out to be wrong, the question is what else could be wrong the same way, and all of it is checked, not only the
 one that was caught. · 2026-12-27 · *"if you got this wrong, what else could you have gotten wrong"* · log: none

@@ -22,7 +22,7 @@ const PER_ALONE = /^\W*(?:(?:per|par|le|la|au|the|each)\b\W*)?(?:100\s?(?:g|gr|m
 const NOT_NOW_ALONE = /^\W*(?:you\s|vous\s|best\s|meilleur\s)?(?:was|reg(?:ular)?|save|saving|avant|r[ée]g(?:ulier)?|[ée]conomi\w*|[ée]pargne\w*|rabais|before|compare|msrp|pdsf|deposit|consigne|dep[oô]t|total|sub-?total|tax|taxes|points?|pts)(?:\s(?:price|prix|at|up to))?\W*$/i;
 /** Words that make the price ask for more than the one thing: buy several, a coupon, "from", by the month (D-404). */
 const STRINGS = /\bmust\s?buy\b|\b(?:when|if)\s+you\s+buy\b|\bbuy\s+\d|\bachetez\s+\d|l.?\s?achat\s+de\s+\d|\bcoupons?\b|\brebate\b|\bstarting\s+(?:at|from)\b|[àa]\s+partir\s+de|\b(?:from|d[èe]s)\s+\$?\d|(?:\/|\bper\s|\ba\s|\bpar\s)\s?(?:month|mois|mo\b)/i;
-/** A price only members pay. The phone cannot tell who has the card, and stores print either price bigger (D-407). */
+/** A price only members pay. The phone cannot tell who has the card, and stores print either price bigger (D-410). */
 const MEMBERS = /\bmembers?\b(?!['\u2019]s\s?mark)|\bmembres?\b|with\s?(?:your\s|the\s|\w{2,6}\s)?card\b|\bavec\s+(?:la\s+|votre\s+)?carte\b|\bclub\s+price\b|\bprix\s+club\b/i;
 /** A price this much taller than the next one is the price. */
 const CLEARLY = 1.25;
