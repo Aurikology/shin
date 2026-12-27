@@ -104,7 +104,8 @@ export const WORDS_SYSTEM =
   'With an unknown brand, still name the kind of thing in the words that were read ("Blind box", "Mystery figure") and price what such things usually sell for: "unclear" is only for when no word says what it is. ' +
   'A set, model or item number is not a name: unless you are certain which product carries that number, never name one from it; use the words that were read ("City set") and what is "kind". ' +
   'name is the short name a shopper would use for the thing, spelled correctly, without the brand and without the size. ' +
-  'brand is the brand, also when only its product line or model number was read ("IPHONE" is Apple), or null when the text does not support one. When what is "unclear" because only a brand is clear, still give the brand. ' +
+  'brand is the brand a shopper would say, never the company that owns it ("NUTELLA" is Nutella, not Ferrero), or null when the text does not support one. When what is "unclear" because only a brand is clear, still give the brand. ' +
+  'A known product line is that product even when its maker was not read: "QUENCHER 40 oz" is the tumbler, not a drink. ' +
   'grocery is true for food, drink, and the cleaning, paper, pet and personal care things a grocery store sells. ' +
   'size is a size or count that was read, with its unit, or null. Never guess a size. ' +
   'When the text gives how many are in the pack or case ("12 cans", "24 x 330 mL", "6 pack"), the shopper is buying the whole pack: ' +
@@ -349,7 +350,9 @@ function whatToCall(name: string | null, brand: string | null, asRead: string | 
   if (knows) return { name, brand: unknown ? tidyBrand(brand) : brand, unknown };
   // "WH-1000XM5", "501": a model number, not a brand. The maker Claude knows it by stays, and the number goes in the name.
   if (/\d/.test(asRead)) return { name: name && `${asRead} ${name}`, brand, unknown };
-  return { name: name && onlyRead(name, asRead, lines), brand: tidyBrand(asRead), unknown: true };
+  // The words on the thing are shown in place of Claude's brand. Only Claude can say it has not heard of them: "NUTELLA, by Ferrero"
+  // looks just like "MOOBLINS, by Pop Mart", and telling a shopper nobody has heard of Nutella is the worse mistake (live, 2026-12-26).
+  return { name: name && onlyRead(name, asRead, lines), brand: tidyBrand(asRead), unknown };
 }
 
 /** Checks Claude's object against the words it was given. A wrong shape is a failure; an unsupported size or price is dropped. */
@@ -359,7 +362,10 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   if (o.what !== 'product' && o.what !== 'kind' && o.what !== 'unclear') return null;
   if (o.confidence !== 'low' && o.confidence !== 'medium' && o.confidence !== 'high') return null;
   const { name, brand, unknown } = whatToCall(text(o.name, 80), text(o.brand, 40), text(o.brand_as_read, 40), o.brand_unknown === true, lines);
-  if (o.what === 'unclear' || name === null) {
+  // "GRUNKLETS, PLUSH TOY" came back "unclear" with a name that was read and a price: that is an answer, and it is given (2026-12-26).
+  const priced = o.what === 'unclear' && o.why_unclear === 'unknown' && name !== null && wasRead(name, lines) && cents(o.low_cents, ceiling) !== null && cents(o.high_cents, ceiling) !== null;
+  const what = priced ? 'product' : o.what;
+  if (what === 'unclear' || name === null) {
     const why = typeof o.why_unclear === 'string' && WHYS.has(o.why_unclear) ? (o.why_unclear as MissWhy) : 'unknown';
     // A few words with one size and no list of prices are one package, never a shelf or a sign: "HONEY ZORBS, CEREAL, 400 g" (2026-12-26).
     const packed = (why === 'several' || why === 'not_for_sale') && lines.length <= 4 && (lines.join(' ').match(/\d[.,]\d{2}(?!\d)/g) ?? []).length < 2 && sizeWasRead(text(o.size, 40) ?? '', lines);
@@ -391,11 +397,11 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
   const range = low !== null && high !== null && low <= high
     ? { lowCents: Math.max(1, Math.round(low * scale)), highCents: Math.max(1, Math.round(high * scale)), currency, unit: scale !== 1 ? (per === '100g' ? '100 g' : `1 ${per}`) : rangeUnit, per, confidence: o.confidence as RangeConfidence }
     : null;
-  return { what: o.what, why: range === null ? 'unknown' : null, brandUnknown: unknown && brand !== null, name, brand, grocery: o.grocery === true, size, tag, range };
+  return { what, why: range === null ? 'unknown' : null, brandUnknown: unknown && brand !== null, name, brand, grocery: o.grocery === true, size, tag, range };
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words8-fr' : 'words8', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words9-fr' : 'words9', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** One ask. Never throws: every failure is `{ ok: false, reason }`. */

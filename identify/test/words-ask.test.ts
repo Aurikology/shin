@@ -238,10 +238,14 @@ test('the answers that called an unheard-of brand Pop Mart, as Claude gave them 
     return [got?.brand, got?.name, got?.brandUnknown];
   };
   const box = ['MOOBLINS', 'BLIND BOX', 'SERIES 3'];
-  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Moobin Series 3 blind box' }, box), ['Mooblins', 'Series 3 blind box', true]);
-  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Blind Box figure' }, box), ['Mooblins', 'Blind Box figure', true]);
-  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Labubu Monsters blind box' }, box), ['Mooblins', 'blind box', true]);
-  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Moobin' }, ['MOOBLINS', 'Series 3', 'Collectible blind box']), ['Mooblins', 'Collectible blind box', true], 'a name made up whole');
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_unknown: true, brand_as_read: 'MOOBLINS', name: 'Moobin Series 3 blind box' }, box), ['Mooblins', 'Series 3 blind box', true]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_unknown: true, brand_as_read: 'MOOBLINS', name: 'Blind Box figure' }, box), ['Mooblins', 'Blind Box figure', true]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_unknown: true, brand_as_read: 'MOOBLINS', name: 'Labubu Monsters blind box' }, box), ['Mooblins', 'blind box', true]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_unknown: true, brand_as_read: 'MOOBLINS', name: 'Moobin' }, ['MOOBLINS', 'Series 3', 'Collectible blind box']), ['Mooblins', 'Collectible blind box', true], 'a name made up whole');
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Blind Box figure' }, box), ['Mooblins', 'Blind Box figure', false], 'never Pop Mart, whatever Claude says it knows');
+  // The owner in place of the brand, live: Nutella and Kindle were called brands nobody has heard of.
+  assert.deepEqual(called({ brand: 'Ferrero', brand_as_read: 'NUTELLA', name: 'Hazelnut spread' }, ['NUTELLA', '725 g']), ['Nutella', 'spread', false]);
+  assert.deepEqual(called({ brand: 'Amazon', brand_as_read: 'KINDLE', name: 'Paperwhite e-reader' }, ['KINDLE', 'PAPERWHITE', '16GB']), ['Kindle', 'Paperwhite e-reader', false]);
   assert.deepEqual(called({ brand: 'POP MART', brand_as_read: 'POP MART', name: 'Molly Moobubbles Blind Box' }, box), [null, 'Blind Box', false], 'it said it read a brand that is not there');
   // What must not change: a misread letter, a short form, a line of a maker it knows, a brand told from a model number.
   assert.deepEqual(called({ brand: 'Quaker', brand_as_read: 'OUAKER', name: 'Instant Oatmeal' }, ['OUAKER', 'INSTAN OATMEA']), ['Quaker', 'Instant Oatmeal', false]);
@@ -256,6 +260,16 @@ test('the answers that called an unheard-of brand Pop Mart, as Claude gave them 
   assert.deepEqual(called({ brand: 'Amazon Kindle', brand_as_read: 'KINDLE', name: 'Paperwhite e-reader' }, ['KINDLE', 'PAPERWHITE']), ['Amazon Kindle', 'Paperwhite e-reader', false]);
   assert.deepEqual(called({ brand: 'Nike', brand_as_read: 'AIR FORCE 1', name: "Air Force 1 '07 sneakers" }, ["AIR FORCE 1 '07"]), ['Nike', "Air Force 1 '07 sneakers", false]);
   assert.deepEqual(called({ brand: 'Nike', brand_as_read: null, name: 'Air Max 90 Shoes' }, ['AIR MAX 90']), ['Nike', 'Air Max 90 Shoes', false]);
+});
+
+test('an answer called unclear that names what was read and prices it is given', () => {
+  const toy = { ...CARTON, what: 'unclear', why_unclear: 'unknown', brand: null, brand_as_read: 'GRUNKLETS', brand_unknown: true, name: 'Plush toy', size: null, low_cents: 1500, high_cents: 3500, unit: 'one' };
+  const read = (over: object) => readWordsAnswer({ ...toy, ...over }, ['GRUNKLETS', 'PLUSH TOY', 'AGES 3+'], 'CAD', 1e6);
+  const got = read({});
+  assert.deepEqual([got?.what, got?.why, got?.brand, got?.name, got?.brandUnknown, got?.range?.lowCents], ['product', null, 'Grunklets', 'Plush toy', true, 1500]);
+  assert.equal(read({ name: 'Cereal bar' })?.range, null, 'a guess at a thing nobody read');
+  assert.equal(read({ low_cents: null, high_cents: null })?.why, 'unknown');
+  assert.equal(read({ why_unclear: 'not_for_sale' })?.why, 'not_for_sale');
 });
 
 test('one name with one size is never called a shelf or a sign', () => {
