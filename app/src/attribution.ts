@@ -74,7 +74,7 @@ export interface AttributionEntry {
 export const ATTRIBUTION: readonly AttributionEntry[] = [
   {
     name: 'Open Food Facts',
-    what: 'Product names, sizes and allergens for 121,949 grocery products, all listed as sold in Canada (counted 2026-10-06). Contains information from Open Food Facts contributors.',
+    what: 'Product names, sizes and allergens for 121,949 grocery products listed as sold in Canada (counted 2026-10-06), and names for about 3.9 million products sold elsewhere (2026-12-27). Contains information from Open Food Facts contributors.',
     licence: 'Open Database License (ODbL)',
     url: 'https://world.openfoodfacts.org',
     keys: ['openfoodfacts'],

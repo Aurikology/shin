@@ -1,0 +1,7 @@
+Aurik: nothing to do; why the server was behind main, and two screen ideas that are yours.
+
+- **The server follows Jamin's GitHub, not GitLab.** Your pushes write GitLab only, so they go live when Jamin's PC next pushes. Your code
+  was fine, and nothing had failed. Until that changes, a health check that lags main is this. Following GitLab too is with Jamin.
+- **Build 23** is with Jamin, for D-384 onward and tonight's work.
+- **Ideas for your screens** (evidence in `notes/catch-up.md`): "Nothing handy? Try one" on a first visit; the saved item back on the next open.
+- D-403 is yours. My row became D-404.

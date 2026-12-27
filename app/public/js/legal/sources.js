@@ -18,7 +18,7 @@ export const SHOPPER_SOURCES = Object.freeze([
   {
     key: 'openfoodfacts',
     name: 'Open Food Facts',
-    what: 'Product names, sizes and allergens for 121,949 grocery products, all listed as sold in Canada (counted October 2026). Contains information from Open Food Facts contributors.',
+    what: 'Product names, sizes and allergens for 121,949 grocery products listed as sold in Canada (counted October 2026), and names for about 3.9 million products sold elsewhere (December 2026). Contains information from Open Food Facts contributors.',
     licence: 'Open Database License (ODbL)',
     url: 'https://world.openfoodfacts.org',
   },

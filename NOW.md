@@ -25,6 +25,9 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-27 night (Jamin's PC):** a pass over all of Pexi (D-399 to D-402, D-404, D-405; catch-up has it in plain words). Weekly price loads run again; packs are not
+  priced twice; a package with store prices is priced by them; world names file live on the server (refresh by hand, monthly: header of
+  catalogue/src/fetch_us_names.py). The tag's price is offered, the barcode stays the scan. Waits on Jamin: build 23, three rulings (catch-up).
 - **2026-12-27 (Aurik's PC):** thirteen more edge cases, D-386 to D-397 and D-403: the share card, yesterday's shop is not today's, a shop in any alphabet can be picked, a closed pad no longer brings the last product back for the next
   thing, a paid purchase is never called failed, typed prices survive a busy server and keep their place, Removed works for items saved by
   name. French: "tu" on the price screens, grammar in the terms. Not seen on a phone; build 22 (from 9810fc8c) has none of it.

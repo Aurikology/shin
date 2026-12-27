@@ -14,6 +14,26 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-27 night (Jamin's PC): what Pexi gets wrong, looked at as a whole
+
+### To do
+- **Jamin, a build 23 from main:** shoppers still have the first store version, and build 22 has none of the phone-side fixes since. The server-side fixes below reach everyone without a build.
+- **Jamin, your word on three things:** (1) may a price typed by one shopper help the next one before three phones agree? (2) should the server follow
+  GitLab as well, so Aurik's pushes go live when Jamin's PC is off (it needs a read-only key made in your account)? (3) Kroger's terms for commercial use.
+- **Aurik, two screen ideas, yours to take or leave:** a first visit with nothing to scan could offer "Nothing handy? Try one", and a saved item could come
+  back with its price on the next open. Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
+- **On a real iPhone, next build:** press Check price on something with a paper price tag in view. The pad should offer "Use $4.99 from the tag".
+
+### What changed
+- Two weekly price loads had been failing. Fixed and rerun: Canadian store prices now run to 26 December, reported ones to 24 December.
+- Packs were priced twice over (Coca-Cola 12 x 355 mL showed $141.99). Fixed.
+- A package Pexi already has shop prices for is priced by those, not by Claude's guess, which runs about 15% low.
+- Beauty, pet and household barcodes are looked up too, and 3.9 million product names (was under 1 million) are on our own server.
+- The price pad offers the price it can see on the tag, and a texture is no longer called a barcode.
+
+### Read by
+- Jamin (in the session that wrote it)
+
 ## 2026-12-27 (Aurik's PC): more edge cases, and why the server is behind
 
 ### To do
