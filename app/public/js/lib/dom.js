@@ -78,7 +78,7 @@ export const raw = (value) => new Raw(value);
 export function ago(iso) {
   const fr = locale() === 'fr';
   const at = Date.parse(iso);
-  if (!Number.isFinite(at)) return fr ? 'a l’instant' : 'just now';
+  if (!Number.isFinite(at)) return fr ? 'à l’instant' : 'just now';
   return relativeOrAbsolute(at, Date.now(), fr);
 }
 
@@ -138,6 +138,7 @@ function relativeOrAbsolute(at, now, fr) {
      min") where English puts it behind ("12 min ago"), which is exactly the
      kind of move that breaks a sentence assembled by concatenation elsewhere;
      assembled here, in one function, it cannot. */
+  if (mins < 1) return fr ? 'à l’instant' : 'just now'; // a scan just made said "0 min ago" (2026-12-26)
   if (mins < 60) return fr ? `il y a ${mins} min` : `${mins} min ago`;
   const h = Math.round(mins / 60);
   if (h < 24) return fr ? `il y a ${h} h` : `${h} h ago`;

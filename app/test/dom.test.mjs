@@ -56,7 +56,7 @@ test('ago steps minutes, hours, then days', () => {
 });
 
 test('ago never reports a future timestamp as negative', () => {
-  assert.equal(ago(new Date(Date.now() + 90000).toISOString()), '0 min ago');
+  assert.equal(ago(new Date(Date.now() + 90000).toISOString()), 'just now');
 });
 
 test('agoDays counts whole days for the retention window', () => {

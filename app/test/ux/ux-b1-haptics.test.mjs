@@ -153,7 +153,8 @@ test('R-1: camera.js carries one capture haptic, one Save haptic, verdict haptic
   // 2026-12-20: Mark as bought fires the same 'saved' haptic when it turns on (and none when it turns off), so 'saved'
   // has three call sites: the bookmark on the verdict page, Save on a range sheet, and Mark as bought.
   // 2026-12-26: turning either off is an ordinary press ('press'): those buttons are data-haptic="own", so they were silent.
-  assert.deepEqual(calls.sort(), ['barcode-captured', 'press', 'press', 'saved', 'saved'], `haptic() call sites in camera.js: ${JSON.stringify(calls)}`);
+  // The third is the price ruler crossing into another zone.
+  assert.deepEqual(calls.sort(), ['barcode-captured', 'press', 'press', 'press', 'saved', 'saved'], `haptic() call sites in camera.js: ${JSON.stringify(calls)}`);
   assert.ok(!/\bhaptic\(\s*[^'"`\s]/.test(CAMERA), 'a haptic() call passes a computed name; names must be literal so they can be counted');
   assert.ok((CAMERA.match(/\bverdictHaptic\(/g) ?? []).length >= 1, 'no verdict landing fires verdictHaptic');
 });

@@ -7663,8 +7663,11 @@ export default {
       scale.setAttribute('style', fresh.getAttribute('style'));
       const mark = scale.querySelector('.ruler-mark');
       const freshMark = fresh.querySelector('.ruler-mark');
+      // Sliding into another zone is felt, as a system picker is (Aurik: haptics; "think of what APPLE would do"). Not every step.
+      const crossed = mark.getAttribute('data-z') !== freshMark.getAttribute('data-z');
       mark.textContent = freshMark.textContent;
       for (const a of ['data-bar', 'data-z']) mark.setAttribute(a, freshMark.getAttribute(a));
+      if (crossed) { try { haptic('press'); } catch (err) { reportHapticFault(err, 'ruler'); } }
       input.setAttribute('aria-valuetext', fresh.querySelector('input').getAttribute('aria-valuetext'));
       scale.parentElement.setAttribute('aria-label', next.querySelector('.ruler').getAttribute('aria-label'));
     }

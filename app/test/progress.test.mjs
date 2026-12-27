@@ -201,6 +201,6 @@ test('10. each recent row says when, beside the name', () => {
   const root = { innerHTML: '', addEventListener() {}, removeEventListener() {}, querySelector: () => null };
   const stop = screen.render(root, { go() {}, params: {} });
   // Receipt design 2026-12-20: name, then the prices, then the answer's word and when, as the kit's rows.
-  assert.match(root.innerHTML, /<div class="prog-row-t">\s*<b>[^<]+<\/b>[\s\S]*?<time class="prog-time" datetime="[^"]+">0 min ago<\/time>/);
+  assert.match(root.innerHTML, /<div class="prog-row-t">\s*<b>[^<]+<\/b>[\s\S]*?<time class="prog-time" datetime="[^"]+">just now<\/time>/);
   stop();
 });
