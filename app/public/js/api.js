@@ -1075,6 +1075,20 @@ export function postConsent({ deviceId, photos, location, accepted, improve, aiT
 
 /* -------------------------------------------------------------- item 10: event */
 
+/** The record of a choice itself: sent whatever the choice was. The same list as `CHOICE_EVENT_TYPES` in src/consent.ts. */
+export const CHOICE_EVENTS = Object.freeze(['agreement', 'consent_change', 'choice_change']);
+
+/**
+ * May this usage event leave the phone (D-354)? Only with "Help improve Pexi" on, and only when it was written down after
+ * that yes. The server refuses the rest anyway; this is what keeps them from being sent at all.
+ */
+export function mayLeavePhone({ type, createdAt = null }) {
+  if (CHOICE_EVENTS.includes(type)) return true;
+  const a = storeState()?.agreement;
+  if (a?.improve !== true) return false;
+  return !(createdAt && a.improveAt && createdAt < a.improveAt);
+}
+
 /**
  * One client event. Never awaited by a caller and never allowed to affect
  * one: an event log with an opinion about whether the thing it is logging is
@@ -1082,6 +1096,7 @@ export function postConsent({ deviceId, photos, location, accepted, improve, aiT
  * throws, and every call site here is `void`.
  */
 export function postEvent({ deviceId, type, payload }) {
+  if (!mayLeavePhone({ type })) return Promise.resolve({ stored: false });
   return postKept('/api/event', { deviceId, type, payload: payload ?? {} }, 'stored');
 }
 

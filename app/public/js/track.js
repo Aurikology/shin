@@ -41,7 +41,7 @@
  * consent flag, never through this queue.
  */
 import { getDeviceId } from './device.js';
-import { postEventsBatch } from './api.js';
+import { mayLeavePhone, postEventsBatch } from './api.js';
 import { APP_VERSION } from './version.js';
 import * as router from './router.js';
 
@@ -108,8 +108,15 @@ export function track(type, payload = {}) {
  * A failed send (offline, or the route not up yet) leaves the whole queue in
  * place for the next timer or the next visibility change to try again.
  */
-async function flush() {
+export async function flush() {
   if (flushing || queue.length === 0) return;
+  // D-354: without the shopper's yes these are dropped here, not sent and refused, and not kept for a later yes.
+  const allowed = queue.filter(mayLeavePhone);
+  if (allowed.length !== queue.length) {
+    queue = allowed;
+    saveQueue();
+    if (queue.length === 0) return;
+  }
   flushing = true;
   try {
     const batch = queue.slice(0, BATCH_SIZE);

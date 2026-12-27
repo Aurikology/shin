@@ -30,7 +30,7 @@ test('the phone makes one secret, keeps it, and it is not the id', () => {
 
 test('every request carries the secret beside the device id', async () => {
   calls.length = 0;
-  await api.postEvent({ deviceId: device.getDeviceId().id, type: 'x' });
+  await api.postEvent({ deviceId: device.getDeviceId().id, type: 'agreement' });
   await api.getConsent(device.getDeviceId().id);
   assert.ok(calls.length >= 2);
   for (const c of calls) {
