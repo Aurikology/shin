@@ -14,6 +14,7 @@
  */
 
 import { faceBlock, shinSay } from '../shin.js';
+import { createDoubleTap } from '../lib/double-tap.js';
 import { money } from '../lib/money.js';
 import { say } from '../voice.js';
 import * as store from '../store.js';
@@ -229,6 +230,9 @@ export default {
     safePaint();
 
     const listeners = new AbortController();
+    /* One guard for every row on this screen: after a tap the list moves, or a window opens, under the finger, so the
+       second tap of a double tap lands on something else (lib/double-tap.js). */
+    const doubleTap = createDoubleTap();
 
     on(root, 'click', (e) => {
       // See pastscans.js: back is history, not a second forward move.
@@ -238,6 +242,9 @@ export default {
       if (e.target.closest('[data-act="watchlist"]')) { ctx.go('watchlist'); return; }
       if (e.target.closest('[data-act="you"]')) { ctx.go('you'); return; }
       if (e.target.closest('[data-act="retry"]')) { phase = store.reload() ? 'error' : 'ready'; repaint(); return; }
+
+      // Delete for good asks for a second tap on the same button: a double tap must not answer its own question.
+      if (e.target.closest('[data-restore], [data-del]') && doubleTap.again('row')) return;
 
       const restore = e.target.closest('[data-restore]');
       if (restore) {

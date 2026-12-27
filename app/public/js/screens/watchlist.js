@@ -30,6 +30,7 @@ import * as store from '../store.js';
 import { FLAGS } from '../flags.js';
 import { escapeHtml, html, raw, ago, dateLabel, on } from '../lib/dom.js';
 import { attachSwipe } from '../lib/swipe.js';
+import { createDoubleTap } from '../lib/double-tap.js';
 import { createUndoToast, undoNow, undoToastHtml } from '../lib/undo-toast.js';
 import { repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
 import { pageBar, rowChevron, removeGlyph } from '../lib/pagebar.js';
@@ -438,6 +439,9 @@ export default {
     // One controller per render, aborted in the cleanup below, the same shape
     // camera.js has used since its own fix.
     const listeners = new AbortController();
+    /* One guard for every row on this screen: after a tap the list moves, or a window opens, under the finger, so the
+       second tap of a double tap lands on something else (lib/double-tap.js). */
+    const doubleTap = createDoubleTap();
 
     on(root, 'click', (e) => {
       if (e.target.closest('[data-act="camera"]')) { ctx.go('camera'); return; }
@@ -460,7 +464,9 @@ export default {
         return;
       }
 
-      if (e.target.closest('[data-act="close-detail"]') || onBackdrop(e)) {
+      const backdrop = onBackdrop(e);
+      if ((backdrop || e.target.closest('[data-unwatch], [data-open]')) && doubleTap.again('row')) return;
+      if (e.target.closest('[data-act="close-detail"]') || backdrop) {
         closeModal();
         return;
       }

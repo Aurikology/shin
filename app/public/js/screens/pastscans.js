@@ -28,6 +28,7 @@ import { say, wordFor, refusalLabel } from '../voice.js';
 import * as store from '../store.js';
 import { escapeHtml, html, raw, ago, dateLabel, on } from '../lib/dom.js';
 import { repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
+import { createDoubleTap } from '../lib/double-tap.js';
 import { createUndoToast, undoNow, undoToastHtml } from '../lib/undo-toast.js';
 import { pageBar, backButton, goBack, removeGlyph, rowChevron } from '../lib/pagebar.js';
 import { t } from '../ui-strings.js';
@@ -389,6 +390,9 @@ export default {
     // persistent `#screen` and was never removed, so a second visit ran two
     // copies of it: two `store.removeScan` calls for one tap on a delete.
     const listeners = new AbortController();
+    /* One guard for every row on this screen: after a tap the list moves, or a window opens, under the finger, so the
+       second tap of a double tap lands on something else (lib/double-tap.js). */
+    const doubleTap = createDoubleTap();
 
     on(root, 'click', (e) => {
       // Back is the browser's back, not a forward move dressed as one: router.js
@@ -403,7 +407,9 @@ export default {
       // Clicking the modal's own backdrop closes it; clicking the card must
       // not. This used to be `e.target.dataset.act === 'modal'`, true only when
       // the pointer was over the overlay element and nothing else.
-      if (e.target.closest('[data-act="close-detail"]') || onBackdrop(e)) { closeModal(); return; }
+      const backdrop = onBackdrop(e);
+      if ((backdrop || e.target.closest('[data-remove], [data-open]')) && doubleTap.again('row')) return;
+      if (e.target.closest('[data-act="close-detail"]') || backdrop) { closeModal(); return; }
 
       if (e.target.closest('[data-act="undo-remove"]')) {
         undoNow(undo, 'pastscans');
