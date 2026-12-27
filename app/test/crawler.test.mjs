@@ -44,7 +44,10 @@ test('crawler: a small crawl of the current app runs, reaches screens and writes
   }
 });
 
-test('crawler: a planted "undefined on screen" bug is found and shrunk to a few taps', async () => {
+// About 90 s alone on a PC and over the usual 120 s beside the other suites (2026-12-26).
+const SLOW = { timeout: 400_000 };
+
+test('crawler: a planted "undefined on screen" bug is found and shrunk to a few taps', SLOW, async () => {
   const out = tempOut();
   try {
     const planted = identifyRoute({ identity: { ...KD, name: 'undefined' } });
@@ -67,7 +70,7 @@ test('crawler: a planted "undefined on screen" bug is found and shrunk to a few 
   }
 });
 
-test('crawler: a planted throw inside a callback is found as an uncaught error', async () => {
+test('crawler: a planted throw inside a callback is found as an uncaught error', SLOW, async () => {
   const out = tempOut();
   try {
     // The identify route answers with a body that throws when the app reads it (a field with a throwing
