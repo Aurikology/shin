@@ -281,6 +281,7 @@ function migrate(s) {
   const consentSeen = s.consentSeen === true;
   const permissionsSeen = s.permissionsSeen === true;
   const ratings = entries(s.ratings);
+  const corrections = entries(s.corrections); // one that was not an object threw at every start, so no waiting price was ever sent (D-408)
   /* A state saved before the shop shortlist has no `shops` at all. Both halves
      are rebuilt defensively rather than trusted: this blob is on a device and
      a half-written one must not take the pad down. */
@@ -300,7 +301,7 @@ function migrate(s) {
       ? s.shops.lastByCell
       : {},
   };
-  return { ...migrateLines(s), history, watchlist, removed, market, buzz, consent, consentSeen, permissionsSeen, ratings, shops };
+  return { ...migrateLines(s), history, watchlist, removed, market, buzz, consent, consentSeen, permissionsSeen, ratings, corrections, shops };
 }
 
 /** Drops anything removed more than thirty days ago. Never throws, never loses anything early. */

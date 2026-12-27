@@ -32,7 +32,7 @@ import { escapeHtml, html, raw, ago, dateLabel, on } from '../lib/dom.js';
 import { attachSwipe } from '../lib/swipe.js';
 import { createDoubleTap } from '../lib/double-tap.js';
 import { createUndoToast, undoNow, undoToastHtml } from '../lib/undo-toast.js';
-import { repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
+import { drawable, repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
 import { pageBar, rowChevron, removeGlyph } from '../lib/pagebar.js';
 import { t } from '../ui-strings.js';
 import { cleanName } from '../lib/product-name.js';
@@ -296,7 +296,7 @@ export default {
 
     function paint() {
       const s = store.get();
-      const list = s.watchlist;
+      const list = phase === 'ready' ? drawable(s.watchlist, (w) => row(w, s.history), 'Saved') : s.watchlist;
       const dropped = list.filter(
         (w) => typeof w.lastCents === 'number' && typeof w.usualCents === 'number' && w.lastCents < w.usualCents,
       );

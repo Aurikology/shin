@@ -27,7 +27,7 @@ import { money } from '../lib/money.js';
 import { say, wordFor, refusalLabel } from '../voice.js';
 import * as store from '../store.js';
 import { escapeHtml, html, raw, ago, dateLabel, on } from '../lib/dom.js';
-import { repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
+import { drawable, repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
 import { createDoubleTap } from '../lib/double-tap.js';
 import { createUndoToast, undoNow, undoToastHtml } from '../lib/undo-toast.js';
 import { pageBar, backButton, goBack, removeGlyph, rowChevron } from '../lib/pagebar.js';
@@ -293,7 +293,7 @@ export default {
     }
 
     function paint() {
-      const list = store.get().history;
+      const list = phase === 'ready' ? drawable(store.get().history, row, 'Past scans') : store.get().history;
       const open = openId ? list.find((h) => h.id === openId) : null;
 
       /*

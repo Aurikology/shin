@@ -28,7 +28,7 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 - **2026-12-27 night (Jamin's PC):** a pass over all of Pexi (D-399 to D-402, D-405, D-406; catch-up has it in plain words). Weekly price loads run again; packs are not
   priced twice; a package with store prices is priced by them; world names file live on the server (refresh by hand, monthly: header of
   catalogue/src/fetch_us_names.py). The tag's price is offered, the barcode stays the scan. Waits on Jamin: build 23, three rulings (catch-up).
-- **2026-12-27 (Aurik's PC):** fourteen more edge cases, D-386 to D-397, D-403 and D-404: the share card, yesterday's shop is not today's, a shop in any alphabet can be picked, a closed pad no longer brings the last product back for the next
+- **2026-12-27 (Aurik's PC):** sixteen more edge cases, D-386 to D-397, D-403, D-404, D-407 and D-408: the share card, yesterday's shop is not today's, a shop in any alphabet can be picked, a closed pad no longer brings the last product back for the next
   thing, a paid purchase is never called failed, typed prices survive a busy server and keep their place, Removed works for items saved by
   name. French: "tu" on the price screens, grammar in the terms. Not seen on a phone; build 22 (from 9810fc8c) has none of it.
   **Server:** it follows Jamin's GitHub, not GitLab, so Aurik's pushes go live when Jamin's PC next pushes (Jamin's note, 12-27). D-386 to D-403 are live on the web; phones get them only with build 23.
