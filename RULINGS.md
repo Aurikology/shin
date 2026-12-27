@@ -881,6 +881,14 @@ dropped or made weaker to save time. · 2026-12-26 · *"can you speed up how you
 output"* · log: none
 Retired wording: none
 Governs: how a session runs the suites, the phone sweeps and the live lists
+### Changes to Claude's instructions may be tried privately on the server before they go live
+A change to what Claude is told may be tried on the server before it is pushed, with the server's own Claude key, which never
+leaves the server. Each round asks Claude at most 200 times. Those questions are outside the 10,000 a month the app is allowed.
+A round runs on empty data, apart from shoppers and from Pexi's own files. · 2026-12-26 · *"go ahead with this"* (to "can I try
+changes to Claude's instructions privately on the server before they go live?", offered with the 200 limit) · log:
+docs/decisions.md#Claude's instructions are tried on the server before a push
+Retired wording: none
+Governs: linux/try-words.mjs, linux/try-words/
 ### An App Store Connect key signs and uploads builds, and the worker Mac may hold it
 An App Store Connect API key is set up and used on the worker Mac so that machine creates signing
 certificates, signs archives and uploads builds to App Store Connect unattended, every time, instead

@@ -3627,3 +3627,17 @@ measured without a phone, and a slow read would say "Nothing to read yet" over s
 it is for. The words are still read once per press.
 
 **Reverses if:** a real phone shows under 2% extra battery over 10 minutes of the camera open, and words found within half a second.
+
+## Claude's instructions are tried on the server before a push
+**Date:** 2026-12-26 · **Status:** active
+
+Jamin: *"go ahead with this"*, to trying changes to Claude's instructions privately on the server before they go live. Until now the
+only place to try them was the live server, about 25 minutes a try. `node linux/try-words.mjs` sends the working copy as it stands,
+runs it beside the live server in a sandbox that cannot open Pexi's data or settings, asks the lists in `linux/try-words/things.mjs`
+and prints every miss. The key stays on the server. A relay counts the requests themselves and refuses the 201st: the app's own
+monthly count could not hold a round to 200, because its daily share cuts a small cap to 50 a day early in a month.
+
+It holds the deploy lock, so a round and the test of a push never overlap: a push waits at most 10 minutes. It holds no catalogue and no store prices, so the
+live lists are still run once after the push.
+
+**Reverses if:** Jamin withdraws it, or a round is ever seen to slow the live server or reach its data.
