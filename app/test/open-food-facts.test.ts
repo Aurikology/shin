@@ -57,7 +57,7 @@ test('a non-2xx status, a thrown fetch, and an aborted request are all a null, n
   setOffFetchForTests(null);
 });
 
-test('D-404: beauty, pet and household barcodes are asked for too, and the English name comes first', async () => {
+test('D-406: beauty, pet and household barcodes are asked for too, and the English name comes first', async () => {
   clearOffCacheForTests();
   let url = '';
   setOffFetchForTests(async (u) => {

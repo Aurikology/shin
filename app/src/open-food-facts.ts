@@ -77,7 +77,7 @@ async function takeSlot(): Promise<boolean> {
   return true;
 }
 
-/** Every kind of product (beauty, pet and household too, D-404), and only the fields read here. */
+/** Every kind of product (beauty, pet and household too, D-406), and only the fields read here. */
 const OFF_QUERY = 'product_type=all&fields=code,product_name,product_name_en,product_name_fr,brands,quantity';
 
 const cache = new Map<string, OffProduct | null>();

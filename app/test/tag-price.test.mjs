@@ -39,6 +39,21 @@ test('no price is offered when the tag does not make one clear', () => {
   ]) assert.equal(tagPrice(lines), null, what);
 });
 
+test('a price that asks for more than the thing itself is not offered (D-404)', () => {
+  for (const words of ['MUST BUY 3', 'WHEN YOU BUY 2', 'BUY 1 GET 1', "À L'ACHAT DE 2", 'ACHETEZ 2', 'COUPON', 'AFTER REBATE', 'STARTING AT', 'À partir de', 'from $9.99', 'dès 9,99 $', '/month', 'par mois', '/mo.']) {
+    assert.equal(tagPrice([L(words, 24, 10), L('$4.99', 80, 80)]), null, `${words} above it`);
+    assert.equal(tagPrice([L('$4.99', 80, 60), L(words, 24, 115)]), null, `${words} under it`);
+  }
+  assert.equal(tagPrice([L('BEST BEFORE', 20, 10), L('12.27', 60, 60)]), null, 'a best-before date');
+  assert.equal(tagPrice([L('MEILLEUR AVANT', 20, 10), L('12.27', 60, 60)]), null, 'the same in French');
+});
+
+test('ordinary words near a price do not silence it', () => {
+  for (const words of ['LIMIT 2', 'CLEARANCE', 'JUICE FROM CONCENTRATE', 'BEST BUY', 'Monterey Jack', 'Moisturizer', 'Desserts', 'Mott\'s 6 pack']) {
+    assert.equal(tagPrice([L(words, 24, 10), L('$4.99', 80, 80)]), 499, words);
+  }
+});
+
 test('the lines keep their size from the phone, and one with no box is left out', () => {
   assert.deepEqual(sizedLines({ blocks: [{ lines: [{ text: ' $3.99 ', boundingBox: { left: 5, right: 65, top: 10, bottom: 40 } }, { text: 'x' }] }] }), [{ text: '$3.99', h: 30, y: 25, x: 5, r: 65 }]);
   assert.deepEqual(sizedLines(null), []);

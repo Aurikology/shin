@@ -19,7 +19,9 @@ const MULTI_ALONE = /^\W*([2-9]|1[0-2])\s?(?:for|pour|\/)\W*$/i;
 /** A line that says only what the price above or below it is per. */
 const PER_ALONE = /^\W*(?:(?:per|par|le|la|au|the|each)\b\W*)?(?:100\s?(?:g|gr|ml)|kg|kilo\w*|lbs?|livre|oz|ounce|once)\W*$/i;
 /** A line that says only that the price above or below it is a saving, an old price or a total. */
-const NOT_NOW_ALONE = /^\W*(?:you\s|vous\s)?(?:was|reg(?:ular)?|save|saving|avant|r[ée]g(?:ulier)?|[ée]conomi\w*|[ée]pargne\w*|rabais|before|compare|msrp|pdsf|deposit|consigne|dep[oô]t|total|sub-?total|tax|taxes|points?|pts)(?:\s(?:price|prix|at|up to))?\W*$/i;
+const NOT_NOW_ALONE = /^\W*(?:you\s|vous\s|best\s|meilleur\s)?(?:was|reg(?:ular)?|save|saving|avant|r[ée]g(?:ulier)?|[ée]conomi\w*|[ée]pargne\w*|rabais|before|compare|msrp|pdsf|deposit|consigne|dep[oô]t|total|sub-?total|tax|taxes|points?|pts)(?:\s(?:price|prix|at|up to))?\W*$/i;
+/** Words that make the price ask for more than the one thing: buy several, a coupon, "from", by the month (D-404). */
+const STRINGS = /\bmust\s?buy\b|\b(?:when|if)\s+you\s+buy\b|\bbuy\s+\d|\bachetez\s+\d|l.?\s?achat\s+de\s+\d|\bcoupons?\b|\brebate\b|\bstarting\s+(?:at|from)\b|[àa]\s+partir\s+de|\b(?:from|d[èe]s)\s+\$?\d|(?:\/|\bper\s|\ba\s|\bpar\s)\s?(?:month|mois|mo\b)/i;
 /** A price this much taller than the next one is the price. */
 const CLEARLY = 1.25;
 /** More prices than this is a receipt, a flyer or a shelf of tags, and none of them is "the" price. */
@@ -70,6 +72,7 @@ export function pricesOn(lines) {
 
 /** The price to pay in cents, or null when the words do not make one clear. */
 export function tagPrice(lines) {
+  if (lines.some((l) => STRINGS.test(l.text))) return null;
   const all = pricesOn(lines);
   if (new Set(all.map((p) => p.cents)).size > MOST_PRICES) return null;
   const pay = all.filter((p) => !p.aside);
