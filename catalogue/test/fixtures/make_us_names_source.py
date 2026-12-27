@@ -39,6 +39,29 @@ rows = [
     ("0049000000002", [], "Nobody", "1 L", None, ["en:united-states"]),
     # kept: an ordinary US product
     ("0049000028911", [{"lang": "en", "text": "Cola Test"}], "Fizzco", "355 ml", ["en:beverages", "en:colas"], ["en:united-states"]),
+    # THE REST OF THE WORLD (for --world; the U.S. build leaves all of these out).
+    # kept: English before Chinese, wherever it stands in the list
+    ("6900000000014", [{"lang": "main", "text": "\u8001\u5e72\u5988"}, {"lang": "zh", "text": "\u8001\u5e72\u5988"},
+     {"lang": "fr", "text": "Huile pimentee"}, {"lang": "en", "text": "Chili  Crisp Oil"}], "Lao Gan Ma,Other", "210 g", ["en:sauces"], ["en:china"]),
+    # kept: French before the product's own language
+    ("3010000000037", [{"lang": "main", "text": "Galletas"}, {"lang": "fr", "text": "Biscuits"}], None, None, None, ["en:spain"]),
+    # kept: only its own language
+    ("4900000000023", [{"lang": "main", "text": "\u304a\u8336"}], "Itoen", "?", None, ["en:japan"]),
+    # kept: no country at all, and web leftovers in the name
+    ("4710000000080", [{"lang": "main", "text": "Salt &amp; Pepper <b>Nuts</b>"}], "", "", None, None),
+    # left out: a bad check digit, two in-store codes, a coupon, an 8-digit in-store code
+    ("6900000000046", [{"lang": "en", "text": "Wrong Check Digit"}], None, None, None, ["en:china"]),
+    ("2001234000000", [{"lang": "en", "text": "Deli Ham"}], None, None, None, ["en:france"]),
+    ("0201234000006", [{"lang": "en", "text": "Deli Beef"}], None, None, None, ["en:mexico"]),
+    ("9901234000006", [{"lang": "en", "text": "One Euro Off"}], None, None, None, ["en:france"]),
+    ("20000011", [{"lang": "en", "text": "Store Brand Milk"}], None, None, None, ["en:germany"]),
+    # left out: names nothing
+    ("6900000000052", [{"lang": "en", "text": "  "}], "Brand", None, None, ["en:china"]),
+    ("6900000000069", [{"lang": "en", "text": "Test"}], None, None, None, ["en:china"]),
+    ("6900000000076", [{"lang": "en", "text": "6900000000076"}], None, None, None, ["en:china"]),
+    ("3010000000105", [{"lang": "en", "text": "YUKA-TEST choco"}], None, None, None, ["en:france"]),
+    # left out: a made-up barcode with a true check digit
+    ("1234567890128", [{"lang": "en", "text": "Apple"}], None, None, None, ["en:france"]),
     # left out: not a barcode
     ("not-a-code", [{"lang": "en", "text": "Junk"}], None, None, None, ["en:united-states"]),
 ]

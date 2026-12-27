@@ -41,11 +41,22 @@ BUILD (on the Mac, where the local food.parquet lives):
 
 THEN run add_us_export.py on the result: the Parquet has no row for some of the most scanned U.S. products.
 
+THEN add the rest of the world to the same file (2026-12-27: the imported groceries real shoppers scanned had no name):
+
+  python3 catalogue/src/fetch_us_names.py --world <us-names.db> <food.parquet>
+
+It comes last so a U.S. row always wins, and the server asks the Canada catalogue before this file, so a Canadian row
+does too. World rows are held to more than U.S. ones: a true check digit, no in-store or coupon code, a real name in
+English, else French, else the product's own language. Exit 1, with the file as it was, when it adds nothing.
+
 The file is a build product and is not committed. The server finds it at SHIN_US_NAMES_INDEX, or
 catalogue/data/us-names.db when that is unset.
 """
 
+import html
 import os
+import re
+import shutil
 import sqlite3
 import sys
 import time
@@ -60,6 +71,8 @@ REMOTE = (
 DEFAULT_OUT = "catalogue/data/us-names.db"
 BATCH = 50_000
 MAX_CATEGORIES = 3
+MAX_NAME = 200
+MAX_SIZE = 60
 
 
 def index_key(code):
@@ -71,8 +84,8 @@ def index_key(code):
     return key or None
 
 
-def pick_name(entries):
-    """OFF stores names as a list of {lang, text}. English first, then the product's own, then French."""
+def pick_name(entries, french_first=False):
+    """OFF stores names as a list of {lang, text}. English first, then the product's own, then French; the other way round for the world."""
     en = fr = fallback = None
     for e in entries or []:
         lang = (e.get("lang") or "").lower()
@@ -85,7 +98,7 @@ def pick_name(entries):
             fr = text
         elif not fallback:
             fallback = text
-    return en or fallback or fr
+    return (en or fr or fallback) if french_first else (en or fallback or fr)
 
 
 def first_brand(brands):
@@ -101,6 +114,95 @@ def top_categories(tags):
     return ",".join(reversed(clean[-MAX_CATEGORIES:])) or None
 
 
+def world_key(code):
+    """index_key for a barcode a maker printed on a product; None for a bad check digit, an in-store code, a coupon or 1234567..."""
+    digits = (code or "").strip()
+    if not re.fullmatch(r"[0-9]{8}|[0-9]{12,14}", digits):
+        return None
+    full = digits.zfill(14)
+    if digits.lstrip("0").startswith("1234567") or sum(int(d) * (3 if i % 2 == 0 else 1) for i, d in enumerate(full)) % 10:
+        return None
+    if full.startswith("000000"):
+        # An EAN-8. The ones starting 0 or 2 are each store's own numbers.
+        if full[6] in "02":
+            return None
+    elif full[0] == "0" and re.match(r"0[245]|2|9[89]", full[1:]):
+        return None
+    return index_key(digits)
+
+
+# A name somebody typed to try the form, or to say there is none.
+NOT_A_NAME = re.compile(
+    r"tests?\b.*|.*\b(my test|test ?product|produit test|connectivity test|yuka.?test|test \d+)\b.*"
+    r"|.*\b(delete|doublon|nom inconnu|supprimer)\b.*|teste|testing|prueba|essai|demo|unknown( product| food)?|(produit )?inconnu"
+    r"|desconocido|unbekannt|none|null|undefined|untitled|no name|sans nom|sin nombre|ohne namen|product( name)?|produit|producto"
+    r"|produkt|prodotto|n/?a|tbd|todo|asdf\w*|qwerty\w*|(?P<same>.)(?P=same)+",
+    re.IGNORECASE,
+)
+
+
+def world_name(entries):
+    """The name to show, with web leftovers and stray spaces off it; None when it does not name anything."""
+    name = re.sub(r"<[^>]*>", " ", html.unescape(pick_name(entries, french_first=True) or ""))
+    name = re.sub(r"[\s\x00-\x1f\x7f\ufffd]+", " ", name).strip(" .,;:-_*\"'")
+    if sum(c.isalpha() for c in name) < 2 or len(name) > MAX_NAME or NOT_A_NAME.fullmatch(name) or "http" in name.lower():
+        return None
+    return name
+
+
+def add_world(index, source):
+    """Add every product outside the U.S. rows already there. Returns (rows before, rows after)."""
+    tmp = index + ".adding"
+    shutil.copyfile(index, tmp)
+    src = connect(source)
+    db = sqlite3.connect(tmp)
+    # A throwaway copy until it is whole, so no undo log; the cache keeps millions of unsorted keys off the disk.
+    db.execute("PRAGMA journal_mode=OFF")
+    db.execute("PRAGMA synchronous=OFF")
+    db.execute("PRAGMA cache_size=-300000")
+    try:
+        before = db.execute("SELECT count(*) FROM us_name").fetchone()[0]
+        cur = src.execute("SELECT code, product_name, brands, quantity FROM read_parquet(?)", [source])
+        while batch := cur.fetchmany(BATCH):
+            rows = []
+            for code, names, brands, quantity in batch:
+                key = world_key(code)
+                name = key and world_name(names)
+                if name:
+                    # No categories: nothing reads them, and four million rows of them would be a third of the file.
+                    size = (quantity or "").strip()[:MAX_SIZE]
+                    # A size says a number: "?" and "citron" were in this field.
+                    rows.append((key, code.strip(), name, first_brand(brands), size if re.search(r"\d", size) else None, None))
+            db.executemany("INSERT OR IGNORE INTO us_name VALUES (?,?,?,?,?,?)", rows)
+        after = db.execute("SELECT count(*) FROM us_name").fetchone()[0]
+        db.executemany(
+            "INSERT OR REPLACE INTO meta VALUES (?,?)",
+            [("rows", str(after)), ("us_rows", str(before)), ("world_added_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))],
+        )
+        db.commit()
+        db.execute("VACUUM")
+    except BaseException:
+        db.close()
+        os.remove(tmp)
+        raise
+    db.close()
+    if after > before:
+        os.replace(tmp, index)
+    else:
+        os.remove(tmp)
+    return before, after
+
+
+def connect(source):
+    src = duckdb.connect()
+    if source.startswith("http"):
+        src.execute("INSTALL httpfs; LOAD httpfs;")
+        src.execute("SET http_keep_alive=true;")
+    src.execute("SET enable_progress_bar=false;")
+    src.execute("SET memory_limit='1GB';")
+    return src
+
+
 def build(out, source):
     """Write the index at `out` from `source`. Returns the number of rows written."""
     tmp = out + ".building"
@@ -108,11 +210,7 @@ def build(out, source):
         os.remove(tmp)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 
-    src = duckdb.connect()
-    if source.startswith("http"):
-        src.execute("INSTALL httpfs; LOAD httpfs;")
-        src.execute("SET http_keep_alive=true;")
-    src.execute("SET enable_progress_bar=false;")
+    src = connect(source)
     cur = src.execute(
         """
         SELECT code, product_name, brands, quantity, categories_tags
@@ -157,6 +255,13 @@ def build(out, source):
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "--world":
+        if len(sys.argv) < 3 or not os.path.exists(sys.argv[2]):
+            print("usage: fetch_us_names.py --world <us-names.db> [food.parquet]", file=sys.stderr)
+            return 2
+        before, after = add_world(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else REMOTE)
+        print(f"{before} names before, {after} after ({os.path.getsize(sys.argv[2]) / 1e6:.1f} MB)")
+        return 0 if after > before else 1
     out = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_OUT
     source = sys.argv[2] if len(sys.argv) > 2 else REMOTE
     started = time.time()

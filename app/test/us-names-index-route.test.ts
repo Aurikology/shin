@@ -10,7 +10,8 @@
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -161,4 +162,24 @@ test('an 8-digit code: the UPC-E expansion is asked, then the EAN-8 reading is n
   assert.equal(body.outcome, 'named_outside_catalogue', 'the EAN-8 reading was not tried after the UPC-E expansion found nothing');
   assert.equal((body.identity as Record<string, unknown>).name, 'Fixture Mint Candy');
   assert.deepEqual(offCalls.slice(calls), [EIGHT_DIGIT_EXPANDED], 'the retry should name the EAN-8 from the index, not spend a second live call');
+});
+
+test('an imported product is named from the file with Open Food Facts never asked, and a Canadian catalogue row wins over the file', async () => {
+  const imported = '6900000000014';
+  const both = '0068100084245';
+  const world = join(dir, 'world.db');
+  copyFileSync(FIXTURE, world);
+  const db = new DatabaseSync(world);
+  db.prepare('INSERT INTO us_name VALUES (?,?,?,?,?,?)').run(imported, imported, 'Chili Crisp Oil', 'Lao Gan Ma', '210 g', null);
+  db.close();
+  setUsNamesIndexForTests(world);
+  const calls = offCalls.length;
+  const body = await identify(imported);
+  assert.equal(body.outcome, 'named_outside_catalogue');
+  assert.equal((body.identity as Record<string, unknown>).name, 'Chili Crisp Oil');
+  assert.equal((await identify(both)).outcome, 'named_outside_catalogue', 'the file names it while the catalogue does not hold it');
+  catDb.prepare("INSERT INTO product (code, source, name, sold_in_canada) VALUES (?, 'openfoodfacts', 'Catalogue Dinner', 1)").run(both);
+  assert.match(JSON.stringify(await identify(both, '&preview=1')), /Catalogue Dinner/);
+  assert.doesNotMatch(JSON.stringify(await identify(both, '&preview=1')), /Kraft Dinner Original/);
+  assert.equal(offCalls.length, calls);
 });
