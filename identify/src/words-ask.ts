@@ -345,11 +345,14 @@ function whatToCall(name: string | null, brand: string | null, asRead: string | 
   if (!readIt) return { name: name && onlyRead(name, null, lines), brand: null, unknown: false };
   const said = plain(brand);
   const read = plain(asRead);
-  // "PLAYSTATION", by Sony: the name says it too, so it is a line Claude knows. "MOOBLINS" was in no word of the name.
-  const knows = said.slice(0, 2) === read.slice(0, 2) || said.includes(read) || lettersApart(said, read) <= 2 || (name !== null && plain(name).includes(read));
+  const knows = said.slice(0, 2) === read.slice(0, 2) || said.includes(read) || lettersApart(said, read) <= 2;
   if (knows) return { name, brand: unknown ? tidyBrand(brand) : brand, unknown };
   // "WH-1000XM5", "501": a model number, not a brand. The maker Claude knows it by stays, and the number goes in the name.
-  if (/\d/.test(asRead)) return { name: name && `${asRead} ${name}`, brand, unknown };
+  const inName = name !== null && plain(name).includes(read);
+  if (/\d/.test(asRead)) return { name: name && (inName ? name : `${asRead} ${name}`), brand, unknown };
+  // "iPhone 17", by Apple, looks just like "Mooblins blind box", by Pop Mart (the private try, 2026-12-26). The name already says
+  // what was read, so the maker nobody read is left off both.
+  if (inName && !unknown) return { name, brand: null, unknown };
   // The words on the thing are shown in place of Claude's brand. Only Claude can say it has not heard of them: "NUTELLA, by Ferrero"
   // looks just like "MOOBLINS, by Pop Mart", and telling a shopper nobody has heard of Nutella is the worse mistake (live, 2026-12-26).
   return { name: name && onlyRead(name, asRead, lines), brand: tidyBrand(asRead), unknown };
@@ -401,7 +404,7 @@ export function readWordsAnswer(raw: unknown, lines: readonly string[], currency
 }
 
 export function wordsCacheKey(lines: readonly string[], market: string, french = false): string {
-  return JSON.stringify([french ? 'words9-fr' : 'words9', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
+  return JSON.stringify([french ? 'words10-fr' : 'words10', market, lines.map((l) => l.normalize('NFKC').toLowerCase()).join('\n')]);
 }
 
 /** Named, but with no price: "LEGO, STAR WARS, 75375, 921 pcs" was named with high confidence and priced null, about 1 answer in 100 (2026-12-26). */

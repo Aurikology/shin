@@ -1877,8 +1877,8 @@ async function wordsAnswer(
     exactAt: where.exactAt,
   };
   const branded = words.brand && !(words.name ?? '').toLowerCase().includes(words.brand.toLowerCase()) ? words.brand : null;
-  // A plain thing ("cara cara oranges") starts with a capital; a brand keeps its own spelling ("iRobot").
-  const label = branded || words.brand ? [branded, words.name].filter(Boolean).join(' ') : (words.name ?? '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+  // A plain thing ("cara cara oranges") starts with a capital; a brand or a name with its own capitals keeps them ("iRobot", "iPhone 17").
+  const label = branded || words.brand ? [branded, words.name].filter(Boolean).join(' ') : (words.name ?? '').replace(/^\p{Ll}(?!\p{Ll}*\p{Lu})/u, (c) => c.toUpperCase());
   const { range } = words;
   if (words.what === 'unclear' || range === null || !usableClaudeRange(range, market.currency ?? 'CAD')) {
     // Free: nothing was priced. `why` picks the screen; a build before 22 ignores it and opens the name field on `prefill`.

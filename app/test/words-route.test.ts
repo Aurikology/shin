@@ -58,6 +58,7 @@ const ANSWERS: [RegExp, Record<string, unknown> | Error][] = [
   [/GARLIC NAAN/, { ...base0, what: 'unclear', why_unclear: 'several', name: null, low_cents: null, high_cents: null, unit: null }],
   [/X1L TT/, { ...base0, what: 'unclear', why_unclear: 'unreadable', name: null, low_cents: null, high_cents: null, unit: null }],
   [/IPHONE/, { ...base0, what: 'product', why_unclear: 'none', name: 'iPhone 17 256GB', brand: 'Apple', size: '256GB', low_cents: 104900, high_cents: 149900, unit: 'one phone' }],
+  [/IPAD/, { ...base0, what: 'product', why_unclear: 'none', name: 'iPad 11-inch', brand: 'Apple', brand_as_read: 'IPAD', low_cents: 49900, high_cents: 64900, unit: 'one tablet' }],
   [/CRYSTAL/, { ...base0, what: 'product', why_unclear: 'none', name: '65" Crystal UHD TV', brand: 'Samsung', size: '65"', low_cents: 69900, high_cents: 99900, unit: 'one TV' }],
   [/GADGET/, { ...base0, what: 'product', why_unclear: 'none', name: 'Gadget 1256 GB', brand: null, size: '256 GB', low_cents: 1000, high_cents: 1500, unit: 'one' }],
   [/WIDGET/, { ...base0, what: 'kind', why_unclear: 'none', name: 'widget', low_cents: null, high_cents: null, unit: null }],
@@ -122,6 +123,7 @@ test('a pair of shoes gets a price, says what the price is for, and is one scan'
 
 test('a size the name already says is not said twice', async () => {
   assert.equal((await words(newPhone(), ['IPHONE 17', '256GB'])).body.label, 'Apple iPhone 17 256GB');
+  assert.equal((await words(newPhone(), ['IPAD', '11-INCH'])).body.label, 'iPad 11-inch', 'a name with its own capitals keeps them when no maker stands in front');
   assert.equal((await words(newPhone(), ['SAMSUNG', 'CRYSTAL UHD 65"'])).body.label, 'Samsung 65" Crystal UHD TV');
   assert.equal((await words(newPhone(), ['GADGET 1256 GB', '256 GB'])).body.label, 'Gadget 1256 GB 256 GB', 'another number that ends the same is not it');
 });

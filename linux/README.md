@@ -75,6 +75,13 @@ For a second independent clock, add the same URL to a free UptimeRobot monitor (
 (`node linux/make-env-example.mjs --check` fails when it is stale). Each secret's comment says where its value comes from;
 almost all are copied from the Mac's `mac/config.env`. `SHIN_NETWORK_SALT` must be copied, never regenerated.
 
+## Trying Claude's instructions before a push
+
+`node linux/try-words.mjs` from the PC runs the working copy, uncommitted changes included, in a sandbox on this box and prints every
+miss; `--only "lego|quaker"` or `--list famous` for a part. At most 200 questions a round, outside the app's 10,000 a month
+(RULINGS.md). It needs nothing installed, takes the Claude key from `/etc/pexi/pexi.env` for the length of the round, and leaves
+nothing behind.
+
 ## Files
 
 `provision.sh` first-boot setup, idempotent (`--dry-run`) | `install-units.sh` installs and enables the units |

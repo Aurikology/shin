@@ -28,17 +28,29 @@ const VERSION = ALIKE.join(',');
 /** Rows brought in by one transaction: the server writes to the same file. */
 const STEP = 5_000;
 
-const putBack = (row: 'OLD' | 'NEW') => `INSERT OR IGNORE INTO standing (cur, rid, sold_by, item) SELECT currency, rowid, seller, seller_sku FROM observation
-  WHERE seller = ${row}.seller AND seller_sku = ${row}.seller_sku AND rowid <= (SELECT through FROM standing_state);`;
+// NOT EXISTS and not OR IGNORE: inside a trigger SQLite follows the conflict rule of the statement that fired it, so an
+// upsert of a listed row failed on the list's own key and took the whole load down with it (D-400).
+const putBack = (row: 'OLD' | 'NEW') => `INSERT INTO standing (cur, rid, sold_by, item) SELECT o.currency, o.rowid, o.seller, o.seller_sku FROM observation o
+  WHERE o.seller = ${row}.seller AND o.seller_sku = ${row}.seller_sku AND o.rowid <= (SELECT through FROM standing_state)
+    AND NOT EXISTS (SELECT 1 FROM standing s WHERE s.cur = o.currency AND s.rid = o.rowid);`;
 const listed = (row: 'OLD' | 'NEW') => `WHEN ${row}.rowid <= (SELECT through FROM standing_state)`;
+/** `standing_on_*` were the rules before D-400. */
+const TRIGGERS = `
+DROP TRIGGER IF EXISTS standing_on_delete; DROP TRIGGER IF EXISTS standing_on_update; DROP TRIGGER IF EXISTS standing_on_insert;
+CREATE TRIGGER IF NOT EXISTS standing_put_delete AFTER DELETE ON observation ${listed('OLD')} BEGIN DELETE FROM standing WHERE cur = OLD.currency AND rid = OLD.rowid; ${putBack('OLD')} END;
+CREATE TRIGGER IF NOT EXISTS standing_put_update AFTER UPDATE ON observation ${listed('OLD')} BEGIN ${putBack('OLD')} ${putBack('NEW')} END;
+CREATE TRIGGER IF NOT EXISTS standing_put_insert AFTER INSERT ON observation ${listed('NEW')} BEGIN ${putBack('NEW')} END;`;
 const DDL = `
 CREATE TABLE IF NOT EXISTS standing (cur TEXT NOT NULL, rid INTEGER NOT NULL, sold_by TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY (cur, rid)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS standing_by_item ON standing(sold_by, item);
 CREATE TABLE IF NOT EXISTS standing_state (one INTEGER PRIMARY KEY CHECK (one = 1), version TEXT NOT NULL, built_on TEXT NOT NULL,
-  through INTEGER NOT NULL, sold_by TEXT, item TEXT, seen_on TEXT);
-CREATE TRIGGER IF NOT EXISTS standing_on_delete AFTER DELETE ON observation ${listed('OLD')} BEGIN DELETE FROM standing WHERE cur = OLD.currency AND rid = OLD.rowid; ${putBack('OLD')} END;
-CREATE TRIGGER IF NOT EXISTS standing_on_update AFTER UPDATE ON observation ${listed('OLD')} BEGIN ${putBack('OLD')} ${putBack('NEW')} END;
-CREATE TRIGGER IF NOT EXISTS standing_on_insert AFTER INSERT ON observation ${listed('NEW')} BEGIN ${putBack('NEW')} END;`;
+  through INTEGER NOT NULL, sold_by TEXT, item TEXT, seen_on TEXT);`;
+
+/** A price file whose list still has the old rules gets the new ones, whoever opens it: the load that would have failed on them repairs them first. */
+export function repairStanding(db: DatabaseSync): void {
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'trigger' AND name = 'standing_on_update'").get()) return;
+  db.exec(`BEGIN IMMEDIATE; ${TRIGGERS} COMMIT;`);
+}
 
 interface State { version: string; built_on: string; through: number; sold_by: string | null; item: string | null; seen_on: string | null }
 
@@ -127,7 +139,7 @@ export function updateStanding(db: DatabaseSync, today: string = new Date().toIS
     }
   };
   const fresh = inOne(() => {
-    db.exec(DDL);
+    db.exec(DDL + TRIGGERS);
     if (stateFor(db, today) !== null) return false;
     db.exec('DELETE FROM standing; DELETE FROM standing_state');
     db.prepare('INSERT INTO standing_state (one, version, built_on, through) VALUES (1, ?, ?, 0)').run(VERSION, today);
