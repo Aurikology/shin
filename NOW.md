@@ -25,6 +25,11 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-27 (Aurik's PC):** seven more edge cases, D-386 to D-392: a closed pad no longer brings the last product back for the next
+  thing, a paid purchase is never called failed, typed prices survive a busy server and keep their place, Removed works for items saved by
+  name. French: "tu" on the price screens, grammar in the terms. Not seen on a phone; build 22 (from 9810fc8c) has none of it.
+  **Server:** still on d966dfe8. Main at 192ab85d passes the server's whole gate on Linux here, so the cause is on the server (Jamin, comms note).
+  **For Aurik:** the phone run, the French read, the age-rating form by 2027-01-12, the rating-prompt ruling (12-06 entry below).
 - **2026-12-26 evening (Aurik's PC):** edge cases, what shoppers do that nobody planned. D-374 to D-380 fixed, each red first: a closed search
   no longer files the next item's price or opens the subscription screen, a junk name does not stick to a barcode, a full phone still
   saves, typed barcode digits are scanned, Ask to Buy is not "failed", "constructor set" searches. New `scripts/chaos-walk.mjs`
@@ -118,10 +123,8 @@ No one should quote 32/52 as current.
 
 ## Open blockers
 
-**App Store submission of 1.0 (Jamin 2026-11-05: submit, manual release, EU left out).** All that
-is left, each item owned by Jamin or Aurik (RULINGS "Who owns what"), is one list:
-`docs/launch-gaps-2026-11-06.md`. Top item: the packaged app never completed a server call (fixed in
-9a1a9c1, not live yet). Older blockers: `docs/archive/now-history-2026-11-05.md`.
+**1.0 is on the App Store in Canada since 2026-12-02** (Apple's lookup, read 2026-12-27). What blocks 1.0.1: the real-iPhone check and
+Jamin's word on which build goes to review. The list 1.0 was submitted from is `docs/launch-gaps-2026-11-06.md`.
 
 ## Waiting on Jamin or Aurik
 - **Paywall go-live, 2026-11-17:** `docs/paywall-go-live-2026-11-17.md`. 10 a week free kept. Stage 1 (seller line, cancel row on the iPhone) pushed 4c561dd; build 10 asked of the Mac; Stage 3 with Jamin (trial, store text); next is Aurik's sandbox purchase on build 10, then the limit goes on.

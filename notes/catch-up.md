@@ -14,6 +14,29 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-27 (Aurik's PC): more edge cases, and why the server is behind
+
+### To do
+- **Aurik, on the iPhone:** the nine steps under 2026-12-26, then two new ones on the first build after 22: (1) scan a barcode, close the
+  price pad with the X, hold up something with no barcode and press Check price: it must look at the new thing. (2) In Removed, restore
+  something you saved by typing its name.
+- **Aurik, read this French** (drafted by Claude, in the app after the next build): *"Ton achat est passé. Pexi Plus est en cours d’activation.
+  S’il n’est pas actif dans quelques minutes, touche Restaurer les achats."* and *"Ton achat est en attente d’approbation. Pexi Plus s’activera
+  dès qu’il sera approuvé."* The French terms were checked line by line against the English: every clause and number is there.
+- **Aurik, by 2027-01-12:** the age-rating form in App Store Connect. The answers are the second table under "Age rating questionnaire" in
+  `docs/store/listing.md`.
+- **Jamin, on the server:** `comms/messages/2026-12-27-aurik-to-jamin-server-behind-main.md`.
+
+### What changed
+- After you closed a price pad, the scan button kept bringing that product back. It now looks at what is in front of it.
+- A price you typed is no longer lost when the server is busy, and is filed under the shop you typed it in, not where you were later.
+- If Apple took the payment and Plus is slow to start, Pexi says so and never offers to sell it again.
+- Coming back to Pexi now finishes what was waiting. Before, it had to be closed and opened again.
+- Restore and Delete work for items saved by name, and a pasted invite message finds its own code.
+
+### Read by
+- Aurik (in the session that wrote it)
+
 ## 2026-12-26 evening (Jamin's PC): what Pexi says when it can't give a price
 
 ### To do
