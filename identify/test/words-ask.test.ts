@@ -290,16 +290,21 @@ test('the answers that called an unheard-of brand Pop Mart, as Claude gave them 
   assert.deepEqual(called({ brand: 'Ferrero', brand_as_read: 'NUTELLA', name: 'Hazelnut spread' }, ['NUTELLA', '725 g']), ['Nutella', 'spread', false]);
   assert.deepEqual(called({ brand: 'Amazon', brand_as_read: 'KINDLE', name: 'Paperwhite e-reader' }, ['KINDLE', 'PAPERWHITE', '16GB']), ['Kindle', 'Paperwhite e-reader', false]);
   assert.deepEqual(called({ brand: 'POP MART', brand_as_read: 'POP MART', name: 'Molly Moobubbles Blind Box' }, box), [null, 'Blind Box', false], 'it said it read a brand that is not there');
-  // What must not change: a misread letter, a short form, a line of a maker it knows, a brand told from a model number.
+  // The unheard-of brand was in the name too, which had passed for a line Claude knows (the private try, 2026-12-26: 1 answer in 12).
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'MOOBLINS', name: 'Mooblins blind box' }, box), [null, 'Mooblins blind box', false]);
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_unknown: true, brand_as_read: 'MOOBLINS', name: 'Mooblins blind box' }, box), ['Mooblins', 'Mooblins blind box', true]);
+  // So a maker nobody read is left off its own lines as well: the name says it all.
+  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'LABUBU', name: 'Labubu The Monsters blind box' }, ['LABUBU', 'BLIND BOX']), [null, 'Labubu The Monsters blind box', false]);
+  assert.deepEqual(called({ brand: 'Apple', brand_as_read: 'IPHONE', name: 'iPhone 17' }, ['IPHONE 17', '256GB']), [null, 'iPhone 17', false]);
+  assert.deepEqual(called({ brand: 'Sony', brand_as_read: 'WH-1000XM5', name: 'WH-1000XM5 headphones' }, ['WH-1000XM5']), ['Sony', 'WH-1000XM5 headphones', false], 'a model number keeps its maker, and is said once');
+  // What must not change: a misread letter, a short form, a brand told from a model number.
   assert.deepEqual(called({ brand: 'Quaker', brand_as_read: 'OUAKER', name: 'Instant Oatmeal' }, ['OUAKER', 'INSTAN OATMEA']), ['Quaker', 'Instant Oatmeal', false]);
   assert.deepEqual(called({ brand: 'Quaker', brand_as_read: 'QUAKER', name: 'Instant Oatmeal' }, ['OUAKER', 'INSTAN OATMEA']), ['Quaker', 'Instant Oatmeal', false]);
   assert.deepEqual(called({ brand: 'Heinz', brand_as_read: 'HEINZ', name: 'Tomato Ketchup' }, ['HE1NZ', 'TOMATO KETCHUP']), ['Heinz', 'Tomato Ketchup', false]);
   assert.deepEqual(called({ brand: 'Coca-Cola', brand_as_read: 'C0CA-C0LA', name: 'Cola' }, ['C0CA-C0LA']), ['Coca-Cola', 'Cola', false]);
   assert.deepEqual(called({ brand: 'Coca-Cola', brand_as_read: 'COKE', name: 'Cola' }, ['COKE']), ['Coca-Cola', 'Cola', false]);
-  assert.deepEqual(called({ brand: 'Pop Mart', brand_as_read: 'LABUBU', name: 'Labubu The Monsters blind box' }, ['LABUBU', 'BLIND BOX']), ['Pop Mart', 'Labubu The Monsters blind box', false]);
   assert.deepEqual(called({ brand: 'Sony', brand_as_read: 'WH-1000XM5', name: 'Wireless noise-cancelling headphones' }, ['WH-1000XM5', 'WIRELESS HEADPHONES']), ['Sony', 'WH-1000XM5 Wireless noise-cancelling headphones', false]);
   assert.deepEqual(called({ brand: "Levi's", brand_as_read: '501', name: 'Original jeans' }, ['501 ORIGINAL', 'W32 L32']), ["Levi's", '501 Original jeans', false]);
-  assert.deepEqual(called({ brand: 'Apple', brand_as_read: 'IPHONE', name: 'iPhone 17' }, ['IPHONE 17', '256GB']), ['Apple', 'iPhone 17', false]);
   assert.deepEqual(called({ brand: 'Amazon Kindle', brand_as_read: 'KINDLE', name: 'Paperwhite e-reader' }, ['KINDLE', 'PAPERWHITE']), ['Amazon Kindle', 'Paperwhite e-reader', false]);
   assert.deepEqual(called({ brand: 'Nike', brand_as_read: 'AIR FORCE 1', name: "Air Force 1 '07 sneakers" }, ["AIR FORCE 1 '07"]), ['Nike', "Air Force 1 '07 sneakers", false]);
   assert.deepEqual(called({ brand: 'Nike', brand_as_read: null, name: 'Air Max 90 Shoes' }, ['AIR MAX 90']), ['Nike', 'Air Max 90 Shoes', false]);
