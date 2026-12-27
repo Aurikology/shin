@@ -205,15 +205,20 @@ try {
   await ctx.setOffline(false);
   await p.evaluate(() => { window.__words = []; });
   const idle = () => p.evaluate(() => document.querySelector('.cam')?.dataset.state === 'idle' && document.querySelector('.cam')?.dataset.camera === 'live');
-  for (let i = 0; i < 30 && !await idle(); i += 1) {
-    const out = p.locator('#screen [data-act="cancel-scan"]:visible, #screen [data-act="camera"]:visible, #screen [data-act="open-camera"]:visible, #screen [data-act="notnow"]:visible, #screen [data-act="notthis-back"]:visible, #screen [data-act="back"]:visible, #screen [data-act="close"]:visible').first();
-    if (await out.count()) await out.click({ timeout: 800 }).catch(() => {});
-    else await p.evaluate(() => history.back());
-    await p.waitForTimeout(400);
-  }
+  const toCamera = async () => {
+    for (let i = 0; i < 30 && !await idle(); i += 1) {
+      const out = p.locator('#screen [data-act="cancel-scan"]:visible, #screen [data-act="camera"]:visible, #screen [data-act="open-camera"]:visible, #screen [data-act="notnow"]:visible, #screen [data-act="notthis-back"]:visible, #screen [data-act="back"]:visible, #screen [data-act="close"]:visible').first();
+      if (await out.count()) await out.click({ timeout: 800 }).catch(() => {});
+      else await p.evaluate(() => history.back());
+      await p.waitForTimeout(400);
+    }
+  };
+  await toCamera();
+  // A press just made is still looking, at rest to the eye: its sheet can come up seconds later, over the button. The shopper closes that too.
+  await p.waitForTimeout(4500);
+  await toCamera();
   if (!await idle()) fault(`no way back to the camera: ${JSON.stringify(await look())}`);
   else {
-    await p.waitForTimeout(4500); // a press just made is still looking
     await p.evaluate(() => { window.__words = ['NIKE', 'AIR MAX 90']; });
     await p.locator('.scan-code-btn').click().catch((e) => fault(`the scan button cannot be pressed: ${e.message.split('\n')[0]}`));
     const ok = await p.waitForFunction(() => /Air Max 90/.test(document.querySelector('[data-dist-name]')?.innerText ?? ''), null, { timeout: 40000 }).then(() => true, () => false);

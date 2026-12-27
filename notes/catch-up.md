@@ -17,7 +17,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ## 2026-12-26 evening (Jamin's PC): what Pexi says when it can't give a price
 
 ### To do
-- **Jamin or Aurik, on a real iPhone, build 22 (being asked for tonight):** press Check price at (1) a sign, (2) a receipt, (3) a package from
+- **Jamin or Aurik, on a real iPhone, build 22 (asked of the Mac on 2026-12-26):** press Check price at (1) a sign, (2) a receipt, (3) a package from
   across the aisle, (4) the same package while moving the phone, (5) a bank card. Each should give one line about that very
   problem and leave the camera open, and none should use a scan. The blurry line is the one to watch: on test photos it catches
   about half of the blurry ones.
