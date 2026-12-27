@@ -139,25 +139,47 @@ export function preselectId(cell, { lastIn = null } = {}) {
  * shop from a variable nobody can see.
  */
 let chosen = null;
+/** When it was chosen, and the square the phone was in (null when that is not known). */
+let chosenAt = 0;
+let chosenCell = null;
 
-/** The chosen shop object, or null. */
+/** One shopping trip. A phone keeps Pexi alive for days, and with location off nothing else says the trip is over. */
+export const TRIP_MS = 3 * 60 * 60 * 1000;
+
+/** More than one square away. The next square over can be the far end of the same shop. */
+function movedFrom(cell, now) {
+  if (!cell || !now) return false;
+  const [a, b] = [cell, now].map((c) => c.split(',').map(Number));
+  return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) > 0.015;
+}
+
+function choose(shop, cell) {
+  chosen = shop;
+  chosenAt = Date.now();
+  chosenCell = cell;
+  return chosen;
+}
+
+/** The chosen shop object, or null: also null once the trip is over or the phone is somewhere else (D-393). */
 export function chosenShop() {
+  const age = Date.now() - chosenAt;
+  if (chosen && (age > TRIP_MS || age < 0 || movedFrom(chosenCell, cellNow()))) chosen = null;
   return chosen;
 }
 
 // Every scan request carries the shop's name and kind word, so the one Gemini
 // call knows what kind of store the user is in (alternatives, item 18). The
 // getter is registered here, not imported there, to keep api.js free of a cycle.
-api.setScanShopProvider?.(() => chosen);
+api.setScanShopProvider?.(() => chosenShop());
 
 /** The name to file a price under, or '' -- the shape `recordCorrection` wants. */
 export function chosenName() {
-  return chosen?.name ?? '';
+  return chosenShop()?.name ?? '';
 }
 
 /** The identity to file a price under, or null. D-081: this is not the name. */
 export function chosenId() {
-  return chosen?.id ?? null;
+  return chosenShop()?.id ?? null;
 }
 
 /**
@@ -170,7 +192,7 @@ export function chosenId() {
  * ever travels as a `storeId`.
  */
 export function chosenOsmId() {
-  const id = chosen?.id ?? null;
+  const id = chosenShop()?.id ?? null;
   return typeof id === 'string' && /^(node|way|relation)\//.test(id) ? id : null;
 }
 
@@ -187,15 +209,14 @@ export function clearChosen() {
  * Returns the shop now selected, or null.
  */
 export function chosenFor() {
-  if (chosen) return chosen;
+  if (chosenShop()) return chosen;
   if (!locationAllowed()) return null;
   const cell = cellNow();
   const id = preselectId(cell, { lastIn: store.lastShopIn(cell) });
   if (!id) return null;
   const remembered = store.knownShops().find((k) => k.id === id);
   if (!remembered) return null;
-  chosen = { id: remembered.id, name: remembered.name, hint: remembered.hint };
-  return chosen;
+  return choose({ id: remembered.id, name: remembered.name, hint: remembered.hint }, cell);
 }
 
 /**
@@ -211,9 +232,9 @@ export function chooseShop(shop) {
     chosen = null;
     return null;
   }
-  const entry = store.confirmShop(cellNow(), shop);
-  chosen = entry ? { id: entry.id, name: entry.name, hint: entry.hint } : null;
-  return chosen;
+  const cell = cellNow();
+  const entry = store.confirmShop(cell, shop);
+  return choose(entry ? { id: entry.id, name: entry.name, hint: entry.hint } : null, cell);
 }
 
 /** Whether this device has said location may be used at all. */
@@ -305,7 +326,10 @@ export function fold(text) {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9一-鿿]+/g, '');
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    // Any alphabet: a Korean, Arabic or Russian name used to fold to nothing, so it could not be picked (D-394).
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, '');
 }
 
 /**

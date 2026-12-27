@@ -177,6 +177,7 @@ void refreshPlus();
 /* The same three again on the way back into Pexi (lib/when-back.js). Not while a price is being typed or sent: its own screen has that
    price in hand, and offers Retry for it. */
 whenBack(() => {
+  if (store.consent().location) void refreshCell(); // the shopper may be in another shop now (D-393)
   void refreshPlus();
   void syncAgreement(api);
   if (router.currentId() !== 'correct' && !router.sheetOpen()) void flushCorrections();
