@@ -48,6 +48,16 @@ test('a price that asks for more than the thing itself is not offered (D-404)', 
   assert.equal(tagPrice([L('MEILLEUR AVANT', 20, 10), L('12.27', 60, 60)]), null, 'the same in French');
 });
 
+test('a tag with a member price is left to the shopper, whichever price is bigger (D-407)', () => {
+  for (const words of ['MEMBER PRICE', 'Members only', 'PRIX MEMBRE', 'NON-MEMBER $6.99', 'Prix des membres', 'WITH CARD', 'with your card', 'AVEC LA CARTE', 'avec votre carte', 'CLUB PRICE', 'Price valid withMVP Card']) {
+    assert.equal(tagPrice([L(words, 24, 10), L('$4.99', 80, 80), L('$6.99', 40, 150)]), null, `${words} above it`);
+    assert.equal(tagPrice([L('$4.99', 80, 60), L(words, 24, 115)]), null, `${words} under it`);
+  }
+  for (const words of ["MEMBER'S MARK", "Member'sMark", 'LIMIT5PERMEMBERSHIP', 'Birthday card', 'Remember me', 'CLUB SANDWICH', 'Club soda']) {
+    assert.equal(tagPrice([L(words, 24, 10), L('$4.99', 80, 80)]), 499, `${words} is not a member price`);
+  }
+});
+
 test('ordinary words near a price do not silence it', () => {
   for (const words of ['LIMIT 2', 'CLEARANCE', 'JUICE FROM CONCENTRATE', 'BEST BUY', 'Monterey Jack', 'Moisturizer', 'Desserts', 'Mott\'s 6 pack']) {
     assert.equal(tagPrice([L(words, 24, 10), L('$4.99', 80, 80)]), 499, words);
