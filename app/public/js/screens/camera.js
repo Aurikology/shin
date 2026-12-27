@@ -42,7 +42,7 @@ import { usableVerdict, shopperOf, shopperFor, multipleOf, multipleShown, zoneCu
 import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
 import { packName, packTextReader } from '../pack-name.js';
-import { readWords, printedCode, aimsAtCode, namesSomething, READ_MAX_MS } from '../words-read.js';
+import { readWords, printedCode, aimsAtCode, namesSomething, READ_MAX_MS, wordsAbout } from '../words-read.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
 import { render as renderProse, renderLines } from '../prose.js';
@@ -3026,7 +3026,7 @@ export default {
     /** The package text reading under way on the name sheet, if any (togglePackText). */
     let wordsRead = null; // the reading under way for this press
     let packWords = null; // { code, done, stop }: the words around a barcode just read, for when nobody knows it
-    let wordsFor = null; // { code, cents }: the barcode whose package the next press reads
+    let wordsFor = null; // { code, cents, at }: the barcode whose package the next press reads
     let fixing = null; // { scanId, code, cents }: the answer whose name is being put right
     /* The frame a misread falls back to, held from `onMisread` until `catalogueLookup` sends it. */
     let misreadFrame = null;
@@ -3465,7 +3465,7 @@ export default {
 
     /** "Read the package" on the name step: back to the live camera, and the next press reads the words for this barcode. */
     function readPackageNext() {
-      const about = { code: unknownCode, cents: typedAfterPad?.cents ?? null };
+      const about = { code: unknownCode, cents: typedAfterPad?.cents ?? null, at: Date.now() };
       typedSearchPending = false;
       reset();
       wordsFor = about;
@@ -6367,6 +6367,7 @@ export default {
         track('barcode_scan_pressed', {});
         padOnScan = true;
         // The barcode whose package is being read is in view more often than not: it is not scanned again.
+        wordsFor = wordsAbout(wordsFor);
         const askEye = () => (wordsFor && barcodeReady?.value === wordsFor.code ? false : eye?.scanBarcode?.());
         const sent = askEye();
         const reading = sent ? null : readWords();

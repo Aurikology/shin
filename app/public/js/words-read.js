@@ -13,6 +13,14 @@ export const READ_EVERY_MS = 300;
 /** Longest wait for a frame with words in it. */
 export const READ_MAX_MS = 3500;
 
+/** How long "Read the package" waits for its press. */
+export const WORDS_FOR_MS = 60 * 1000;
+/**
+ * The barcode the next words are about, or null once the shopper has had time to walk away: a shoe box read ten minutes
+ * later took the price typed for the first package, and was saved as that barcode's name (D-398).
+ */
+export const wordsAbout = (about, now = Date.now()) => (about && now - about.at >= 0 && now - about.at <= WORDS_FOR_MS ? about : null);
+
 const letters = (lines) => lines.join('').match(/\p{L}/gu)?.length ?? 0;
 
 /** The barcode printed as digits under the bars, when the bars themselves would not read: 12 or 13 digits that check. */
