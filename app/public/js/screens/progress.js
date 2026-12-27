@@ -27,6 +27,7 @@ import { track } from '../track.js';
 import { faceBlock, poseHtml } from '../shin.js';
 import { icon } from '../lib/icons.js';
 import { countUp } from '../lib/count-up.js';
+import { createDoubleTap } from '../lib/double-tap.js';
 import { haptic, reportHapticFault } from '../lib/haptics.js';
 
 const RANGE_KEY = 'pexi.progress.range';
@@ -117,6 +118,7 @@ export default {
 
   render(root, ctx) {
     const ac = new AbortController();
+    const doubleTap = createDoubleTap();
     let range = savedRange();
     /** The barcode tapped, or null for the whole period. */
     let picked = null;
@@ -197,6 +199,7 @@ export default {
       const b = e.target.closest('[data-bought]');
       if (b) {
         const id = b.dataset.bought;
+        if (doubleTap.again(id)) return;
         const now = b.getAttribute('aria-checked') !== 'true';
         store.setBought(id, now);
         // The same feel as Mark as bought on the answer.

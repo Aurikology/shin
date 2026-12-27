@@ -78,6 +78,7 @@ import { thumbImg, backButton, grabber } from './camera/chrome.js';
 import { heldFacts, heldPillHtml, padLiveHtml } from './camera/held.js';
 import { icon, doodles, stamp } from '../lib/icons.js';
 import { privateCard } from '../private-card.js';
+import { createDoubleTap } from '../lib/double-tap.js';
 import { frameFault, wordsTooSmall } from '../frame-quality.js';
 import { MISS_LINES, MISS_LINE_MS, MISS_HOLD_MS, createMissRun, missExamplesSheet } from './camera/misses.js';
 import { wordmarkSvg } from '../lib/brand-art.js';
@@ -3368,6 +3369,7 @@ export default {
      */
     const SUGGEST_MIN_LETTERS = 3;
     const SUGGEST_DEBOUNCE_MS = 120;
+    const doubleTap = createDoubleTap();
     let suggestTimer = null;
     let suggestToken = 0;
     let suggested = [];
@@ -6584,6 +6586,7 @@ export default {
         return;
       }
       if (act === 'dist-bought' && dist?.historyId) {
+        if (doubleTap.again(`bought:${dist.historyId}`)) return;
         const on = !store.get().history.some((h) => h.id === dist.historyId && h.bought === true);
         store.setBought(dist.historyId, on);
         // The button has its own haptic, so taking the mark off is an ordinary press, not silence (Aurik: "add haptics to presses").
@@ -6630,6 +6633,7 @@ export default {
          either. The saved range row carries the range snapshot and no usual price: the range's
          middle is not one (D-239). */
       if ((act === 'dist-save' && dist?.key) || (act === 'range-save' && cat?.snap?.id)) {
+        if (doubleTap.again(`save:${act === 'dist-save' ? dist.key : cat.snap.id}`)) return;
         let wasSaved;
         if (act === 'dist-save') {
           const v = usableVerdict(dist.raw);
