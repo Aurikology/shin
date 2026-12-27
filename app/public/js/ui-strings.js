@@ -1666,7 +1666,7 @@ const FR = {
   share_on_the_tag_caps: 'SUR L’ÉTIQUETTE',
   share_elsewhere_caps: 'AILLEURS',
   share_shin_says: 'Pexi dit :',
-  share_card_what: 'vérificateur de prix d’épicerie',
+  share_card_what: 'prix d’épicerie vérifiés',
   share_text_sign: 'Vérifié avec Pexi : Prix d’épicerie',
   share_on_the_tag: 'Sur l’étiquette :',
   share_elsewhere: 'Ailleurs :',

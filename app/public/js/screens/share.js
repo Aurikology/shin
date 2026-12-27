@@ -32,7 +32,8 @@
 import { faceSvg, confidenceOf, tierOf, sellerOf, SIZE_TOKENS } from '../shin.js';
 import { money } from '../lib/money.js';
 import { wordFor, say } from '../voice.js';
-import { on } from '../lib/dom.js';
+import { escapeHtml, on } from '../lib/dom.js';
+import { localeTag } from '../lib/locale.js';
 import { t } from '../ui-strings.js';
 import { track as trackEvent } from '../track.js';
 import { canShareCard, shareCard } from '../lib/native-share.js';
@@ -301,30 +302,37 @@ function track(g, value) {
   if ('letterSpacing' in g) g.letterSpacing = value;
 }
 
-function wrap(g, text, maxWidth, maxLines) {
-  const words = String(text ?? '').split(/\s+/).filter(Boolean);
+export function wrap(g, text, maxWidth, maxLines) {
+  const fits = (l) => g.measureText(l).width <= maxWidth;
   const lines = [];
   let line = '';
-  for (const word of words) {
-    const next = line ? `${line} ${word}` : word;
-    if (g.measureText(next).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-      if (lines.length === maxLines) break;
-    } else {
-      line = next;
+  for (let word of String(text ?? '').split(/\s+/).filter(Boolean)) {
+    if (line && !fits(`${line} ${word}`)) { lines.push(line); line = ''; }
+    // Wider than the card by itself (a name in Chinese has no spaces): broken between its letters.
+    while (!line && !fits(word) && lines.length < maxLines) {
+      const letters = [...word];
+      let n = letters.length;
+      while (n > 1 && !fits(letters.slice(0, n).join(''))) n -= 1;
+      if (n === letters.length) break;
+      lines.push(letters.slice(0, n).join(''));
+      word = letters.slice(n).join('');
     }
+    line = line ? `${line} ${word}` : word;
+    if (lines.length >= maxLines) break;
   }
-  if (lines.length < maxLines && line) lines.push(line);
-  if (lines.length === maxLines) {
-    const last = lines[maxLines - 1];
-    if (g.measureText(last).width > maxWidth) {
-      let cut = last;
-      while (cut.length > 1 && g.measureText(`${cut}...`).width > maxWidth) cut = cut.slice(0, -1);
-      lines[maxLines - 1] = `${cut}...`;
-    }
-  }
-  return lines;
+  if (line) lines.push(line);
+  if (lines.length <= maxLines) return lines;
+  // More than the card holds: the last line says so.
+  const last = [...lines[maxLines - 1]];
+  while (last.length > 1 && !fits(`${last.join('').trimEnd()}...`)) last.pop();
+  return [...lines.slice(0, maxLines - 1), `${last.join('').trimEnd()}...`];
+}
+
+/** The largest size, from `size` down to the card's smallest text, at which `widthAt(size)` fits in `room`. */
+export function fitSize(widthAt, size, room) {
+  let px = size;
+  while (px > 32 && widthAt(px) > room) px -= 2;
+  return Math.max(32, px);
 }
 
 async function drawCard(canvas, card) {
@@ -427,16 +435,19 @@ async function drawCard(canvas, card) {
     g.fillText(kicker, x, boxTop + 66);
     track(g, '0px');
 
-    const size = value.length > 7 ? SIZE.priceLong : SIZE.price;
+    const setPrice = (px) => { g.font = `${f.priceWeight} ${px}px ${f.display}`; track(g, f.priceTrack(px)); };
+    // A range is twice as long as a price: it printed over the other column and off the card.
+    const room = 2 * (W - pad - W * 0.73) - 16;
+    const size = fitSize((px) => { setPrice(px); return g.measureText(value).width; }, value.length > 7 ? SIZE.priceLong : SIZE.price, room);
+    setPrice(size);
     g.fillStyle = valueColor;
-    g.font = `${f.priceWeight} ${size}px ${f.display}`;
-    track(g, f.priceTrack(size));
-    g.fillText(value, x, boxTop + 148);
+    g.fillText(fitText(g, value, room), x, boxTop + 148);
     track(g, '0px');
 
     g.fillStyle = pal.muted;
-    g.font = `${f.bodyWeight} ${subSize(f)}px ${f.ui}`;
-    wrap(g, sub, mid - pad - 30, 1).forEach((l) => g.fillText(l, x, boxTop + 194));
+    const setSub = (px) => { g.font = `${f.bodyWeight} ${px}px ${f.ui}`; };
+    setSub(fitSize((px) => { setSub(px); return g.measureText(sub).width; }, subSize(f), room));
+    wrap(g, sub, room, 1).forEach((l) => g.fillText(l, x, boxTop + 194));
   };
   col(W * 0.27, t('share_on_the_tag_caps'), card.askingText, card.askingSub, pal.ink);
   // pal.tierBright, not pal.tier: this text sits on --surface, not on the tier
@@ -534,7 +545,7 @@ export function answerCard(entry) {
     // A card meant to be posted carries no hedge (2026-10-10 audit row 41): a sure answer says so, any other says nothing.
     confidence: a.confidence === 'high' ? t('share_conf_high').toUpperCase() : '',
     stamp: new Date(entry.at ?? Date.now())
-      .toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+      .toLocaleDateString(localeTag(), { year: 'numeric', month: 'short', day: 'numeric' })
       .toUpperCase(),
   };
 }
@@ -556,11 +567,11 @@ export function rangeCard(entry) {
     label,
     askingText: typeof a.askingCents === 'number' ? money(a.askingCents, a.currency) : t('share_no_price_caps'),
     askingSub: '',
-    elsewhereText: rangeFigure(a),
-    elsewhereSub: '',
+    elsewhereText: rangeFigure({ ...a, unit: null }),
+    elsewhereSub: a.unit ?? '',
     confidence: '',
     stamp: new Date(entry.at ?? Date.now())
-      .toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+      .toLocaleDateString(localeTag(), { year: 'numeric', month: 'short', day: 'numeric' })
       .toUpperCase(),
   };
 }
@@ -604,7 +615,7 @@ export default {
       /* Uppercased so it sits in the label role beside the two price kickers
          and the confidence line, which is the role mono is reserved for. */
       stamp: new Date(entry.at ?? Date.now())
-        .toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+        .toLocaleDateString(localeTag(), { year: 'numeric', month: 'short', day: 'numeric' })
         .toUpperCase(),
     };
 
@@ -620,7 +631,7 @@ export default {
         <div class="shr-frame">
           <canvas class="shr-canvas"
                   role="img"
-                  aria-label="${t('share_card_alt', { word: card.word, label: card.label, asking: card.askingText, elsewhere: card.elsewhereText })}"></canvas>
+                  aria-label="${escapeHtml(t('share_card_alt', { word: card.word, label: card.label, asking: card.askingText, elsewhere: card.elsewhereText }))}"></canvas>
           <pre class="shr-fallback" hidden></pre>
         </div>
 

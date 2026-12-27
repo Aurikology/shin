@@ -334,7 +334,8 @@ test('R-55: a day-only price date counts whole days, whatever the hour it is rea
 
 test('R-55 (keep): the share card keeps its absolute date and the paywall keeps weekday and date', () => {
   const share = readFileSync(new URL('../../public/js/screens/share.js', import.meta.url), 'utf8');
-  assert.match(share, /toLocaleDateString\(undefined, \{ year: 'numeric', month: 'short', day: 'numeric' \}\)/);
+  // The app's own language, not the phone's: a French card carried an English date (D-397).
+  assert.match(share, /toLocaleDateString\(localeTag\(\), \{ year: 'numeric', month: 'short', day: 'numeric' \}\)/);
   const paywall = readFileSync(new URL('../../public/js/screens/paywall.js', import.meta.url), 'utf8');
   assert.match(paywall, /weekday: 'long', month: 'long', day: 'numeric'/);
 });
