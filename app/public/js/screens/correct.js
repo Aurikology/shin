@@ -132,9 +132,20 @@ function recentItems() {
  * not even legible enough to guess from. Returns null when the button works,
  * which is also the signal to print nothing.
  */
-function gateReason(typed, seller) {
-  if (!typed && !seller.trim()) return say('correct_gate_both');
-  if (!typed) return say('correct_gate_price');
+/** The typed price after one key. Two decimals and $99,999.99 at most, as on the camera's pad; a zero in front changes nothing. */
+export function nextTyped(typed, k) {
+  if (k === '⌫') return typed.slice(0, -1);
+  if (k === '.') return typed.includes('.') || !typed ? typed : `${typed}.`;
+  const [whole, cents] = typed.split('.');
+  if (cents !== undefined) return cents.length >= 2 ? typed : typed + k;
+  if (whole === '0') return k;
+  return whole.length >= 5 ? typed : typed + k;
+}
+
+export function gateReason(typed, seller) {
+  const price = Number.parseFloat(typed) >= 0.01; // $0 is no price: the server refuses it
+  if (!price && !seller.trim()) return say('correct_gate_both');
+  if (!price) return say('correct_gate_price');
   if (!seller.trim()) return say('correct_gate_seller');
   return null;
 }
@@ -369,10 +380,7 @@ export default {
       const key = e.target.closest('[data-pad]');
       if (key) {
         const k = key.dataset.pad;
-        if (k === '⌫') typed = typed.slice(0, -1);
-        else if (k === '.') { if (!typed.includes('.') && typed) typed += '.'; }
-        else if (typed.includes('.') && typed.split('.')[1].length >= 2) { /* two decimals is a price */ }
-        else typed += k;
+        typed = nextTyped(typed, k);
         const amt = root.querySelector('.amount');
         if (amt) amt.innerHTML = padAmountHtml(typed);
         paintGate();
