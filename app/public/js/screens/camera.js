@@ -325,6 +325,11 @@ function modifierLabel(typedCents, modifier) {
  * `landHaptic` is the verdict landing: `conf` is certain, sure or thin; thin
  * buzzes nothing (R-3).
  */
+/** The frame is taken: felt once, whether a barcode or the words on a thing were read (R-4; words since 2026-12-26). */
+function captureHaptic() {
+  try { haptic('barcode-captured'); } catch (err) { reportHapticFault(err, 'barcode-captured'); }
+}
+
 function landHaptic(conf) {
   try { verdictHaptic(conf); } catch (err) { reportHapticFault(err, 'verdict-landed'); }
 }
@@ -4160,7 +4165,7 @@ export default {
       scanFrame = packReadOn() ? captureFrame(video, cam.dataset.camera === 'live') : null;
       // R-4: the frame is frozen now, so this is the one moment the capture
       // haptic may fire (never while the viewfinder is still searching).
-      try { haptic('barcode-captured'); } catch (err) { reportHapticFault(err, 'barcode-captured'); }
+      captureHaptic();
       /* The scan goes out NOW, with no price (the receipt design, 2026-12-20): the shopper sees what a good price is
          before typing one. The price follows the scan later (`submitHeld`, `fileShelfPrice`). */
       const mine = beginHeld(read.value);
@@ -6378,6 +6383,8 @@ export default {
               padOnScan = false;
               dropHeld();
               scanThumb = captureThumb(video, cam.dataset.camera === 'live');
+              // The button's own press is silent, so a shoe box was read with nothing felt. A bank card is not taken: no tick.
+              if (privateCard(lines) === null) captureHaptic();
               void askWords(lines, { result, code: about?.code ?? null, cents: about?.cents ?? null, fault: frameFault(video) });
               return;
             }
@@ -6579,7 +6586,8 @@ export default {
       if (act === 'dist-bought' && dist?.historyId) {
         const on = !store.get().history.some((h) => h.id === dist.historyId && h.bought === true);
         store.setBought(dist.historyId, on);
-        if (on) { try { haptic('saved'); } catch (err) { reportHapticFault(err, 'saved'); } }
+        // The button has its own haptic, so taking the mark off is an ordinary press, not silence (Aurik: "add haptics to presses").
+        try { if (on) haptic('saved'); else haptic('press'); } catch (err) { reportHapticFault(err, 'saved'); }
         paintDistribution(true);
         mounted('[data-act="dist-bought"]');
         return;
@@ -6662,7 +6670,7 @@ export default {
           if (next && detent) setDetent(next, detent);
         }
         // R-1: one haptic when the answer becomes saved, none when it is un-saved.
-        if (!wasSaved) { try { haptic('saved'); } catch (err) { reportHapticFault(err, 'saved'); } }
+        try { if (!wasSaved) haptic('saved'); else haptic('press'); } catch (err) { reportHapticFault(err, 'saved'); }
         mounted(`[data-act="${act}"]`);
         // The verdict's bookmark is a toggle on a page the shopper is still reading; a range sheet's Save ends it.
         if (act === 'range-save' && !wasSaved) closeAfterSave(); else clearTimeout(saveCloseTimer);

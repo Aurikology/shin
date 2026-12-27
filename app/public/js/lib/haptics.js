@@ -116,7 +116,8 @@ export function startPressHaptics(doc = globalThis.document, { win = globalThis.
   let last = -Infinity;
   let reported = false;
   const onClick = (e) => {
-    if (!pressTarget(e.target)) return;
+    // A click the app makes itself (Save image's hidden link, an arrow key moving a choice) is not a finger.
+    if (e.isTrusted === false || !pressTarget(e.target)) return;
     const at = now();
     if (at - last < PRESS_GAP_MS) return;
     last = at;
@@ -184,6 +185,8 @@ export function haptic(name, win = globalThis.window) {
   const row = typeof name === 'string' && Object.hasOwn(HAPTIC_EVENTS, name) ? HAPTIC_EVENTS[name] : null;
   if (!row) throw new Error(`haptic(): ${JSON.stringify(name)} is not an event; the events are ${Object.keys(HAPTIC_EVENTS).join(', ')}`);
   if (!store.buzzOn()) return 'off';
+  // An answer that lands after the shopper has gone to another app is not felt through a pocket (2026-12-26).
+  if (win?.document?.visibilityState === 'hidden') return 'off';
 
   const platform = platformOf(win);
   if (platform === 'web') return vibrate(win, row.fallbackMs);

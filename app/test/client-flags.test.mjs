@@ -224,8 +224,7 @@ function runOnBarcode(flags, consentPhotos) {
     beginHeld: (code) => { calls.sent.push(code); return {}; },
     cameraStartedAt: null,
     // UX build 1: the capture haptic and the 150 ms hold (the hold is 0 here so the test does not wait).
-    haptic: (name) => calls.haptic.push(name),
-    reportHapticFault: (err) => { throw err; },
+    captureHaptic: () => calls.haptic.push('barcode-captured'),
     CAPTURE_HOLD_MS: 0,
     // UX build 5 (R-36): the name lookup at capture is its own function and its own tests.
     nameCapturedCode: () => {},
@@ -234,7 +233,7 @@ function runOnBarcode(flags, consentPhotos) {
   };
   calls.haptic = []; calls.sent = []; calls.opened = [];
   const build = new Function('deps', `
-    const { cam, video, FLAGS, store, ctx, track, captureThumb, captureFrame, packReadOn, openHeldPad, beginHeld: begin, cameraStartedAt, haptic, reportHapticFault, CAPTURE_HOLD_MS, nameCapturedCode, markFirstRunTipSeen } = deps;
+    const { cam, video, FLAGS, store, ctx, track, captureThumb, captureFrame, packReadOn, openHeldPad, beginHeld: begin, cameraStartedAt, captureHaptic, CAPTURE_HOLD_MS, nameCapturedCode, markFirstRunTipSeen } = deps;
     let captureName = null, held = null, padOnScan = true;
     const beginHeld = (code) => { held = begin(code); return held; }, heedPreview = () => false;
     const PREVIEW_WAIT_MS = 0, sessionMisses = { record: () => false };

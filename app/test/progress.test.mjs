@@ -121,7 +121,7 @@ test('7. the screen: the field and the receipt, chart, Bought switch, the bar, a
   assert.match(html, /class="prog-field /);
   assert.match(html, /class="prog-paper /);
   assert.match(html, /class="prog-chart"/);
-  assert.match(html, /data-bought="[^"]+" role="switch"\s+aria-checked="true"/);
+  assert.match(html, /data-bought="[^"]+" data-haptic="own" role="switch"\s+aria-checked="true"/);
   assert.match(html, /data-act="progress"[^>]*aria-current="page"/);
   assert.match(html, /class="mini-shutter" data-act="camera"/);
   assert.match(html, /data-act="you"/);

@@ -152,7 +152,8 @@ test('R-1: camera.js carries one capture haptic, one Save haptic, verdict haptic
   const calls = [...CAMERA.matchAll(/\bhaptic\(\s*(['"`])([^'"`]+)\1/g)].map((m) => m[2]);
   // 2026-12-20: Mark as bought fires the same 'saved' haptic when it turns on (and none when it turns off), so 'saved'
   // has three call sites: the bookmark on the verdict page, Save on a range sheet, and Mark as bought.
-  assert.deepEqual(calls.sort(), ['barcode-captured', 'saved', 'saved'], `haptic() call sites in camera.js: ${JSON.stringify(calls)}`);
+  // 2026-12-26: turning either off is an ordinary press ('press'): those buttons are data-haptic="own", so they were silent.
+  assert.deepEqual(calls.sort(), ['barcode-captured', 'press', 'press', 'saved', 'saved'], `haptic() call sites in camera.js: ${JSON.stringify(calls)}`);
   assert.ok(!/\bhaptic\(\s*[^'"`\s]/.test(CAMERA), 'a haptic() call passes a computed name; names must be literal so they can be counted');
   assert.ok((CAMERA.match(/\bverdictHaptic\(/g) ?? []).length >= 1, 'no verdict landing fires verdictHaptic');
 });
@@ -301,9 +302,12 @@ test('R-3 (fails loudly): a confidence that is neither certain, sure nor thin th
 test('R-4: the capture haptic fires after the frame has frozen, not on the button press', () => {
   const press = between(CAMERA, "act === 'scan-barcode'", "act === 'watchlist'", 'scan-barcode press');
   assert.ok(!/\bhaptic\(/.test(press), 'the haptic still fires on the press, while the viewfinder is live and searching');
+  // Amended 2026-12-26: words read off a thing are a capture too, felt once, after its frame is frozen.
+  assert.equal((press.match(/captureHaptic\(\)/g) ?? []).length, 1, 'reading the words on a thing is not felt exactly once');
+  assert.ok(press.indexOf('captureHaptic()') > press.indexOf('captureThumb('), 'the words haptic fires before the frame is frozen');
   const onBarcode = between(CAMERA, 'async function onBarcode(read) {', 'function askPriceFirst(', 'onBarcode');
   const frozen = onBarcode.indexOf('captureThumb(');
-  const buzz = onBarcode.indexOf("haptic('barcode-captured')");
+  const buzz = onBarcode.indexOf('captureHaptic()');
   assert.ok(frozen > -1, 'onBarcode no longer freezes the frame with captureThumb');
   assert.ok(buzz > frozen, 'the capture haptic is not placed after the frame freezes in onBarcode');
 });
@@ -429,6 +433,24 @@ test('press: a wrapper with no plugin is reported once, never thrown into the cl
     assert.doesNotThrow(() => { doc.click(el()); doc.click(el()); doc.click(el()); });
   } finally { console.error = orig; }
   assert.equal(errors.length, 1, `the fault was reported ${errors.length} times`);
+});
+
+test('press: a click the app makes itself is not a finger; a phone in a pocket is not buzzed (2026-12-26)', () => {
+  const { startPressHaptics, haptic } = mod();
+  const { win, log } = fakeWin({ platform: 'ios', plugin: true });
+  const doc = fakeDoc();
+  let t = 0;
+  startPressHaptics(doc, { win, now: () => (t += 100) });
+  for (const l of doc.listeners) l.fn({ target: el(), isTrusted: false });
+  assert.equal(log.length, 0, 'a click made by code tapped');
+  for (const l of doc.listeners) l.fn({ target: el(), isTrusted: true });
+  assert.equal(log.length, 1);
+  win.document = { visibilityState: 'hidden' };
+  assert.equal(haptic('verdict-landed', win), 'off');
+  assert.equal(log.length, 1, 'an answer buzzed a phone showing another app');
+  win.document.visibilityState = 'visible';
+  assert.equal(haptic('verdict-landed', win), 'native');
+  assert.throws(() => haptic('nonsense', win));
 });
 
 test('press: the app starts the listener once, at boot', () => {

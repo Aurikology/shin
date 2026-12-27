@@ -27,6 +27,7 @@ import { track } from '../track.js';
 import { faceBlock, poseHtml } from '../shin.js';
 import { icon } from '../lib/icons.js';
 import { countUp } from '../lib/count-up.js';
+import { haptic, reportHapticFault } from '../lib/haptics.js';
 
 const RANGE_KEY = 'pexi.progress.range';
 
@@ -104,7 +105,7 @@ function rowHtml(h) {
         <span>${escapeHtml(line)}</span>
         <span>${word ? `<em class="prog-tier">${escapeHtml(word)}</em>` : ''}${h.at ? `<time class="prog-time" datetime="${escapeHtml(h.at)}">${escapeHtml(ago(h.at))}</time>` : ''}</span>
       </div>
-      ${a ? `<button type="button" class="prog-bought${bought ? ' on' : ''}" data-bought="${escapeHtml(h.id)}" role="switch"
+      ${a ? `<button type="button" class="prog-bought${bought ? ' on' : ''}" data-bought="${escapeHtml(h.id)}" data-haptic="own" role="switch"
           aria-checked="${bought}" aria-label="${escapeHtml(t('prog_mark_bought', { name }))}"><span>${icon(bought ? 'tick' : 'bag', 19)}</span>${escapeHtml(t('prog_bought'))}</button>` : ''}
     </li>`;
 }
@@ -198,6 +199,8 @@ export default {
         const id = b.dataset.bought;
         const now = b.getAttribute('aria-checked') !== 'true';
         store.setBought(id, now);
+        // The same feel as Mark as bought on the answer.
+        try { if (now) haptic('saved'); else haptic('press'); } catch (err) { reportHapticFault(err, 'saved'); }
         track('purchase_mark', { on: now });
         repaint(`[data-bought="${CSS.escape(id)}"]`);
         return;

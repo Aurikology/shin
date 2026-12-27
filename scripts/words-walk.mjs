@@ -84,8 +84,9 @@ try {
     const lines = () => window.__words.map((text, i) => ({ text, boundingBox: { left: 10, right: 300, top: 40 + i * 60, bottom: 40 + window.__tall + i * 60 } }));
     window.Capacitor = {
       getPlatform: () => 'ios',
-      isPluginAvailable: (n) => ['TextRecognition', 'Filesystem'].includes(n),
+      isPluginAvailable: (n) => ['TextRecognition', 'Filesystem', 'Haptics'].includes(n),
       Plugins: {
+        Haptics: { impact: async () => { (window.__felt ??= []).push('tick'); }, notification: async ({ type }) => { (window.__felt ??= []).push(type); } },
         TextRecognition: { processImage: async () => { await new Promise((r) => setTimeout(r, 120)); const l = lines(); return { text: '', blocks: l.map((x) => ({ lines: [x], boundingBox: x.boundingBox })) }; } },
         Filesystem: { writeFile: async () => ({ uri: 'file:///x.jpg' }), deleteFile: async () => {} },
       },
@@ -129,8 +130,9 @@ try {
   console.log('     dock:', await dock());
   check('and nothing was asked', asks === 0, asks);
 
-  await see('NIKE', 'AIR MAX 90'); await press();
+  await see('NIKE', 'AIR MAX 90'); await p.evaluate(() => { window.__felt = []; }); await press();
   check('a shoe box is read', await until('reading'));
+  check('and its capture is felt once', JSON.stringify(await p.evaluate(() => window.__felt)) === '["tick"]', await p.evaluate(() => window.__felt));
   await shot('1-reading');
   check('and answered', await until('result'));
   await p.waitForTimeout(900); await shot('2-shoes');

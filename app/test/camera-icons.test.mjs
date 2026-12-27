@@ -22,6 +22,7 @@
  * That the layout looks right on a phone, and that a tap reaches the handler, is
  * NOT verified here: it needs a phone.
  */
+import { privateCard } from '../public/js/private-card.js';
 import { test } from 'node:test';
 import { cameraSource } from './camera-source.mjs';
 import assert from 'node:assert/strict';
@@ -163,7 +164,7 @@ test('every icon button is at least 44px each way, and the scan control is the w
 const runDispatch = (...args) => new Function(
   'act', 'cam', 'track', 'eye', 'paintBarcodeButton', 'sayNoBarcode', 'buzz', 'openManualSearch', 'shoot', 'btn', 'out',
   'captureAllowed', 'lastCaptureAt', 'root', 'stopBarcodeLook', 'setInterval', 'BARCODE_LOOK_MS', 'words',
-  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false, wordsFor = null, wordsRead = null, scanThumb = null, video = null; const dead = false, WORDS_AFTER_MS = 0, READ_MAX_MS = -500;\nconst { frameFault, readWords, printedCode, aimsAtCode, askWords, onBarcode } = words, dropHeld = () => {}, captureThumb = () => null;\ntry {\n${
+  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false, wordsFor = null, wordsRead = null, scanThumb = null, video = null; const dead = false, WORDS_AFTER_MS = 0, READ_MAX_MS = -500;\nconst { frameFault, readWords, printedCode, aimsAtCode, askWords, onBarcode, privateCard, captureHaptic } = words, dropHeld = () => {}, captureThumb = () => null;\ntry {\n${
     between(CAMERA, "      if (act === 'shoot') { shoot(); return; }", "      if (act === 'watchlist')", 'the click dispatch')
   }\n} finally { Object.defineProperty(out, 'barcodeReady', { get: () => barcodeReady }); }`,
 )(...args);
@@ -203,6 +204,8 @@ function press(act, { state = 'idle', sent = true, noEye = false, lastCaptureAt 
       readWords: () => (read ? { done: { then: (fn) => fn({ lines: read }) }, stop: () => {} } : null),
       printedCode, aimsAtCode, frameFault: () => null,
       askWords: (lines) => log.push(`askWords:${lines.join('/')}`),
+      privateCard,
+      captureHaptic: () => log.push('tick'),
       onBarcode: ({ value }) => log.push(`onBarcode:${value}`),
     },
   );
@@ -241,7 +244,13 @@ test('a code that settles while the press is looking fires, with no coaching lin
 });
 
 test('one press, no barcode, words in view: the words are priced (Jamin, 2026-12-26: "people will think it can scan everything")', () => {
-  assert.deepEqual(press('scan-barcode', { sent: false, read: ['NIKE', 'AIR MAX 90'] }).log.slice(-2), ['stopLook', 'askWords:NIKE/AIR MAX 90']);
+  assert.deepEqual(press('scan-barcode', { sent: false, read: ['NIKE', 'AIR MAX 90'] }).log.slice(-3), ['stopLook', 'tick', 'askWords:NIKE/AIR MAX 90']);
+});
+
+test('a bank card held up is not taken, so nothing is felt (2026-12-26)', () => {
+  const { log } = press('scan-barcode', { sent: false, read: ['VISA', '4111 1111 1111 1111', 'VALID THRU 09/28'] });
+  assert.ok(log.some((l) => l.startsWith('askWords')), 'setup: the words never arrived');
+  assert.equal(log.includes('tick'), false);
 });
 
 test('a barcode that settles while the words are being read still wins', () => {
