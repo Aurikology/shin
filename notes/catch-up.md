@@ -21,8 +21,10 @@ state, and RULINGS.md/NOW.md win on any disagreement.
   the hint. It shows a Kraft Dinner example marked DEMO; "Scan something real" goes back. After one real scan the offer is gone.
 - **Aurik, read this French** (drafted by Claude): *"Rien sous la main ? Vois un exemple"*, *"C’est un exemple, pas un vrai prix. Aucun scan utilisé."*,
   *"Scanner pour vrai"*.
-- **Jamin, small:** the store-price test in `app/test/words-route.test.ts` failed once on a busy PC (4 of 4 alone). It expects the first answer to come
-  before the names finish loading.
+- **Jamin, please look at the deploy record for c5032fec and 3932f976** (both 12-27, late): neither went live. The second was refused because NOW.md had 151
+  lines (limit 150), my miss. The first was only a word, so the likely cause is the store-price test in `app/test/words-route.test.ts`: it needed the first answer to
+  come before the names finished loading, and failed twice on Aurik's PC when busy. It now takes either order. Not confirmed from the server.
+- **Everyone, before a push:** `node scripts/server-gate.mjs` runs the same checks as the server, plus the screen tests.
 
 ### What changed
 - A first visit with nothing to scan can see an example answer. It uses no scan and is not kept in Past scans.

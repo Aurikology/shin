@@ -178,7 +178,9 @@ test('a product whose name says more than the package did is not named as that p
 
 test('a package the stores price is answered from those prices, without saying it is that barcode', async () => {
   const cold = await words(newPhone(), ['HEINZ', 'TOMATO KETCHUP', '750 mL']);
-  assert.notEqual(cold.body.verdict.basis, 'own_prices'); // the names are not indexed yet: nobody waits for them
+  // Nobody waits for the name index. It starts building when the server does, so on a slow or busy machine it can already be done
+  // here (2026-12-28): either way the first press is answered, from the range or from the stores.
+  assert.ok(['claude_typical', 'own_prices'].includes(cold.body.verdict.basis), `basis ${cold.body.verdict.basis}`);
   assert.equal(await warmPriceNames(process.env.SHIN_PRICES!), true);
   const { body } = await words(newPhone(), ['HEINZ', 'TOMATO KETCHUP', '750 mL']);
   assert.equal(body.verdict.basis, 'own_prices');
