@@ -19,15 +19,16 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ### To do
 - **Whoever has the iPhone, build 23, if it is built from this commit or later:** on a fresh install, before scanning anything, tap "Nothing handy? Try one" under
   the hint. It shows a Kraft Dinner example marked DEMO; "Scan something real" goes back. After one real scan the offer is gone.
+- **The same phone, second thing to check:** save an item, close Pexi and open it again. It should say the item and its usual price, with "See saved" under it.
 - **Aurik, read this French** (drafted by Claude): *"Rien sous la main ? Vois un exemple"*, *"C’est un exemple, pas un vrai prix. Aucun scan utilisé."*,
-  *"Scanner pour vrai"*.
-- **Jamin, please look at the deploy record for c5032fec and 3932f976** (both 12-27, late): neither went live. The second was refused because NOW.md had 151
-  lines (limit 150), my miss. The first was only a word, so the likely cause is the store-price test in `app/test/words-route.test.ts`: it needed the first answer to
-  come before the names finished loading, and failed twice on Aurik's PC when busy. It now takes either order. Not confirmed from the server.
+  *"Scanner pour vrai"*, *"Gardé : Kraft Dinner. D'habitude environ 1,49 $."*, *"Voir mes articles gardés"*.
+- **Jamin, on the server, first thing:** Aurik's pushes since 12-27 22:17 are not live. The server may still be watching your GitHub:
+  `comms/messages/2026-12-28-aurik-to-jamin-server-may-still-watch-github.md`.
 - **Everyone, before a push:** `node scripts/server-gate.mjs` runs the same checks as the server, plus the screen tests.
 
 ### What changed
 - A first visit with nothing to scan can see an example answer. It uses no scan and is not kept in Past scans.
+- Opening Pexi again with something saved greets you with it and its usual price. The price is the saved one, not a new lookup.
 - The rating prompt stays as it is: after the second clear answer, first visit included.
 - The price pad's French said "visez"; it says "vise" like the rest.
 
@@ -41,7 +42,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
   (2) A tag with a member or card price: no offer, you type. (3) Close a price pad with the X, hold up something without a barcode, press Check price: it looks at the
   new thing. (4) At a Btrust, or any shop that prints its own tags: scan the bars on a packaged item's tag, it should name the product; then a loose fruit's tag, it should
   name the fruit and offer the price per lb. Shoppers still have the first store version, so the App Store comes after this run.
-- **Aurik, two screen ideas:** the example for a first visit is built (entry above). Still open: a saved item could come back with its price on the next open.
+- **Aurik, two screen ideas:** the example for a first visit is built (entry above). The saved item that comes back with its price is built too (12-28).
   Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
 
 ### What changed

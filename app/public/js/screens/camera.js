@@ -3863,6 +3863,28 @@ export default {
     }
 
     /**
+     * A saved item to greet a returning shopper with: its name and the usual price it was saved with, a different one each
+     * day when there are several. The price is the saved one, never looked up again and never called a drop (RULINGS, "Sharing,
+     * notifications and attitude"). Null when nothing saved has a usual price; the last scan is said instead.
+     */
+    function savedReturnFacts() {
+      const priced = store.get().watchlist
+        .map((w) => ({ w, usual: typeof w.usualCents === 'number' ? w.usualCents : w.answer?.centreCents }))
+        .filter(({ w, usual }) => w.label && typeof usual === 'number' && usual > 0);
+      if (!priced.length) return null;
+      const now = new Date();
+      const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+      const { w, usual } = priced[day % priced.length];
+      return { item: cleanName(w.label), usual: money(usual, w.answer?.currency) };
+    }
+
+    /** The saved greeting, with one tap to Saved under it; `dockSay` takes the button away with the line. */
+    function sayWithSavedButton(saved) {
+      dockSay('idle', 'cam_saved_return', saved, 'idle-breath');
+      camShin?.insertAdjacentHTML('beforeend', `<button type="button" class="pill solid cam-shin-act" data-act="watchlist" data-saved-return>${escapeHtml(t('saved_return_see'))}</button>`);
+    }
+
+    /**
      * Every update to the docked face's bubble goes through this rather than
      * calling updateShinSay directly. setTorch (below) is the one place
      * camera.js deliberately marks the mounted face `data-anim="none"`, for
@@ -3874,6 +3896,7 @@ export default {
      */
     function dockSay(state, key, facts, anim) {
       if (!camShinEl) return;
+      camShin?.querySelector('[data-saved-return]')?.remove(); // it belongs to the greeting alone
       const f = camShinEl.querySelector('.face');
       if (f && f.dataset.anim === 'none') f.dataset.anim = '';
       updateShinSay(camShinEl, state, key, facts, anim);
@@ -3972,10 +3995,13 @@ export default {
       /* The other unprompted source. Same rule: ask first, and fall through
          to the aim hint (which is not unprompted, it is the resting state of
          a screen the user opened) if the budget is spent. */
-      const facts = !secondVisitShown && store.canInterrupt() ? lastScanFacts() : null;
+      const greet = !secondVisitShown && store.canInterrupt();
+      const saved = greet ? savedReturnFacts() : null;
+      const facts = saved ?? (greet ? lastScanFacts() : null);
       if (facts) {
         secondVisitShown = true;
-        dockSay('idle', 'cam_second_visit', facts, 'idle-breath');
+        if (saved) sayWithSavedButton(saved);
+        else dockSay('idle', 'cam_second_visit', facts, 'idle-breath');
         store.recordInterruption();
         clearTimeout(hintTimer);
         // @budget resting: it falls back to the aim hint, the resting line of a screen the shopper opened.
@@ -4105,10 +4131,10 @@ export default {
         `<button type="button" class="pill solid cam-shin-act" data-act="unreadable-typeit">${escapeHtml(t('cat_type_name'))}</button>`);
     }
 
-    /** A first real reading or answer: the first-visit tip and the example have done their job. */
+    /** A real reading or answer: the first-visit tip, the example and the saved greeting have done their job. */
     function firstReadDone() {
       markFirstRunTipSeen();
-      camShin?.querySelector('[data-act="try-one"]')?.remove();
+      for (const el of camShin?.querySelectorAll('[data-act="try-one"], [data-saved-return]') ?? []) el.remove();
     }
 
     /** The typing offer goes when a reading arrives or the screen moves on. */

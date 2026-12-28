@@ -505,7 +505,7 @@ body:has(.connection-notice) .cam-meter { visibility: hidden; }
 }
 .cam-shin .bubble-text b { color: var(--brand); }
 /* D-232: "Type the product name" under the line saying a barcode cannot be read. */
-.cam-shin .cam-shin-act { display: block; margin: 8px auto 0; min-height: 44px; }
+.cam-shin .cam-shin-act { display: block; margin: 8px auto 0; min-height: 48px; }
 /* "Nothing handy? Try one" (camera/example.js): quieter than the line above it, and the frame lifts to make room. */
 .try-one {
   display: block;
@@ -522,6 +522,7 @@ body:has(.connection-notice) .cam-meter { visibility: hidden; }
 }
 .try-one:focus-visible { outline: 3px solid #fff; outline-offset: -2px; border-radius: 12px; }
 .cam:has(.try-one) { --dock-h: 96px; }
+.cam:has([data-saved-return]) { --dock-h: 116px; }
 /* One offer at a time: the first-visit banner and "Type the product name" come first. */
 .cam:has(.ea-banner) .try-one,
 .cam-shin:has(.cam-shin-act) .try-one { display: none; }

@@ -3732,6 +3732,16 @@ before 2026-12-03 asked 0 of 155 phones. The 2026-12-03 rule above stands as bui
 Of four real App Store phones, two got no price on their first visit. Until a phone's first real reading, the camera offers "Nothing handy? Try
 one" under the hint. It opens the sample setup already shows, with DEMO on the price and on the verdict and a line saying it is an example.
 It asks the server for no price, uses no scan and is not in Past scans. Each showing is counted (`example_shown`).
-Jamin's other idea, a saved item coming back with its price on the next open, is not built.
+Jamin's other idea, a saved item coming back with its price on the next open, is the entry below.
 
 **Reverses if:** phones that open the example go on to a real scan no more often than phones that do not.
+
+## A returning shopper is greeted with something they saved
+**Date:** 2026-12-28 · **Status:** active · **Who:** Jamin's idea; built on Aurik's *"continue working"* after it was named as next
+
+The camera already greeted a return visit with the last scan. With something saved it now says that instead, "Saved: Kraft Dinner Original.
+Usually about $1.49.", with one tap to Saved; several saved items take turns by the day. The price is the usual one the item was saved with. It is not
+looked up again, nothing says it dropped, and no notification is sent (RULINGS, "Sharing, notifications and attitude"). It spends
+the same small budget of unprompted lines as before.
+
+**Reverses if:** shoppers read the saved price as today's price, or a live price per item exists, in which case it should say that one.

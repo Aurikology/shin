@@ -1448,6 +1448,12 @@ const LINES_EN = {
    * (may be empty), asking (may be empty, a formatted amount), word (the
    * verdict's own word, or "Refused"). ---
    */
+  /** A return visit with something saved (Jamin's idea, built 2026-12-28): the item and the usual price it was saved with. */
+  cam_saved_return: {
+    deadpan: (f) => `Saved: ${f.item}. Usually about ${f.usual}.`,
+    warm: (f) => `You saved ${f.item}. Usually about ${f.usual}.`,
+    blunt: (f) => `${f.item}, saved. About ${f.usual}.`,
+  },
   cam_second_visit: {
     deadpan: (f) => `Last time: ${f.item}${f.seller ? ` at ${f.seller}` : ''}${f.asking ? `, ${f.asking}` : ''}. ${f.word}.`,
     warm: (f) => `Last time you scanned ${f.item}${f.seller ? ` at ${f.seller}` : ''}${f.asking ? `, ${f.asking}` : ''}. ${f.word}.`,
@@ -1770,6 +1776,11 @@ const BARE_EN = {
     deadpan: () => 'Saved, and the details did not survive.',
     warm: () => 'This one is saved, but I have lost what came with it.',
     blunt: () => 'Saved. Nothing else left.',
+  },
+  cam_saved_return: {
+    deadpan: () => 'You have something saved.',
+    warm: () => 'What you saved is still here.',
+    blunt: () => 'Saved items: still here.',
   },
   cam_second_visit: {
     deadpan: () => 'You have been here before.',

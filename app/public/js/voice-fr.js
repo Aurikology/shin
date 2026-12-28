@@ -850,6 +850,11 @@ export const LINES_FR = {
     warm: () => "Je n'atteins pas de flash sur ce téléphone. Cherche de la lumière.",
     blunt: () => "Pas de flash ici.",
   },
+  cam_saved_return: {
+    deadpan: (f) => `Gardé : ${f.item}. D'habitude environ ${f.usual}.`,
+    warm: (f) => `Tu as gardé ${f.item}. D'habitude environ ${f.usual}.`,
+    blunt: (f) => `${f.item}, gardé. Environ ${f.usual}.`,
+  },
   cam_second_visit: {
     deadpan: (f) => `La dernière fois : ${f.item}${f.seller ? ` chez ${f.seller}` : ''}${f.asking ? `, ${f.asking}` : ''}. ${f.word}.`,
     warm: (f) => `La dernière fois tu as scanné ${f.item}${f.seller ? ` chez ${f.seller}` : ''}${f.asking ? `, ${f.asking}` : ''}. ${f.word}.`,
@@ -1058,6 +1063,11 @@ export const BARE_FR = {
     deadpan: () => "Gardé, et les détails n'ont pas survécu.",
     warm: () => "Celui-là est gardé, mais j'ai perdu ce qui venait avec.",
     blunt: () => "Gardé. Rien d'autre ne reste.",
+  },
+  cam_saved_return: {
+    deadpan: () => "Tu as gardé quelque chose.",
+    warm: () => "Ce que tu as gardé est encore ici.",
+    blunt: () => "Articles gardés : encore ici.",
   },
   cam_second_visit: {
     deadpan: () => "Tu es déjà venu ici.",

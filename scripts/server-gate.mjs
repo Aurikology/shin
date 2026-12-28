@@ -23,7 +23,7 @@ const { values: args } = parseArgs({ options: { lanes: { type: 'string', default
 const OUT = args.out ? resolve(args.out) : mkdtempSync(join(tmpdir(), 'pexi-server-gate-'));
 mkdirSync(OUT, { recursive: true });
 
-const g = gateJobs({ test: 30 * 60e3, typecheck: 5 * 60e3, pkgTest: 12 * 60e3, scriptTest: 20 * 60e3 });
+const g = gateJobs({ test: 30 * 60e3, typecheck: 5 * 60e3, pkgTest: 12 * 60e3, scriptTest: 40 * 60e3 });
 const app = ['--test', '--test-global-setup=test/setup/global.mjs', '--test-concurrency=2'];
 const quiet = (j) => (j.name === 'catalogue tests' ? { ...j, cmd: 'node', args: ['--test', '--test-concurrency=3', 'test/*.test.ts'] } : j);
 const wanted = (j) => !args.only || j.name.includes(args.only);

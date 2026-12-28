@@ -266,6 +266,17 @@ async function walk(phone, scheme) {
       if (!(await tapName(name))) { problems.push(`${tag}: no "${name}" control on ${await screenName(p)}`); break; }
       await look(p, tag, where);
     }
+
+    // A return visit with something saved (camera.js savedReturnFacts), with a name long enough to wrap.
+    await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('shin.v1') ?? '{}');
+      s.interruptions = [];
+      s.watchlist = [{ id: 'walk', label: 'Kraft Dinner Original Macaroni & Cheese 225 g', category: null, lastCents: 199, askingSeller: null, usualCents: 149, savedAt: new Date().toISOString() }];
+      localStorage.setItem('shin.v1', JSON.stringify(s));
+    });
+    await p.goto(BASE); await p.waitForTimeout(1500);
+    if (!(await p.locator('[data-saved-return]:visible').count())) problems.push(`${tag}: a return visit with a saved item is not greeted with it`);
+    await look(p, tag, '11 saved greeting');
   } finally {
     await b.close().catch(() => {});
   }
