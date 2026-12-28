@@ -1275,7 +1275,7 @@ const FR = {
   cat_type_the_name: 'Tape le nom',
   pad_skip_price: 'Sans prix',
   pad_tag_use: (f) => `Prendre ${f.price} de l’étiquette`,
-  pad_tag_look: 'Ou visez l’étiquette de prix',
+  pad_tag_look: 'Ou vise l’étiquette de prix',
   pad_save_price: 'Enregistrer le prix',
   held_checking: 'On vérifie le prix habituel',
   held_good_at: (f) => `Bon à ${f.price} ou moins`,
