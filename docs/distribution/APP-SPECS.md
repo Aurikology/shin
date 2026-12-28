@@ -45,6 +45,8 @@ News, Friend or family, School or campus, In a store, Other. During a creator te
 
 ## S3. The rating prompt asks after a real verdict
 
+**Decided 2026-12-27 (Aurik): not taken.** The second-clear-answer rule stays (docs/decisions.md).
+
 **Today:** the repo's new rule (second clear answer, 2026-12-03) is in build 16, so 1.0.1 carries it. One weak point: a
 "win" includes a range with no verdict word (review-prompt.js:97). **Change:** count only answers with a verdict word
 (great, good, reasonable) and no thumbs-down, and never in the first visit's first five minutes. Apple's own dialog only; no

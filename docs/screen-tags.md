@@ -178,6 +178,7 @@ The answer sheet used to show the verdict tags a38 to a40 and its could-not-answ
 | a117 | Welcome: choose your gender | Welcome flow, second screen (Aurik 2026-11-22). Optional: Prefer not to say, and Skip the rest. | `app/public/js/screens/onboarding.js` |
 | a118 | Progress: scans, under the typical price, chart, Bought | The Progress tab in the bar on any list screen, or the X on the camera. Or ?s=progress. | `app/public/js/screens/progress.js` |
 | a119 | No price twice in a row: three things that work | In the phone app, press Check price twice in a row at something with no price: a sign, then a receipt. | `app/public/js/screens/camera/misses.js` |
+| a120 | The example answer on a first visit | First camera visit, before anything real has been read: tap Nothing handy? Try one, under the hint. | `app/public/js/screens/camera/example.js` |
 
 ## Not tagged, with reason
 

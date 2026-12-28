@@ -82,6 +82,7 @@ import { privateCard } from '../private-card.js';
 import { createDoubleTap } from '../lib/double-tap.js';
 import { frameFault, wordsTooSmall } from '../frame-quality.js';
 import { MISS_LINES, MISS_LINE_MS, MISS_HOLD_MS, createMissRun, missExamplesSheet } from './camera/misses.js';
+import { tryOneButton, exampleSheet } from './camera/example.js';
 import { wordmarkSvg } from '../lib/brand-art.js';
 import { fitSheet } from '../lib/sheet-fit.js';
 import { dismissSheet } from '../lib/sheet-exit.js';
@@ -3997,6 +3998,7 @@ export default {
     if (camShin) {
       camShin.innerHTML = shinSay('idle', aimLine(), {}, { size: 64 });
       camShinEl = camShin.querySelector('.shin-say');
+      if (firstRunTipPending()) camShin.insertAdjacentHTML('beforeend', tryOneButton());
     }
 
     /* Chrome, not a face (AVATAR.md row 10): the visibly lit scene is the
@@ -4103,6 +4105,12 @@ export default {
         `<button type="button" class="pill solid cam-shin-act" data-act="unreadable-typeit">${escapeHtml(t('cat_type_name'))}</button>`);
     }
 
+    /** A first real reading or answer: the first-visit tip and the example have done their job. */
+    function firstReadDone() {
+      markFirstRunTipSeen();
+      camShin?.querySelector('[data-act="try-one"]')?.remove();
+    }
+
     /** The typing offer goes when a reading arrives or the screen moves on. */
     function hideUnreadableOffer() {
       camShin?.querySelector('[data-act="unreadable-typeit"]')?.remove();
@@ -4182,7 +4190,7 @@ export default {
       if (held && !held.priced && held.code === read.value) { openHeldPad(); return; }
       barcodeInFlight = true;
       scanBarcode = read.value;
-      markFirstRunTipSeen();
+      firstReadDone();
       clearTimeout(hintTimer);
       missLine = null;
       clearTimeout(scanPressTimer);
@@ -6410,6 +6418,17 @@ export default {
        * button and opens the name field.
        */
       if (act === 'manual-search') { openManualSearch(); return; }
+      if (act === 'try-one') {
+        if (cam.dataset.state !== 'idle') return;
+        clearTimeout(hintTimer);
+        clearTimeout(scanPressTimer);
+        missLine = null;
+        track('example_shown', {});
+        slot.innerHTML = exampleSheet();
+        setState('result');
+        mounted('[data-act="cancel-scan"]');
+        return;
+      }
       if (act === 'scan-meter') { ctx.go('paywall'); return; }
       if (act === 'early-access') { showEarlyAccess(); return; }
       if (act === 'early-access-ok') { dismissEarlyAccess(); hideEarlyAccess(); return; }
@@ -7620,6 +7639,7 @@ export default {
     let busyRetriesUsed = 0;
     function showDistribution(raw, { name = '', key = null, cents = null, scenario = null, shopperReport = null, historyId = null, rowId = null, sold = null, words = null } = {}) {
       missRun.priced();
+      firstReadDone();
       const v = usableVerdict(raw);
       dist = { raw, name, words, key: key ?? (name ? `name:${name}` : null), typedCents: !v?.shopper && cents ? cents : null, shopperReport, historyId, ownRow: false, sold, amount: { ...AMOUNT_DEFAULT } };
       /* D07: every answer is written to Past scans, the catalogue-first and

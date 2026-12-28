@@ -229,11 +229,11 @@ function runOnBarcode(flags, consentPhotos) {
     // UX build 5 (R-36): the name lookup at capture is its own function and its own tests.
     nameCapturedCode: () => {},
     // 2026-11-14: the first-run tip is marked seen at the first read; no preview answer is waiting here.
-    markFirstRunTipSeen: () => {},
+    firstReadDone: () => {},
   };
   calls.haptic = []; calls.sent = []; calls.opened = [];
   const build = new Function('deps', `
-    const { cam, video, FLAGS, store, ctx, track, captureThumb, captureFrame, packReadOn, openHeldPad, beginHeld: begin, cameraStartedAt, captureHaptic, CAPTURE_HOLD_MS, nameCapturedCode, markFirstRunTipSeen } = deps;
+    const { cam, video, FLAGS, store, ctx, track, captureThumb, captureFrame, packReadOn, openHeldPad, beginHeld: begin, cameraStartedAt, captureHaptic, CAPTURE_HOLD_MS, nameCapturedCode, firstReadDone } = deps;
     let captureName = null, held = null, padOnScan = true;
     const beginHeld = (code) => { held = begin(code); return held; }, heedPreview = () => false;
     const PREVIEW_WAIT_MS = 0, sessionMisses = { record: () => false };

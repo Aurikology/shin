@@ -3716,3 +3716,22 @@ live. The server now reads GitLab with its own key, which can read this one repo
 as the way back: `git remote set-url origin git@github.com:xu826Jamin/shin.git` in the live and stage folders.
 
 **Reverses if:** GitLab is down more than the server can wait, or pushes go live that should not.
+
+## The rating prompt stays on the second clear answer
+**Date:** 2026-12-27 · **Status:** active · **Who:** Aurik (*"yes to all"*, to Claude's proposal to keep it)
+
+The distribution plan (docs/distribution/APP-SPECS.md S3) would count only answers with a verdict word and never ask in a first visit's first
+five minutes. Not taken: most answers carry no shelf price and most shoppers visit once, so it would seldom ask; the stricter rule
+before 2026-12-03 asked 0 of 155 phones. The 2026-12-03 rule above stands as built.
+
+**Reverses if:** ratings come in low after asks, or the platform reports the prompt is shown too early.
+
+## A first visit with nothing to scan can see an example
+**Date:** 2026-12-27 · **Status:** active · **Who:** Aurik (*"yes to all"*), on Jamin's idea
+
+Of four real App Store phones, two got no price on their first visit. Until a phone's first real reading, the camera offers "Nothing handy? Try
+one" under the hint. It opens the sample setup already shows, with DEMO on the price and on the verdict and a line saying it is an example.
+It asks the server for no price, uses no scan and is not in Past scans. Each showing is counted (`example_shown`).
+Jamin's other idea, a saved item coming back with its price on the next open, is not built.
+
+**Reverses if:** phones that open the example go on to a real scan no more often than phones that do not.

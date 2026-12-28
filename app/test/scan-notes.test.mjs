@@ -92,7 +92,8 @@ test('the camera waits briefly for the preview, then says unknown / no-price bef
   assert.match(on, /sessionMisses\.record\(preview\.missed\)/);
   assert.match(on, /showScanNote\(t\('note_strongest'\)\)/);
   assert.match(on, /if \(!preview\.unknown \|\| mine\.answer\?\.identity \|\| mine\.item \|\| padBuffer \|\| scanFrame \|\| store\.nameOfCode\(mine\.code\)\) return false;\s+dropHeld\(\);\s+askNameForUnknownBarcode\(null, mine\.code, \{ fresh: true \}\);/);
-  assert.match(on, /markFirstRunTipSeen\(\)/);
+  assert.match(on, /firstReadDone\(\)/);
+  assert.match(CAMERA, /function firstReadDone\(\) \{\s+markFirstRunTipSeen\(\);/);
 });
 
 test('a saved price is said with the running count', () => {

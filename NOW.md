@@ -25,6 +25,9 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
+- **2026-12-27 late (Aurik's PC):** Aurik's three open calls are answered (docs/decisions.md): the two purchase lines in French approved, the rating prompt stays on the
+  second clear answer, and "Nothing handy? Try one" is built (camera/example.js, a120). Phone walk 0 problems on the two narrowest phones, EN and FR. Not seen on a phone;
+  build 23 has it only if built from this commit or later.
 - **2026-12-27 night (Jamin's PC):** a pass over all of Pexi (D-399 to D-402, D-405, D-406; catch-up has it in plain words). Weekly price loads run again; packs are not
   priced twice; a package with store prices is priced by them; world names file live on the server (refresh by hand, monthly: header of
   catalogue/src/fetch_us_names.py). The tag's price is offered, the barcode stays the scan. The open calls are decided (RULINGS, "Five open calls"); Kroger stays on by Jamin's word. Build 23 is asked of the Mac.
@@ -33,7 +36,7 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
   thing, a paid purchase is never called failed, typed prices survive a busy server and keep their place, Removed works for items saved by
   name. French: "tu" on the price screens, grammar in the terms. Not seen on a phone; build 22 (from 9810fc8c) has none of it.
   **Server:** since 12-27 evening it follows GitLab with a read-only key, so Aurik's pushes go live on their own. D-386 to D-403 are live on the web; phones get them only with build 23.
-  **For Aurik:** the phone run, the French read, the age-rating form by 2027-01-12, the rating-prompt ruling (12-06 entry below).
+  **For Aurik:** the phone run, the age-rating form by 2027-01-12.
 - **2026-12-26 evening (Aurik's PC):** edge cases, what shoppers do that nobody planned. D-374 to D-380 fixed, each red first: a closed search
   no longer files the next item's price or opens the subscription screen, a junk name does not stick to a barcode, a full phone still
   saves, typed barcode digits are scanned, Ask to Buy is not "failed", "constructor set" searches. New `scripts/chaos-walk.mjs`
@@ -79,7 +82,7 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
   led to D-340 (875e39b): a review ask that never went out held the card back for good. Fixed, not seen on a phone.
   Share Pexi and the tap count look like driver faults (script click has no user gesture; the walk expected a
   Continue/Skip). Open for Aurik: APP-SPECS S3 (verdict words only, never in the first five minutes) would reverse his
-  12-03 rating rule (two clear answers, first visit allowed); not built until he rules.
+  12-03 rating rule (two clear answers, first visit allowed); he kept his rule on 12-27.
 - **2026-12-05 (Aurik's PC):** A free scan from an invite spent on a lookup that never answered now comes back
   (referral.ts settleSpends, migration 27). Open between the founders: Jamin's distribution plan has the referral reward
   "later, at about 2,000 weekly users" as a month of Plus (docs/distribution/APP-SPECS.md S8), Aurik's ruling is 5 free

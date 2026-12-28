@@ -183,6 +183,7 @@ export const SCREEN_TAGS = {
   a117: { id: 'onboarding.gender', title: 'Welcome: choose your gender', kind: 'screen', file: 'app/public/js/screens/onboarding.js', route: 'onboarding', sel: '[data-step="gender"]', how: 'Welcome flow, second screen (Aurik 2026-11-22). Optional: Prefer not to say, and Skip the rest.' },
   a118: { id: 'progress', title: 'Progress: scans, under the typical price, chart, Bought', kind: 'screen', file: 'app/public/js/screens/progress.js', route: 'progress', how: 'The Progress tab in the bar on any list screen, or the X on the camera. Or ?s=progress.' },
   a119: { id: 'camera.miss', title: 'No price twice in a row: three things that work', kind: 'sheet', file: 'app/public/js/screens/camera/misses.js', route: 'camera', sel: '.sheet.refusal.miss', rank: 45, how: 'In the phone app, press Check price twice in a row at something with no price: a sign, then a receipt.' },
+  a120: { id: 'camera.example', title: 'The example answer on a first visit', kind: 'sheet', file: 'app/public/js/screens/camera/example.js', route: 'camera', sel: '.sheet.example', rank: 45, how: 'First camera visit, before anything real has been read: tap Nothing handy? Try one, under the hint.' },
 };
 
 /**

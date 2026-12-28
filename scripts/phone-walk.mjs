@@ -226,6 +226,15 @@ async function walk(phone, scheme) {
     if ((await screenName(p)) !== 'camera') { problems.push(`${tag}: setup ended on ${await screenName(p)}, not the camera`); await look(p, tag, '02 setup stuck'); return; }
     await p.waitForTimeout(800);
     await look(p, tag, '03 camera');
+    // "Nothing handy? Try one" (camera/example.js), offered until a first real reading.
+    const tryOne = p.locator('[data-act="try-one"]:visible').first();
+    if (!(await tryOne.count())) problems.push(`${tag}: a first visit is not offered the example`);
+    else {
+      await tryOne.tap(); await p.waitForTimeout(700);
+      await look(p, tag, '03 example');
+      await p.locator('[data-example] .pill.solid').tap(); await p.waitForTimeout(700);
+      if ((await screenName(p)) !== 'camera') problems.push(`${tag}: the example did not go back to the camera`);
+    }
 
     for (const q of ['oreo', 'zzqx nothing like this']) {
       const ms = p.getByRole('button', { name: L10N.type }).first();

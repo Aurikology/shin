@@ -14,6 +14,24 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-27 late (Aurik's PC): an example for a first visit with nothing to scan
+
+### To do
+- **Whoever has the iPhone, build 23, if it is built from this commit or later:** on a fresh install, before scanning anything, tap "Nothing handy? Try one" under
+  the hint. It shows a Kraft Dinner example marked DEMO; "Scan something real" goes back. After one real scan the offer is gone.
+- **Aurik, read this French** (drafted by Claude): *"Rien sous la main ? Vois un exemple"*, *"C’est un exemple, pas un vrai prix. Aucun scan utilisé."*,
+  *"Scanner pour vrai"*.
+- **Jamin, small:** the store-price test in `app/test/words-route.test.ts` failed once on a busy PC (4 of 4 alone). It expects the first answer to come
+  before the names finish loading.
+
+### What changed
+- A first visit with nothing to scan can see an example answer. It uses no scan and is not kept in Past scans.
+- The rating prompt stays as it is: after the second clear answer, first visit included.
+- The price pad's French said "visez"; it says "vise" like the rest.
+
+### Read by
+- Aurik (in the session that wrote it)
+
 ## 2026-12-27 night (Jamin's PC): what Pexi gets wrong, looked at as a whole
 
 ### To do
@@ -21,8 +39,8 @@ state, and RULINGS.md/NOW.md win on any disagreement.
   (2) A tag with a member or card price: no offer, you type. (3) Close a price pad with the X, hold up something without a barcode, press Check price: it looks at the
   new thing. (4) At a Btrust, or any shop that prints its own tags: scan the bars on a packaged item's tag, it should name the product; then a loose fruit's tag, it should
   name the fruit and offer the price per lb. Shoppers still have the first store version, so the App Store comes after this run.
-- **Aurik, two screen ideas, yours to take or leave:** a first visit with nothing to scan could offer "Nothing handy? Try one", and a saved item could come
-  back with its price on the next open. Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
+- **Aurik, two screen ideas:** the example for a first visit is built (entry above). Still open: a saved item could come back with its price on the next open.
+  Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
 
 ### What changed
 - Two weekly price loads had been failing. Fixed and rerun: Canadian store prices now run to 26 December, reported ones to 24 December.
@@ -39,6 +57,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ### Read by
 - Jamin (in the session that wrote it)
+- Aurik (2026-12-27 late)
 
 ## 2026-12-27 (Aurik's PC): more edge cases, and why the server is behind
 
@@ -46,7 +65,7 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 - **Aurik, on the iPhone:** the nine steps under 2026-12-26, then two new ones on the first build after 22: (1) scan a barcode, close the
   price pad with the X, hold up something with no barcode and press Check price: it must look at the new thing. (2) In Removed, restore
   something you saved by typing its name.
-- **Aurik, read this French** (drafted by Claude, in the app after the next build): *"Ton achat est passé. Pexi Plus est en cours d’activation.
+- **Done 2026-12-27, Aurik approved it.** This French (drafted by Claude, in the app after the next build): *"Ton achat est passé. Pexi Plus est en cours d’activation.
   S’il n’est pas actif dans quelques minutes, touche Restaurer les achats."* and *"Ton achat est en attente d’approbation. Pexi Plus s’activera
   dès qu’il sera approuvé."* The French terms were checked line by line against the English: every clause and number is there.
 - **Aurik, by 2027-01-12:** the age-rating form in App Store Connect. The answers are the second table under "Age rating questionnaire" in
