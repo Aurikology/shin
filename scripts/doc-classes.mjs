@@ -63,7 +63,7 @@ export function classify(path) {
   if (path === 'RULINGS.md') return 'register';
 
   // 2. constitution — the rules that govern how the repo runs.
-  if (path === 'CLAUDE.md' || path === '.claude/CLAUDE.md') return 'constitution';
+  if (path === 'CLAUDE.md' || path === 'BRIEF.md' || path === 'HOW-ITS-BUILT.md' || path === '.claude/CLAUDE.md') return 'constitution';
   if (SKILL_MD_RE.test(path)) return 'constitution';
 
   // 3. log — history by design, allowed to hold rulings that are no longer

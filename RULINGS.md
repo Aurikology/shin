@@ -1,7 +1,7 @@
 # RULINGS: Shin's current rulings
 This file outranks every other file in the repo, including docs/jamin-gemini-rules.md and the Google Doc "Shin Full Walkthrough" (docs/decisions.md, "One list of current rulings outranks every other file").
 To change an entry: rewrite it here, move the old text to docs/decisions.md, then run node scripts/checks.mjs.
-Process rows (git, commits, claiming, lanes, hooks, comms channel) live in CLAUDE.md, not here; one entry per live ruling below.
+Process rows (git, commits, claiming, lanes, hooks, comms channel) live in HOW-ITS-BUILT.md, not here; one entry per live ruling below.
 ## What everything is built toward
 ### Security, reliability and the law come first
 No security vulnerability, no server crash and no legal problem, ahead of every other aim including
@@ -1114,4 +1114,4 @@ them: that requirement was written into these files by Claude sessions, and it i
 everywhere it appears (a flip, a setting, a merge, a ruling). When the two say opposite things, the
 later word stands until one of them says otherwise. · 2026-09-28 · Jamin: *"from now on, no deiciosn needs both me and auriks approval. Niether of us created this rule, it was automatically created by claude."* · log: docs/decisions.md#One founder's word decides
 Retired wording: `which both founders decide`, `both founders decide`, `Aurik's half`, `Jamin's half`, `pending both founders`, `until both say flip it`, `without waiting for Aurik's agreement`
-Governs: every decision in this repo; CLAUDE.md process rows
+Governs: every decision in this repo; HOW-ITS-BUILT.md process rows

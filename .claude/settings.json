@@ -60,6 +60,12 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\"",
             "timeout": 10,
             "statusMessage": "Reading comms/"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/owner/numbers.mjs\"",
+            "timeout": 25,
+            "statusMessage": "Reading the real numbers"
           }
         ]
       }

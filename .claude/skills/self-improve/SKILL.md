@@ -21,7 +21,7 @@ description: Capture what this session learned into its permanent home. Run imme
    the ones he did not think were worth a sentence: he asked, the answer missed, he asked again
    in blunter words. Three shapes recur and each routes differently:
    - **"tell me what this prompt is asking for"** → a question was answered that he had not
-     asked. The capture is a procedure, so it goes in a skill, not in CLAUDE.md.
+     asked. The capture is a procedure, so it goes in a skill, not in CLAUDE.md or the brief.
    - **He restates his own request in shorter words** → over-elaboration or an answer around the
      ask. This is a disposition, not an act, and prose will not hold it. Build a check or record
      it as unenforced. Do not re-encode it as another paragraph.
@@ -46,10 +46,11 @@ description: Capture what this session learned into its permanent home. Run imme
 
    | What it is | Where it goes |
    |---|---|
+   | He corrected something | `BRIEF.md`: the belief behind his words, rewritten into the part it belongs to, at full width (`CLAUDE.md`). Then look for the same fault everywhere else in the product and fix it there |
    | Something that went wrong, first time | `memory/lessons.md` |
    | A defect in shipped behaviour | `DEFECTS.md`, with how it was caught |
    | A defect of a shape already logged | `DEFECTS.md` → the standards section at the bottom |
-   | Something that went wrong, second time, with a cost | `CLAUDE.md` → STANDING INSTRUCTIONS, quoting his words and citing both incidents |
+   | Something that went wrong, second time, with a cost | `HOW-ITS-BUILT.md`, the section it belongs to, or a check that fails |
    | A reflex | a hook, or the deny list |
    | Procedural know-how | the relevant `.claude/skills/*/SKILL.md` |
    | A product or strategy call | `docs/decisions.md`, with its reversing condition |
@@ -72,7 +73,7 @@ description: Capture what this session learned into its permanent home. Run imme
 - Did I redo work or re-derive context an earlier session already had? → that session failed to
   capture. Fix it now.
 - Did a convention solidify? → into the relevant skill.
-- Are the repo map and skills list in `CLAUDE.md` still accurate after my changes? → sync them.
+- Is the repo map in `HOW-ITS-BUILT.md` still accurate after my changes? → sync them.
 
 ## Quality bar
 

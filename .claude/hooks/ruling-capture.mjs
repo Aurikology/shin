@@ -150,7 +150,7 @@ export function pendingContext(items) {
     '[ruling-capture] The background judge found standing rulings in earlier messages, not yet recorded:\n' +
     list +
     '\nFor each, before other work: if RULINGS.md does not already hold it at this FULL scope, write it there with the words ' +
-    'and date (a ruling that governs the agent repo goes to C:\\agent\\RULINGS.md instead). Then run ' +
+    'and date (one that governs the agent repo goes to C:\\agent\\BRIEF.md instead), and rewrite the part of BRIEF.md it changes, at the width of the belief behind it. Then run ' +
     '`node .claude/hooks/ruling-judge.mjs conflicts --register RULINGS.md --ruling "<the ruling>"` and rewrite every entry ' +
     'it lists (old text to docs/decisions.md), then node scripts/checks.mjs. Say in plain words what you recorded. ' +
     'If one is not really a ruling, say so in one line and skip it.'
