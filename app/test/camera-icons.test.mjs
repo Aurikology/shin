@@ -33,6 +33,7 @@ import { TABLES } from '../public/js/ui-strings.js';
 import { LINES_FR } from '../public/js/voice-fr.js';
 import { captureAllowed } from '../public/js/screens/camera.js';
 import { printedCode, aimsAtCode, wordsAbout } from '../public/js/words-read.js';
+import { storesOwnCode } from '../public/js/lib/gtin.js';
 
 const read = (rel) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8').replace(/\r\n/g, '\n');
 const CAMERA = cameraSource();
@@ -164,7 +165,7 @@ test('every icon button is at least 44px each way, and the scan control is the w
 const runDispatch = (...args) => new Function(
   'act', 'cam', 'track', 'eye', 'paintBarcodeButton', 'sayNoBarcode', 'buzz', 'openManualSearch', 'shoot', 'btn', 'out',
   'captureAllowed', 'lastCaptureAt', 'root', 'stopBarcodeLook', 'setInterval', 'BARCODE_LOOK_MS', 'words',
-  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false, wordsFor = words.about, wordsRead = null, scanThumb = null, video = null; const dead = false, WORDS_AFTER_MS = 0, READ_MAX_MS = -500;\nconst { frameFault, readWords, printedCode, aimsAtCode, wordsAbout, askWords, onBarcode, privateCard, captureHaptic } = words, dropHeld = () => {}, captureThumb = () => null;\ntry {\n${
+  `let barcodeReady = { value: '0123456789012' }; let barcodeLook = null; let held = null, padOnScan = false, wordsFor = words.about, wordsRead = null, scanThumb = null, video = null; const dead = false, WORDS_AFTER_MS = 0, READ_MAX_MS = -500;\nconst { storesOwnCode, frameFault, readWords, printedCode, aimsAtCode, wordsAbout, askWords, onBarcode, privateCard, captureHaptic } = words, dropHeld = () => {}, captureThumb = () => null;\ntry {\n${
     between(CAMERA, "      if (act === 'shoot') { shoot(); return; }", "      if (act === 'watchlist')", 'the click dispatch')
   }\n} finally { Object.defineProperty(out, 'barcodeReady', { get: () => barcodeReady }); }`,
 )(...args);
@@ -202,7 +203,7 @@ function press(act, { state = 'idle', sent = true, noEye = false, lastCaptureAt 
     {
       // `read`: the words the phone hands back, already read; null is a phone with no reader.
       readWords: () => (read ? { done: { then: (fn) => fn({ lines: read }) }, stop: () => {} } : null),
-      printedCode, aimsAtCode, wordsAbout, frameFault: () => null,
+      storesOwnCode, printedCode, aimsAtCode, wordsAbout, frameFault: () => null,
       about,
       askWords: (lines, o) => log.push(`askWords:${lines.join('/')}${about ? `:${o.code}:${o.cents}` : ''}`),
       privateCard,

@@ -12,7 +12,7 @@ import { makeDocument, makeStorage, installBrowser } from './mini-dom.mjs';
 
 installBrowser({ doc: makeDocument(), storage: makeStorage() });
 const { packName, packTextReader } = await import('../public/js/pack-name.js');
-const { readWords, printedCode, aimsAtCode, READ_MAX_MS } = await import('../public/js/words-read.js');
+const { readWords, printedCode, aimsAtCode, mainLines, READ_MAX_MS } = await import('../public/js/words-read.js');
 const { textRouteSheet } = await import('../public/js/screens/camera.js');
 const { FEATURES } = await import('../public/js/remote-status.js');
 const { t } = await import('../public/js/ui-strings.js');
@@ -86,4 +86,17 @@ test('the button is there only where the phone can read text, and the server can
 test('nothing read by the camera is ever written over what the shopper typed', () => {
   assert.doesNotMatch(CAMERA, /createPackText|paintPackText/);
   assert.match(CAMERA, /stopCamera\(stream\);\s*stopWords\(\);/);
+});
+
+test('a pack covered in small print is asked about by its biggest lines, in reading order', () => {
+  const box = (text, h, i) => ({ text, boundingBox: { left: 0, top: i * 50, right: 100, bottom: i * 50 + h } });
+  const small = Array.from({ length: 50 }, (_, i) => `small print ${i}`);
+  const pack = [...small.slice(0, 40), 'THAI HOM MALI  RICE', ...small.slice(40), '7.0 kg'];
+  const result = { blocks: [{ lines: pack.map((t, i) => box(t, t.startsWith('small') ? 9 : 60, i)) }] };
+  const lines = pack.map((t) => t.replace(/\s+/g, ' '));
+  const sent = mainLines(lines, result);
+  assert.equal(sent.length, 24);
+  assert.deepEqual(sent.slice(-2), ['THAI HOM MALI RICE', '7.0 kg']);
+  assert.deepEqual(mainLines(['Kumquat', '$3.98'], result), ['Kumquat', '$3.98'], 'a tag is sent whole');
+  assert.deepEqual(mainLines(lines, null), lines, 'with no sizes to go by, everything is sent');
 });

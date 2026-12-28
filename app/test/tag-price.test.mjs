@@ -91,3 +91,30 @@ test('a stopped watch stays quiet, and a browser has nothing to look with', () =
   assert.deepEqual(log, ['stop']);
   assert.equal(watchTag({ reader: null, onPrice: () => {} }), null);
 });
+
+/** The Btrust tags of 2026-12-27, sized as they were read off the photos. */
+const KUMQUAT = [L('Kumquat', 66, 10), L('Save $1.01/lb', 37, 260, 900), L('$3.98', 211, 400, 300), L('/1b', 52, 440, 850), L('Weekly:$8.77/kg', 26, 560, 900), L('Reg:$4.99/lb $11.0/kg', 26, 620, 900)];
+const ORANGE = [L('BlueJay Sweet Orange', 70, 10), L('$2.59', 105, 300, 400), L('/Lb', 43, 310, 670), L('[$5.71/Kg]', 31, 380, 500)];
+const OXTAIL = [L('Fresh Beef OX Tail', 89, 10), L('$13.99', 99, 300, 400), L('[$30.84/Kg]', 32, 380, 500)];
+
+test('a price per pound is offered for a thing sold by the pound, and never as the price of a pack', () => {
+  for (const [lines, want, what] of [[KUMQUAT, 398, 'the l read as a 1'], [ORANGE, 259, 'beside'], [OXTAIL, 1399, 'no "/lb" read: the price per kilo gives it away']]) {
+    assert.equal(tagPrice(lines, { perLb: true }), want, what);
+    assert.equal(tagPrice(lines), null, `${what}, for a pack`);
+  }
+});
+
+test('for a thing sold by the pound, any other price stays quiet', () => {
+  for (const [lines, what] of [
+    [[L('SweeTango', 80, 10), L('$4.99', 194, 300), L('/Ea', 45, 330, 500), L('2lb', 31, 120)], 'a bag'],
+    [[L('NET WEIGHT', 42, 10), L('$5.99/lb', 43, 60), L('1.940 lb', 39, 120), L('11.62', 68, 300)], 'a pack label: the total is the biggest'],
+    [[L('$2.59', 105, 300, 0), L('/Lb', 43, 310, 270), L('$2.99', 100, 300, 900), L('/Lb', 43, 310, 1170)], 'two tags'],
+    [[L('$8.77/kg', 100, 60)], 'only the kilo price'],
+  ]) assert.equal(tagPrice(lines, { perLb: true }), null, what);
+});
+
+test('small tags far behind do not hide the tag in front', () => {
+  const behind = ['$7.99', '$10.99', '$12.99', '$9.99', '$6.99', '$4.99', '$2.98'].map((p, i) => L(p, 22, 20, i * 150));
+  assert.equal(tagPrice([...behind, L('Apples', 60, 200), L('$5.49', 90, 400)]), 549);
+  assert.equal(tagPrice([...behind, ...ORANGE], { perLb: true }), 259);
+});

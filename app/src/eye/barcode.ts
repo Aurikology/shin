@@ -23,6 +23,7 @@
  * and the press, never the decode, is what sends anything anywhere (2026-09-17).
  */
 
+import { completedTagCode, hasValidCheckDigit } from '../../public/js/lib/gtin.js';
 import { readBarcodes, prepareZXingModule, type ReadResult } from 'zxing-wasm/reader';
 import type { Sighting } from './votes.ts';
 
@@ -91,7 +92,8 @@ export interface StableRead extends Reading {
  * A GS1 DataBar carries application identifiers around the number; a shelf
  * lookup wants the GTIN alone. (01) is the GTIN AI, and its value is 14 digits.
  */
-function extractGtin(text: string, format: string): string {
+export function extractGtin(text: string, format: string): string {
+  if (/^code_?-?128$/i.test(format) && !hasValidCheckDigit(text.trim())) return completedTagCode(text.trim()) ?? text.trim();
   if (!format.startsWith('DataBar')) return text.trim();
   const m = /\(?01\)?(\d{14})/.exec(text);
   if (m) return m[1];

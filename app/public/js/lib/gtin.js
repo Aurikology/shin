@@ -55,6 +55,28 @@ export function hasValidCheckDigit(code) {
   return expanded !== null && mod10Holds(expanded);
 }
 
+/**
+ * The product barcode behind a store's shelf tag, or null when `code` is not one that needs completing. Some stores print
+ * 14 digits in their own bars: the product's barcode without its last digit, zeros in front (Btrust, 2026-12-27: Mang Tomas
+ * 737964000868 is printed 00073796400086). The last digit follows from the others, so it is put back. Only for bars that
+ * prove their own reading (Code 128): anywhere else a failed check digit is a misread.
+ */
+export function completedTagCode(code) {
+  if (typeof code !== 'string' || !/^00\d{12}$/.test(code)) return null;
+  const body = code.slice(1);
+  for (let d = 0; d <= 9; d += 1) if (mod10Holds(body + d)) return (body + d).slice(1);
+  return null;
+}
+
+/** A produce number (4011, 94011): it means the same fruit in every shop. */
+const PRODUCE = /^[89]?[34]\d{3}$/;
+
+/** A store's own short number on its tag (kumquats 6044): it names nothing outside that shop, so the words are read instead. */
+export function storesOwnCode(code) {
+  if (typeof code !== 'string' || !/^0{7,8}\d{6}$/.test(code)) return false;
+  return !PRODUCE.test(code.replace(/^0+/, '')) && !PRODUCE.test(code.slice(0, -1).replace(/^0+/, ''));
+}
+
 /** Returns `code` when its check digit holds; throws an Error naming the code and the check digit when it does not. */
 export function assertCheckDigit(code) {
   if (!hasValidCheckDigit(code)) {

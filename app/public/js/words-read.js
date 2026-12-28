@@ -7,6 +7,7 @@
  * constantly gets inputted into the input field which makes it unusable".
  */
 import { packTextReader } from './pack-name.js';
+import { sizedLines } from './tag-price.js';
 
 /** A frame is tried this often; the first one at once. */
 export const READ_EVERY_MS = 300;
@@ -20,6 +21,21 @@ export const WORDS_FOR_MS = 60 * 1000;
  * later took the price typed for the first package, and was saved as that barcode's name (D-403).
  */
 export const wordsAbout = (about, now = Date.now()) => (about && now - about.at >= 0 && now - about.at <= WORDS_FOR_MS ? about : null);
+
+/** A pack with more lines than this is mostly small print. */
+export const MOST_LINES = 24;
+/**
+ * The lines to ask about, in reading order: all of them, or on a pack covered in small print only the biggest. A 7 kg bag of
+ * rice was priced as a $10 bag, its name and size lost among 59 lines of addresses and cooking steps (2026-12-27).
+ */
+export function mainLines(lines, result) {
+  if (!Array.isArray(lines) || lines.length <= MOST_LINES) return lines;
+  const size = new Map();
+  for (const { text, h } of sizedLines(result)) { const k = text.replace(/\s+/g, ' '); size.set(k, Math.max(h, size.get(k) ?? 0)); }
+  if (size.size === 0) return lines;
+  const big = new Set(lines.map((l, i) => i).sort((a, b) => (size.get(lines[b]) ?? 0) - (size.get(lines[a]) ?? 0) || a - b).slice(0, MOST_LINES));
+  return lines.filter((l, i) => big.has(i));
+}
 
 const letters = (lines) => lines.join('').match(/\p{L}/gu)?.length ?? 0;
 

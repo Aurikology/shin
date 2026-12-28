@@ -8,6 +8,11 @@
  */
 // No lookbehind: iOS 16.0 to 16.3 cannot parse one, and the whole app would not start (D-372).
 const WEIGHT = /(?:\/|\bper\b|\ble\b|\bpar\b|\bau\b|\d)\s?(?:\d{1,4}\s?)?(?:g|gr|kg|kgs?|kal|kilo\w*|lbs?|ml|l|lit\w*|oz|ounce|once)\b|unit\s?price|prix\s?unitaire|per\s?(?:ounce|oz|100|kilo|kg|lb|unit|sheet|load)|^\W*\/?\s?(?:kg|lbs?|100\s?g)\W*$/i;
+const LB = /(?:\/|\bper\s|\bla\s)\s?(?:[l1i]bs?|livre)\b/i;
+/** A line, or the bit beside a price, that says only "per pound". The l is often read as a 1. */
+const LB_ALONE = /^\W*(?:(?:per|la)\s)?(?:[l1i]bs?|livre)\W*$/i;
+const KG = /(?:\/|\bper\s|\ble\s)\s?(?:kg|kilo\w*)\b/i;
+const LB_PER_KG = 2.2046;
 const NOT_NOW = /\b(?:was|reg(?:ular)?|save[sd]?|saving|off|avant|r[ée]g(?:ulier)?|[ée]conomi\w*|[ée]pargne\w*|rabais|before|compare|msrp|pdsf|deposit|consigne|dep[oô]t|total|sub-?total|tax|taxes|change|visa|points?|pts)\b/i;
 const WHOLE = /(?:^|[^\d.,/-])(\d{1,3})\s?[.,]\s?(\d{2})(?!\d)(?!\s?%)(?!\s?[.,/]\s?\d)/g;
 /** "1 299,99": the part after the space is not a price of its own. */
@@ -26,6 +31,8 @@ const STRINGS = /\bmust\s?buy\b|\b(?:when|if)\s+you\s+buy\b|\bbuy\s+\d|\bachetez
 const MEMBERS = /\bmembers?\b(?!['\u2019]s\s?mark)|\bmembres?\b|with\s?(?:your\s|the\s|\w{2,6}\s)?card\b|\bavec\s+(?:la\s+|votre\s+)?carte\b|\bclub\s+price\b|\bprix\s+club\b/i;
 /** A price this much taller than the next one is the price. */
 const CLEARLY = 1.25;
+/** A price much smaller than the biggest is on a tag further away. */
+const FAR = 0.4;
 /** More prices than this is a receipt, a flyer or a shelf of tags, and none of them is "the" price. */
 const MOST_PRICES = 6;
 
@@ -38,7 +45,10 @@ export function sizedLines(result) {
   }).filter((l) => l && l.text !== '' && l.h > 0);
 }
 
-/** Every price the lines hold, tallest first. `aside` is a price that says it is not the one to pay. */
+/**
+ * Every price the lines hold, tallest first. `old` says it is a saving, an old price or a total; `lb` that it is per pound;
+ * `aside` that it is not what a pack costs (any of those, or by another weight).
+ */
 export function pricesOn(lines) {
   const found = [];
   const beside = (l, re) => lines.some((k) => k !== l && re.test(k.text) && !/\d[.,]\d{2}/.test(k.text) && k.h <= l.h * 1.2
@@ -48,8 +58,10 @@ export function pricesOn(lines) {
     && !lines.some((o) => o !== l && o !== k && /\d[.,]\d{2}/.test(o.text) && Math.abs(o.y - k.y) < k.h));
   for (const l of lines) {
     const add = (cents, h = l.h, sure = true) => {
-      if (cents >= 10 && cents <= 99999) found.push({ cents, h, sure, line: l, aside: NOT_NOW.test(l.text) || WEIGHT.test(l.text) || beside(l, NOT_NOW) || beside(l, WEIGHT)
-        || Boolean(stacked(l, NOT_NOW_ALONE) || stacked(l, PER_ALONE)) });
+      if (cents < 10 || cents > 99999) return;
+      const old = NOT_NOW.test(l.text) || beside(l, NOT_NOW) || Boolean(stacked(l, NOT_NOW_ALONE));
+      const lb = LB.test(l.text) || beside(l, LB_ALONE) || Boolean(stacked(l, LB_ALONE));
+      found.push({ cents, h, sure, line: l, old, lb, aside: old || lb || WEIGHT.test(l.text) || beside(l, WEIGHT) || Boolean(stacked(l, PER_ALONE)) });
     };
     const over = lines.find((k) => k !== l && k.y < l.y + l.h * 0.4 && MULTI_ALONE.test(k.text)) && (stacked(l, MULTI_ALONE) ?? lines.find((k) => k !== l && MULTI_ALONE.test(k.text) && Math.abs(k.y - l.y) < l.h * 0.8 && k.r <= l.x + l.h * 0.5 && l.x - k.r < l.h * 1.5));
     const each = over ? Number(MULTI_ALONE.exec(over.text)[1]) : 1;
@@ -69,14 +81,27 @@ export function pricesOn(lines) {
     const run = l.text.includes('$') ? /^\$?\s?(\d{1,2})\s?(\d[05789])\s?\$?$/.exec(l.text) : /^(\d{1,2})\s?([4-9]9|9[78])$/.exec(l.text);
     if (run) add(Number(run[1]) * 100 + Number(run[2]), l.h, l.text.includes('$'));
   }
+  // A tag with a price per kilo that is 2.2046 times another price has said that one is per pound, whether "/lb" was read or not.
+  for (const k of found) {
+    if (!KG.test(k.line.text)) continue;
+    for (const p of found) if (p.line !== k.line && p.h > k.h && Math.abs(p.cents * LB_PER_KG - k.cents) <= 2) { p.lb = true; p.aside = true; }
+  }
   return found.sort((a, b) => b.h - a.h);
 }
 
-/** The price to pay in cents, or null when the words do not make one clear. */
-export function tagPrice(lines) {
+/**
+ * The price to pay in cents, or null when the words do not make one clear. `perLb`: the thing is sold by the pound, so
+ * only a price per pound is offered; otherwise a price per pound never is.
+ */
+export function tagPrice(lines, { perLb = false } = {}) {
   if (lines.some((l) => STRINGS.test(l.text) || MEMBERS.test(l.text))) return null;
-  const all = pricesOn(lines);
+  const every = pricesOn(lines);
+  const all = every.filter((p) => p.h >= every[0].h * FAR);
   if (new Set(all.map((p) => p.cents)).size > MOST_PRICES) return null;
+  if (perLb) {
+    const [top, ...rest] = all.filter((p) => !p.old);
+    return top?.lb && !rest.some((p) => p.cents !== top.cents && top.h < p.h * CLEARLY) && !all.some((p) => p.old && p.h > top.h * 1.05) ? top.cents : null;
+  }
   const pay = all.filter((p) => !p.aside);
   const [top] = pay;
   if (!top) return null;
@@ -98,7 +123,7 @@ export const TAG_LOOK_MS = 500;
  * Looks for a tag until two looks in a row read the same price, then says it once. `reader` is the phone's own
  * (pack-name.js) and null in a browser, where there is nothing to look with. `onEnd`: the time ran out. Returns the way to stop it.
  */
-export function watchTag({ reader, onPrice, onEnd = () => {}, maxMs = TAG_WATCH_MS, setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (id) => clearTimeout(id) }) {
+export function watchTag({ reader, onPrice, perLb = () => false, onEnd = () => {}, maxMs = TAG_WATCH_MS, setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (id) => clearTimeout(id) }) {
   if (!reader) return null;
   let before = null;
   let over = false;
@@ -111,7 +136,7 @@ export function watchTag({ reader, onPrice, onEnd = () => {}, maxMs = TAG_WATCH_
   const timer = setTimer(() => { stop(); onEnd(); }, maxMs);
   reader.start((_lines, result) => {
     if (over) return;
-    const cents = tagPrice(sizedLines(result));
+    const cents = tagPrice(sizedLines(result), { perLb: perLb() });
     if (cents !== null && cents === before) { stop(); onPrice(cents); return; }
     before = cents;
   });

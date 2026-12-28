@@ -36,6 +36,7 @@
 
 import { gtinFrom, isValidGtin } from '../../identify/src/gtin.ts';
 import { upcAOf } from '../../catalogue/src/upc.ts';
+import { completedTagCode, storesOwnCode } from '../public/js/lib/gtin.js';
 import { pluFromDigits, type PluRef } from '../../price/src/plu.ts';
 
 export { isValidGtin };
@@ -94,6 +95,7 @@ export interface CanonicalBarcode {
    * code in ten passes both checks, so a catalogue, index and Open Food Facts miss on the UPC-E expansion is retried as
    * this one before the shopper is told nothing was found (catalogue-first.ts `answerBarcodeFromCatalogue`).
    * The reverse needs no field: a code that passes only the EAN-8 check is already read as an EAN-8.
+   * Also present on a store tag's 14 digits that pass their check by chance: the completed reading (gtin.js `completedTagCode`).
    */
   readonly alternate?: CanonicalBarcode;
 }
@@ -139,7 +141,8 @@ function variableMeasure(valid: string): { key: string; vm: VariableMeasure } | 
   const itemCode = label.slice(1, 6);
   const priceField = label.slice(7, 11);
   const priceCheckVerified = priceCheckDigit4(priceField) === Number(label[6]);
-  const embeddedPriceCents = priceCheckVerified || label[6] === '0' ? Number(priceField) : null;
+  // All zeros is a shelf tag's code, before anything was weighed: no price, not a price of nothing.
+  const embeddedPriceCents = (priceCheckVerified || label[6] === '0') && Number(priceField) > 0 ? Number(priceField) : null;
   const body = label.slice(0, 6) + '00000';
   return { key: body + checkDigitFor(body), vm: { label, itemCode, embeddedPriceCents, priceCheckVerified } };
 }
@@ -176,6 +179,16 @@ function interpret(digits: string, how: 'as_read' | 'zero_padded', allowUpcE: bo
  * check digit, so one misread digit would be a confident wrong product.
  */
 export function canonicalBarcode(raw: string): CanonicalBarcode | null {
+  // A store tag's 14 digits may be the product's barcode without its last digit: read as printed when that checks, else completed.
+  const full = storesOwnCode(raw.trim()) ? null : completedTagCode(raw.trim());
+  if (!full) return readingOf(raw);
+  const printed = isValidGtin(raw.trim()) ? readingOf(raw) : null;
+  const completed = readingOf(full);
+  if (!printed) return completed;
+  return printed.how === 'plu' || !completed ? printed : { ...printed, alternate: completed };
+}
+
+function readingOf(raw: string): CanonicalBarcode | null {
   // Loose produce first: a bare PLU, or a zero-padded GTIN of one, is one key and never a stolen EAN-8 or UPC-E (price/src/plu.ts).
   const plu = /^[\d\s-]+$/.test(raw) ? pluFromDigits(raw) : null;
   if (plu) return { gtin: plu.key, how: 'plu', variableMeasure: null, plu };

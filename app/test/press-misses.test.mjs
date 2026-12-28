@@ -83,7 +83,7 @@ async function ask(lines, answer, opts = {}) {
   const { privateCard } = await import('../public/js/private-card.js');
   const env = {
     ctx: { api: { newRequestId: () => 'r', words: async () => { log.push('sent'); if (answer instanceof Error) throw answer; return answer; } } },
-    privateCard, wordsTooSmall, slot,
+    privateCard, wordsTooSmall, slot, mainLines: (l) => l,
     sayMiss: (e) => log.push(`miss:${e}`),
     missRun: createMissRun(),
     track: () => {}, setState: () => {}, mounted: () => {}, playRefusalLanding: () => {}, packName: () => 'guess', t: (k) => k,

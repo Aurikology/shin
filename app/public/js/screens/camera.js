@@ -42,7 +42,7 @@ import { usableVerdict, shopperOf, shopperFor, multipleOf, multipleShown, zoneCu
 import { rulerHtml, priceAtStep } from '../lib/price-ruler.js';
 import { mountTextMatch } from '../text-match.js';
 import { packName, packTextReader } from '../pack-name.js';
-import { readWords, printedCode, aimsAtCode, namesSomething, READ_MAX_MS, wordsAbout } from '../words-read.js';
+import { readWords, printedCode, aimsAtCode, namesSomething, READ_MAX_MS, wordsAbout, mainLines } from '../words-read.js';
 import { watchTag, TAG_LOOK_MS } from '../tag-price.js';
 import { priorPrices, historyChartHtml } from '../lib/price-history.js';
 import { money, currencyMark } from '../lib/money.js';
@@ -63,7 +63,7 @@ import { geminiWordFor } from '../shin.js';
 import { getDeviceId } from '../device.js';
 import { FLAGS } from '../flags.js';
 import { haptic, verdictHaptic, reportHapticFault, CAPTURE_HOLD_MS } from '../lib/haptics.js';
-import { hasValidCheckDigit } from '../lib/gtin.js';
+import { hasValidCheckDigit, storesOwnCode } from '../lib/gtin.js';
 import { packReadOn, devOn } from '../dev-mode.js';
 import { tagsOn } from '../screen-tag-badge.js';
 import { sessionMisses, readPreview, firstRunTipPending, markFirstRunTipSeen } from '../scan-notes.js';
@@ -2394,9 +2394,9 @@ function padCaptionHtml(item) {
  * `live` is that line, already built (camera/held.js `padLiveHtml`).
  */
 /** The price the phone read off the tag, as one press; while it is still looking, that it is. Nothing is filled in until it is pressed. */
-function tagOfferHtml(cents, looking = false) {
+function tagOfferHtml(cents, looking = false, perLb = false) {
   if (cents === null) return looking ? `<span class="pad-tag-look">${escapeHtml(t('pad_tag_look'))}</span>` : '';
-  return `<button type="button" class="pad-tag-use" data-act="pad-tag">${escapeHtml(t('pad_tag_use', { price: money(cents) }))}</button>`;
+  return `<button type="button" class="pad-tag-use" data-act="pad-tag">${escapeHtml(t('pad_tag_use', { price: money(cents) + (perLb ? t('vd_per_lb_short') : '') }))}</button>`;
 }
 
 function pricePadSheet(item, typed = '', modifier = null, thumb = null, shop = null, shopAllowed = false, typedLabel = '', altMode = null, centsFirst = false, live = null, tagOffer = '') {
@@ -3176,6 +3176,8 @@ export default {
         // The code whose answer is already up: the shopper wants to type its price.
         if (!dead && !barcodeInFlight && cam.dataset.state === 'idle' && held && !held.priced && held.code === read.value) { openHeldPad(); return; }
         if (dead || cam.dataset.state !== 'idle' || barcodeInFlight || !captureAllowed(Date.now(), lastCaptureAt)) return;
+        // The button's press reads the words on the tag, which is all this number can lead to.
+        if (storesOwnCode(read.value)) { barcodeReady = read; root.querySelector('.scan-code-btn')?.click(); return; }
         lastCaptureAt = Date.now();
         track('barcode_tapped', { frames: read.frames ?? 0 });
         padOnScan = false;
@@ -3547,7 +3549,7 @@ export default {
       let answer = null;
       let fault = null;
       try {
-        answer = await ctx.api.words(lines, { requestId, shelfPriceCents: cents ?? undefined, fixScanId, typed });
+        answer = await ctx.api.words(mainLines(lines, result), { requestId, shelfPriceCents: cents ?? undefined, fixScanId, typed });
       } catch (err) {
         fault = err;
       }
@@ -4980,10 +4982,12 @@ export default {
       tagCents = null;
       paintTagOffer();
     }
+    /** Whether the price this pad asks for is per pound: loose fruit, meat off the counter. */
+    const padPerLb = () => soldByWeight(padItem?.distPrice ? dist?.sold : held?.answer?.identity?.unit ?? held?.answer?.unit);
     function paintTagOffer() {
       const el = slot.querySelector('[data-pad-tag]');
       // A tag's "3 for $5" is offered as the price of one, so with a multi-buy on it would be shared out twice.
-      const html = padModifier?.kind === 'nfor' ? '' : tagOfferHtml(tagCents, stopTag !== null);
+      const html = padModifier?.kind === 'nfor' ? '' : tagOfferHtml(tagCents, stopTag !== null, padPerLb());
       if (el && el.innerHTML !== html) el.innerHTML = html;
     }
     async function startTagWatch() {
@@ -4994,6 +4998,7 @@ export default {
       if (dead || padItem !== mine || padBuffer || stopTag || cam.dataset.state !== 'asking' || cam.dataset.camera !== 'live') return;
       stopTag = watchTag({
         reader: packTextReader({ tickMs: TAG_LOOK_MS, firstMs: TAG_LOOK_MS, digits: true }),
+        perLb: padPerLb,
         onPrice: (cents) => {
           if (dead || padItem !== mine || padBuffer || cam.dataset.state !== 'asking') return;
           tagCents = cents;
@@ -5151,7 +5156,7 @@ export default {
         padItem?.pendingScan ? effectiveAlt(effectivePriceCents(padCents(padBuffer), padModifier)) : null,
         FLAGS.centsFirstPad,
         padLive(),
-        padModifier?.kind === 'nfor' ? '' : tagOfferHtml(tagCents, stopTag !== null),
+        padModifier?.kind === 'nfor' ? '' : tagOfferHtml(tagCents, stopTag !== null, padPerLb()),
       );
     }
 
@@ -6420,7 +6425,8 @@ export default {
         padOnScan = true;
         // The barcode whose package is being read is in view more often than not: it is not scanned again.
         wordsFor = wordsAbout(wordsFor);
-        const askEye = () => (wordsFor && barcodeReady?.value === wordsFor.code ? false : eye?.scanBarcode?.());
+        // A store's own number names nothing outside that shop: the words on its tag are read instead (kumquats 6044, 2026-12-27).
+        const askEye = () => (storesOwnCode(barcodeReady?.value) || (wordsFor && barcodeReady?.value === wordsFor.code) ? false : eye?.scanBarcode?.());
         const sent = askEye();
         const reading = sent ? null : readWords();
         if (!sent && (reading || eye?.scanBarcode)) {
@@ -6448,7 +6454,7 @@ export default {
               void onBarcode({ value: code, format: 'text_match', frames: 0 });
               return;
             }
-            if (seen && gone >= (aimsAtCode(seen.lines) && !wordsFor ? BARCODE_LOOK_MS : WORDS_AFTER_MS)) {
+            if (seen && gone >= (aimsAtCode(seen.lines) && !wordsFor && !storesOwnCode(barcodeReady?.value) ? BARCODE_LOOK_MS : WORDS_AFTER_MS)) {
               const { lines, result } = seen;
               const about = wordsFor;
               stopBarcodeLook();

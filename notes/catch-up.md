@@ -19,7 +19,8 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 ### To do
 - **Whoever has the iPhone, build 23** (asked of the Mac): (1) press Check price with a paper price tag in view: the pad offers "Use $4.99 from the tag".
   (2) A tag with a member or card price: no offer, you type. (3) Close a price pad with the X, hold up something without a barcode, press Check price: it looks at the
-  new thing. Shoppers still have the first store version, so the App Store comes after this run.
+  new thing. (4) At a Btrust, or any shop that prints its own tags: scan the bars on a packaged item's tag, it should name the product; then a loose fruit's tag, it should
+  name the fruit and offer the price per lb. Shoppers still have the first store version, so the App Store comes after this run.
 - **Aurik, two screen ideas, yours to take or leave:** a first visit with nothing to scan could offer "Nothing handy? Try one", and a saved item could come
   back with its price on the next open. Of 4 real App Store phones, 2 got a price on the first visit and none has come back since Dec 14.
 
@@ -32,6 +33,9 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 - Aurik's pushes go live on their own now: the server reads GitLab, with a key that can only read.
 - Kroger's prices stay (Jamin, 12-27: "do not swithc off kroger"), with the risk in their terms written down.
 - A price typed by one shopper still waits for three phones: 18 typed prices so far, from 3 phones, nearly all tests.
+
+- Jamin sent 25 photos of shop tags. Pexi turned away the bars on nearly all of them, because that shop leaves off the last digit; it now works the digit out.
+  Loose produce is named from the words, its price per lb is offered, and a pack covered in small print keeps its name and size.
 
 ### Read by
 - Jamin (in the session that wrote it)
