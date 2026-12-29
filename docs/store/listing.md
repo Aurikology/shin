@@ -182,7 +182,7 @@ Without a barcode or a product in front of you:
 2. On the camera screen, tap the magnifying glass at the bottom right and type the product name, for example "McCain Tasti Taters". Pexi shows the products it matches. Pick one, then enter a shelf price (for example 5.49) to see the verdict (Great, Good, Reasonable or Bad price).
 3. A barcode image is attached to this submission: UPC-A 055773000795 (McCain Tasti Taters, 800 g). Pointing the camera at that image on another screen gives the same product.
 
-Pexi does not upload photos or camera images. The camera reads barcodes and printed words on the device; only the barcode number or the words read when the shopper presses Check price are sent, never the picture. Text that looks like a bank card or an ID card is not sent.
+Pexi does not upload photos or camera images. The camera reads barcodes and printed words on the device; only the barcode number or the words read when the shopper presses Check price or Scan text are sent, never the picture. Text that looks like a bank card or an ID card is not sent.
 
 Subscriptions: Pexi Plus (100 scans a week; the free allowance is 10 a week; typed searches are free and uncounted) is an auto-renewing subscription, CA$3.99 a month or CA$29.99 a year. To see it, open Settings (the sliders button at the top left of the camera screen) and tap "Pexi Plus" (View plans). The screen shows both plans with their prices, the renewal terms, Restore Purchases, and links to the Terms of Use and Privacy Policy. Purchases can be made with a sandbox Apple ID.
 ```
