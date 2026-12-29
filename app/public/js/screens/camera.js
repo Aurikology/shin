@@ -8033,6 +8033,24 @@ export default {
       textMatch.setActive(!cam.dataset.state || cam.dataset.state === 'idle');
     }
 
+    /*
+     * Opened FOR something: the name field ("Type a name instead" on the subscription screen, which nothing here read until
+     * 2026-12-29) or the pad on a saved item. The request leaves the address at once, so back and a reload find a plain
+     * camera, and it waits one turn, so the router has put focus on this screen before the sheet takes it.
+     */
+    const { open: openFor, code: openCode } = ctx.params ?? {};
+    if (openFor) {
+      history.replaceState({ id: 'camera', params: {} }, '', '?s=camera');
+      setTimeout(() => {
+        if (dead || cam.dataset.state !== 'idle') return;
+        if (openFor === 'type-name') openManualSearch();
+        else if (openFor === 'price' && hasValidCheckDigit(openCode)) {
+          track('saved_check_again', { code: openCode });
+          askPriceFirst({ kind: 'barcode', code: openCode, label: store.get().watchlist.find((w) => w.id === openCode)?.label ?? null });
+        }
+      }, 0);
+    }
+
     return () => {
       // Leaving the camera screen entirely (navigated elsewhere) while a scan
       // was open with no answer yet. Before `dead = true` and the rest of

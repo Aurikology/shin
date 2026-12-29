@@ -3745,3 +3745,13 @@ looked up again, nothing says it dropped, and no notification is sent (RULINGS, 
 the same small budget of unprompted lines as before.
 
 **Reverses if:** shoppers read the saved price as today's price, or a live price per item exists, in which case it should say that one.
+
+## A saved item can be checked at a new price
+**Date:** 2026-12-29 · **Status:** active · **Who:** Claude, on Aurik's *"continue building and improving"*
+
+A saved item's window offered Remove and Close, so the return greeting led to a dead end. "Check a new price" opens the price pad on that item, with no
+package in hand. It is an ordinary barcode scan and counts as one. The saved price and the usual beside it stay as they were saved: nothing is looked up
+until the shopper asks, and nothing says a price dropped (RULINGS, "Sharing, notifications and attitude"). An item saved by name has no exact product to
+ask about, so it has no button. Each use is counted (`saved_check_again`).
+
+**Reverses if:** shoppers expect the saved price to change after a check, or the button is seldom used by phones that open a saved item.

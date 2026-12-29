@@ -34,6 +34,7 @@ import { createDoubleTap } from '../lib/double-tap.js';
 import { createUndoToast, undoNow, undoToastHtml } from '../lib/undo-toast.js';
 import { drawable, repainter, syncModal, modalKeys, onBackdrop } from '../lib/listscreen.js';
 import { pageBar, rowChevron, removeGlyph } from '../lib/pagebar.js';
+import { hasValidCheckDigit } from '../lib/gtin.js';
 import { t } from '../ui-strings.js';
 import { cleanName } from '../lib/product-name.js';
 import { answerOf, isAnswer, answerLook, answerWord, answerEstimateLabel, answerLine, rangeOf, isRangeAnswer, rangeWord, rangeFigure } from '../lib/history-answer.js';
@@ -158,6 +159,14 @@ export function row(w, history) {
 }
 
 /**
+ * "Check a new price": the pad on this item, with no package in hand. The saved price stays as it was saved. Only for an item
+ * saved by its barcode; one saved by name has nothing exact to ask about.
+ */
+const checkAgain = (w) => (hasValidCheckDigit(w.id)
+  ? html`<button type="button" class="btn btn--primary" data-act="check-again" data-code="${w.id}">${t('saved_check_again')}</button>`
+  : '');
+
+/**
  * The read-only reopened item, mirroring pastscans.js's `detail(h)`: when
  * the row's own scan is still in history, this is the verdict it produced.
  * When it is not (the watch entry itself never carries the verdict, only
@@ -183,6 +192,7 @@ export function detailModal(w, match) {
           <h2>${rangeWord(range)}</h2>
           <p class="said">${rangeFigure(range)}</p>
           <p class="pmodal-meta">${cleanName(w.label || range.label)} · ${ago(match?.at ?? w.savedAt)}</p>
+          ${raw(checkAgain(w))}
           <button type="button" class="btn btn--ghost" data-unwatch="${w.id}" data-fk="del-detail:${w.id}">${t('remove')}</button>
           <button type="button" class="linky" data-act="close-detail">${t('close')}</button>
         </div>
@@ -221,6 +231,7 @@ export function detailModal(w, match) {
           ${view.estimate ? raw(`<p class="vd-estimate" data-vd-estimate>${escapeHtml(view.estimate)}</p>`) : ''}
           <p class="said">${view.said}</p>
           <p class="pmodal-meta">${view.meta}</p>
+          ${raw(checkAgain(w))}
           <button type="button" class="btn btn--ghost" data-unwatch="${w.id}" data-fk="del-detail:${w.id}">${t('remove')}</button>
           <button type="button" class="linky" data-act="close-detail">${t('close')}</button>
         </div>
@@ -244,6 +255,7 @@ export function detailModal(w, match) {
         <p class="said">${say('watchlist_saved_only', facts)}</p>
         <p class="pmodal-meta">${facts.seller ? `${facts.seller} · ` : ''}${facts.day}</p>
         <p class="pmodal-note">${say('watchlist_no_history_note')}</p>
+        ${raw(checkAgain(w))}
         <button type="button" class="btn btn--ghost" data-unwatch="${w.id}" data-fk="del-detail:${w.id}">${t('remove')}</button>
         <button type="button" class="linky" data-act="close-detail">${t('close')}</button>
       </div>
@@ -463,6 +475,9 @@ export default {
         animateFace(root.querySelector('.empty .face'), 'wake');
         return;
       }
+
+      const again = e.target.closest('[data-act="check-again"]');
+      if (again) { ctx.go('camera', { open: 'price', code: again.dataset.code }); return; }
 
       const backdrop = onBackdrop(e);
       if ((backdrop || e.target.closest('[data-unwatch], [data-open]')) && doubleTap.again('row')) return;

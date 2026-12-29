@@ -573,6 +573,12 @@
     linear-gradient(-45deg, var(--ground) 50%, transparent 51%) 0 0 / 18px 18px repeat-x;
 }
 .pmodal-card > :not(.face-block):not(h2) { margin-left: 20px; margin-right: 20px; }
+/* "Check a new price" keeps the card's side margins; .btn is full width. A card taller than a small phone gives up the space
+   around Pexi, then scrolls inside itself, so its top is never cut off (320 x 568, a four-line name, 2026-12-29). */
+.pmodal-card > .btn--primary { align-self: stretch; width: auto; }
+.pmodal-card { max-height: 100%; overflow-y: auto; }
+.pmodal-card > * { flex-shrink: 0; }
+@media (max-height: 640px) { .pmodal-card > .face-block { padding: 10px 0 16px; } }
 .pmodal-card .said { font-size: 16px; }
 .pmodal-card .linky { margin-top: 6px; font-weight: 700; }
 /* A range price ("$4.99 to $6.99") used to take the row's width and leave the name a letter wide ("Myste / ry jar"): the

@@ -25,8 +25,11 @@ to 1.4x of its typical catches 80%; skips 23% of lines): `research/gemini-price-
 
 ## What is being worked on: the tester launch
 
-- **2026-12-28 (Aurik's PC):** a return visit is greeted with a saved item and its usual price, one tap to Saved (camera.js savedReturnFacts). Pushes since 12-27 22:17 are
-  not live; the server may still watch Jamin's GitHub (his to check, comms 12-28). Before a push: `node scripts/server-gate.mjs`. Not seen on a phone.
+- **2026-12-29 (Aurik's PC):** **1.0.3 is on the App Store in Canada** (Apple's lookup, 14:25Z). Whether it holds the 12-27 and 12-28 example and saved greeting is not
+  confirmed. "Type a name instead" on the subscription screen opens the name field (D-418; it opened a bare camera), and a saved item has "Check a new price", which opens the
+  pad on it. Phone walk 0 problems on the two narrowest phones, EN and FR. Not seen on a phone; phones get both with the next build. The live web files matched a5ee0d31.
+- **2026-12-28 (Aurik's PC):** a return visit is greeted with a saved item and its usual price, one tap to Saved (camera.js savedReturnFacts). Before a push:
+  `node scripts/server-gate.mjs`. Not seen on a phone.
 - **2026-12-27 late (Aurik's PC):** Aurik's three open calls are answered (docs/decisions.md): the two purchase lines in French approved, the rating prompt stays on the
   second clear answer, and "Nothing handy? Try one" is built (camera/example.js, a120). Phone walk 0 problems on the two narrowest phones, EN and FR. Not seen on a phone;
   build 23 has it only if built from this commit or later.

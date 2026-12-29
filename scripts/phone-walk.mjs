@@ -271,12 +271,23 @@ async function walk(phone, scheme) {
     await p.evaluate(() => {
       const s = JSON.parse(localStorage.getItem('shin.v1') ?? '{}');
       s.interruptions = [];
-      s.watchlist = [{ id: 'walk', label: 'Kraft Dinner Original Macaroni & Cheese 225 g', category: null, lastCents: 199, askingSeller: null, usualCents: 149, savedAt: new Date().toISOString() }];
+      s.watchlist = [{ id: '0068100084245', label: 'Kraft Dinner Original Macaroni & Cheese 225 g', category: null, lastCents: 199, askingSeller: null, usualCents: 149, savedAt: new Date().toISOString() }];
       localStorage.setItem('shin.v1', JSON.stringify(s));
     });
     await p.goto(BASE); await p.waitForTimeout(1500);
     if (!(await p.locator('[data-saved-return]:visible').count())) problems.push(`${tag}: a return visit with a saved item is not greeted with it`);
     await look(p, tag, '11 saved greeting');
+    // Its window, and "Check a new price", which opens the pad on it with no package in hand (2026-12-29).
+    await p.locator('[data-saved-return]').tap().catch(() => {}); await p.waitForTimeout(900);
+    await p.locator('[data-open]').first().tap().catch(() => {}); await p.waitForTimeout(700);
+    await look(p, tag, '12 saved item');
+    const again = p.locator('[data-act="check-again"]:visible');
+    if (!(await again.count())) problems.push(`${tag}: a saved item has no way to check a new price`);
+    else {
+      await again.tap(); await p.waitForTimeout(1200);
+      if (!(await p.locator('[data-pad]:visible').count())) problems.push(`${tag}: "Check a new price" did not open the price pad`);
+      await look(p, tag, '13 saved item pad');
+    }
   } finally {
     await b.close().catch(() => {});
   }

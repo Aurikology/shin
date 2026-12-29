@@ -875,6 +875,7 @@ const EN = {
 
   /* ----------------------------------------------------------- the watchlist */
   saved_title: 'Saved',
+  saved_check_again: 'Check a new price',
   saved_no_usual: 'no usual price',
   saved_usual_is: (f) => `usually ${f.usual}`, // D-268 D20
   saved_at_the_usual: 'at the usual',
@@ -1718,6 +1719,7 @@ const FR = {
 
   /* ----------------------------------------------------------- les gardés */
   saved_title: 'Gardés',
+  saved_check_again: 'Vérifier un nouveau prix',
   saved_no_usual: 'aucun prix habituel',
   saved_usual_is: (f) => `habituellement ${f.usual}`,
   saved_at_the_usual: 'au prix habituel',

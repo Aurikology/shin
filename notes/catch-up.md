@@ -14,6 +14,21 @@ state, and RULINGS.md/NOW.md win on any disagreement.
 
 ---
 
+## 2026-12-29 (Aurik's PC): a saved item can be checked again, and a dead end on the subscription screen
+
+### To do
+- **Whoever has the iPhone, on the next build:** (1) open a saved item and tap "Check a new price": the price pad opens on it. (2) With the free scans used
+  up, tap "Type a name instead" on the subscription screen: the name field opens.
+- **Aurik, read this French** (drafted by Claude): *"Vérifier un nouveau prix"*.
+- **Jamin:** three short questions in `comms/messages/2026-12-29-aurik-to-jamin-us-store-and-next-build.md`.
+
+### What changed
+- "Type a name instead" went to a plain camera, for everybody who ran out of scans. It opens the name field now.
+- A saved item can be checked at a new price without the package. It uses one scan, and what was saved does not change.
+
+### Read by
+- Aurik (in the session that wrote it)
+
 ## 2026-12-27 late (Aurik's PC): an example for a first visit with nothing to scan
 
 ### To do
