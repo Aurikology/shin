@@ -91,17 +91,23 @@ test('a denied permission sets cameraDenied, which showInitialIdleContent reads 
   assert.match(ifBlock, /dockSay\('idle', 'cam_camera_denied', \{\}, 'idle-breath'\);/, 'the denial does not say the dedicated cam_camera_denied line');
 });
 
-/* Jamin's iPhone, 2026-12-26: back from another app, the camera picture was a narrow column between black bars. */
-test('coming back to the app puts the running picture on the screen again, and leaves a stopped one alone', async () => {
+/* Jamin's iPhone, 2026-12-26 and again on build 24, 2026-12-28: back from another app, the picture was a narrow column
+   between black bars. The phone measures the picture only when its box changes size, so the box has to change after the
+   frames are running again, not once at the moment of return. */
+test('coming back to the app changes the size of the picture\'s box again after the frames are running', async () => {
   const { relayout } = await import('../public/js/camera-session.js');
-  const stream = (readyState) => ({ getTracks: () => [{ readyState }] });
-  const set = [];
-  const video = (s) => ({ cur: s, get srcObject() { return this.cur; }, set srcObject(v) { this.cur = v; set.push(v); }, play: async () => { set.push('play'); } });
-  const live = stream('live');
-  assert.equal(relayout(video(live)), true);
-  assert.deepEqual(set, [null, live, 'play']);
-  assert.equal(relayout(video(stream('ended'))), false);
-  assert.equal(relayout(video(null)), false);
-  assert.equal(set.length, 3);
+  const sizes = [];
+  const style = { get height() { return this.h ?? ''; }, set height(v) { this.h = v; sizes.push(v); } };
+  const video = { style, srcObject: { getTracks: () => [{ readyState: 'live' }] } };
+  const waits = [];
+  const timers = { setTimer: (fn, ms) => { waits.push(ms); fn(); }, frame: (fn) => fn() };
+  assert.equal(relayout(video, timers), true);
+  assert.ok(waits.some((ms) => ms >= 1000), `the last try is at ${Math.max(...waits)} ms, before a slow camera is back`);
+  assert.equal(sizes.length, waits.length * 2);
+  for (let i = 0; i < sizes.length; i += 2) assert.notEqual(sizes[i], sizes[i + 1], 'the box did not change size');
+  assert.equal(style.height, '', 'the picture was left off its own size');
+  assert.equal(relayout({ style, srcObject: null }, timers), false);
+  assert.equal(relayout({ style, srcObject: { getTracks: () => [{ readyState: 'ended' }] } }, timers), false);
   assert.match(CAMERA, /else cameraSession\.relayout\(video\)/);
+  assert.match(CAMERA, /for \(const e of \['playing', 'resize'\]\) video\.addEventListener\(e, \(\) => cameraSession\.relayout\(video\)/);
 });

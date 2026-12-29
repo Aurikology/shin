@@ -162,7 +162,7 @@ test('the eye handler wires the vote to the button', () => {
 
 test('the click dispatch wires scan-barcode to the eye, and only at idle', () => {
   const dispatch = between(SCREEN, "      if (act === 'shoot') { shoot(); return; }", "      if (act === 'pad-shop')", 'the click dispatch');
-  assert.match(dispatch, /if \(act === 'scan-barcode'\)/, 'scan-barcode has no branch, so the button does nothing');
+  assert.match(dispatch, /if \(act === 'scan-barcode' \|\| act === 'scan-text'\)/, 'scan-barcode has no branch, so the button does nothing');
   assert.match(dispatch, /eye\?\.scanBarcode\?\.\(\)/, 'the branch never asks the eye for the settled code');
   assert.ok(!/scan-mode|setScanMode/.test(dispatch), 'the dispatch still knows the mode toggle');
   assert.match(dispatch, /cam\.dataset\.state !== 'idle'/,
@@ -230,7 +230,7 @@ test('the barcode and round buttons are styled, and the bar height token is unto
   );
   // The tab strip's band went with the tabs, so the dock band is the bar, the
   // gap and the dock, and nothing else.
-  assert.match(CSS, /--dock-band-bottom: calc\(var\(--cam-bar-h\) \+ var\(--dock-gap\) \+ var\(--dock-h\)\);/,
+  assert.match(CSS, /--dock-band-bottom: calc\(var\(--cam-bar-h\) \+ var\(--cam-mode-h\) \+ var\(--dock-gap\) \+ var\(--dock-h\)\);/,
     'the dock band no longer matches the bar plus the docked face');
   // The lit state of the barcode button, in place of the old show and hide.
   assert.match(CSS, /\.scan-code-btn\.is-ready \{/, 'the button has no lit look for a settled vote');
@@ -275,7 +275,7 @@ test('every barcode in view gets a mark, and the focused one looks different', (
 
 test('a press before the vote settles keeps looking, visibly, then coaches', () => {
   // Aurik, build 6 on a phone: "if you click it nothing happens".
-  const h = between(SCREEN, "if (act === 'scan-barcode') {", "if (act === 'watchlist')", 'scan-barcode handler');
+  const h = between(SCREEN, "if (act === 'scan-barcode' || act === 'scan-text') {", "if (act === 'watchlist')", 'scan-barcode handler');
   assert.ok(h.includes("classList.add('is-looking')"), 'the press no longer shows that it is looking');
   assert.ok(/barcodeLook = setInterval\(/.test(h), 'the press no longer keeps asking the eye');
   assert.ok(/if \(askEye\(\)\) \{ stopBarcodeLook\(\); lastCaptureAt = Date\.now\(\); return; \}/.test(h),

@@ -88,11 +88,18 @@ export interface StableRead extends Reading {
   readonly frames: number;
 }
 
+/** The product number inside a square code or a long shop code, GS1 text or a web address; null when none checks. */
+function gtinInside(text: string): string | null {
+  const m = /^\W?\(?01\)?(\d{14})/.exec(text) ?? /^https?:\/\/\S*?\/(?:01|gtin)\/(\d{8,14})(?!\d)/i.exec(text);
+  return m && hasValidCheckDigit(m[1]) ? m[1] : null;
+}
+
 /**
  * A GS1 DataBar carries application identifiers around the number; a shelf
  * lookup wants the GTIN alone. (01) is the GTIN AI, and its value is 14 digits.
  */
 export function extractGtin(text: string, format: string): string {
+  if (/matrix|qr|aztec/i.test(format)) return gtinInside(text.trim()) ?? text.trim();
   if (/^code_?-?128$/i.test(format) && !hasValidCheckDigit(text.trim())) return completedTagCode(text.trim()) ?? text.trim();
   if (!format.startsWith('DataBar')) return text.trim();
   const m = /\(?01\)?(\d{14})/.exec(text);

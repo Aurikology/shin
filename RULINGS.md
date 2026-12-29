@@ -727,6 +727,7 @@ count as one of their scans. when scanning, the text constantly gets inputted in
 makes it unusable, and then the user gets a multiple choice question with titles of products they probably
 don't understand"* · *"what if it reads it wrong, what if the user wants to change smth"* · log:
 docs/decisions.md#One press answers anything with words on it: what was weighed
+Added 2026-12-28: a Scan text button beside Check price reads only the words, in one tap and with no mode to switch. · *"I literally don't have the option to choose to scan text"*
 Retired wording: `Scan the package text`
 Governs: app/public/js/words-read.js, app/public/js/screens/camera.js, app/server.ts (/api/words), identify/src/words-ask.ts
 ### A price range is about the item, or it is not shown

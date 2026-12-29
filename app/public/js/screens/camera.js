@@ -2838,6 +2838,10 @@ export default {
 
         <div class="sheet-slot"></div>
 
+        <!-- Jamin, 2026-12-28: "I literally don't have the option to choose to scan text". One tap reads the words, whatever
+             barcode is in view; not a mode to switch to and back (his 2026-09-19 words). Only on a phone that reads words. -->
+        <button type="button" class="scan-text-btn" data-act="scan-text" data-haptic="own" ${packTextReader() ? '' : 'hidden'}>${escapeHtml(t('cam_scan_text'))}</button>
+
         <div class="cam-bar">
           <button type="button" class="cam-round" data-act="progress" aria-label="${escapeHtml(t('nav_progress'))}">${icon('history', 25)}</button>
           <button type="button" class="scan-code-btn" data-act="scan-barcode" data-haptic="own">${icon('scan', 23)}<span>${escapeHtml(t('cam_scan_barcode'))}</span></button>
@@ -3651,9 +3655,10 @@ export default {
       clearInterval(barcodeLook);
       barcodeLook = null;
       stopWords();
-      const btn = root.querySelector('.scan-code-btn');
-      btn?.classList.remove('is-looking');
-      btn?.removeAttribute('aria-busy');
+      for (const btn of [root.querySelector('.scan-code-btn'), root.querySelector('.scan-text-btn')]) {
+        btn?.classList.remove('is-looking');
+        btn?.removeAttribute('aria-busy');
+      }
     }
 
     function paintBarcodeButton() {
@@ -6459,27 +6464,29 @@ export default {
       if (act === 'early-access') { showEarlyAccess(); return; }
       if (act === 'early-access-ok') { dismissEarlyAccess(); hideEarlyAccess(); return; }
       if (act === 'held-price') { if (cam.dataset.state === 'idle') openHeldPad(); return; }
-      if (act === 'scan-barcode') {
+      if (act === 'scan-barcode' || act === 'scan-text') {
         if (cam.dataset.state !== 'idle') return;
+        const textOnly = act === 'scan-text';
         /* An answer is waiting for its price, and no other barcode has settled in front of the camera. Once its pad was closed the
            shopper has moved on: only the same barcode, or the pill, opens it again (a shoe held up next came back as the last product). */
-        if (held && (barcodeReady ? barcodeReady.value === held.code : !held.closed)) { openHeldPad(); return; }
+        if (!textOnly && held && (barcodeReady ? barcodeReady.value === held.code : !held.closed)) { openHeldPad(); return; }
         if (!captureAllowed(Date.now(), lastCaptureAt)) return;
         if (barcodeLook) return; // already looking for this press
-        track('barcode_scan_pressed', {});
+        track(textOnly ? 'text_scan_pressed' : 'barcode_scan_pressed', {});
+        if (textOnly) endMisreadWait();
         padOnScan = true;
         // The barcode whose package is being read is in view more often than not: it is not scanned again.
         wordsFor = wordsAbout(wordsFor);
         // A store's own number names nothing outside that shop: the words on its tag are read instead (kumquats 6044, 2026-12-27).
-        const askEye = () => (storesOwnCode(barcodeReady?.value) || (wordsFor && barcodeReady?.value === wordsFor.code) ? false : eye?.scanBarcode?.());
+        const askEye = () => (textOnly || storesOwnCode(barcodeReady?.value) || (wordsFor && barcodeReady?.value === wordsFor.code) ? false : eye?.scanBarcode?.());
         const sent = askEye();
-        const reading = sent ? null : readWords();
+        const reading = sent ? null : readWords({ codeKnown: textOnly });
         if (!sent && (reading || eye?.scanBarcode)) {
           /* Aurik, 2026-11-10, build 6 on a phone: "make the capture button like an actual button
              because if you click it nothing happens". A press before the vote settled used to end
              here with only a dock line. Now the button stays pressed (is-looking) and keeps asking
              for BARCODE_LOOK_MS; the first settled code fires, and only a miss says what to do. */
-          const btn = root.querySelector('.scan-code-btn');
+          const btn = root.querySelector(textOnly ? '.scan-text-btn' : '.scan-code-btn');
           btn?.classList.add('is-looking');
           btn?.setAttribute('aria-busy', 'true');
           /* The same press reads the words (2026-12-26): a barcode wins while it can, and a thing with no barcode is
@@ -6492,14 +6499,14 @@ export default {
             if (dead || cam.dataset.state !== 'idle') { stopBarcodeLook(); return; }
             if (askEye()) { stopBarcodeLook(); lastCaptureAt = Date.now(); return; }
             const gone = Date.now() - from;
-            const code = seen ? printedCode(seen.lines) : null;
+            const code = seen && !textOnly ? printedCode(seen.lines) : null;
             if (code && code !== wordsFor?.code) {
               stopBarcodeLook();
               lastCaptureAt = Date.now();
               void onBarcode({ value: code, format: 'text_match', frames: 0 });
               return;
             }
-            if (seen && gone >= (aimsAtCode(seen.lines) && !wordsFor && !storesOwnCode(barcodeReady?.value) ? BARCODE_LOOK_MS : WORDS_AFTER_MS)) {
+            if (seen && gone >= (textOnly ? 0 : aimsAtCode(seen.lines) && !wordsFor && !storesOwnCode(barcodeReady?.value) ? BARCODE_LOOK_MS : WORDS_AFTER_MS)) {
               const { lines, result } = seen;
               const about = wordsFor;
               stopBarcodeLook();
@@ -7991,6 +7998,7 @@ export default {
       if (state !== 'granted' || dead || cam.dataset.state !== 'idle' || cam.querySelector('.sheet')) return;
       ctx.replace('camera');
     }
+    for (const e of ['playing', 'resize']) video.addEventListener(e, () => cameraSession.relayout(video), { signal: listeners.signal });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) trackScanAbandonedIfMidScan('backgrounded');
       else cameraSession.relayout(video);

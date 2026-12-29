@@ -618,6 +618,7 @@ const EN = {
   cam_hist_heading: 'Your earlier prices',
   cam_hist_alt: (f) => `Your last ${f.n} prices for this item, oldest first.`,
   cam_scan_barcode: 'Check price',
+  cam_scan_text: 'Scan text',
   cam_scan_the_barcode: 'Scan the barcode',
   cam_scan_the_package: 'Point at the package',
   // The torch setting on the You screen (item 11).
@@ -1503,6 +1504,7 @@ const FR = {
   cam_hist_heading: 'Tes prix précédents',
   cam_hist_alt: (f) => `Tes ${f.n} derniers prix pour cet article, du plus ancien au plus récent.`,
   cam_scan_barcode: 'Vérifier le prix',
+  cam_scan_text: 'Lire le texte',
   cam_scan_the_barcode: 'Scanner le code-barres',
   cam_scan_the_package: 'Viser l’emballage',
   you_torch_group: 'Flash',

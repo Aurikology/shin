@@ -74,3 +74,19 @@ test('a store\'s own number is told apart, so the words on the tag are read inst
     assert.equal(storesOwnCode(not as string), false, String(not));
   }
 });
+
+/* Jamin in a shoe shop, build 24, 2026-12-28: 27 of 29 presses read the shop's square code and called it a damaged barcode. */
+test('a shop code with letters in it is the shop\'s own, so the words are read', () => {
+  for (const own of ['HOKA-0056-00-0', 'TIMB-0033-01-0', 'https://example.com/shoes']) {
+    assert.equal(storesOwnCode(extractGtin(own, 'DataMatrix')), true, own);
+  }
+});
+
+test('a product number inside a square code is taken out of it', () => {
+  assert.equal(extractGtin('(01)00841432014131(13)260817(10)034420', 'DataMatrix'), '00841432014131');
+  assert.equal(extractGtin('\u001d010084143201413113260817', 'DataMatrix'), '00841432014131');
+  assert.equal(extractGtin('https://zs.yishutec.com/gtin/6917074111188', 'QRCode'), '6917074111188');
+  assert.equal(extractGtin('https://id.gs1.org/01/00841432014131/10/A1', 'QRCode'), '00841432014131');
+  // One whose check digit fails is not a product number.
+  assert.equal(extractGtin('https://example.com/gtin/6917074111187', 'QRCode'), 'https://example.com/gtin/6917074111187');
+});

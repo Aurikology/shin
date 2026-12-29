@@ -71,8 +71,12 @@ export function completedTagCode(code) {
 /** A produce number (4011, 94011): it means the same fruit in every shop. */
 const PRODUCE = /^[89]?[34]\d{3}$/;
 
-/** A store's own short number on its tag (kumquats 6044): it names nothing outside that shop, so the words are read instead. */
+/**
+ * A store's own code on its tag: a short number (kumquats 6044), or anything with letters in it (HOKA-0056-00-0, a web
+ * address). It names nothing outside that shop, so the words are read instead. No product barcode has a letter in it.
+ */
 export function storesOwnCode(code) {
+  if (typeof code === 'string' && /[a-z]/i.test(code)) return true;
   if (typeof code !== 'string' || !/^0{7,8}\d{6}$/.test(code)) return false;
   return !PRODUCE.test(code.replace(/^0+/, '')) && !PRODUCE.test(code.slice(0, -1).replace(/^0+/, ''));
 }

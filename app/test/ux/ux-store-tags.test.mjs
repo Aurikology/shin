@@ -69,3 +69,25 @@ test('a price per pound is not offered for a box, whose own price still is', asy
   assert.doesNotMatch(offer(box), /per lb/);
   box.stop();
 });
+
+/* Jamin in a shoe shop, 2026-12-28: the label had the name and the price on it, and Pexi asked for the name to be typed. */
+const HOKA = [['CLIFTON 11', 40, 10], ['$ 185', 40, 90], ['MS-01', 40, 250], ['HOKA-0056-00-0', 40, 310]];
+const SHOE = async () => ({ outcome: 'answered', label: 'Hoka Clifton 11', scanId: 8, identity: null, verdict: await verdictAt(null), words: { range: { per: null, unit: null }, tag: null } });
+test('a shoe label with the shop\'s square code is priced from its words', async () => {
+  const app = await phone(HOKA, { '/api/words': SHOE });
+  await pressScan(app, 'HOKA-0056-00-0');
+  await app.wait(2600);
+  assert.ok(app.server.callsTo('/api/words')[0]?.body.lines.includes('CLIFTON 11'), `the words were not asked (state=${app.state})`);
+  assert.equal(app.root.querySelector('[data-act="unreadable-typeit"]'), null);
+  app.stop();
+});
+
+test('Scan text reads the words even with a barcode in view', async () => {
+  const app = await phone(TAG_OF_A_BOX, { '/api/words': SHOE });
+  app.hub.ready(CODE);
+  app.root.querySelector('[data-act="scan-text"]').click();
+  await app.wait(2600);
+  assert.equal(app.server.callsTo('/api/identify').length, 0, 'the barcode was looked up');
+  assert.equal(app.server.callsTo('/api/words').length, 1);
+  app.stop();
+});

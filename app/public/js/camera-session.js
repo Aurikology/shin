@@ -108,17 +108,25 @@ export function release() {
   held = null;
 }
 
+/** When the box is nudged after the camera starts or comes back: a phone can take over a second to send upright frames again. */
+const NUDGE_AT_MS = [60, 400, 1200, 2500];
+
 /**
- * Lays the picture out again when the app is back on screen: the same stream, taken off the video and put back, so the
- * phone sizes it to the screen from nothing. Jamin's iPhone, 2026-12-26: straight after switching apps the camera
- * picture was a narrow column with black either side. False when there was no running picture to lay out.
+ * Makes the phone measure the camera picture again. Jamin's iPhone, 2026-12-26 and 2026-12-28 (build 24): back from
+ * another app, the picture was a narrow column with black around it. Its size there is what iPhone's camera layer gives
+ * when a frame is turned upright and the layer's width and height are not swapped with it. The layer is measured again
+ * only when the video's box changes size, so the box grows by one pixel (cut off by .feed) and goes back. Putting the same
+ * stream back once, at the moment of return, ran before the frames did and fixed nothing. False when no picture is running.
  */
-export function relayout(video) {
-  const stream = video?.srcObject;
-  if (!stream || !live(stream)) return false;
-  video.srcObject = null;
-  video.srcObject = stream;
-  video.play?.()?.catch?.(() => {});
+export function relayout(video, { setTimer = (fn, ms) => setTimeout(fn, ms), frame = (fn) => requestAnimationFrame(fn) } = {}) {
+  if (!live(video?.srcObject)) return false;
+  for (const ms of NUDGE_AT_MS) {
+    setTimer(() => {
+      video.style.height = 'calc(100% + 1px)';
+      // Two frames, so the larger size is really drawn before it goes back.
+      frame(() => frame(() => { video.style.height = ''; }));
+    }, ms);
+  }
   return true;
 }
 

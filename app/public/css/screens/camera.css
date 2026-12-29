@@ -38,6 +38,8 @@
   --cam-bar-h: calc(132px + env(safe-area-inset-bottom));
   --dock-h: 60px;
   --dock-gap: 14px;
+  /* Room for Scan text above the bar, on a phone that reads words. */
+  --cam-mode-h: 0px;
   /*
    * The bottom band is the bar and the docked face above it and nothing else.
    * It used to carry a strip of scan-mode tabs between the two (RULE 2, 2026-09-15,
@@ -45,7 +47,7 @@
    * them, so the dock and everything measured off `--dock-band-bottom` (the
    * reticle, the focus wash) sit that much lower, in this one edit.
    */
-  --dock-band-bottom: calc(var(--cam-bar-h) + var(--dock-gap) + var(--dock-h));
+  --dock-band-bottom: calc(var(--cam-bar-h) + var(--cam-mode-h) + var(--dock-gap) + var(--dock-h));
   /* The frame's centre: the design's 60.85% of the height, where a held item's
      barcode sits, kept 76px (half the frame and a margin) clear of both bands,
      so a short phone lifts it. Both the reticle and the focus wash read it, so
@@ -474,7 +476,7 @@ body:has(.connection-notice) .cam-meter { visibility: hidden; }
   position: absolute;
   z-index: 4;
   left: 50%;
-  bottom: calc(var(--cam-bar-h) + var(--dock-gap));
+  bottom: calc(var(--cam-bar-h) + var(--cam-mode-h) + var(--dock-gap));
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);
@@ -546,7 +548,7 @@ body:has(.connection-notice) .cam-meter { visibility: hidden; }
   z-index: 4;
   left: 16px;
   right: 16px;
-  bottom: calc(var(--cam-bar-h) + var(--dock-gap));
+  bottom: calc(var(--cam-bar-h) + var(--cam-mode-h) + var(--dock-gap));
   display: none;
   justify-content: center;
 }
@@ -612,6 +614,28 @@ body:has(.connection-notice) .cam-meter { visibility: hidden; }
   padding-right: 22px;
   transition: transform var(--t-rise) var(--ease-land), opacity 160ms linear;
 }
+.cam:has(.scan-text-btn:not([hidden])) { --cam-mode-h: 22px; }
+.scan-text-btn {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(var(--cam-bar-h) - 24px);
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-ink);
+  color: #fff;
+  font: 700 16px/1 var(--f-ui);
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.scan-text-btn[hidden],
+.cam:not([data-state="idle"]) .scan-text-btn { display: none; }
+.scan-text-btn.is-looking { background: #fff; color: #161715; }
+.scan-text-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .cam-bar .cam-round { width: 60px; height: 60px; }
 @media (max-width: 339px) {
   .cam-bar { gap: 8px; padding-left: 14px; padding-right: 14px; }
